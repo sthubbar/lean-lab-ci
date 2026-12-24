@@ -512,24 +512,24 @@ theorem quotientPairs_squarefree {n : ℕ} {α u : ℝ} {x : Σ _q : ℕ, ℕ}
 
 /-- The absolute residue identity of ResidueC169, used before that downstream import, p. 1233. -/
 theorem quotientResidue_abs {n q d : ℕ} (hqd : Nat.Coprime q d) :
-    |quotientResidue n q d| ≤ |residue n (q * d)| + |residue n q| / (d.totient : ℝ) := by
-  have hid : quotientResidue n q d = residue n (q * d) - residue n q / (d.totient : ℝ) := by
-    unfold quotientResidue aqCard residue
+    |quotientResidue n q d| ≤ |DecompC169a.residue n (q * d)| + |DecompC169a.residue n q| / (d.totient : ℝ) := by
+  have hid : quotientResidue n q d = DecompC169a.residue n (q * d) - DecompC169a.residue n q / (d.totient : ℝ) := by
+    unfold quotientResidue aqCard DecompC169a.residue
     rw [Nat.totient_mul hqd, Nat.cast_mul, div_mul_eq_div_div]
     ring
   rw [hid]
   simpa only [abs_div, abs_of_nonneg (Nat.cast_nonneg d.totient : (0 : ℝ) ≤ d.totient)] using
-    (abs_sub (residue n (q * d)) (residue n q / (d.totient : ℝ)))
+    (abs_sub (DecompC169a.residue n (q * d)) (DecompC169a.residue n q / (d.totient : ℝ)))
 
 /-- Exact separation of the two absolute residue contributions, p. 1233. -/
 theorem totalRemainder_split (n : ℕ) (α u : ℝ) :
     totalRemainder n α u ≤
-      (∑ x ∈ quotientPairs n α u, |residue n (x.1 * x.2)|) +
-        ∑ q ∈ qRange n, |residue n q| *
+      (∑ x ∈ quotientPairs n α u, |DecompC169a.residue n (x.1 * x.2)|) +
+        ∑ q ∈ qRange n, |DecompC169a.residue n q| *
           ∑ d ∈ quotientDivisors n q α u, (1 : ℝ) / d.totient := by
   unfold totalRemainder quotientRemainder
-  rw [show (∑ x ∈ quotientPairs n α u, |residue n (x.1 * x.2)|) =
-    ∑ q ∈ qRange n, ∑ d ∈ quotientDivisors n q α u, |residue n (q * d)| by
+  rw [show (∑ x ∈ quotientPairs n α u, |DecompC169a.residue n (x.1 * x.2)|) =
+    ∑ q ∈ qRange n, ∑ d ∈ quotientDivisors n q α u, |DecompC169a.residue n (q * d)| by
       exact sum_sigma _ _ _]
   rw [← sum_add_distrib]
   apply sum_le_sum
@@ -554,9 +554,9 @@ theorem squarefree_totient_sum_le (hPhi : PaperInputs148.Lemma5PhiJ) (s : Finset
 theorem product_residue_sum_le (n : ℕ) (α u H : ℝ)
     (hH : 0 ≤ H)
     (hlevel : ∀ q ∈ qRange n, ∀ d ∈ quotientDivisors n q α u, (q * d : ℕ) ≤ H) :
-    (∑ x ∈ quotientPairs n α u, |residue n (x.1 * x.2)|) ≤
-      ∑ d ∈ squarefreeModuli n H, |residue n d| := by
-  rw [← sum_image (f := fun d => |residue n d|) (quotientPairs_injective n α u)]
+    (∑ x ∈ quotientPairs n α u, |DecompC169a.residue n (x.1 * x.2)|) ≤
+      ∑ d ∈ squarefreeModuli n H, |DecompC169a.residue n d| := by
+  rw [← sum_image (f := fun d => |DecompC169a.residue n d|) (quotientPairs_injective n α u)]
   apply sum_le_sum_of_subset_of_nonneg
   · intro d hd
     obtain ⟨x, hx, rfl⟩ := mem_image.mp hd
@@ -742,13 +742,13 @@ theorem total_remainder_of_inputs
       _ = ((q * d : ℕ) : ℝ) := (Nat.cast_mul _ _).symm
       _ ≤ _ := (hprod q hq d hd).trans hHsqrt
   have hproductSum := (product_residue_sum_le n α u _ (by positivity) hprod).trans hmod
-  have hweighted : (∑ q ∈ qRange n, |residue n q| *
+  have hweighted : (∑ q ∈ qRange n, |DecompC169a.residue n q| *
       ∑ d ∈ quotientDivisors n q α u, (1 : ℝ) / d.totient) ≤
       (cGJ X₂ * n / log n ^ A) * (0.50007 * log n) := by
     calc
-      _ ≤ ∑ q ∈ qRange n, |residue n q| * (0.50007 * log n) := by
+      _ ≤ ∑ q ∈ qRange n, |DecompC169a.residue n q| * (0.50007 * log n) := by
         exact sum_le_sum fun q hq => mul_le_mul_of_nonneg_left (hinner q hq) (abs_nonneg _)
-      _ = (∑ q ∈ qRange n, |residue n q|) * (0.50007 * log n) := (sum_mul _ _ _).symm
+      _ = (∑ q ∈ qRange n, |DecompC169a.residue n q|) * (0.50007 * log n) := (sum_mul _ _ _).symm
       _ ≤ _ := mul_le_mul_of_nonneg_right hqsum (by positivity)
   have hcg := (CoefficientsC169.coefficient_ranges X₂ hX18).2.2.1
   exact ((totalRemainder_split n α u).trans (add_le_add hproductSum hweighted)).trans
@@ -760,13 +760,13 @@ theorem mainSum_identity (n : ℕ) (α ε C₁ : ℝ) :
     mainSum n α ε C₁ =
       density n * ((U7153.Aset n).card : ℝ) *
         (∑ q ∈ qRange n, upperCoefficient n q α ε C₁ / ((q : ℝ) - 1)) +
-      density n * ∑ q ∈ qRange n, upperCoefficient n q α ε C₁ * residue n q := by
+      density n * ∑ q ∈ qRange n, upperCoefficient n q α ε C₁ * DecompC169a.residue n q := by
   unfold mainSum
   rw [mul_sum, mul_sum, ← sum_add_distrib]
   apply sum_congr rfl
   intro q hq
-  have hid : aqCard n q = ((U7153.Aset n).card : ℝ) / ((q : ℝ) - 1) + residue n q := by
-    unfold aqCard residue
+  have hid : aqCard n q = ((U7153.Aset n).card : ℝ) / ((q : ℝ) - 1) + DecompC169a.residue n q := by
+    unfold aqCard DecompC169a.residue
     rw [Nat.totient_prime (qRange_spec hq).1, Nat.cast_sub (qRange_spec hq).1.one_le]
     norm_num
   rw [hid]
@@ -903,7 +903,7 @@ theorem mainSum_abs_bound (n : ℕ) (α ε C₁ : ℝ) (hn : (1 : ℝ) < n) (hev
         (∑ q ∈ qRange n, upperCoefficient n q α ε C₁ / ((q : ℝ) - 1)) +
       density n *
         (2 * exp eulerMascheroniConstant / kA α + ε * C₁ * exp 2 * hS (kA α)) *
-        ∑ q ∈ qRange n, |residue n q| := by
+        ∑ q ∈ qRange n, |DecompC169a.residue n q| := by
   rw [mainSum_identity]
   apply add_le_add le_rfl
   rw [mul_assoc]
@@ -1061,9 +1061,9 @@ theorem main_residue_normalization (n : ℕ) (α A ε C₁ X : ℝ)
     (hα : 0 < α) (hα1 : α < 1 / 24) (hε : 0 ≤ ε) (hC : 0 ≤ C₁)
     (hcg : 0 ≤ cGJ X)
     (hdensity : density n ≤ 8 * UNfull n / log n * (1 + 0.62 * log X / X ^ (1 / 16 : ℝ)))
-    (hres : (∑ q ∈ qRange n, |residue n q|) ≤ cGJ X * n / log n ^ A) :
+    (hres : (∑ q ∈ qRange n, |DecompC169a.residue n q|) ≤ cGJ X * n / log n ^ A) :
     density n * (2 * exp eulerMascheroniConstant / kA α + ε * C₁ * exp 2 * hS (kA α)) *
-        (∑ q ∈ qRange n, |residue n q|) ≤
+        (∑ q ∈ qRange n, |DecompC169a.residue n q|) ≤
       8 * (UNfull n * n / log n ^ 2) * (l3J α ε C₁ X / log n ^ (A - 1)) := by
   have hLp : 0 < log (n : ℝ) := log_pos hn
   have hn0 : (0 : ℝ) < n := by linarith
@@ -1198,7 +1198,7 @@ theorem prime_residue_sum (h1 : PaperInputs148.Lemma1J) (h2 : PaperInputs148.Lem
     (h3 : Lemma3J) (hG : GRH) (α A u X : ℝ) (n : ℕ)
     (hα : 0 < α) (hα1 : α < 1 / 24) (hA : 0 < A)
     (hc : Cond19 α A u X) (hX : exp (exp 10) ≤ X) (hn : X ≤ (n : ℝ)) (hev : Even n) :
-    (∑ q ∈ qRange n, |residue n q|) ≤ cGJ X * n / log n ^ A := by
+    (∑ q ∈ qRange n, |DecompC169a.residue n q|) ≤ cGJ X * n / log n ^ A := by
   obtain ⟨hH, _, hyH⟩ := quotient_cutoffs h2 α A u X n hα hα1 hA hc hX hn
   apply squarefree_residue_sum h1 h4 hMu h3 hG n X A (qRange n)
     (paper_threshold18.trans hX) hn hA hev hH
@@ -1217,7 +1217,7 @@ theorem main_sum_from_estimates (n : ℕ) (α A ε C₁ X : ℝ)
         ((log 6 + log ((3 - 8 * α) / (3 - 18 * α))) / (1 / 2 - α) +
           512 / (kA α * log X ^ 2)) +
         ε * C₁ * exp 2 * hS (kA α) * (log (8 / 3) + 64 / log X ^ 2)))
-    (hres : (∑ q ∈ qRange n, |residue n q|) ≤ cGJ X * n / log n ^ A) :
+    (hres : (∑ q ∈ qRange n, |DecompC169a.residue n q|) ≤ cGJ X * n / log n ^ A) :
     mainSum n α ε C₁ ≤
       8 * (UNfull n * n / log n ^ 2) * l1J α ε C₁ X +
       8 * (UNfull n * n / log n ^ 2) * (l3J α ε C₁ X / log n ^ (A - 1)) := by

@@ -8,27 +8,27 @@ open Real Finset Classical ChenThresholdGRH DecompC169a DecompC169b
 /-- Signed residue identity from the definitions on p. 1232 after display 23.
 The subtraction sign follows from r at q equal to cardinality of A_q minus cardinality of A over phi q. -/
 theorem quotient_residue_identity (n q d : ℕ) (hqd : Nat.Coprime q d) :
-    quotientResidue n q d = residue n (q * d) - residue n q / (d.totient : ℝ) := by
-  unfold quotientResidue aqCard residue
+    quotientResidue n q d = DecompC169a.residue n (q * d) - DecompC169a.residue n q / (d.totient : ℝ) := by
+  unfold quotientResidue aqCard DecompC169a.residue
   rw [Nat.totient_mul hqd, Nat.cast_mul, div_mul_eq_div_div]
   ring
 
 /-- The absolute residue bound used on p. 1233 is independent of the signed identity convention. -/
 theorem quotient_residue_abs_le (n q d : ℕ) (hqd : Nat.Coprime q d) :
-    |quotientResidue n q d| ≤ |residue n (q * d)| + |residue n q| / (d.totient : ℝ) := by
+    |quotientResidue n q d| ≤ |DecompC169a.residue n (q * d)| + |DecompC169a.residue n q| / (d.totient : ℝ) := by
   rw [quotient_residue_identity n q d hqd]
   simpa only [abs_div, abs_of_nonneg (Nat.cast_nonneg d.totient : (0 : ℝ) ≤ d.totient)] using
-    (abs_sub (residue n (q * d)) (residue n q / (d.totient : ℝ)))
+    (abs_sub (DecompC169a.residue n (q * d)) (DecompC169a.residue n q / (d.totient : ℝ)))
 
 /-- The mass at q has the main term plus r at q, p. 1233 display 24. -/
 theorem aq_card_identity (n q : ℕ) :
-    aqCard n q = ((U7153.Aset n).card : ℝ) / (q.totient : ℝ) + residue n q := by
-  unfold aqCard residue
+    aqCard n q = ((U7153.Aset n).card : ℝ) / (q.totient : ℝ) + DecompC169a.residue n q := by
+  unfold aqCard DecompC169a.residue
   ring
 
 /-- A prime q contributes the denominator q minus one in display 24, p. 1233. -/
 theorem aq_card_prime (n q : ℕ) (hq : q.Prime) :
-    aqCard n q = ((U7153.Aset n).card : ℝ) / ((q : ℝ) - 1) + residue n q := by
+    aqCard n q = ((U7153.Aset n).card : ℝ) / ((q : ℝ) - 1) + DecompC169a.residue n q := by
   rw [aq_card_identity, Nat.totient_prime hq, Nat.cast_sub hq.one_le]
   norm_num
 
