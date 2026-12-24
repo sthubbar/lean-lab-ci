@@ -1,5 +1,6 @@
 import LeanLab.ChirreHagen2025.Decomp536a
 import LeanLab.PNTPort.ZetaZeros.Sym
+import LeanLab.ChirreHagen2025.Decomp536aSplitMassAuxQ8n4v
 
 /-!
 Split of `Decomp536a.verified_reciprocal_mass`, burst-20261122, session S88.
@@ -20,7 +21,7 @@ part equals 1/|rho (rho - 1)|. Class HARD. -/
 theorem low_reciprocal_mass (s : Finset ℂ)
     (hs : ∀ z ∈ s, riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1 ∧ |z.im| ≤ 2.44 * 10 ^ 12) :
     (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖) ≤ 0.0462 := by
-  sorry
+  exact LeanLab.ChirreHagen2025.Decomp536aSplitMassAuxQ8n4v.low_reciprocal_mass_aux_q8n4v s hs
 
 section MassHelpers
 
