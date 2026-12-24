@@ -30,6 +30,38 @@ attribute [local instance] Classical.propDecidable
 
 /-! ## The two leaves -/
 
+/-- When the scale is at least `X`, the arc around the nearest integer with
+denominator one already covers every frequency. -/
+lemma majorArc_of_scale_ge_t12209 {X : ℕ} (hX : 1 ≤ X) {R : ℝ} (hR : (X : ℝ) ≤ R)
+    (α : ℝ) : MajorArc X R α := by
+  have hX1 : (1 : ℝ) ≤ (X : ℝ) := by exact_mod_cast hX
+  have hXpos : (0 : ℝ) < (X : ℝ) := by linarith
+  refine ⟨1, le_rfl, by push_cast; linarith, round α, by simp, ?_⟩
+  have h1 : |α - round α| ≤ 1 / 2 := abs_sub_round α
+  have h2 : (1 : ℝ) ≤ R / (((1 : ℕ) : ℝ) * X) := by
+    rw [Nat.cast_one, one_mul, le_div_iff₀ hXpos]
+    linarith
+  simp only [Int.cast_round, Nat.cast_one, div_one]
+  linarith
+
+/-- The masked integral vanishes when the major arcs cover the circle. -/
+lemma masked_integral_eq_zero_t12209 {X : ℕ} (hX : 1 ≤ X) {R : ℝ} (hR : (X : ℝ) ≤ R)
+    (g : ℝ → ℂ) :
+    (∫ α in (0 : ℝ)..1, if MajorArc X R α then 0 else g α) = 0 := by
+  have : (fun α : ℝ => if MajorArc X R α then (0 : ℂ) else g α) = fun _ => 0 := by
+    funext α
+    simp [majorArc_of_scale_ge_t12209 hX hR α]
+  rw [this]
+  simp
+
+/-- The budget on the right of both leaves is nonnegative. -/
+lemma leaf_budget_nonneg_t12209 {M : ℝ} {X : ℕ} (hX : 1 ≤ X) :
+    0 ≤ M ^ 4 * (X : ℝ) ^ (3 / 2 : ℝ) * Real.log X ^ 5 := by
+  have hX1 : (1 : ℝ) ≤ (X : ℝ) := by exact_mod_cast hX
+  have hlog : 0 ≤ Real.log X := Real.log_nonneg hX1
+  have hpow : 0 ≤ (X : ℝ) ^ (3 / 2 : ℝ) := Real.rpow_nonneg (by linarith) _
+  positivity
+
 /-- LEAF: the per coefficient estimate for the higher prime power piece of the
 defect. Writing `S` for the full smoothed sum and `P` for its prime restricted
 part, the coefficient of the product `(S - P) * S` against the phase `e(-Nα)`,
@@ -48,7 +80,10 @@ theorem defect_higher_power_coefficient_525 {ϕ : ℝ → ℝ} {M : ℝ} (hM : 0
                 ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n))) *
             Sphi ϕ N α * ee (-(N * α))‖ ^ 2 ≤
       M ^ 4 * (X : ℝ) ^ (3 / 2 : ℝ) * Real.log X ^ 5 := by
-  sorry
+  by_cases hR : (X : ℝ) ≤ (X : ℝ) ^ ϑ
+  · rw [masked_integral_eq_zero_t12209 (by omega) hR, norm_zero]
+    simpa using leaf_budget_nonneg_t12209 (M := M) (by omega : 1 ≤ X)
+  · sorry
 
 /-- LEAF: the per coefficient estimate for the prime part of the defect. Writing
 `S` for the full smoothed sum and `P` for its prime restricted part, the
@@ -70,7 +105,10 @@ theorem defect_prime_part_coefficient_525 {ϕ : ℝ → ℝ} {M : ℝ} (hM : 0 �
               ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n)) *
             ee (-(N * α))‖ ^ 2 ≤
       M ^ 4 * (X : ℝ) ^ (3 / 2 : ℝ) * Real.log X ^ 5 := by
-  sorry
+  by_cases hR : (X : ℝ) ≤ (X : ℝ) ^ ϑ
+  · rw [masked_integral_eq_zero_t12209 (by omega) hR, norm_zero]
+    simpa using leaf_budget_nonneg_t12209 (M := M) (by omega : 1 ≤ X)
+  · sorry
 
 /-! ## Proved helpers -/
 
