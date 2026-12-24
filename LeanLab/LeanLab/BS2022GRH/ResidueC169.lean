@@ -4,6 +4,7 @@ import LeanLab.BS2022GRH.DecompC169b
 
 namespace LeanLab.BS2022GRH.ResidueC169
 open Real Finset Classical ChenThresholdGRH DecompC169a DecompC169b
+export DecompC169a (residue)
 
 /-- Signed residue identity from the definitions on p. 1232 after display 23.
 The subtraction sign follows from r at q equal to cardinality of A_q minus cardinality of A over phi q. -/
