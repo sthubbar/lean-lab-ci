@@ -8,6 +8,7 @@ import LeanLab.BS2022GRH.Lemma11C164
 
 namespace LeanLab.BS2022GRH.DecompC169b
 open Real Finset Classical ChenThresholdGRH DecompC169a
+export DecompC169a (residue)
 noncomputable section
 
 /-- The primes q in the sum of Theorem 6, p. 1231. -/

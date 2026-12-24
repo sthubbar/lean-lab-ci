@@ -43,7 +43,11 @@ theorem leaf_theorem2_twisted_S133lj0 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
 
 namespace CompletionS133S133lj0
 
-open LeanLab.PNTPort.LargeSieve (e e_add e_zero norm_e e_int e_nat_mul dist0 dist0_nonneg
+section
+export LeanLab.PNTPort.LargeSieve (e)
+end
+
+open LeanLab.PNTPort.LargeSieve (e_add e_zero norm_e e_int e_nat_mul dist0 dist0_nonneg
   four_dist0_le norm_geom_le dist0_neg)
 
 theorem eC_eq_e (x : ℝ) : eC x = e x := by
