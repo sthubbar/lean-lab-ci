@@ -64,6 +64,28 @@ theorem negative_bulk_mass_tail_far_le (q : ℕ) [NeZero q] (χ : DirichletChara
       (1 / 8) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) - (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
+  have h_c_gt_two : (2 : ℝ) + Real.sqrt (Real.log ((q : ℝ) * T + 1)) > 2 := by
+    have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
+    have hT : (1 : ℝ) ≤ T := by exact_mod_cast hT
+    have h1 : (1 : ℝ) < (q : ℝ) * T + 1 := by nlinarith
+    have h2 : 0 < Real.log ((q : ℝ) * T + 1) := Real.log_pos h1
+    have h3 : 0 < Real.sqrt (Real.log ((q : ℝ) * T + 1)) := Real.sqrt_pos.mpr h2
+    linarith
+  
+  have h_terms_nonneg : ∀ (ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T}), 0 ≤ mellinMassTerm χ δ ρ.val := by
+    intro ρ
+    dsimp [mellinMassTerm]
+    have h₁ : 0 ≤ (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) := by positivity
+    have h₂ : 0 ≤ ‖gaussianMellin δ ρ.val‖ := norm_nonneg _
+    nlinarith
+  
+  -- The remaining step requires a quantitative bound on the number and size of the far zeros.
+  -- All such counts available in the lab (`strip_count`, `arxiv_zero_count`, `book_zero_count` in
+  -- ZeroCount1623) assume `χ.IsPrimitive`, which is not a hypothesis of this sealed statement, and
+  -- `book_zero_count` is additionally CITED (sorry'd). No primitivity or hzeros (zeros on the
+  -- critical line) is assumed here, so none of these applies and the sum cannot currently be
+  -- controlled by the derivative integral.
   sorry
 
 /-- The two leaves add up to the bound of `negative_bulk_mass_tail_le`. On the index type the
