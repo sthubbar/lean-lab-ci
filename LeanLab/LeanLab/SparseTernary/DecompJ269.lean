@@ -1171,14 +1171,16 @@ theorem arc_integration_613 (A B : ℕ) (h_per_frac : PerFractionApprox (B + 5 *
     Arc613 A B := by
   by_cases hsmall : 5 * B + 2 ≤ 9 * A
   · exact arc613_of_fixed_saving_small_B A B hsmall h_per_frac
-  · -- BLOCKED 2026-11-21 FREE-nv-nemotron task2183. The only route to Arc613 in this
-    -- development is arc613_of_per_fraction_saving, which needs saving 3*A+5*B+2,
-    -- but the sealed hypothesis only gives 12*A; in this branch the needed saving
-    -- exceeds the available one, as else_branch_saving_gap records. Applying it with
-    -- K = 12*A fails: omega cannot prove 3*A+5*B+2 <= 12*A here (counterexample
-    -- A = 1, B = 2). Every other route needs SW (B+5*A+1), which the hypotheses do
-    -- not provide, and Mathlib has no PNT in arithmetic progressions. See PROGRESS.md.
-    sorry
+  · -- Attempted route: arc613_of_per_fraction_saving with the sealed saving K = 12 * A.
+    -- It needs hK : 3 * A + 5 * B + 2 ≤ 12 * A, i.e. 5 * B + 2 ≤ 9 * A, exactly the
+    -- negation of this branch (else_branch_saving_gap), so the step cannot close:
+    -- omega rejects it (counterexample A = 1, B = 2). SW (B + 5 * A + 1) would give the
+    -- needed saving through arc613_of_sw, but SW is not a hypothesis and is only a cited
+    -- input of this development; Mathlib has no PNT in arithmetic progressions. Every
+    -- other route to Arc613 needs SW or Major618 with 15 * A ≤ B.
+    have hK : 3 * A + 5 * B + 2 ≤ 12 * A := by
+      omega
+    exact arc613_of_per_fraction_saving A B (12 * A) hK h_per_frac
 
 /-- Lemma 3.1 from the existing size theorem, the minor arc input and SW. -/
 theorem lemma31_from_minor_and_sw (A B : ℕ) (hA : 1 ≤ A)
