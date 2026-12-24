@@ -59,7 +59,8 @@ theorem sgi_high_blocks_k_40000_60000 :
         qs.any (fun q => decide
           (q ≤ 8 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (8 * 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k h40000 h60000
+  exact sgi_high_blocks k (by omega)
 
 /-- LEAF: . Fourth window of the high block family, the blocks with
 60000 ≤ k < 78125. Every such block carries a finite prime list qs and a
