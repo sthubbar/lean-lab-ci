@@ -48,6 +48,9 @@ private theorem all_range_link_f6675 (a : List ℕ) (E M L : ℕ)
     have hje : M + (j - M) = j := by omega
     rwa [hje] at hstep
 
+-- FREE-nv-9 task12088 2026-12-24: this leaf is left sorry as OUT OF REACH; see the BLOCKER NOTE below and the PROGRESS.md entry. The
+-- required covering is a binary Goldbach statement at the 10 ^ 290 scale with at most 113 primes, which is not computable or provable
+-- here. Binary Goldbach is open.
 /-- LEAF: Block one of the split index range: the offsets 10^290 + 2 * j
 for 0 <= j < 250000001 are covered by one list of at most 113 primes. This
 is the prime list and the finite offset check for the first half of the

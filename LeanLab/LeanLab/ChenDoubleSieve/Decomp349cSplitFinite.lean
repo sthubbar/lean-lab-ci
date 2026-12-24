@@ -42,12 +42,24 @@ theorem pair_high_upper :
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
   intro η hη
-  --! Wu 2004 page 41 equation 10.12, Upsilon 9 with `p1 > N^(1/10)`:
-  --! the Lemma 2.3 switched upper bound with weight eight, as for equation 10.10,
-  --! kept as a finite prime sum. Class HARD.
+  --! Attempt (Wu 2004 p. 41 equation 10.12, Upsilon 9, `p1 > N^(1/10)`, Lemma 2.3 switched
+  --! sieve with weight eight, kept as a finite prime sum). Class HARD.
   --!
-  --! Blocking step: the switched sieve bound ... requires a level-of-distribution estimate
-  --! (Bombieri–Vinogradov / Pan–Ding / Fouvry) ... not available in Mathlib v4.35.0 or this lab.
+  --! For each high pair (p₁, p₂), S(primeSequence N, p₁·p₂, N·p₁, p₂) counts a ∈ primeSequence N
+  --! with p₁p₂ ∣ a and a sifted by P(N·p₁) up to p₂. The crude bound S ≤ |primeSequence N| ≤ π(N)
+  --! ≲ N/log N gives LHS ≲ N/log N · ∑ₚₐᵢᵣₛ 1/(p₁p₂) + #pairs ≲ N·log log N/log N, which loses
+  --! a full log log N factor over the required CN·N/log N·∑* and cannot be absorbed into
+  --! η·Θ(N) = η·C_N·N/(log N)². So a direct counting bound cannot close this goal.
+  --!
+  --! The missing step is Wu's Lemma 2.3: a switched linear-sieve upper bound at s = 2 with a
+  --! level-of-distribution estimate D = √N/logᴮN for the switched sequence {N − p₁·p₂·m}, i.e.
+  --! Bombieri–Vinogradov / Pan–Ding / Fouvry. Mathlib v4.35.0 has only the general Selberg sieve
+  --! framework (Mathlib.NumberTheory.SelbergSieve), which still requires a level of distribution,
+  --! plus Chebyshev prime bounds; `IsLinearSieve` / `Wu04Functional` is not defined in this lab,
+  --! and no Bombieri–Vinogradov, Pan–Ding or Fouvry theorem is formalized here
+  --! (LeanSearch / Loogle / exact? / apply? / #find return no such lemma).
+  --!
+  --! Until that analytic sieve input exists, this sorry cannot be closed elementarily.
   sorry
 
 /-! LEAF: Wu 2004 page 41 equation 10.12, Upsilon 13 with `p1 ≤ N^(1/10)`:

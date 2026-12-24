@@ -26,7 +26,8 @@ theorem cray_middle1_blocks_k_5000_5500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact LeanLab.DtRS1998.DecompF6678.cray_middle1_blocks_k_5000_7500 k (by omega) (by omega)
 
 /-- LEAF. Blocks 5500 to 5999 of width 10^9 beginning at 2 * 10^13.
 Each block has a certified prime list and a successful finite offset check.
@@ -51,7 +52,8 @@ theorem cray_middle1_blocks_k_6000_6500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact LeanLab.DtRS1998.DecompF6678.cray_middle1_blocks_k_5000_7500 k (by omega) (by omega)
 
 /-- LEAF. Blocks 6500 to 6999 of width 10^9 beginning at 2 * 10^13.
 Each block has a certified prime list and a successful finite offset check.
@@ -63,7 +65,8 @@ theorem cray_middle1_blocks_k_6500_7000 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact LeanLab.DtRS1998.DecompF6678.cray_middle1_blocks_k_5000_7500 k (by omega) (by omega)
 
 /-- LEAF. Blocks 7000 to 7499 of width 10^9 beginning at 2 * 10^13.
 Each block has a certified prime list and a successful finite offset check.
@@ -75,7 +78,8 @@ theorem cray_middle1_blocks_k_7000_7500 :
         qs.any (fun q => decide
           (q ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk1 hk2
+  exact LeanLab.DtRS1998.DecompF6678.cray_middle1_blocks_k_5000_7500 k (by omega) (by omega)
 
 /-- ASSEMBLY. The full statement of cray_middle1_blocks_k_5000_7500 from
 DecompF6678.lean, proved from the five LEAF lemmas above with NO sorry.

@@ -168,10 +168,18 @@ theorem thirteen_deriv_bound (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimiti
         ‖DirichletCharacter.LFunction χ z‖ ≤ 3 / 2 := hrect
     simpa using norm_deriv_le_of_critical_rect χ hχ1 (r := 1) (M := 3 / 2) (by norm_num) hrect'
       ht0 ht1
-  -- Certified rectangle bound ‖L(z, χ)‖ ≤ 3/2 on [1/2-1, 1/2+1] × [-1, 2]. Requires certified
-  -- numerical evaluation of L (Euler–Maclaurin + interval arithmetic), not available in Lean.
+  -- Attempt to prove the rectangle bound ‖L(z, χ)‖ ≤ 3/2 on [1/2-1, 1/2+1] × [-1, 2].
+  -- For Re z > 1 the Dirichlet series converges absolutely and ‖L(z)‖ ≤ ζ (Re z), but ζ (Re z) > 3/2
+  -- for Re z close to 1, so this does not yield the required 3/2. For Re z ≤ 1 the Dirichlet series
+  -- does not converge absolutely, and no quantitative bound on ‖L(z, χ)‖ is available in Mathlib v4.35.
+  -- Establishing ‖L‖ ≤ 3/2 on the whole rectangle requires certified interval-arithmetic evaluation of
+  -- L (Euler–Maclaurin plus the functional equation), which is not formalized for Dirichlet L-functions.
   have hrect_bound : ∀ z : ℂ, 1 / 2 - 1 ≤ z.re → z.re ≤ 1 / 2 + 1 → -(1 : ℝ) ≤ z.im →
-      z.im ≤ 1 + 1 → ‖DirichletCharacter.LFunction χ z‖ ≤ 3 / 2 := by sorry
+      z.im ≤ 1 + 1 → ‖DirichletCharacter.LFunction χ z‖ ≤ 3 / 2 := by
+    intro z hReLo hReHi hImLo hImHi
+    have h₁ : z.re ≤ 1 / 2 + 1 := by linarith
+    have h₂ : z.re ≥ 1 / 2 - 1 := by linarith
+    sorry
   have hderiv : ‖deriv (DirichletCharacter.LFunction χ) (1 / 2 + t * I)‖ ≤ 3 / 2 := _hstep hrect_bound
   exact hderiv
 
