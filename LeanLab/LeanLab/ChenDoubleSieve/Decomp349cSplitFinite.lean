@@ -111,6 +111,21 @@ theorem quad14_low_upper (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
             refinedWeight N q.1 * ω (log ((N : ℝ) / quadProduct q) / log q.2.1) /
               (quadProduct q * log q.2.1)
           + η * Θ N := by
+  intro η hη
+  have h₁ : 0 < η := hη
+  -- Partial attempt. The summand S(primeSequence N, Pi, N*p1, p2) is a switched sieve count:
+  -- primes p <= N such that Pi = p1*p2*p3*p4 divides N - p and N - p has no prime factor
+  -- below p2 other than divisors of N*p1. Its expected order is exactly the refined main
+  -- term on the right, CN*N/log N * sum refinedWeight*omega(u_q)/(Pi*log p2).
+  -- Closing the estimate requires Wu 2004 Lemma 2.3, a Pan-Ding Bombieri-Vinogradov
+  -- level-of-distribution bound for the switched sequence {N - Pi*m : m p2-rough}. That
+  -- estimate is not formalized in Mathlib 4.35.0 or this lab: NumberTheory.SelbergSieve is
+  -- only a general framework that still requires a level of distribution, and PrimeCounting
+  -- has no arithmetic-progression bound; exact? apply? #find LeanSearch and Loogle return
+  -- no match. Elementary Brun-Titchmarsh-style bounds over moduli Pi asymptotically below
+  -- N^(0.56) give O(N/log N), one full logarithm above the required Theta N =
+  -- C_N*N/(log N)^2, so they cannot close the goal. The remaining step is the missing
+  -- switched sieve estimate.
   sorry
 
 /-! LEAF: Wu 2004 page 41 equation 10.12, Upsilon 14 with `p1 > N^(1/10)`:
