@@ -22,7 +22,7 @@ theorem leaf_chunk74_0 : ∀ x : ℕ, 740000000 ≤ x → x ≤ 741999998 → 2 
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 742000000 through 743999998 has a prime small complement in the banded list. Union of windows 10004-10007. -/
 theorem leaf_chunk74_1 : ∀ x : ℕ, 742000000 ≤ x → x ≤ 743999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by exact @_root_.LeanLab.DtRS1998.DecompLeavesA7974.leaf_chunk74_1_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 744000000 through 745999998 has a prime small complement in the banded list. Union of windows 10008-10011. -/
 theorem leaf_chunk74_2 : ∀ x : ℕ, 744000000 ≤ x → x ≤ 745999998 → 2 ∣ x →
