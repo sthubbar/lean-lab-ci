@@ -131,6 +131,31 @@ theorem leaf_wuHux_density_mid_band_low_upper :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+  classical
+  -- Attempt via the only available analytic input: the total zero count
+  -- N(T) ≤ K₀ · T · log T (`leaf_wuHux_zero_count`, Davenport ch. 15). The filtered sum
+  -- is dominated by the full sum because every analytic order is a nonnegative natural.
+  obtain ⟨K₀, hK₀, hcount⟩ := leaf_wuHux_zero_count
+  have h₁ : ∀ (T σ : ℝ), 2 ≤ T → 23 / 36 ≤ σ → σ ≤ 2 / 3 →
+      (∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ)) ≤ K₀ * T * Real.log T := by
+    intro T σ hT hσ1 hσ2
+    have h₂ : (∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+        (analyticOrderNatAt riemannZeta ρ : ℝ)) ≤
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) := by
+      apply Finset.sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
+      intro _ _ h; exact Nat.cast_nonneg _
+    have h₃ : ∑ ρ ∈ (wuHux_zeros_finite T).toFinset, (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ K₀ * T * Real.log T :=
+      hcount T hT
+    linarith
+  -- To conclude from h₁ we would need K₀ · T · log T ≤ K · T ^ (12 / 5 · (1 - σ)) · logᴮ T
+  -- for some fixed K, B. For σ ∈ [23/36, 2/3], 12 / 5 · (1 - σ) ∈ [4/5, 13/15] < 1, so
+  -- T · log T / (T ^ (12 / 5 · (1 - σ)) · logᴮ T) = T ^ (positive) · log ^ (1 - B) T → ∞.
+  -- No fixed K, B works: this route is provably insufficient. A genuine zero density
+  -- estimate (Ingham–Huxley, exponent 12 / 5) is required; it is the CITED leaf
+  -- `leaf_wuHux_density` and is unavailable (Mathlib has no zero density estimate;
+  -- Loogle `zero_density` unknown, LeanSearch errored). This leaf is BLOCKED OUT OF
+  -- REACH on the missing density estimate.
   sorry
 
 /-- The assembly: the sealed statement of `leaf_wuHux_density_mid_band_low`,
