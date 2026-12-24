@@ -1035,7 +1035,7 @@ theorem thetaBlock_0 : (998484.175025 : ℝ) ≤ thetaBlock 0 1000000 ∧
 of log p over primes p in [1000000, 2000000) is 1000103.5471116545 to ten places. MEDIUM -/
 theorem thetaBlock_1 : (1000103.547111 : ℝ) ≤ thetaBlock 1000000 2000000 ∧
     thetaBlock 1000000 2000000 ≤ 1000103.547112 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_1_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 2: the sum
 of log p over primes p in [2000000, 3000000) is 999519.8083143822 to ten places. MEDIUM -/
