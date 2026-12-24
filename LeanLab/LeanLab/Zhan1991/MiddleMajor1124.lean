@@ -222,6 +222,48 @@ theorem middle_major_main_term_log_bound (q1 : ℕ) (a b lam L A B c1 c2 : ℝ)
     _ ≤ 4 * (c2 + 1) * A * L ^ (-B) :=
       mul_le_mul_of_nonneg_left hpow (by positivity)
 
+/-- Helper t12037: `Cond12` is monotone downward in the width parameter `τ`.
+Plain math: if (1.2) holds for `α` with `a/q`, `|λ| ≤ 1/(qτ)`, `q ≤ τ`, and `q ≤ τ' ≤ τ`, then
+(1.2) holds with `τ` replaced by `τ'`. -/
+theorem cond12_mono_tau_t12037 {α τ τ' : ℝ} {a : ℤ} {q : ℕ} {lam : ℝ}
+    (h : Cond12 α τ a q lam) (hle : (q : ℝ) ≤ τ') (hge : τ' ≤ τ) :
+    Cond12 α τ' a q lam := by
+  obtain ⟨hα, hg, hlam, hq, hqτ⟩ := h
+  refine ⟨hα, hg, ?_, hq, hle⟩
+  have hqpos : (0 : ℝ) < q := by exact_mod_cast hq
+  have hτ'pos : 0 < τ' := lt_of_lt_of_le (by exact_mod_cast hq) hle
+  have hprod : 0 < (q : ℝ) * τ' := mul_pos hqpos hτ'pos
+  calc |lam| ≤ 1 / ((q : ℝ) * τ) := hlam
+    _ ≤ 1 / ((q : ℝ) * τ') :=
+        one_div_le_one_div_of_le hprod (mul_le_mul_of_nonneg_left hge hqpos.le)
+
+/-- Helper t12037: for integer window parameters `0 < Y ≤ X`, `Sexp α X Y` is the plain
+finite sum of `Λ n * e(n α)` over the integers `X - Y < n ≤ X`.
+Plain math: `S(α; X, Y) = Σ_{X-Y < n ≤ X} Λ(n) e(nα)`, the building block for cutting the
+window `(N - A, N]` into blocks with integer endpoints. -/
+theorem sexp_Ioc_t12037 (α : ℝ) (X Y : ℕ) (_hY : 0 < Y) (hYX : Y ≤ X) :
+    Sexp α X Y = ∑ n ∈ Finset.Icc (X - Y + 1) X,
+      (ArithmeticFunction.vonMangoldt n : ℂ) * ee (n * α) := by
+  have hXY : ((X : ℝ) - Y) = ((X - Y : ℕ) : ℝ) := by
+    rw [Nat.cast_sub hYX]
+  have hlt : ∀ n : ℕ, ((X : ℝ) - Y < (n : ℝ)) ↔ X - Y < n := by
+    intro n
+    rw [hXY, Nat.cast_lt]
+  have hset : (Finset.Icc (1 : ℕ) X).filter (fun n : ℕ => (X : ℝ) - Y < (n : ℝ)) =
+      Finset.Icc (X - Y + 1) X := by
+    refine le_antisymm ?_ ?_
+    · intro n hn
+      obtain ⟨h1, hlt2⟩ := Finset.mem_filter.mp hn
+      obtain ⟨h11, hX⟩ := Finset.mem_Icc.mp h1
+      have h2 : X - Y < n := (hlt n).mp hlt2
+      exact Finset.mem_Icc.mpr ⟨by omega, hX⟩
+    · intro n hn
+      obtain ⟨h1, hX⟩ := Finset.mem_Icc.mp hn
+      exact Finset.mem_filter.mpr
+        ⟨Finset.mem_Icc.mpr ⟨by omega, hX⟩, (hlt n).mpr (by omega)⟩
+  unfold Sexp shortWin
+  rw [hset]
+
 /-- LEAF: page 262 last display, the major arc case of the middle range, not argued in the paper:
 `α = a₁/q₁ + λ₁` with `q₁ < L^{c₂}`, `|λ₁| ≤ 1/(q₁ τ₁)` and `|λ₁| ≥ 1/(q q₁) - 1/(q τ)` for some
 `L^{c₂} ≤ q ≤ τ`, so `|λ₁| ≫ 1/(q₁ τ)`. Cut into blocks of length about `N^{2/3}`; on each block
@@ -280,13 +322,35 @@ theorem middle_major_est_leaf : ∀ B : ℝ, 0 < B → ∃ c1m : ℝ, ∀ c1 ≥
       _ ≤ E * A * Real.log N ^ (-B) +
           4 * (c2 + 1) * A * Real.log N ^ (-B) := add_le_add herror hmain
       _ = (E + 4 * (c2 + 1)) * A * Real.log N ^ (-B) := by ring
-  -- Attempt: the uniform short interval prime sum error estimate is the remaining input.
-  -- Choose c1e := B; for c1 >= B and c2 > 0 choose E := 1 and N1 := 3.
-  -- What remains is ||Sexp alpha N A - M|| <= E * A * Real.log N ^ (-B) with
-  -- M = (mu(q1)/phi(q1)) * integral e(lam1 * u), a short-interval estimate not
-  -- available in Mathlib or the lab's analytic modules (PNTPort is on the long
-  -- interval scale N). Left as sorry below.
-  refine ⟨B, fun c1 hc1 c2 hc2 => ⟨(1 : ℝ), 3, fun N A α q a1 q1 lam1 hN hlo hhi hq hqτ hcond hq1 hsep => sorry⟩⟩
+  -- Attempt (FREE-nv-13 task12037, 2026-12-23). The residual goal is the uniform error
+  -- estimate ‖Sexp α N A − (μ(q₁)/φ(q₁)) ∫ e(λ₁ u)‖ ≤ E A L^{-B}. Derivable from proved
+  -- material: the phase is nonzero with 1/(q₁|λ₁|) ≤ 2 A L^{-c₁-1}, i.e. in math notation
+  -- |λ₁| ≥ L^{c₁+1}/(2 A q₁) (middle_major_phase_scale below), and the window can be cut
+  -- into blocks with integer endpoints (sexp_Ioc_t12037, cond12_mono_tau_t12037 above).
+  -- What is NOT derivable from proved material, case split on |λ₁| vs 6 L^{B+1} N^{-2/3}:
+  -- Case I, |λ₁| large: needs Zhan 1991, Theorem 3, page 260, applied blockwise; the lab
+  --   has it only as the cited sorry zhan_theorem3_226 in Decomp110.lean, and the seal
+  --   forbids a sorryAx dependence.
+  -- Case II, |λ₁| small: needs Siegel-Walfisz in short intervals of length ~ N^{2/3} for
+  --   residue classes mod q₁ ≤ L^{c₂}, the Thorner-Zaman 2021 scale. The proved
+  --   PNTPort.PsiChi.siegelWalfisz is long-interval only: its per-class error is about
+  --   N exp(−c√L), and triangle through ψ(N) − ψ(N−A) is too weak by a factor N^{1/3}.
+  --   Mathlib has no short-interval arithmetic progression input.
+  refine ⟨1, fun c1 hc1 c2 hc2 => ⟨1, 3, fun N A α q a1 q1 lam1 hN hlo hhi hq hqτ hcond hq1 hsep => ?_⟩⟩
+  have hNpos : (0 : ℝ) < N := by linarith
+  have hLpos : 0 < Real.log N := Real.log_pos (by linarith)
+  have hApos : 0 < A := lt_of_lt_of_le (Real.rpow_pos_of_pos hNpos _) hlo
+  have hq1pos : (0 : ℝ) < q1 := by exact_mod_cast hcond.2.2.2.1
+  have hqpos : (0 : ℝ) < q := lt_of_lt_of_le (Real.rpow_pos_of_pos hLpos _) hq
+  have hfour := middle_major_tau1_le N A c1 hNpos hlo
+  have hwidth : 2 * (q1 : ℝ) ≤ A ^ 2 / N * Real.log N ^ (-c1) := by
+    linarith [hcond.2.2.2.2]
+  obtain ⟨hlam, hinv⟩ :=
+    middle_major_phase_scale N A α c1 q a1 q1 lam1 (by linarith)
+      hlo hhi (by exact_mod_cast hqpos) hqτ hcond hsep
+  -- |lam1| > 0 and 1/(q1*|lam1|) ≤ 2*A*L^(-c1-1), the two facts any block proof starts from:
+  have hlampos : 0 < |lam1| := hlam
+  sorry
 
 
 /-- Page 262 last display, the major arc case of the middle range from the separation
