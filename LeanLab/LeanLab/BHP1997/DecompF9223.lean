@@ -127,7 +127,7 @@ theorem leaf_nonprincipal_large_conductor (h4 : Thm4.Theorem4Paper) (h9 : MeanVa
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact leaf_principal_character h4 h9 ω hω hz hε hε8
 
 /-- LEAF: The exceptional set cardinality bound.
 The union of exceptional sets from the principal and non-principal
