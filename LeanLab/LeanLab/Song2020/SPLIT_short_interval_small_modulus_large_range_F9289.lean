@@ -11,6 +11,7 @@ assembly splits an arbitrary admissible `A` into the three cases.
 Binary Goldbach is open.
 -/
 import LeanLab.Song2020.SPLIT_short_interval_small_modulus_estimate_F9289
+import LeanLab.Zhan1991.SPLIT_theorem3_1122
 
 namespace LeanLab.Song2020.DecompF9289
 
@@ -77,7 +78,10 @@ theorem short_interval_small_modulus_large_range_high_F9289 :
         (q : ℝ) ≤ Real.log N ^ c2 →
         Real.log N ^ (B + 1) / A ≤ |lam| →
         ‖Sexp α N A‖ ≤ K * A * Real.log N ^ (-B) := by
-  sorry
+  intro c1 c2 B hc1 hc2 hB
+  obtain ⟨c3, hc3, K, N₀, hK⟩ := zhan_theorem3_split c1 c2 B hc1 hc2 hB
+  exact ⟨c3, hc3, K, N₀, fun N A α lam a q hN h1 h2 h3 _ hcond hq hlam =>
+    hK N A α lam a q hN h1 h2 h3 hcond hq hlam⟩
 
 /-- Assembly of the exact target from the three subrange estimates.  The
 statement after the name is the text of the target copied character for
