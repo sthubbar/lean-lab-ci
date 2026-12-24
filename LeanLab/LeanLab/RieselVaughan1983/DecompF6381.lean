@@ -1,5 +1,6 @@
 import LeanLab.RieselVaughan1983.Decomp93
 import LeanLab.RieselVaughan1983.Lemma4From393
+import LeanLab.RieselVaughan1983.DecompF6381AuxV9n4c
 
 /-! Split of the weighted lower leaf `Decomp93.weighted_lower`.
 Riesel and Vaughan 1983, Ark. Mat. 21, page 53 Lemma 4 and page 54,
@@ -2827,11 +2828,74 @@ theorem leaf_A6_lower : (8463433 / 1000000 : ℝ) ≤ A6 (3 / 2) := by
   norm_num at h2 h3 ⊢
   linarith [a3_lower_214_f758]
 
+private theorem bracket_A7_lower_of_sharp_8553
+    (hA3 : A3 ≤ 602347635 / 10 ^ 8) (hA4 : 11140732 / 10 ^ 7 ≤ A4) :
+    -(9260623 / 1000000 : ℝ) ≤ A7 (3 / 2) := by
+  unfold A7 A7one
+  have hsplit : log (3 / 2 : ℝ) = log 3 - log 2 := by
+    rw [log_div (by norm_num) (by norm_num)]
+  rw [hsplit]
+  have p1 := Real.pi_gt_d20
+  have l2a := Real.log_two_gt_d9
+  have l2b := Real.log_two_lt_d9
+  have l3a := Real.log_three_gt_d9
+  have l3b := Real.log_three_lt_d9
+  norm_num at p1 l2a l2b l3a l3b ⊢
+  have hk : 0 ≤ 2 * log 2 + 2 * log 3 := by linarith
+  have hm : A3 * (2 * log 2 + 2 * log 3) ≤
+      (602347635 / 10 ^ 8) * (2 * log 2 + 2 * log 3) :=
+    mul_le_mul_of_nonneg_right hA3 hk
+  have hpi : (3.14159265358979323846 : ℝ) ^ 2 ≤ π ^ 2 := by
+    have : (0 : ℝ) ≤ 3.14159265358979323846 := by norm_num
+    nlinarith
+  nlinarith [mul_pos (by linarith : (0 : ℝ) < log 3 - log 2)
+    (by linarith : (0 : ℝ) < log 3 - log 2)]
+
 /-- LEAF: page 47 equation 2.21, the lower bracket -(9260623/1000000) ≤ A7 at lambda = 3/2.
 Only the lower side is used. Strictly easier than the target: a numeric inequality
 about the constant A7(3/2). -/
 theorem leaf_A7_lower : -(9260623 / 1000000 : ℝ) ≤ A7 (3 / 2) := by
   sorry
+
+private lemma rpow_inv_le_of_le_pow_8553 {x c : ℝ} {n : ℕ}
+    (hn : n ≠ 0) (hx : 0 ≤ x) (hc : 0 ≤ c) (h : x ≤ c ^ n) :
+    x ^ ((n : ℝ)⁻¹) ≤ c := by
+  calc x ^ ((n : ℝ)⁻¹) ≤ (c ^ n) ^ ((n : ℝ)⁻¹) :=
+        Real.rpow_le_rpow hx h (by positivity)
+    _ = c := Real.pow_rpow_inv_natCast hc hn
+
+private lemma three_halves_rpow_half_le_8553 :
+    (3 / 2 : ℝ) ^ (1 / 2 : ℝ) ≤ 122474488 / 10 ^ 8 := by
+  have h := rpow_inv_le_of_le_pow_8553
+    (x := (3 / 2 : ℝ)) (c := 122474488 / 10 ^ 8) (n := 2)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have e : ((2 : ℕ) : ℝ)⁻¹ = (1 / 2 : ℝ) := by norm_num
+  rwa [e] at h
+
+private lemma three_halves_rpow_sixth_le_8553 :
+    (3 / 2 : ℝ) ^ (1 / 6 : ℝ) ≤ 1069913194 / 10 ^ 9 := by
+  have h := rpow_inv_le_of_le_pow_8553
+    (x := (3 / 2 : ℝ)) (c := 1069913194 / 10 ^ 9) (n := 6)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have e : ((6 : ℕ) : ℝ)⁻¹ = (1 / 6 : ℝ) := by norm_num
+  rwa [e] at h
+
+private theorem bracket_A8_upper_of_sharp_8553
+    (hC : Ctw ≤ 132032364 / 10 ^ 8)
+    (hH : H (-(1 / 3 : ℝ)) ≤ 25101274 / 10 ^ 5) :
+    A8 (3 / 2) ≤ (9310077 / 1000 : ℝ) := by
+  unfold A8 A5
+  have hs := three_halves_rpow_sixth_le_8553
+  have hs0 : 0 ≤ (3 / 2 : ℝ) ^ (1 / 6 : ℝ) := by positivity
+  have hC0 := Ctw_pos
+  have hH1 := one_le_H
+  have h1 : Ctw * H (-(1 / 3 : ℝ)) ≤
+      (132032364 / 10 ^ 8) * (25101274 / 10 ^ 5) :=
+    mul_le_mul hC hH (by linarith) (by norm_num)
+  have h2 : Ctw * H (-(1 / 3 : ℝ)) * (3 / 2 : ℝ) ^ (1 / 6 : ℝ) ≤
+      (132032364 / 10 ^ 8) * (25101274 / 10 ^ 5) * (1069913194 / 10 ^ 9) :=
+    mul_le_mul h1 hs hs0 (by norm_num)
+  nlinarith
 
 /-- LEAF: page 47 equation 2.22, the upper bracket A8(3/2) ≤ 9310077/1000.
 Only the upper side is used. Strictly easier than the target: a numeric inequality
@@ -2839,11 +2903,41 @@ about the constant A8(3/2). -/
 theorem leaf_A8_upper : A8 (3 / 2) ≤ (9310077 / 1000 : ℝ) := by
   sorry
 
+private theorem bracket_A9_upper_of_sharp_8553
+    (h : A3 ≤ 602347635 / 10 ^ 8) :
+    A9 (3 / 2) ≤ (2950889 / 100000 : ℝ) := by
+  unfold A9
+  have hs := three_halves_rpow_half_le_8553
+  have hs0 : 0 ≤ (3 / 2 : ℝ) ^ (1 / 2 : ℝ) := by positivity
+  by_cases hA : 0 ≤ A3
+  · have h1 : A3 * (3 / 2 : ℝ) ^ (1 / 2 : ℝ) ≤
+        (602347635 / 10 ^ 8) * (122474488 / 10 ^ 8) :=
+      mul_le_mul h hs hs0 (by norm_num)
+    nlinarith
+  · have h1 : A3 * (3 / 2 : ℝ) ^ (1 / 2 : ℝ) ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg (le_of_lt (not_le.mp hA)) hs0
+    nlinarith
+
 /-- LEAF: page 47 equation 2.22, the upper bracket A9(3/2) ≤ 2950889/100000.
 Only the upper side is used. Strictly easier than the target: a numeric inequality
 about the constant A9(3/2). -/
 theorem leaf_A9_upper : A9 (3 / 2) ≤ (2950889 / 100000 : ℝ) := by
-  sorry
+  have hA3u := A3_upper_unfolded_v9n4c
+  have hA3 : A3 ≤ (602347680 / 10 ^ 8 : ℝ) := by
+    have hlin : A3 = 4 * eulerMascheroniConstant + Real.log 2 +
+        4 * LeanLab.RieselVaughan1983.Lemma2.A0 := by unfold A3 A1; ring
+    have hA0 : LeanLab.RieselVaughan1983.Lemma2.A0 =
+        ∑' p : ℕ, (if p.Prime then Real.log p / ((p : ℝ) * ((p : ℝ) - 1)) else 0) := rfl
+    rw [hlin, hA0]
+    exact hA3u
+  unfold A9
+  have h1 : A3 * (3 / 2 : ℝ) ^ (1 / 2 : ℝ) ≤ (602347680 / 10 ^ 8) * (122474488 / 10 ^ 8) :=
+    mul_le_mul hA3 three_halves_rpow_half_le_8553 (by positivity) (by norm_num)
+  have h2 : 4 * A3 * (3 / 2 : ℝ) ^ (1 / 2 : ℝ) ≤ 4 * ((602347680 / 10 ^ 8) * (122474488 / 10 ^ 8)) := by
+    calc 4 * A3 * (3 / 2 : ℝ) ^ (1 / 2 : ℝ) = 4 * (A3 * (3 / 2 : ℝ) ^ (1 / 2 : ℝ)) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left h1 (by norm_num)
+  have h3 : 4 * ((602347680 / 10 ^ 8) * (122474488 / 10 ^ 8)) ≤ (2950889 / 100000 : ℝ) := by norm_num
+  linarith
 
 /-- Assembly of `Decomp93.weighted_lower`, page 54, from the five leaves above.
 The statement is copied character for character from `Decomp93.weighted_lower`.
