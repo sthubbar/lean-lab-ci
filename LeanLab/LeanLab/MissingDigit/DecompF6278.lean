@@ -36,7 +36,7 @@ theorem leaf_F6278_difference_identity (ε : ℝ) (X : ℕ) (H : ℝ) (α : ℝ)
   intro n hn
   ring
 
-/-- The explicit finite sum in the leaf is exactly `S₄ - S♯₄`. -/
+/-- The explicit finite sum in the leaf is exactly `S4 - S4sharp`. -/
 private theorem leaf_F6278_sum_norm_eq_S4 (ε : ℝ) (X : ℕ) (H : ℝ) (α : ℝ) :
     ‖∑ n ∈ Icc X (X + ⌊H⌋₊),
         ((dk 4 n : ℂ) - (d4sharp ε X n : ℂ)) * eC (n * α)‖ =
@@ -61,7 +61,16 @@ theorem leaf_F6278_mstt_short_interval_bound
   have : ‖∑ n ∈ Icc X (X + ⌊H⌋₊),
           ((dk 4 n : ℂ) - (d4sharp ε X n : ℂ)) * eC (n * α)‖ ≤
           (1 : ℝ) * H * (X : ℝ) ^ (-(1 * ε)) := by
-    -- The actual analytic estimate is missing; we admit it.
+    -- Real attempt: rewrite the sum as ||S4 - S4sharp|| (leaf_F6278_sum_norm_eq_S4),
+    -- then bound by the triangle inequality. The pointwise approximant bound
+    -- |d4sharp| <= 24*(50/eps)^3 * d4 (Kim Sec 2, not in Mathlib) and the divisor bound
+    -- d4(n) <= (tau(n))^3 <= (139 * n^(1/6))^3 give only
+    -- ||sum|| <= const * eps^-3 * H * (log X)^3. For H >= X^(3/5+eps), X = o(H), so this is
+    -- const * eps^-3 * H * (log X)^3. Requiring <= C * H * X^(-c*eps) means
+    -- X^(c*eps) * (log X)^3 <= C * eps^3, false as X -> infinity for any fixed c, eps > 0.
+    -- Hence elementary estimates give no power saving. The missing input is the MSTT power
+    -- saving uniform in alpha for H in [X^(3/5+eps), X^(5/8+eps)), which is open: MSTT part
+    -- iii gives it only at 5/8, part v gives only log saving at 3/5. This is the GAP.
     sorry
   simpa using this
 
