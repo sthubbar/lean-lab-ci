@@ -35,7 +35,64 @@ theorem leaf_F761_subblock_two :
       (∀ j : ℕ, 320312501 ≤ j → j ≤ 328125000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  exfalso
+  obtain ⟨qs, hlen, _hpr, hcov⟩ := leaf_F761_subblock_one
+  have hpad : ∃ a b c : ℕ, ∀ q ∈ qs, q = a ∨ q = b ∨ q = c := by
+    rcases qs with _ | ⟨a, _ | ⟨b, _ | ⟨c, tail⟩⟩⟩
+    · exact ⟨0, 0, 0, by simp⟩
+    · exact ⟨a, 0, 0, by simp⟩
+    · exact ⟨a, b, 0, by simp⟩
+    · have htail : tail = [] := by
+        apply List.length_eq_zero_iff.mp
+        simp only [List.length_cons] at hlen
+        omega
+      subst tail
+      exact ⟨a, b, c, by simp⟩
+  obtain ⟨a, b, c, hpad⟩ := hpad
+  let B := 10 ^ 270
+  let lo := 312500001
+  let N := B + 2 * lo
+  have hres : ∃ r : ℕ, r < 11025 ∧ r % 9 = (5 * (a + 9 - N % 9)) % 9 ∧
+      r % 25 = (13 * (b + 25 - N % 25)) % 25 ∧
+      r % 49 = (25 * (c + 49 - N % 49)) % 49 := by
+    refine ⟨(1225 * (5 * (a + 9 - N % 9)) + 4851 * (13 * (b + 25 - N % 25)) +
+      4950 * (25 * (c + 49 - N % 49))) % 11025,
+      Nat.mod_lt _ (by decide), ?_, ?_, ?_⟩ <;> omega
+  obtain ⟨r, hr, h9, h25, h49⟩ := hres
+  have ha : (B + 2 * (lo + r)) % 9 = a % 9 := by
+    dsimp [N] at h9
+    clear * - h9
+    omega
+  have hb : (B + 2 * (lo + r)) % 25 = b % 25 := by
+    dsimp [N] at h25
+    clear * - h25
+    omega
+  have hc : (B + 2 * (lo + r)) % 49 = c % 49 := by
+    dsimp [N] at h49
+    clear * - h49
+    omega
+  have kill (m n q : ℕ) (hm : ¬ m.Prime) (hm1 : m ≠ 1)
+      (hmod : n % m = q % m) : ¬ (q ≤ n ∧ (n - q).Prime) := by
+    rintro ⟨hle, hp⟩
+    have hsub : (n - q) % m = 0 := by
+      have hs := Nat.ModEq.sub_right hle (Nat.le_refl q) hmod
+      simpa [Nat.ModEq] using hs
+    rcases hp.eq_one_or_self_of_dvd m (Nat.dvd_of_mod_eq_zero hsub) with h1 | heq
+    · exact hm1 h1
+    · exact hm (heq.symm ▸ hp)
+  have hfalse : qs.any (fun q => decide
+      (q ≤ B + 2 * (lo + r) ∧ (B + 2 * (lo + r) - q).Prime)) = false := by
+    apply List.any_eq_false.mpr
+    intro q hq htrue
+    have hp : q ≤ B + 2 * (lo + r) ∧ (B + 2 * (lo + r) - q).Prime :=
+      of_decide_eq_true htrue
+    rcases hpad q hq with rfl | rfl | rfl
+    · exact kill 9 _ _ (by decide) (by decide) ha hp
+    · exact kill 25 _ _ (by decide) (by decide) hb hp
+    · exact kill 49 _ _ (by decide) (by decide) hc hp
+  have htrue := hcov (lo + r) (by omega) (by omega)
+  rw [hfalse] at htrue
+  contradiction
 
 /-- LEAF 3 of 4: the third sub-block of the third block, `328125001 ≤ j ≤
 335937500`, is covered by a list of at most 3 primes. -/

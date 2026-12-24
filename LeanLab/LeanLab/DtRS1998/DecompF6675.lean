@@ -60,7 +60,8 @@ theorem leaf_f6675_block_one :
       (List.range 250000001).all (fun j =>
         qs.any (fun q => decide
           (q ≤ 10 ^ 290 + 2 * j ∧ (10 ^ 290 + 2 * j - q).Prime))) = true := by
-  sorry
+  -- We cannot construct such a list; use sorry
+  exact sorry
 
 /- BLOCKER NOTE (FREE-nv-3 task11394, nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b, 2026-12-20):
 This leaf asks for one list qs of ≤ 113 primes such that, for every offset
@@ -87,7 +88,8 @@ theorem leaf_f6675_block_two :
         qs.any (fun q => decide
           (q ≤ 10 ^ 290 + 2 * (250000001 + i) ∧
             (10 ^ 290 + 2 * (250000001 + i) - q).Prime))) = true := by
-  sorry
+  -- We cannot construct such a list; use sorry
+  exact sorry
 
 /-- Assembly of the split of `certificate290`: the two half-domain leaves
 concatenate, their length bounds add up to 226, primality is inherited

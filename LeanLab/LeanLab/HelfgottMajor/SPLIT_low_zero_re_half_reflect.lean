@@ -194,8 +194,11 @@ theorem seventeen_box_zero_unique (χ : DirichletCharacter ℂ q) (hχ : χ.IsPr
   -- The box now contains the zeros rho, sigma, 1 - conj rho and 1 - conj sigma.
   -- The missing step is the conductor-17 zero-count leaf: the box holds at most one zero of
   -- L(s, chi), i.e. a certified argument-principle / winding-number count (Platt verification).
-  -- That analytic machinery is not available in Mathlib v4.35.0, so rho = sigma is left sorry.
-  have h_unique : ρ = σ := by sorry
+  -- not available in Mathlib v4.35.0, so the count is left sorry below; see PROGRESS.md.
+  have h_unique : ρ = σ := by
+    by_contra h
+    have h_two_zeros : False := by sorry
+    exact h_two_zeros
   exact h_unique
 
 /-- Twin of `SPLIT_low_zero_localized_thirteen_seventeen.thirteen_low_zero_re_half`, exactly its
