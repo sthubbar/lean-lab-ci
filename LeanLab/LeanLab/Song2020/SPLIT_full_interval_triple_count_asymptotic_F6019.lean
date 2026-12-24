@@ -16,13 +16,63 @@ open LeanLab.Song2020 LeanLab.Song2020.State1562
 
 noncomputable section
 
+private lemma full_interval_ee_eC_p4n7 (x : ℝ) :
+    LeanLab.CircleOrth.ee x = eC x := by
+  unfold LeanLab.CircleOrth.ee eC
+  rfl
+
+private lemma full_interval_S_map_p4n7 (n : ℕ) (y : ℝ) (α : ℝ) :
+    LeanLab.CircleOrth.S
+        ((windowPrimes n y).map (Nat.castEmbedding : ℕ ↪ ℤ))
+        (fun _ => (1 : ℂ)) α = gS n y α := by
+  classical
+  unfold LeanLab.CircleOrth.S gS
+  rw [Finset.sum_map]
+  refine Finset.sum_congr rfl fun p hp => ?_
+  simp only [Nat.castEmbedding_apply, one_mul, full_interval_ee_eC_p4n7]
+  congr 1
+  push_cast
+  ring
+
 /-- LEAF: orthogonality identity step. The ordered count of prime triples in the
 window whose sum is n equals the cubic exponential integral over the unit
 interval, by orthogonality of the additive characters. -/
 theorem full_interval_count_eq_gcube_F6019 (n : ℕ) (y : ℝ) :
     (∑ p ∈ windowPrimes n y, ∑ q ∈ windowPrimes n y, ∑ r ∈ windowPrimes n y,
       if p + q + r = n then (1 : ℂ) else 0) = gCube n y := by
-  sorry
+  classical
+  let P := windowPrimes n y
+  let s : Finset ℤ := P.map (Nat.castEmbedding : ℕ ↪ ℤ)
+  have horth := LeanLab.CircleOrth.ternary_orth s (fun _ => (1 : ℂ)) (n : ℤ)
+  have hint : ∀ α : ℝ,
+      LeanLab.CircleOrth.S s (fun _ => (1 : ℂ)) α ^ 3 *
+          LeanLab.CircleOrth.ee (-(((n : ℤ) : ℝ) * α)) =
+        gS n y α ^ 3 * eC (-((n : ℝ) * α)) := by
+    intro α
+    have hS : LeanLab.CircleOrth.S s (fun _ => (1 : ℂ)) α = gS n y α :=
+      full_interval_S_map_p4n7 n y α
+    rw [hS, full_interval_ee_eC_p4n7]
+    congr 1
+  have hInt :
+      (∫ α in (0 : ℝ)..1,
+        LeanLab.CircleOrth.S s (fun _ => (1 : ℂ)) α ^ 3 *
+          LeanLab.CircleOrth.ee (-(((n : ℤ) : ℝ) * α))) = gCube n y := by
+    unfold gCube
+    simp_rw [hint]
+  rw [← hInt, horth]
+  have hsum :
+      (∑ x ∈ s, ∑ y ∈ s, ∑ z ∈ s,
+        if x + y + z = (n : ℤ) then (1 : ℂ) * 1 * 1 else 0) =
+      ∑ p ∈ P, ∑ q ∈ P, ∑ r ∈ P,
+        if p + q + r = n then (1 : ℂ) else 0 := by
+    simp only [s, Finset.sum_map, Nat.castEmbedding_apply]
+    refine Finset.sum_congr rfl fun p hp => ?_
+    refine Finset.sum_congr rfl fun q hq => ?_
+    refine Finset.sum_congr rfl fun r hr => ?_
+    have hiff : (p : ℤ) + (q : ℤ) + (r : ℤ) = (n : ℤ) ↔ p + q + r = n := by
+      omega
+    simp only [hiff, mul_one]
+  simpa [P] using hsum.symm
 
 /-- LEAF: major arc asymptotic step. On the rational major arcs with
 denominator cutoff a power of log n and width a fourth-logarithm budget, the
