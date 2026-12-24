@@ -308,7 +308,115 @@ theorem leaf_split118_wu_R2_nonprincipal :
         ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊, 1 / (q.totient : ℝ) *
           wuR2Inner g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (z q) (h q) q (a q) ≤
             K * x ^ θ / log x ^ A := by
-  sorry
+  classical
+  intro θ ε A hε hθ hθ1 hA
+  obtain ⟨B, hB, K2, hK2, x2, H2⟩ := leaf_split118_wu_thm1_psi_bdd θ ε A hε hθ hθ1 hA
+  obtain ⟨K1, hK1, x1, H1⟩ := leaf_split118_wu_R1_principal θ ε A B hε hθ hθ1 hA hB
+  refine ⟨B, hB, K1 + K2, by positivity, max x1 x2, ?_⟩
+  intro x hx g hg a h z ha hh hz
+  have hx1 : x1 ≤ x := (le_max_left _ _).trans hx
+  have hx2 : x2 ≤ x := (le_max_right _ _).trans hx
+  have e1 := H1 x hx1 g hg h z hh hz
+  have e2 := H2 x hx2 g hg a h z ha hh hz
+  have hpoint : ∀ (q : ℕ), 1 ≤ q → ∀ (a0 : ℕ), a0.Coprime q →
+      1 / (q.totient : ℝ) *
+          wuR2Inner g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (z q) (h q) q a0 ≤
+        |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+            g l * wuPsiH (z q) (h q) q a0 l| +
+        1 / (q.totient : ℝ) *
+          |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+            g l * wuE0 (z q) (h q) q l| := by
+    intro q hq1 a0 ha0
+    have hq0 : q ≠ 0 := by omega
+    haveI : NeZero q := ⟨hq0⟩
+    have hqpos : 0 < q := by omega
+    have hφ : (0 : ℝ) < q.totient := by exact_mod_cast Nat.totient_pos.2 hqpos
+    have hh0 : 0 ≤ h q := (hh q).1
+    have hcomplex : ((q.totient : ℝ) : ℂ) *
+          ((∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+              g l * wuPsiH (z q) (h q) q a0 l : ℝ) : ℂ) =
+        ((∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+            g l * wuE0 (z q) (h q) q l : ℝ) : ℂ) +
+        ∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+          (g l : ℂ) *
+            ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+              conj (χ (a0 : ZMod q)) * χ (l : ZMod q) *
+                ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+                    z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q),
+                  (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)) := by
+      rw [Complex.ofReal_sum, Complex.ofReal_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun l hl => ?_
+      obtain ⟨hl1, hl2⟩ := Finset.mem_filter.1 hl
+      have hk := wu_key_identity (z q) (h q) q a0 l hh0 ha0 hl2 (Finset.mem_Icc.1 hl1).1
+      push_cast
+      rw [mul_left_comm]
+      push_cast at hk
+      rw [hk]
+      ring
+    have hnormR2 : wuR2Inner g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (z q) (h q) q a0 =
+        ‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+          (g l : ℂ) *
+            ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+              conj (χ (a0 : ZMod q)) * χ (l : ZMod q) *
+                ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+                    z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q),
+                  (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ := by
+      unfold wuR2Inner
+      rw [dif_neg hq0]
+    let Hsum : ℝ := ∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+      g l * wuPsiH (z q) (h q) q a0 l
+    let Esum : ℝ := ∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+      g l * wuE0 (z q) (h q) q l
+    let S : ℂ := ∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+      (g l : ℂ) *
+        ∑ χ : DirichletCharacter ℂ q, (if χ = 1 then 0 else
+          conj (χ (a0 : ZMod q)) * χ (l : ZMod q) *
+            ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+                z q < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z q + h q),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))
+    have hS : S = ((q.totient : ℝ) : ℂ) * ((Hsum : ℝ) : ℂ) - ((Esum : ℝ) : ℂ) := by
+      dsimp only [S, Hsum, Esum]
+      rw [hcomplex]
+      ring
+    have hnormR2' : wuR2Inner g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (z q) (h q) q a0 = ‖S‖ := by
+      rw [hnormR2]
+    have hle : ‖S‖ ≤ (q.totient : ℝ) * |Hsum| + |Esum| := by
+      calc ‖S‖ = ‖((q.totient : ℝ) : ℂ) * ((Hsum : ℝ) : ℂ) - ((Esum : ℝ) : ℂ)‖ := by rw [hS]
+        _ ≤ ‖((q.totient : ℝ) : ℂ) * ((Hsum : ℝ) : ℂ)‖ + ‖((Esum : ℝ) : ℂ)‖ := norm_sub_le _ _
+        _ = (q.totient : ℝ) * |Hsum| + |Esum| := by
+          rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
+            Real.norm_eq_abs, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hφ]
+    have hle' : wuR2Inner g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (z q) (h q) q a0 ≤
+        (q.totient : ℝ) * |Hsum| + |Esum| := by
+      rw [hnormR2']
+      exact hle
+    have hmul := mul_le_mul_of_nonneg_left hle'
+      (show (0 : ℝ) ≤ 1 / (q.totient : ℝ) by positivity)
+    have hfinal : 1 / (q.totient : ℝ) *
+          ((q.totient : ℝ) * |Hsum| + |Esum|) =
+        |Hsum| + 1 / (q.totient : ℝ) * |Esum| := by
+      field_simp
+    exact hmul.trans_eq hfinal
+  have hsum_le :
+      ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊, 1 / (q.totient : ℝ) *
+          wuR2Inner g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (z q) (h q) q (a q)
+        ≤ ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊,
+            |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+              g l * wuPsiH (z q) (h q) q (a q) l| +
+          ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊, 1 / (q.totient : ℝ) *
+            |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+              g l * wuE0 (z q) (h q) q l| := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_le_sum fun q hq =>
+      hpoint q (Finset.mem_Icc.mp hq).1 (a q) (ha q)
+  have hmain :
+      ∑ q ∈ Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ B⌋₊, 1 / (q.totient : ℝ) *
+          wuR2Inner g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (z q) (h q) q (a q)
+        ≤ K2 * x ^ θ / log x ^ A + K1 * x ^ θ / log x ^ A :=
+    hsum_le.trans (add_le_add e2 e1)
+  have hring : K2 * x ^ θ / log x ^ A + K1 * x ^ θ / log x ^ A =
+      (K1 + K2) * x ^ θ / log x ^ A := by ring
+  exact hmain.trans_eq hring
 
 /-- Display 1.5 of Wu in the von Mangoldt form from the three LEAFs of this file: the
 pointwise form of 3.1 and 3.2 bounds each term of the sum over q, and the sum is at most
