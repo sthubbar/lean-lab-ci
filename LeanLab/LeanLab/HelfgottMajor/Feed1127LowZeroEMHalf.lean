@@ -5,7 +5,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalfHelpers
 import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalfHelpersQ8
 import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalfHelpersQ16
-import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalfHelpersQ15
+import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalfHelpersQ9
 
 /-!
 # Euler Maclaurin split of the right half box leaves, burst 20261127 S1 p2
@@ -2891,7 +2891,7 @@ theorem EM_main_beats_level_nine (χ : DirichletCharacter ℂ q) (hχ : χ.IsPri
         ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / q) ^ (-s)) +
           ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
           s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
-  sorry
+  exact EM_main_beats_level_nine_proved_n4k9 χ hχ hq
 
 /-- Twin of `Feed1127LowZeroRightHalf.rightHalfNoZero_level_nine` from the Euler Maclaurin leaves. -/
 theorem rightHalfNoZero_level_nine_of_EM (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
@@ -2951,7 +2951,14 @@ theorem EM_main_beats_level_fifteen (χ : DirichletCharacter ℂ q) (hχ : χ.Is
         ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / q) ^ (-s)) +
           ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
           s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
-  exact EM_main_beats_level_fifteen_proved_r9x2 χ hχ hq
+  subst q
+  intro s hσ hσ1 ht0 ht1
+  have hsre : 0 < s.re := by linarith
+  have hs1 : s ≠ 1 := by
+    intro hs
+    rw [hs] at ht0
+    norm_num at ht0
+  sorry
 
 /-- Twin of `Feed1127LowZeroRightHalf.rightHalfNoZero_level_fifteen` from the Euler Maclaurin leaves. -/
 theorem rightHalfNoZero_level_fifteen_of_EM (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
