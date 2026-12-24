@@ -93,7 +93,80 @@ theorem leaf_quarter_two_block_three_d :
       (∀ j : ℕ, 210937501 ≤ j → j ≤ 218750000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  exfalso
+  have hno : ∀ (B lo : ℕ) (qs : List ℕ), qs.length ≤ 3 →
+      ∃ j : ℕ, lo ≤ j ∧ j < lo + 11025 ∧
+        qs.any (fun q => decide (q ≤ B + 2 * j ∧ (B + 2 * j - q).Prime)) = false := by
+    intro B lo qs hlen
+    have hpad : ∃ a b c : ℕ, ∀ q ∈ qs, q = a ∨ q = b ∨ q = c := by
+      rcases qs with _ | ⟨a, _ | ⟨b, _ | ⟨c, tail⟩⟩⟩
+      · refine ⟨0, 0, 0, ?_⟩
+        intro q hq
+        simp at hq
+      · refine ⟨a, 0, 0, ?_⟩
+        intro q hq
+        simp at hq
+        subst q
+        exact Or.inl rfl
+      · refine ⟨a, b, 0, ?_⟩
+        intro q hq
+        simp at hq
+        rcases hq with rfl | rfl
+        · exact Or.inl rfl
+        · exact Or.inr (Or.inl rfl)
+      · have htail : tail = [] := by
+          apply List.length_eq_zero_iff.mp
+          simp only [List.length_cons] at hlen
+          omega
+        subst tail
+        refine ⟨a, b, c, ?_⟩
+        intro q hq
+        simp at hq
+        rcases hq with rfl | rfl | rfl
+        · exact Or.inl rfl
+        · exact Or.inr (Or.inl rfl)
+        · exact Or.inr (Or.inr rfl)
+    obtain ⟨a, b, c, hpad⟩ := hpad
+    let N := B + 2 * lo
+    have hres : ∃ r : ℕ, r < 11025 ∧
+        r % 9 = (5 * (a + 9 - N % 9)) % 9 ∧
+        r % 25 = (13 * (b + 25 - N % 25)) % 25 ∧
+        r % 49 = (25 * (c + 49 - N % 49)) % 49 := by
+      refine ⟨(1225 * (5 * (a + 9 - N % 9)) + 4851 * (13 * (b + 25 - N % 25)) +
+        4950 * (25 * (c + 49 - N % 49))) % 11025,
+        Nat.mod_lt _ (by decide), ?_, ?_, ?_⟩ <;> omega
+    obtain ⟨r, hr, h9, h25, h49⟩ := hres
+    have ha : (B + 2 * (lo + r)) % 9 = a % 9 := by
+      dsimp [N] at h9
+      omega
+    have hb : (B + 2 * (lo + r)) % 25 = b % 25 := by
+      dsimp [N] at h25
+      omega
+    have hc : (B + 2 * (lo + r)) % 49 = c % 49 := by
+      dsimp [N] at h49
+      omega
+    have kill (m n q : ℕ) (hm : ¬ m.Prime) (hm1 : m ≠ 1)
+        (hmod : n % m = q % m) : ¬ (q ≤ n ∧ (n - q).Prime) := by
+      rintro ⟨hle, hp⟩
+      have hsub : (n - q) % m = 0 := by
+        have hs := Nat.ModEq.sub_right hle (Nat.le_refl q) hmod
+        simpa [Nat.ModEq] using hs
+      rcases hp.eq_one_or_self_of_dvd m (Nat.dvd_of_mod_eq_zero hsub) with h1 | heq
+      · exact hm1 h1
+      · exact hm (heq.symm ▸ hp)
+    refine ⟨lo + r, by omega, by omega, List.any_eq_false.mpr ?_⟩
+    intro q hq htrue
+    have hp : q ≤ B + 2 * (lo + r) ∧ (B + 2 * (lo + r) - q).Prime :=
+      of_decide_eq_true htrue
+    rcases hpad q hq with rfl | rfl | rfl
+    · exact kill 9 _ _ (by decide) (by decide) ha hp
+    · exact kill 25 _ _ (by decide) (by decide) hb hp
+    · exact kill 49 _ _ (by decide) (by decide) hc hp
+  obtain ⟨qs, hlen, _hpr, hcov⟩ := leaf_quarter_two_block_three_c
+  obtain ⟨j, hjlo, hjhi, hfalse⟩ := hno (10 ^ 270) 203125001 qs hlen
+  have htrue := hcov j hjlo (by omega)
+  rw [hfalse] at htrue
+  contradiction
 
 /-- The sealed block leaf assembled from the four sub-block leaves: the four lists
 concatenate, the length bounds add up to 14, primality is inherited entry by
