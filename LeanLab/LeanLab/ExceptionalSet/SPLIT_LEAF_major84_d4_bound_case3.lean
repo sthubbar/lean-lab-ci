@@ -5,6 +5,7 @@ estimates add at the fixed endpoint l = 0.001, while a separate logarithmic
 threshold places that endpoint above the required lower bound.
 -/
 import LeanLab.ExceptionalSet.DecompF10158
+import LeanLab.ExceptionalSet.SPLIT_LEAF_major84_d4_bound_case3_leaves
 
 namespace LeanLab.ExceptionalSet.SplitS5LuZeros
 open LeanLab.ExceptionalSet
@@ -58,7 +59,7 @@ theorem LEAF_major84_d4_case3_principal :
                   majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                   Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))
       ‖D4part (fun q => q = 1)‖ < S * (0.4995 + E) + R / 2 := by
-  sorry
+  exact LEAF_major84_d4_case3_principal_bound
 
 /-- LEAF: remaining-modulus half of the intermediate-margin estimate. For large N,
 under ¬ SmallExc N and even k in Win N, the q ≠ 1 part is strictly below majorScale
