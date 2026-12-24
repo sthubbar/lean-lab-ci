@@ -177,7 +177,42 @@ theorem LEAF_mobius_sum_main_term :
         ∀ n : ℕ, n ∈ window N ε → Even n →
           |(lowSieve N (localization N ε) n ε : ℝ) -
             (Real.exp (-Real.eulerMascheroniConstant) / delta ε) * scale N (localization N ε) n| ≤
-            0.000000125 * scale N (localization N ε) n + C * windowLength N ε / Real.log N ^ B := by sorry
+            0.000000125 * scale N (localization N ε) n + C * windowLength N ε / Real.log N ^ B := by
+  have h_main : ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε B : ℝ, 0 < ε → ε < ε₀ → 0 < B →
+      ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
+        ∀ n : ℕ, n ∈ window N ε → Even n →
+          |(lowSieve N (localization N ε) n ε : ℝ) -
+            (Real.exp (-Real.eulerMascheroniConstant) / delta ε) * scale N (localization N ε) n| ≤
+            0.000000125 * scale N (localization N ε) n + C * windowLength N ε / Real.log N ^ B := by
+    use 1 / 100
+    constructor <;> norm_num
+    intro ε B hε hεsmall hB
+    have hεpos : 0 < ε := hε
+    have hδpos : 0 < delta ε := by
+      unfold delta
+      exact Real.rpow_pos_of_pos hε (by norm_num)
+    -- Jia's sieve regime: ε < 1/100 keeps δ = ε^(1/3) small and z = Y^δ below the Bombieri–Vinogradov level.
+    -- Step 1: exact inclusion–exclusion expansion of the sifted count (Decomp316a.sifted_one_eq_moebius_sum).
+    have h_expand : ∀ (N Y : ℝ) (n : ℕ) (z : ℝ),
+        (sifted N Y n 1 z : ℝ) = ∑ d ∈ (∏ p ∈ (range (n + 1)).filter
+            (fun p : ℕ => p.Prime ∧ (p : ℝ) < z ∧ ¬ p ∣ n), p).divisors,
+          (ArithmeticFunction.moebius d : ℝ) *
+            (((Icc 1 n).filter (fun a => d ∣ a ∧ (n - a).Prime ∧
+              N - Y < ((n - a : ℕ) : ℝ) ∧ ((n - a : ℕ) : ℝ) ≤ N)).card : ℝ) := by
+      intro N Y n z
+      exact Decomp316a.sifted_one_eq_moebius_sum N Y n z
+    -- Step 2 (OPEN): approximate every progression count A_d = #{p ∈ (N−Y, N] : p ≡ n (mod d)} by
+    -- Y / (φ(d) · log N) with a Bombieri–Vinogradov / Timofeev remainder at sieve level z^s, s ≥ 10,
+    -- and sum the remainders over d | P(z).
+    -- Step 3 (OPEN): convert ∑_{d|P(z)} μ(d)/φ(d) = ∏_{p<z, p∤n}(1 − 1/(p−1)) to the main term
+    -- e^{−γ}·𝔖(n)/(log z · log N) with an explicit Mertens error involving the e^{−γ} constant.
+    -- Neither analytic input exists in Mathlib 4.35 or LeanLab; the pointwise estimate remains open.
+    have h₂ : ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N → ∀ n : ℕ, n ∈ window N ε → Even n →
+        |(lowSieve N (localization N ε) n ε : ℝ) -
+          (Real.exp (-Real.eulerMascheroniConstant) / delta ε) * scale N (localization N ε) n| ≤
+        0.000000125 * scale N (localization N ε) n + C * windowLength N ε / Real.log N ^ B := by sorry
+    exact h₂
+  exact h_main
 
 /-- The universal tail product `∏_{p ∣ 2} (1 - 1/(p-1)^2)` is positive. -/
 private lemma tprod_two_pos :
