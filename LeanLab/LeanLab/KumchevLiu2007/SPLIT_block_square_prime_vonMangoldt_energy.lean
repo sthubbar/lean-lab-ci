@@ -1,4 +1,6 @@
 import LeanLab.KumchevLiu2007.SPLIT_block_square_additive_transfer
+import LeanLab.KumchevLiu2007.VonMangoldtWindow870
+import LeanLab.KumchevLiu2007.VonMangoldtWide870
 
 /-!
 Kumchev and Liu 2007, P0088 page 5 hypothesis A2.2 and page 15, the prime part
@@ -1182,6 +1184,83 @@ theorem block_square_prime_weight_removal_of_parts (B ε : ℝ)
 -- End of the transplanted helpers.
 -- ============================================================================
 
+/-- Liu and Zhan 1997 page 389: primitive characters use the centered coefficient. -/
+theorem primitive_coefficient_t12166 {q : ℕ} (hq : 1 ≤ q)
+    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) :
+    squareCharacterCoefficient χ
+      (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1) =
+    fun m => (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) -
+      (if χ = 1 then 1 else 0)) * χ m := by
+  letI : NeZero q := ⟨by omega⟩
+  funext m
+  by_cases hp : χ = 1
+  · have hq1 : q = 1 := by
+      rw [DirichletCharacter.isPrimitive_def, hp, DirichletCharacter.conductor_one] at hχ
+      exact hχ.symm
+    subst q
+    have hm : IsUnit (m : ZMod 1) :=
+      (ZMod.isUnit_iff_coprime m 1).2 (Nat.coprime_one_right m)
+    simp [squareCharacterCoefficient, hp, MulChar.one_apply hm]
+  · simp [squareCharacterCoefficient, hp]
+
+/-- Wide windows use the long interval Siegel Walfisz estimate. -/
+theorem wide_dyadic_mean_t12166 (B : ℝ) (hB : 0 < B) :
+    ∃ K y0 : ℝ, 0 < K ∧ ∀ y : ℝ, y0 ≤ y →
+      ∀ u : ℝ, y / Real.log y ^ (4 * B + 1) ≤ u → u ≤ y →
+      ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log y ^ (B + 1) →
+      ∀ χ : DirichletCharacter ℂ q,
+        dyadicSquareEnergy y u
+          (squareCharacterCoefficient χ
+            (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1)) ≤
+          K * u ^ 2 / Real.log y ^ (4 * B) :=
+  dyadic_vonMangoldt_energy_wide (B + 1) (4 * B) (4 * B + 1)
+    (by positivity) (by positivity) (by positivity)
+
+/-- Assemble the Liu and Zhan dyadic input from the short and wide parts. -/
+theorem liu_zhan_dyadic_mean_of_parts_t12166 (B : ℝ) (hB : 0 < B)
+    (hshort :
+      ∃ K y0 : ℝ, 0 < K ∧ ∀ y : ℝ, y0 ≤ y → 2 ≤ y →
+        ∀ u : ℝ, y ^ (71 / 120 : ℝ) < u → u ≤ y →
+          u < y / Real.log y ^ (4 * B + 1) →
+        ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log y ^ (B + 1) →
+        ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive →
+          dyadicSquareEnergy y u
+            (fun m => (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) -
+              (if χ = 1 then 1 else 0)) * χ m) ≤ K * u ^ 2 / Real.log y ^ (4 * B))
+    (hwide : ∃ K y0 : ℝ, 0 < K ∧ ∀ y : ℝ, y0 ≤ y →
+      ∀ u : ℝ, y / Real.log y ^ (4 * B + 1) ≤ u → u ≤ y →
+      ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log y ^ (B + 1) →
+      ∀ χ : DirichletCharacter ℂ q,
+        dyadicSquareEnergy y u
+          (squareCharacterCoefficient χ
+            (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1)) ≤
+          K * u ^ 2 / Real.log y ^ (4 * B)) :
+    ∃ K y0 : ℝ, 0 < K ∧
+      ∀ y : ℝ, y0 ≤ y → ∀ u : ℝ, y ^ (71 / 120 : ℝ) < u → u ≤ y →
+        ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log y ^ (B + 1) →
+        ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive →
+          dyadicSquareEnergy y u
+            (squareCharacterCoefficient χ
+              (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1)) ≤
+            K * u ^ 2 / Real.log y ^ (4 * B) := by
+  obtain ⟨KS, yS, hKS, hshort⟩ := hshort
+  obtain ⟨KW, yW, hKW, hwide⟩ := hwide
+  refine ⟨max KS KW, max (max yS yW) 2, hKS.trans_le (le_max_left _ _), ?_⟩
+  intro y hy u hu huY q hq hqY χ hχ
+  have hy2 : 2 ≤ y := (le_max_right _ _).trans hy
+  have hlog : 0 < Real.log y := Real.log_pos (by linarith)
+  have hpow : 0 ≤ Real.log y ^ (4 * B) := Real.rpow_nonneg hlog.le _
+  by_cases hw : y / Real.log y ^ (4 * B + 1) ≤ u
+  · have hyW := (le_max_right yS yW).trans ((le_max_left (max yS yW) 2).trans hy)
+    refine (hwide y hyW u hw huY q hq hqY χ).trans ?_
+    exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg _))
+      hpow
+  · have hyS := (le_max_left yS yW).trans ((le_max_left (max yS yW) 2).trans hy)
+    rw [primitive_coefficient_t12166 hq χ hχ]
+    refine (hshort y hyS hy2 u hu huY (lt_of_not_ge hw) q hq hqY χ hχ).trans ?_
+    exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _))
+      hpow
+
 /-- LEAF: Liu and Zhan 1997 Lemma 5.1, pages 388 and 389, one primitive character. Class HARD.
 CITED, quoted by P0088 page 15 for A2.2 with primes. Lemma 5.1: for q at most
 L ^ C and (sqrt y) ^ (1/6 + eps) < Q / sqrt y at most sqrt y, the sum over chi
@@ -1201,7 +1280,12 @@ theorem leaf_block_square_vonMangoldt_primitive_energy (B ε : ℝ)
           (squareCharacterCoefficient χ
             (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1)) ≤
           C * u ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) * Real.log X ^ 2 := by
-  sorry
+  apply block_square_vonMangoldt_primitive_energy_of_liu_zhan B ε hB hε hε'
+  exact liu_zhan_dyadic_mean_of_parts_t12166 B hB
+    (by
+      -- Liu and Zhan 1997 Lemma 5.1, pages 388 and 389, short square intervals.
+      sorry)
+    (wide_dyadic_mean_t12166 B hB)
 
 /-- LEAF: removal of the von Mangoldt weight, P0088 page 15 with f1 = 1 / log u of page 15. Class MEDIUM.
 On the square window m lies between sqrt Y / 2 and sqrt Y, so the prime
