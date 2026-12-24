@@ -1,5 +1,6 @@
 import Mathlib
 import LeanLab.ChirreHagen2025.IntegralRepair391c
+import LeanLab.ChirreHagen2025.Decomp536aSplitMassP2Aux
 
 /-!
 Partial summation components for the Mangoldt transfer.
@@ -279,6 +280,504 @@ theorem critical_line_term_norm (x : ℝ) (hx : 0 < x) (z : ℂ)
     Real.rpow_neg hx.le, ← Real.sqrt_eq_rpow]
   ring
 
+/-- Reflection of a strip zero, with its analytic multiplicity. -/
+private theorem reflected_zero_and_order_m4v9 {ρ : ℂ}
+    (h0 : 0 < ρ.re) (h1 : ρ.re < 1) (hz : riemannZeta ρ = 0) :
+    riemannZeta (1 - ρ) = 0 ∧
+      analyticOrderNatAt riemannZeta (1 - ρ) = analyticOrderNatAt riemannZeta ρ := by
+  let F : ℂ → ℂ := fun s =>
+    2 * (2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s * Complex.cos (Real.pi * s / 2)
+  have hnn {s : ℂ} (hs : 0 < s.re) : ∀ n : ℕ, s ≠ -n := by
+    intro n hn
+    rw [hn] at hs
+    simp at hs
+    linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have hcos {s : ℂ} (hs : ∀ k : ℤ, s ≠ 2 * k + 1) :
+      Complex.cos (Real.pi * s / 2) ≠ 0 := by
+    intro hc
+    rw [Complex.cos_eq_zero_iff] at hc
+    obtain ⟨k, hk⟩ := hc
+    apply hs k
+    have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+    have heq : (Real.pi : ℂ) * s = (2 * k + 1) * Real.pi := by
+      linear_combination 2 * hk
+    have hcancel := mul_left_cancel₀ hπ (heq.trans (mul_comm _ _))
+    exact hcancel
+  have hodd : ∀ k : ℤ, ρ ≠ 2 * k + 1 := by
+    intro k hk
+    have hre := congr_arg Complex.re hk
+    simp at hre
+    rw [hre] at h0 h1
+    have ha : (-1 : ℝ) < k := by linarith
+    have hb : (k : ℝ) < 0 := by linarith
+    have ha' : (-1 : ℤ) < k := by exact_mod_cast ha
+    have hb' : k < 0 := by exact_mod_cast hb
+    omega
+  have hF0 : F ρ ≠ 0 := by
+    dsimp [F]
+    have h2π : (2 * (Real.pi : ℂ)) ≠ 0 := by
+      have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+      exact mul_ne_zero two_ne_zero hπ
+    exact mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero
+      ((Complex.cpow_ne_zero_iff).2 (Or.inl h2π))) (Complex.Gamma_ne_zero (hnn h0))) (hcos hodd)
+  have hFd {s : ℂ} (hs : 0 < s.re) : DifferentiableAt ℂ F s := by
+    dsimp [F]
+    have h2π : (2 * (Real.pi : ℂ)) ≠ 0 := by
+      have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+      exact mul_ne_zero two_ne_zero hπ
+    apply DifferentiableAt.mul
+    · apply DifferentiableAt.mul
+      · apply DifferentiableAt.const_mul
+        exact (differentiableAt_id.neg).const_cpow (Or.inl h2π)
+      · exact Complex.differentiableAt_Gamma s (hnn hs)
+    · exact Complex.differentiableAt_cos.comp s
+        ((differentiableAt_id.const_mul _).div_const _)
+  have hopen : IsOpen {s : ℂ | 0 < s.re} :=
+    isOpen_lt continuous_const Complex.continuous_re
+  have hFa : AnalyticAt ℂ F ρ := by
+    have hd : DifferentiableOn ℂ F {s : ℂ | 0 < s.re} :=
+      fun _ hs => (hFd hs).differentiableWithinAt
+    exact hd.analyticAt (hopen.mem_nhds h0)
+  have hfe (s : ℂ) (hs0 : 0 < s.re) (hs1 : s.re < 1) :
+      riemannZeta (1 - s) = F s * riemannZeta s := by
+    have hsne : s ≠ 1 := by
+      intro h
+      rw [h] at hs1
+      simp at hs1
+    rw [riemannZeta_one_sub (hnn hs0) hsne]
+  have hzref : riemannZeta (1 - ρ) = 0 := by
+    rw [hfe ρ h0 h1, hz, mul_zero]
+  refine ⟨hzref, ?_⟩
+  have hρmem : ρ ∈ {s : ℂ | 0 < s.re ∧ s.re < 1} := ⟨h0, h1⟩
+  have hρ1 : ρ ≠ 1 := by
+    intro h
+    rw [h] at h1
+    simp at h1
+  have hζ : AnalyticAt ℂ riemannZeta ρ := analyticAt_riemannZeta hρ1
+  have hAff : AnalyticAt ℂ (fun s : ℂ => 1 - s) ρ := analyticAt_const.sub analyticAt_id
+  have hcomp : analyticOrderAt (riemannZeta ∘ fun s : ℂ => 1 - s) ρ =
+      analyticOrderAt riemannZeta (1 - ρ) := by
+    apply analyticOrderAt_comp_of_deriv_ne_zero hAff
+    have hd : deriv (fun s : ℂ => 1 - s) ρ = -1 := by
+      have hd' : HasDerivAt (fun s : ℂ => 1 - s) (-1) ρ := by
+        simpa using (hasDerivAt_id ρ).const_sub (1 : ℂ)
+      exact hd'.deriv
+    rw [hd]
+    norm_num
+  have hstripopen : IsOpen {s : ℂ | 0 < s.re ∧ s.re < 1} :=
+    (isOpen_lt continuous_const Complex.continuous_re).inter
+      (isOpen_lt Complex.continuous_re continuous_const)
+  have hev : (riemannZeta ∘ fun s : ℂ => 1 - s) =ᶠ[𝓝 ρ] (F * riemannZeta) := by
+    filter_upwards [hstripopen.mem_nhds hρmem] with s hs
+    simp only [Function.comp_apply, Pi.mul_apply]
+    exact hfe s hs.1 hs.2
+  have hmul : analyticOrderAt (F * riemannZeta) ρ = analyticOrderAt riemannZeta ρ := by
+    rw [analyticOrderAt_mul hFa hζ, analyticOrderAt_eq_zero.mpr (Or.inr hF0), zero_add]
+  have heq : analyticOrderAt riemannZeta (1 - ρ) = analyticOrderAt riemannZeta ρ := by
+    rw [← hcomp, analyticOrderAt_congr hev, hmul]
+  simp only [analyticOrderNatAt, heq]
+
+/-- A nontrivial zero has positive analytic multiplicity. -/
+private theorem zeta_order_pos_m4v9 {ρ : ℂ} (hρ : riemannZeta ρ = 0) (h1 : ρ ≠ 1) :
+    1 ≤ analyticOrderNatAt riemannZeta ρ := by
+  have hU : AnalyticOnNhd ℂ riemannZeta ({1}ᶜ : Set ℂ) :=
+    fun _ hz => analyticAt_riemannZeta hz
+  have hconn : IsPreconnected ({1}ᶜ : Set ℂ) :=
+    (isConnected_compl_singleton_of_one_lt_rank
+      (by rw [Complex.rank_real_complex]; norm_num) (1 : ℂ)).isPreconnected
+  have h2 : analyticOrderAt riemannZeta 2 ≠ ⊤ := by
+    rw [analyticOrderAt_eq_zero.mpr
+      (Or.inr (riemannZeta_ne_zero_of_one_lt_re (by norm_num)))]
+    simp
+  have htop : analyticOrderAt riemannZeta ρ ≠ ⊤ :=
+    hU.analyticOrderAt_ne_top_of_isPreconnected hconn (x := 2) (y := ρ)
+      (by simp) (by simpa using h1) h2
+  have h0 : analyticOrderAt riemannZeta ρ ≠ 0 := by
+    rw [ne_eq, analyticOrderAt_eq_zero]
+    push_neg
+    exact ⟨analyticAt_riemannZeta h1, hρ⟩
+  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp htop
+  rw [analyticOrderNatAt, ← hn, ENat.toNat_natCast]
+  rw [← hn] at h0
+  exact Nat.one_le_iff_ne_zero.mpr (by exact_mod_cast h0)
+
+/-- The real-part mass of a distinct reflected pair is at most the global constant. -/
+private theorem pair_real_mass_le_m4v9 {z : ℂ}
+    (hz : riemannZeta z = 0) (h0 : 0 < z.re) (h1 : z.re < 1)
+    (hne : z ≠ 1 - z) :
+    (analyticOrderNatAt riemannZeta z : ℝ) *
+        (2 * ((1 / z).re + (1 / (1 - z)).re)) ≤
+      2 + Real.eulerMascheroniConstant - Real.log (4 * Real.pi) := by
+  classical
+  have href := reflected_zero_and_order_m4v9 h0 h1 hz
+  let S : Finset ℂ := {z, 1 - z}
+  have hS : ∀ w ∈ S, riemannZeta w = 0 ∧ 0 < w.re ∧ w.re < 1 := by
+    intro w hw
+    simp only [S, Finset.mem_insert, Finset.mem_singleton] at hw
+    rcases hw with rfl | rfl
+    · exact ⟨hz, h0, h1⟩
+    · refine ⟨href.1, ?_, ?_⟩ <;> simp only [Complex.sub_re, Complex.one_re] <;> linarith
+  have hm := LeanLab.ChirreHagen2025.Decomp536aSplitMassP2.lemma43_zero_mass_proof S hS
+  have hsum : (∑ w ∈ S, (analyticOrderNatAt riemannZeta w : ℝ) * (2 * (1 / w).re)) =
+      (analyticOrderNatAt riemannZeta z : ℝ) *
+        (2 * ((1 / z).re + (1 / (1 - z)).re)) := by
+    simp only [S]
+    rw [Finset.sum_pair hne]
+    rw [href.2]
+    ring
+  rwa [hsum] at hm
+
+/-- A universal lower bound for the paired real-part weight in the open strip. -/
+private theorem paired_re_lower_m4v9 {z : ℂ} (h0 : 0 < z.re) (h1 : z.re < 1) :
+    (1 : ℝ) / (1 + z.im ^ 2) ≤ (1 / z).re + (1 / (1 - z)).re := by
+  set σ : ℝ := z.re with hσdef
+  set t : ℝ := z.im with htdef
+  have hσ0 : 0 < σ := by rw [hσdef]; exact h0
+  have hσ1 : σ < 1 := by rw [hσdef]; exact h1
+  set a : ℝ := Complex.normSq z with hadef
+  set b : ℝ := Complex.normSq (1 - z) with hbdef
+  have ha_eq : a = σ ^ 2 + t ^ 2 := by
+    rw [hadef]
+    simp only [Complex.normSq_apply, hσdef, htdef]
+    ring
+  have hb_eq : b = (1 - σ) ^ 2 + t ^ 2 := by
+    rw [hbdef]
+    simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.one_re,
+      Complex.one_im, hσdef, htdef]
+    ring
+  have ha_pos : 0 < a := by rw [ha_eq]; positivity
+  have hb_pos : 0 < b := by rw [hb_eq]; positivity
+  set U : ℝ := σ * (1 - σ) + t ^ 2 with hUdef
+  have hU_pos : 0 < U := by
+    rw [hUdef]
+    have hp : 0 < σ * (1 - σ) := mul_pos hσ0 (by linarith)
+    positivity
+  have hA : (1 / z).re + (1 / (1 - z)).re = U / (a * b) := by
+    rw [one_div, one_div, Complex.inv_re, Complex.inv_re]
+    have hnormz : Complex.normSq z = a := hadef.symm
+    have hnorm1z : Complex.normSq (1 - z) = b := hbdef.symm
+    rw [hnormz, hnorm1z]
+    have hre1 : (1 - z).re = 1 - σ := by
+      simp only [Complex.sub_re, Complex.one_re, hσdef]
+    have hrez : z.re = σ := hσdef.symm
+    rw [hre1, hrez, ha_eq, hb_eq, hUdef]
+    have hd1 : σ ^ 2 + t ^ 2 ≠ 0 := ne_of_gt (by positivity)
+    have hd2 : (1 - σ) ^ 2 + t ^ 2 ≠ 0 := ne_of_gt (by positivity)
+    field_simp [hd1, hd2]
+    ring
+  rw [hA]
+  have hQ : 0 < 1 + t ^ 2 := by positivity
+  rw [show (1 : ℝ) / (1 + z.im ^ 2) = 1 / (1 + t ^ 2) by rw [htdef]]
+  rw [div_le_div_iff₀ hQ (mul_pos ha_pos hb_pos)]
+  have hp : 0 ≤ σ * (1 - σ) := mul_nonneg hσ0.le (by linarith)
+  have hfactor : U * (1 + t ^ 2) - a * b =
+      (σ * (1 - σ)) * (3 * t ^ 2 + σ ^ 2 - σ + 1) := by
+    rw [hUdef, ha_eq, hb_eq]
+    ring
+  have hsecond : 0 ≤ 3 * t ^ 2 + σ ^ 2 - σ + 1 := by
+    nlinarith [sq_nonneg t, sq_nonneg (σ - 1 / 2)]
+  have hterm : 0 ≤ (σ * (1 - σ)) * (3 * t ^ 2 + σ ^ 2 - σ + 1) :=
+    mul_nonneg hp hsecond
+  nlinarith
+
+/-- Off the critical line, every strip zero has ordinate greater than six. -/
+private theorem six_lt_abs_im_of_off_line_m4v9 {z : ℂ}
+    (hz : riemannZeta z = 0) (h0 : 0 < z.re) (h1 : z.re < 1)
+    (hline : z.re ≠ 1 / 2) : 6 < |z.im| := by
+  have hne : z ≠ 1 - z := by
+    intro heq
+    apply hline
+    have hre := congrArg Complex.re heq
+    simp only [Complex.sub_re, Complex.one_re] at hre
+    linarith
+  have hm := pair_real_mass_le_m4v9 hz h0 h1 hne
+  have hz1 : z ≠ 1 := by
+    intro heq
+    rw [heq] at h1
+    simp at h1
+  have hordNat := zeta_order_pos_m4v9 hz hz1
+  have hord : (1 : ℝ) ≤ (analyticOrderNatAt riemannZeta z : ℝ) := by
+    exact_mod_cast hordNat
+  have hlow := paired_re_lower_m4v9 h0 h1
+  have hC := LeanLab.ChirreHagen2025.Decomp536aSplitMassP2.lemma43_constant_lt
+  by_contra! him
+  have hsq : z.im ^ 2 ≤ (6 : ℝ) ^ 2 := by
+    have hmul := mul_le_mul him him (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 6)
+    simpa [sq_abs, sq] using hmul
+  have hden : 1 + z.im ^ 2 ≤ (37 : ℝ) := by nlinarith
+  have h37 : (1 : ℝ) / 37 ≤ 1 / (1 + z.im ^ 2) :=
+    one_div_le_one_div_of_le (by positivity) hden
+  have hg : (1 : ℝ) / 37 ≤ (1 / z).re + (1 / (1 - z)).re := h37.trans hlow
+  have hg0 : 0 ≤ 2 * ((1 / z).re + (1 / (1 - z)).re) := by
+    have hnonneg : 0 ≤ (1 : ℝ) / 37 := by norm_num
+    linarith
+  have hmg : 2 * ((1 / z).re + (1 / (1 - z)).re) ≤
+      (analyticOrderNatAt riemannZeta z : ℝ) *
+        (2 * ((1 / z).re + (1 / (1 - z)).re)) := by
+    calc
+      _ = 1 * (2 * ((1 / z).re + (1 / (1 - z)).re)) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hord hg0
+  nlinarith
+
+/-- On the critical line, the reciprocal denominator equals the paired real-part weight. -/
+private theorem reciprocal_eq_paired_of_re_half_m4v9 {z : ℂ} (hz : z.re = 1 / 2) :
+    (1 : ℝ) / ‖z * (z - 1)‖ = (1 / z).re + (1 / (1 - z)).re := by
+  have hprod : z * (z - 1) = -(((1 / 4 + z.im ^ 2 : ℝ) : ℂ)) := by
+    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im, hz, sq] <;> ring
+  have hnorm : ‖z * (z - 1)‖ = 1 / 4 + z.im ^ 2 := by
+    rw [hprod, norm_neg, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (by positivity)]
+  have htwo : (1 : ℝ) / ‖z * (z - 1)‖ = 2 * (1 / z).re := by
+    rw [hnorm]
+    have hpos : (0 : ℝ) < 1 / 4 + z.im ^ 2 := by positivity
+    rw [show (1 : ℝ) / (1 / 4 + z.im ^ 2) = (1 / 4 + z.im ^ 2)⁻¹ from one_div _,
+      show (1 / z : ℂ) = z⁻¹ from one_div z, Complex.inv_re, Complex.normSq_apply]
+    rw [show z.re = 1 / 2 by exact hz]
+    field_simp [hpos.ne']
+    ring
+  have href : (1 / (1 - z)).re = (1 / z).re := by
+    rw [one_div, one_div, Complex.inv_re, Complex.inv_re]
+    simp only [Complex.sub_re, Complex.one_re, Complex.normSq_apply, Complex.sub_im,
+      Complex.one_im, hz]
+    ring_nf
+  rw [htwo, href]
+  ring
+
+/-- Above ordinate six, the reciprocal mass is at most the paired weight times 73/72. -/
+private lemma reciprocal_norm_le_six_m4v9 {z : ℂ} (h0 : 0 < z.re) (h1 : z.re < 1)
+    (ht : 6 < |z.im|) :
+    (1 : ℝ) / ‖z * (z - 1)‖ ≤
+      (1 + 1 / (2 * (6 : ℝ) ^ 2)) * ((1 / z).re + (1 / (1 - z)).re) := by
+  set σ : ℝ := z.re with hσdef
+  set t : ℝ := z.im with htdef
+  have ht_abs : (6 : ℝ) < |t| := by rw [htdef]; exact ht
+  have ht_pos : 0 < t ^ 2 := by
+    have : t ≠ 0 := abs_pos.mp (lt_trans (by norm_num) ht_abs)
+    positivity
+  have ht_ne : t ≠ 0 := abs_pos.mp (lt_trans (by norm_num) ht_abs)
+  have hσ0 : 0 < σ := by rw [hσdef]; exact h0
+  have hσ1 : σ < 1 := by rw [hσdef]; exact h1
+  set a : ℝ := Complex.normSq z with hadef
+  set b : ℝ := Complex.normSq (1 - z) with hbdef
+  have ha_pos : 0 < a := by
+    rw [hadef]
+    apply Complex.normSq_pos.mpr
+    intro hz
+    have h0' : (0 : ℝ) < z.re := by simpa [hσdef] using h0
+    rw [hz] at h0'; simp at h0'
+  have hb_pos : 0 < b := by
+    rw [hbdef]
+    apply Complex.normSq_pos.mpr
+    intro hz; have := congr_arg Complex.re hz; simp at this; linarith
+  have ha_eq : a = σ ^ 2 + t ^ 2 := by
+    rw [hadef]; simp only [Complex.normSq_apply, hσdef, htdef]; ring
+  have hb_eq : b = (1 - σ) ^ 2 + t ^ 2 := by
+    rw [hbdef]
+    simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.one_re,
+      Complex.one_im, hσdef, htdef]
+    ring
+  have hnormSq_sub : Complex.normSq (z - 1) = b := by
+    have : z - 1 = -(1 - z) := by ring
+    rw [this, Complex.normSq_neg, hbdef]
+  have hnorm : ‖z * (z - 1)‖ = Real.sqrt (a * b) := by
+    rw [show ‖z * (z - 1)‖ = Real.sqrt (Complex.normSq (z * (z - 1))) from
+      Complex.norm_def _, Complex.normSq_mul, hnormSq_sub, ← hadef]
+  have hA : (1 / z).re + (1 / (1 - z)).re =
+      ((σ * (1 - σ) + t ^ 2) / (a * b)) := by
+    rw [one_div, one_div, Complex.inv_re, Complex.inv_re]
+    have hnormz : Complex.normSq z = a := hadef.symm
+    have hnorm1z : Complex.normSq (1 - z) = b := hbdef.symm
+    rw [hnormz, hnorm1z]
+    have hre1 : (1 - z).re = 1 - σ := by
+      simp only [Complex.sub_re, Complex.one_re, hσdef]
+    have hrez : z.re = σ := hσdef.symm
+    rw [hre1, hrez, ha_eq, hb_eq]
+    have hd1 : σ ^ 2 + t ^ 2 ≠ 0 := by positivity
+    have hd2 : (1 - σ) ^ 2 + t ^ 2 ≠ 0 := by positivity
+    field_simp [hd1, hd2]
+    ring
+  set U : ℝ := σ * (1 - σ) + t ^ 2 with hUdef
+  have hU_nonneg : 0 ≤ U := by
+    rw [hUdef]
+    have hprod : 0 ≤ σ * (1 - σ) := mul_nonneg hσ0.le (by linarith)
+    nlinarith [ht_pos]
+  have hU_pos : 0 < U := by
+    rw [hUdef]
+    have hprod : 0 ≤ σ * (1 - σ) := mul_nonneg hσ0.le (by linarith)
+    nlinarith [ht_pos]
+  have hU_ge : t ^ 2 ≤ U := by
+    rw [hUdef]
+    have hprod : 0 ≤ σ * (1 - σ) := mul_nonneg hσ0.le (by linarith)
+    linarith
+  have hcross : (1 - 2 * σ) ^ 2 ≤ 1 := by
+    have hprod : 0 ≤ σ * (1 - σ) := mul_nonneg hσ0.le (by linarith)
+    nlinarith
+  have hab_eq : a * b = U ^ 2 + t ^ 2 * (1 - 2 * σ) ^ 2 := by
+    rw [ha_eq, hb_eq, hUdef]
+    ring
+  have hsqrt_le : Real.sqrt (a * b) ≤ U * (1 + 1 / (2 * t ^ 2)) := by
+    have hsplit : (U * (1 + 1 / (2 * t ^ 2))) ^ 2 =
+        U ^ 2 + U ^ 2 * (1 / t ^ 2 + 1 / (4 * t ^ 4)) := by
+      field_simp [ht_ne]
+      ring
+    have hsquare : a * b ≤ (U * (1 + 1 / (2 * t ^ 2))) ^ 2 := by
+      rw [hab_eq, hsplit]
+      have h1 : t ^ 2 * (1 - 2 * σ) ^ 2 ≤ t ^ 2 := by
+        calc t ^ 2 * (1 - 2 * σ) ^ 2 ≤ t ^ 2 * 1 :=
+              mul_le_mul_of_nonneg_left hcross ht_pos.le
+          _ = t ^ 2 := mul_one _
+      have h2 : t ^ 2 ≤ U ^ 2 * (1 / t ^ 2) := by
+        have hdiv : t ^ 2 ≤ U ^ 2 / t ^ 2 := by
+          rw [le_div_iff₀ ht_pos]
+          have hsq : t ^ 2 * t ^ 2 ≤ U ^ 2 := by
+            have := mul_le_mul hU_ge hU_ge ht_pos.le hU_nonneg
+            simpa [sq] using this
+          simpa [mul_comm, mul_left_comm, mul_assoc] using hsq
+        calc t ^ 2 ≤ U ^ 2 / t ^ 2 := hdiv
+          _ = U ^ 2 * (1 / t ^ 2) := by rw [div_eq_mul_one_div]
+      have h3 : U ^ 2 * (1 / t ^ 2) ≤ U ^ 2 * (1 / t ^ 2 + 1 / (4 * t ^ 4)) := by
+        have hnn : 0 ≤ 1 / (4 * t ^ 4) := by positivity
+        have hle2 : 1 / t ^ 2 ≤ 1 / t ^ 2 + 1 / (4 * t ^ 4) := by linarith
+        exact mul_le_mul_of_nonneg_left hle2 (sq_nonneg U)
+      linarith
+    have hc_t : 0 ≤ 1 + 1 / (2 * t ^ 2) := by
+      have hdiv : 0 ≤ 1 / (2 * t ^ 2) :=
+        div_nonneg zero_le_one (by nlinarith [ht_pos])
+      linarith
+    have hnonneg : 0 ≤ U * (1 + 1 / (2 * t ^ 2)) :=
+      mul_nonneg hU_nonneg hc_t
+    rw [← Real.sqrt_sq hnonneg]
+    exact Real.sqrt_le_sqrt hsquare
+  have hsqrt_le_6 : Real.sqrt (a * b) ≤ U * (1 + 1 / (2 * (6 : ℝ) ^ 2)) := by
+    refine hsqrt_le.trans ?_
+    apply mul_le_mul_of_nonneg_left _ hU_pos.le
+    have hsq6 : (6 : ℝ) ^ 2 ≤ t ^ 2 := by
+      have habs : (6 : ℝ) ≤ |t| := le_of_lt ht_abs
+      have hm := mul_le_mul habs habs (by norm_num) (abs_nonneg t)
+      simpa [sq_abs, sq] using hm
+    have hden : 2 * (6 : ℝ) ^ 2 ≤ 2 * t ^ 2 := by nlinarith
+    have hinv : 1 / (2 * t ^ 2) ≤ 1 / (2 * (6 : ℝ) ^ 2) :=
+      one_div_le_one_div_of_le (by positivity) hden
+    linarith
+  rw [hnorm, hA]
+  have hs_pos : 0 < Real.sqrt (a * b) := Real.sqrt_pos.mpr (mul_pos ha_pos hb_pos)
+  have hab_sq : a * b = Real.sqrt (a * b) ^ 2 :=
+    (Real.sq_sqrt (mul_nonneg ha_pos.le hb_pos.le)).symm
+  have hRHS_eq : (1 + 1 / (2 * (6 : ℝ) ^ 2)) * (U / (a * b)) =
+      (1 + 1 / (2 * (6 : ℝ) ^ 2)) * (U / Real.sqrt (a * b) ^ 2) := by
+    conv_lhs => rw [hab_sq]
+  rw [hRHS_eq]
+  have hfold : (1 + 1 / (2 * (6 : ℝ) ^ 2)) *
+      (U / Real.sqrt (a * b) ^ 2) =
+      ((1 + 1 / (2 * (6 : ℝ) ^ 2)) * U) / Real.sqrt (a * b) ^ 2 := by
+    rw [mul_div_assoc']
+  rw [hfold]
+  rw [div_le_div_iff₀ hs_pos (pow_pos hs_pos 2)]
+  have hmul := mul_le_mul_of_nonneg_right hsqrt_le_6 hs_pos.le
+  calc (1 : ℝ) * Real.sqrt (a * b) ^ 2
+      = Real.sqrt (a * b) * Real.sqrt (a * b) := by ring
+    _ ≤ (U * (1 + 1 / (2 * (6 : ℝ) ^ 2))) * Real.sqrt (a * b) := hmul
+    _ = ((1 + 1 / (2 * (6 : ℝ) ^ 2)) * U) * Real.sqrt (a * b) := by ring
+
+/-- The pointwise reciprocal-mass bound for every strip zero. -/
+private theorem reciprocal_mass_term_le_m4v9 {z : ℂ}
+    (hz : riemannZeta z = 0) (h0 : 0 < z.re) (h1 : z.re < 1) :
+    (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖ ≤
+      (1 + 1 / (2 * (6 : ℝ) ^ 2)) *
+        ((analyticOrderNatAt riemannZeta z : ℝ) *
+          ((1 / z).re + (1 / (1 - z)).re)) := by
+  have hg : 0 ≤ (1 / z).re + (1 / (1 - z)).re := by
+    have hp : 0 < (1 : ℝ) / (1 + z.im ^ 2) := by positivity
+    exact hp.le.trans (paired_re_lower_m4v9 h0 h1)
+  have hc : (1 : ℝ) ≤ 1 + 1 / (2 * (6 : ℝ) ^ 2) := by norm_num
+  have hbase : (1 : ℝ) / ‖z * (z - 1)‖ ≤
+      (1 + 1 / (2 * (6 : ℝ) ^ 2)) * ((1 / z).re + (1 / (1 - z)).re) := by
+    by_cases hline : z.re = 1 / 2
+    · rw [reciprocal_eq_paired_of_re_half_m4v9 hline]
+      calc
+        _ = 1 * ((1 / z).re + (1 / (1 - z)).re) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_right hc hg
+    · exact reciprocal_norm_le_six_m4v9 h0 h1 (six_lt_abs_im_of_off_line_m4v9 hz h0 h1 hline)
+  calc
+    (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖
+        = (analyticOrderNatAt riemannZeta z : ℝ) * (1 / ‖z * (z - 1)‖) := by
+            rw [div_eq_mul_one_div]
+    _ ≤ (analyticOrderNatAt riemannZeta z : ℝ) *
+          ((1 + 1 / (2 * (6 : ℝ) ^ 2)) * ((1 / z).re + (1 / (1 - z)).re)) :=
+        mul_le_mul_of_nonneg_left hbase (Nat.cast_nonneg _)
+    _ = _ := by ring
+
+/-- The full reciprocal-mass bound from the clean real-part zero-mass theorem. -/
+private theorem reciprocal_mass_global_m4v9 (s : Finset ℂ)
+    (hs : ∀ z ∈ s, riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1) :
+    (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖) ≤ 0.047 := by
+  classical
+  let c : ℝ := 1 + 1 / (2 * (6 : ℝ) ^ 2)
+  let C : ℝ := 2 + Real.eulerMascheroniConstant - Real.log (4 * Real.pi)
+  have hc : 0 < c := by dsimp [c]; norm_num
+  have hterm (z : ℂ) (hz : z ∈ s) :
+      (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖ ≤
+        c * ((analyticOrderNatAt riemannZeta z : ℝ) *
+          ((1 / z).re + (1 / (1 - z)).re)) := by
+    dsimp [c]
+    exact reciprocal_mass_term_le_m4v9 (hs z hz).1 (hs z hz).2.1 (hs z hz).2.2
+  have hsum : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖) ≤
+      c * ∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) *
+        ((1 / z).re + (1 / (1 - z)).re) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum hterm
+  have hm1 := LeanLab.ChirreHagen2025.Decomp536aSplitMassP2.lemma43_zero_mass_proof s hs
+  have hinj : Set.InjOn (fun z : ℂ => 1 - z) (s : Set ℂ) := by
+    intro a _ b _ hab
+    have h := congrArg (fun w : ℂ => 1 - w) hab
+    simpa using h
+  have hsref : ∀ w ∈ s.image (fun z : ℂ => 1 - z),
+      riemannZeta w = 0 ∧ 0 < w.re ∧ w.re < 1 := by
+    intro w hw
+    rw [Finset.mem_image] at hw
+    obtain ⟨z, hz, rfl⟩ := hw
+    have href := reflected_zero_and_order_m4v9 (hs z hz).2.1 (hs z hz).2.2 (hs z hz).1
+    refine ⟨href.1, ?_, ?_⟩ <;> simp only [Complex.sub_re, Complex.one_re] <;>
+      linarith [(hs z hz).2.1, (hs z hz).2.2]
+  have hm2 := LeanLab.ChirreHagen2025.Decomp536aSplitMassP2.lemma43_zero_mass_proof
+    (s.image (fun z : ℂ => 1 - z)) hsref
+  have hreindex :
+      (∑ w ∈ s.image (fun z : ℂ => 1 - z),
+        (analyticOrderNatAt riemannZeta w : ℝ) * (2 * (1 / w).re)) =
+        ∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) * (2 * (1 / (1 - z)).re) := by
+    rw [Finset.sum_image hinj]
+    apply Finset.sum_congr rfl
+    intro z hz
+    rw [(reflected_zero_and_order_m4v9 (hs z hz).2.1 (hs z hz).2.2 (hs z hz).1).2]
+  rw [hreindex] at hm2
+  have hm1' : 2 * (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) * (1 / z).re) ≤ C := by
+    rw [Finset.mul_sum]
+    dsimp [C]
+    convert hm1 using 1 <;> apply Finset.sum_congr rfl <;> intro z hz <;> ring
+  have hm2' : 2 * (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) * (1 / (1 - z)).re) ≤ C := by
+    rw [Finset.mul_sum]
+    dsimp [C]
+    convert hm2 using 1 <;> apply Finset.sum_congr rfl <;> intro z hz <;> ring
+  have hsplit : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) *
+        ((1 / z).re + (1 / (1 - z)).re)) =
+      (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) * (1 / z).re) +
+        ∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) * (1 / (1 - z)).re := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro z hz
+    ring
+  have hgC : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) *
+      ((1 / z).re + (1 / (1 - z)).re)) ≤ C := by
+    rw [hsplit]
+    linarith
+  have hnum : c * C < 0.047 := by
+    have hC := LeanLab.ChirreHagen2025.Decomp536aSplitMassP2.lemma43_constant_lt
+    have hlt : c * C < c * 0.0462 := mul_lt_mul_of_pos_left hC hc
+    calc
+      c * C < c * 0.0462 := hlt
+      _ < 0.047 := by dsimp [c]; norm_num
+  exact (hsum.trans (mul_le_mul_of_nonneg_left hgC hc.le)).trans hnum.le
+
 /-- Every reciprocal-mass summand is nonnegative. -/
 theorem reciprocal_mass_summand_nonneg (z : ℂ) :
     0 ≤ (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖ :=
@@ -292,22 +791,17 @@ theorem verified_reciprocal_mass (s : Finset ℂ)
     (hs : ∀ z ∈ s, riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1) :
     (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖) ≤ 0.047 := by
   classical
-  -- Empty finite set is immediate; the nonempty case needs Ramare Lemma 4.3
-  -- plus Lemma 4.2, i.e. certified low-zero mass and the high-zero tail 0.0008.
+  -- Empty finite set is immediate; the nonempty case uses the global helper above.
   by_cases hempty : s = ∅
   · subst hempty
     simp
     norm_num
-  · -- Mathlib supplies only qualitative zero discreteness and summability.
-    -- No proved 0.047 certificate exists in Mathlib 4.35 or this import tree.
+  · -- The permitted import supplies a proved real-part zero-mass bound.
     have _hpos : 0 ≤ ∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖ :=
       Finset.sum_nonneg fun z _ => reciprocal_mass_summand_nonneg z
-    -- A uniform bound for every finite set is the full reciprocal-mass certificate
-    -- sum rho ord(rho) / ||rho * (rho - 1)|| <= 0.047 (Ramaré Lemmas 4.2-4.3): certified
-    -- low-zero mass plus the high-zero tail 0.0008. Mathlib 4.35 has only qualitative
-    -- zero discreteness/summability and no 0.047 certificate in this import tree, so the
-    -- estimate is left as a sorry inside this proof attempt.
-    have hbound : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖) ≤ 0.047 := by sorry
+    -- The permitted P2Aux import supplies the real-part zero mass. Reflection and
+    -- the elementary 73/72 denominator estimate close the uniform finite-subsum bound.
+    have hbound : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖) ≤ 0.047 := by exact reciprocal_mass_global_m4v9 s hs
     exact hbound
 
 /-- LEAF. Ramare page 118 paragraph after Lemma 4.3, citing Gourdon.
