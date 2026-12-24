@@ -44,7 +44,8 @@ theorem leaf_F9621_M_budget_false :
   norm_num at hc
 
 theorem leaf_F9621_M_budget {x M : ℝ} (hx : 4.9e26 ≤ x) (hM : 0 ≤ M) :
-    M ≤ 0.77962 * x := by sorry
+    M ≤ 0.77962 * x := by
+  sorry
 
 /-- LEAF: Step three of the split of leaf_F6383_rem_capped. The T budget from
 Section 7.3 (equation 7.30, T_final) is at most 3.5776e-4 times x. One
@@ -56,7 +57,8 @@ theorem leaf_F9621_T_budget_false :
   norm_num at hc
 
 theorem leaf_F9621_T_budget {x T : ℝ} (hx : 4.9e26 ≤ x) (hT : 0 ≤ T) :
-    T ≤ 3.5776e-4 * x := by sorry
+    T ≤ 3.5776e-4 * x := by
+  sorry
 
 /-- LEAF: Step four of the split of leaf_F6383_rem_capped. Combining the radial
 transfer bound with the M and T budgets gives the combined coefficient bound.
