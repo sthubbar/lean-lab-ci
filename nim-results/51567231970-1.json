@@ -1,0 +1,174 @@
+{
+ "run_id": "51567231970",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "5907a989009163f2a4835366b5d28f1c4dc5b80e",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "reopen",
+   "file": "LeanLab/LeanLab/reopen/ExceptionalSet/SPLIT_leaf_pointwise_large_conductor.lean",
+   "declaration": "leaf_large_conductor_even_index",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 139,
+   "old": "  sorry",
+   "new": "  obtain \u27e8\u03b4\u2080, h\u03b4\u2080, H\u27e9 := leaf_pointwise_large_conductor \u03b3 h1 h2\n  refine \u27e8\u03b4\u2080, h\u03b4\u2080, ?_\u27e9\n  intro \u03b4 h\u03b4 h\u03b4lt\n  obtain \u27e8\u03ba\u2080, h\u03ba\u2080, H\u27e9 := H \u03b4 h\u03b4 h\u03b4lt\n  refine \u27e8\u03ba\u2080, h\u03ba\u2080, ?_\u27e9\n  intro \u03ba h\u03ba h\u03bale\n  obtain \u27e8c, A, hc, hA, N\u2080, H\u27e9 := H \u03ba h\u03ba h\u03bale\n  refine \u27e8c, A, hc, hA, N\u2080, ?_\u27e9\n  intro N hN r hr hrP hrcap n hn heven hm hgcd\n  simpa using H N hN r hr hrP hrcap 0 (Or.inl rfl) n hn\n    (by simpa using heven) (by simpa using hm) (by simpa using hgcd)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Akeno2026/SPLIT_akeno_thm1_2.lean",
+   "result": "0 sites closed",
+   "seconds": 320
+  },
+  {
+   "file": "LeanLab/LeanLab/reopen/ExceptionalSet/SPLIT_leaf_pointwise_large_conductor.lean",
+   "result": "1 sites closed",
+   "seconds": 2200
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Feed1122Decomp420b.lean",
+   "result": "0 sites closed",
+   "seconds": 172
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/Decomp272c.lean",
+   "result": "0 sites closed",
+   "seconds": 1168
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Decomp420d.lean",
+   "result": "0 sites closed",
+   "seconds": 423
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/S208bLemma32LongFactorSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 632
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_a22_p2_corr_principal.lean",
+   "result": "0 sites closed",
+   "seconds": 552
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_long_prefix_replacement561.lean",
+   "result": "0 sites closed",
+   "seconds": 838
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_gaussian_upper_window.lean",
+   "result": "0 sites closed",
+   "seconds": 1931
+  }
+ ],
+ "summary": {
+  "requests": 27,
+  "http429": 1,
+  "http_other": 5,
+  "empty": 1,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 9,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 8244
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 5,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 10,
+   "errors": 9,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 0,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 59987
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
