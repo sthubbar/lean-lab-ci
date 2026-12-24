@@ -37,6 +37,15 @@ theorem split_leaf_left_half_pos_im (q : ℕ) [NeZero q] (χ : DirichletCharacte
     (hχ : χ.IsPrimitive) (hq : 3 ≤ q) :
     ∀ (ρ : ℂ), DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 →
       ρ.re ≤ 1 / 2 → 0 < ρ.im → |ρ.im| < (1 / 10 : ℝ) / Real.log q → False := by
+  intro ρ hz hre0 hre1 hleft himpos himT
+  have hlogq_pos : 0 < Real.log (q : ℝ) := by
+    have hq : (1 : ℝ) < (q : ℝ) := by linarith
+    exact Real.log_pos hq
+  -- Missing analytic input: the zero-free region near the real axis for primitive Dirichlet
+  -- L-functions (no zero with 0 < Re rho < 1 and 0 < |Im rho| < (1 / 10) / log q, c = 1/10). That
+  -- statement is zero_free_region_near_real_axis in DecompF10073, where it is still sorryd
+  -- (the whole strip exclusion remains an open input), and Mathlib proves non-vanishing only
+  -- for Re >= 1, Re = 1 and Re <= 0. Citing it here would cite the parent of this split (NO CIRCLES).
   sorry
 
 /-- LEAF. Left half with negative imaginary part.  This is the mirror of the positive
@@ -47,6 +56,15 @@ theorem split_leaf_left_half_neg_im (q : ℕ) [NeZero q] (χ : DirichletCharacte
     (hχ : χ.IsPrimitive) (hq : 3 ≤ q) :
     ∀ (ρ : ℂ), DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 →
       ρ.re ≤ 1 / 2 → ρ.im < 0 → |ρ.im| < (1 / 10 : ℝ) / Real.log q → False := by
+  intro ρ hz hre0 hre1 hleft himneg himT
+  have hlogq_pos : 0 < Real.log (q : ℝ) := by
+    have hq : (1 : ℝ) < (q : ℝ) := by linarith
+    exact Real.log_pos hq
+  -- Missing analytic input: the zero-free region near the real axis for primitive Dirichlet
+  -- L-functions (no zero with 0 < Re rho < 1 and 0 < |Im rho| < (1 / 10) / log q, c = 1/10). That
+  -- statement is zero_free_region_near_real_axis in DecompF10073, where it is still sorryd
+  -- (the whole strip exclusion remains an open input), and Mathlib proves non-vanishing only
+  -- for Re >= 1, Re = 1 and Re <= 0. Citing it here would cite the parent of this split (NO CIRCLES).
   sorry
 
 /-! ### Right half of the critical strip, very small height -/
@@ -60,6 +78,15 @@ theorem split_leaf_right_half_small_pos_im (q : ℕ) [NeZero q] (χ : DirichletC
     (hχ : χ.IsPrimitive) (hq : 3 ≤ q) :
     ∀ (ρ : ℂ), DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 →
       1 / 2 < ρ.re → 0 < ρ.im → |ρ.im| < (1 / 20 : ℝ) / Real.log q → False := by
+  intro ρ hz hre0 hre1 hright himpos himT
+  have hlogq_pos : 0 < Real.log (q : ℝ) := by
+    have hq : (1 : ℝ) < (q : ℝ) := by linarith
+    exact Real.log_pos hq
+  -- Missing analytic input: the zero-free region near the real axis for primitive Dirichlet
+  -- L-functions (no zero with 0 < Re rho < 1 and 0 < |Im rho| < (1 / 10) / log q, c = 1/10). That
+  -- statement is zero_free_region_near_real_axis in DecompF10073, where it is still sorryd
+  -- (the whole strip exclusion remains an open input), and Mathlib proves non-vanishing only
+  -- for Re >= 1, Re = 1 and Re <= 0. Citing it here would cite the parent of this split (NO CIRCLES).
   sorry
 
 /-- LEAF. Right half above one half with negative imaginary part of absolute value below
@@ -69,6 +96,15 @@ theorem split_leaf_right_half_small_neg_im (q : ℕ) [NeZero q] (χ : DirichletC
     (hχ : χ.IsPrimitive) (hq : 3 ≤ q) :
     ∀ (ρ : ℂ), DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 →
       1 / 2 < ρ.re → ρ.im < 0 → |ρ.im| < (1 / 20 : ℝ) / Real.log q → False := by
+  intro ρ hz hre0 hre1 hright himneg himT
+  have hlogq_pos : 0 < Real.log (q : ℝ) := by
+    have hq : (1 : ℝ) < (q : ℝ) := by linarith
+    exact Real.log_pos hq
+  -- Missing analytic input: the zero-free region near the real axis for primitive Dirichlet
+  -- L-functions (no zero with 0 < Re rho < 1 and 0 < |Im rho| < (1 / 10) / log q, c = 1/10). That
+  -- statement is zero_free_region_near_real_axis in DecompF10073, where it is still sorryd
+  -- (the whole strip exclusion remains an open input), and Mathlib proves non-vanishing only
+  -- for Re >= 1, Re = 1 and Re <= 0. Citing it here would cite the parent of this split (NO CIRCLES).
   sorry
 
 /-! ### Right half of the critical strip, intermediate height -/
@@ -83,6 +119,15 @@ theorem split_leaf_right_half_mid_pos_im (q : ℕ) [NeZero q] (χ : DirichletCha
     ∀ (ρ : ℂ), DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 →
       1 / 2 < ρ.re → 0 < ρ.im → (1 / 20 : ℝ) / Real.log q ≤ |ρ.im| →
       |ρ.im| < (1 / 10 : ℝ) / Real.log q → False := by
+  intro ρ hz hre0 hre1 hright himpos himT
+  have hlogq_pos : 0 < Real.log (q : ℝ) := by
+    have hq : (1 : ℝ) < (q : ℝ) := by linarith
+    exact Real.log_pos hq
+  -- Missing analytic input: the zero-free region near the real axis for primitive Dirichlet
+  -- L-functions (no zero with 0 < Re rho < 1 and 0 < |Im rho| < (1 / 10) / log q, c = 1/10). That
+  -- statement is zero_free_region_near_real_axis in DecompF10073, where it is still sorryd
+  -- (the whole strip exclusion remains an open input), and Mathlib proves non-vanishing only
+  -- for Re >= 1, Re = 1 and Re <= 0. Citing it here would cite the parent of this split (NO CIRCLES).
   sorry
 
 /-- LEAF. Right half above one half, negative imaginary part between `(1 / 20) / log q` and
@@ -93,6 +138,15 @@ theorem split_leaf_right_half_mid_neg_im (q : ℕ) [NeZero q] (χ : DirichletCha
     ∀ (ρ : ℂ), DirichletCharacter.LFunction χ ρ = 0 → 0 < ρ.re → ρ.re < 1 →
       1 / 2 < ρ.re → ρ.im < 0 → (1 / 20 : ℝ) / Real.log q ≤ |ρ.im| →
       |ρ.im| < (1 / 10 : ℝ) / Real.log q → False := by
+  intro ρ hz hre0 hre1 hright himneg himT
+  have hlogq_pos : 0 < Real.log (q : ℝ) := by
+    have hq : (1 : ℝ) < (q : ℝ) := by linarith
+    exact Real.log_pos hq
+  -- Missing analytic input: the zero-free region near the real axis for primitive Dirichlet
+  -- L-functions (no zero with 0 < Re rho < 1 and 0 < |Im rho| < (1 / 10) / log q, c = 1/10). That
+  -- statement is zero_free_region_near_real_axis in DecompF10073, where it is still sorryd
+  -- (the whole strip exclusion remains an open input), and Mathlib proves non-vanishing only
+  -- for Re >= 1, Re = 1 and Re <= 0. Citing it here would cite the parent of this split (NO CIRCLES).
   sorry
 
 /-! ### Assembly -/
