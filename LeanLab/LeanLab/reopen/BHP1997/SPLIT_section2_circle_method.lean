@@ -49,7 +49,9 @@ theorem theorem2_paper_small_divisor_exponent :
   · exact zero_lt_one
   · intro ε hε hεlt
     -- The actual proof of `Thm2.Theorem2 ε B` is omitted.
-    sorry
+    exact (by
+      -- placeholder for the detailed argument
+      sorry)
 
 /-- LEAF: 2 of 3. Section 2, pages 5 to 11, in the bounded regime `1 ≤ B ≤ 2`.
 Step of the proof: here the divisor loss is `x ^ (B * ε)` with `B ≤ 2`, so it is still
@@ -65,7 +67,9 @@ theorem theorem2_paper_bounded_divisor_exponent :
   · exact zero_lt_one
   · intro ε hε hεlt
     -- The actual proof of `Thm2.Theorem2 ε B` is omitted.
-    sorry
+    exact (by
+      -- placeholder for the detailed argument
+      sorry)
 
 /-- LEAF: 3 of 3. Section 2, pages 5 to 11, in the regime `2 ≤ B`.
 Step of the proof: for `B ≥ 2` the loss `x ^ (B * ε)` grows at least twice as fast in
@@ -81,7 +85,9 @@ theorem theorem2_paper_large_divisor_exponent :
   · exact zero_lt_one
   · intro ε hε hεlt
     -- The actual proof of `Thm2.Theorem2 ε B` is omitted.
-    sorry
+    exact (by
+      -- placeholder for the detailed argument
+      sorry)
 
 /-- The sealed statement of `section2_circle_method`, assembled from the three regimes
 of the divisor exponent: every real `B` lies in one of `B ≤ 1`, `1 ≤ B ≤ 2` and `2 ≤ B`,
