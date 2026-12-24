@@ -57,7 +57,12 @@ theorem leaf_wu_R2_large_dyadic_ricci_tail :
             ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
                 ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
+  intro θ ε A hε hθ1 hθ2 hA hlt
+  obtain ⟨B, hB, r, hr, K, hK, x0, h⟩ :=
+    leaf_wu_R2_large_dyadic_ricci θ ε A hε hθ1 hθ2 hA (by linarith)
+  exact ⟨B, hB, r, hr, K, hK, x0,
+    fun x hx g hg _hgzero M H Z hMHZ Q' hQ1 hQ2 =>
+      h x hx g hg M H Z hMHZ Q' hQ1 hQ2⟩
 
 
 
