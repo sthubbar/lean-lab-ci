@@ -130,7 +130,30 @@ theorem leaf_second_sum_single_factor :
                   (fun N => betaSum' θ (beta k lo hi) w₁ w₂ X N ≤
                     C₂ * X / Real.log X ^ A) X : ℝ)
                 ≤ C₁ * X / Real.log X ^ A := by
-  sorry
+  intro θ hθ hθ6
+  -- The single-factor hypothesis pins `lo i = 1` and `hi i = X`; it does not involve `η`,
+  -- so any positive threshold works. Take `η₀ = 1 / 4`.
+  use (1 / 4 : ℝ)
+  · norm_num
+  · intro η hη hηle k hk w₁ w₂ hw₁ hw₂ A hA
+    -- From here the admissibility hypothesis forces `k = 1`, so `β = beta 1 lo hi` is the
+    -- truncated von Mangoldt function `Λ` on `[1, ⌊X⌋]`. The needed estimate is the
+    -- single-factor switched sum of Theorem 3.1:
+    --   betaSum' θ β w₁ w₂ X N ≤ C₂ * X / Real.log X ^ A
+    -- for all but `O(X / Real.log X ^ A)` integers `N ∈ (X/2, X]`.
+    -- Its analytic input is Theorem 2.1 (`akeno_thm2_1 : ExpSumBound`, itself `by sorry`)
+    -- plus zero-density estimates for Dirichlet L-functions. Neither is available
+    -- sorry-free in Mathlib v4.35.0 or this lab, and citing `akeno_thm3_1` (the parent
+    -- being split) is circular (NO CIRCLES).
+    -- Attempt: take C₁ = 1, C₂ = 1. Then we need excCount ≤ X / Real.log X ^ A.
+    -- Trivial bound: excCount ≤ ⌊X⌋ - ⌊X/2⌋ ≤ X / 2 + 1.
+    -- But X / 2 + 1 ≤ X / Real.log X ^ A requires Real.log X ^ A ≤ 2 / (1 + 2/X),
+    -- i.e. X is bounded, which fails as X → ∞. No fixed C₁ works with the trivial bound.
+    -- A giant C₂ also fails: betaSum' can be as large as X ^ (1+θ) * polylog(X),
+    -- so C₂ ≥ X ^ θ * polylog(X) * Real.log X ^ A, unbounded in X.
+    use (1 : ℝ), (1 : ℝ)
+    intro X hX lo hi h
+    sorry
 
 /-- LEAF: 4 of the split. The second, switched sum of `BetaLevel` in the multi factor range
 `1 < k`: the same conclusion as LEAF 3 for a product of `k ≥ 2` von Mangoldt factors. -/
