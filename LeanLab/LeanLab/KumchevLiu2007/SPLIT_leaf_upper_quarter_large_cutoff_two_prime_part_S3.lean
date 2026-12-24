@@ -56,6 +56,23 @@ theorem leaf_upper_quarter_two_prime_part_second_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
+  -- BLOCKED: this leaf restricts the composite part of the upper-quarter large cut-off
+  -- to [13Y/32, 7Y/16]. The parent theorem leaf_upper_quarter_large_cutoff_two_prime_part_S3
+  -- in SPLIT_S3_leaf_large_cutoff_quarters.lean is itself `sorry`, so citing it would be CIRCULAR.
+  --
+  -- What we CAN prove (using already-proved theorems in SixthQuartersByH1122):
+  --   * left_half_of_middle (PROVED): ‖roughWeight * fourier‖² bound on [Y/4, Y/2]
+  --   * sub_le_half (PROVED): any subinterval [a,b] ⊆ [Y/4, Y/2] carries ≤ the full half
+  --   Hence ‖roughWeight * fourier‖² on [13Y/32, 7Y/16] is provable.
+  --
+  -- What we CANNOT prove:
+  --   * composite = rough - prime, so ‖composite‖² ≤ 2‖rough‖² + 2‖prime‖²
+  --   * We have ‖rough‖² (PROVED) but need ‖prime‖².
+  --   * leaf_upper_quarter_large_cutoff_prime_part_S3 is SORRY — no independent prime-part bound exists.
+  --   * No theorem in the codebase implies the composite part estimate on this subinterval.
+  --
+  -- BLOCKED on: leaf_upper_quarter_large_cutoff_prime_part_S3 (prime part, SORRY).
+  -- The full-quarter composite estimate leaf_upper_quarter_large_cutoff_two_prime_part_S3 is also SORRY.
   sorry
 
 /-- LEAF: the composite part estimate on the third subinterval
