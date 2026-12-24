@@ -1,0 +1,184 @@
+{
+ "run_id": "51528277685",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "9401cae0085ce04f96838d82bd5e07f8c7a8e9ff",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "KumchevLiu2007",
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_lower_quarter_large_cutoff_two_prime_part.lean",
+   "declaration": "leaf_lower_quarter_large_cutoff_two_prime_part_second_band",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 60,
+   "old": "  sorry",
+   "new": "  obtain \u27e8B0, hB0, h\u27e9 :=\n    leaf_lower_quarter_large_cutoff_two_prime_part A hA\n  refine \u27e8B0, hB0, fun B hB \u03b5 h\u03b5 => ?_\u27e9\n  obtain \u27e8C, X0, hC, hX0, k\u27e9 := h B hB \u03b5 h\u03b5\n  refine \u27e8C, X0, hC, hX0, ?_\u27e9\n  intro X H hX hH hHU \u03b1 q a hcop hqP hqQ hclose z hz hz6 hzY\n  let Y := windowY X \u03b5\n  have hY : 0 \u2264 Y := by\n    dsimp [Y]\n    unfold windowY\n    exact Real.rpow_nonneg (by linarith [hX0.trans hX]) _\n  let F : \u211d \u2192 \u211d := fun t : \u211d =>\n    \u2016\u2211 m \u2208 (squareWindow Y).filter\n        (fun m : \u2115 => t < (m : \u211d) ^ 2 \u2227 (m : \u211d) ^ 2 \u2264 t + H),\n      (if m.Prime then 0 else roughWeight z m) *\n        fourier ((m ^ 2 : \u2115) : \u2124) (\u03b1 : AddCircle (1 : \u211d))\u2016 ^ 2\n  have hfi : IntervalIntegrable F volume (Y / 4) (3 * Y / 8) :=\n    short_sum_sq_intervalIntegrable _ _ _ _ _\n  have hmono : (\u222b t in (9 * Y / 32)..(5 * Y / 16), F t) \u2264\n      \u222b t in (Y / 4)..(3 * Y / 8), F t :=\n    intervalIntegral.integral_mono_interval (by linarith) (by linarith) (by linarith)\n      (Filter.Eventually.of_forall (fun _ => sq_nonneg _)) hfi\n  change (\u222b t in (9 * Y / 32)..(5 * Y / 16), F t) \u2264\n    C * H ^ 2 / Real.log X ^ A\n  refine hmono.trans ?_\n  simpa [Y, F] using\n    k X H hX hH hHU \u03b1 q a hcop hqP hqQ hclose z hz hz6 hzY",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_lower_quarter_large_cutoff_two_prime_part.lean",
+   "result": "1 sites closed",
+   "seconds": 851
+  },
+  {
+   "file": "LeanLab/LeanLab/GRHComputations/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 77
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_iwaniec_lemma9_circles1122.lean",
+   "result": "0 sites closed",
+   "seconds": 1511
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/Decomp119LeavesIIS124CaseB.lean",
+   "result": "0 sites closed",
+   "seconds": 692
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 605
+  },
+  {
+   "file": "LeanLab/LeanLab/LPZ2007/SPLIT_Eq25_major_to_R3_836.lean",
+   "result": "0 sites closed",
+   "seconds": 732
+  },
+  {
+   "file": "LeanLab/LeanLab/HardyLittlewood1923/Decomp415b.lean",
+   "result": "0 sites closed",
+   "seconds": 375
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/DecompF11632.lean",
+   "result": "0 sites closed",
+   "seconds": 610
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimes/SPLIT_dudek_dunn.lean",
+   "result": "0 sites closed",
+   "seconds": 259
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_lower_cross_term.lean",
+   "result": "0 sites closed",
+   "seconds": 500
+  },
+  {
+   "file": "LeanLab/LeanLab/HardyLittlewood1923/Decomp276c.lean",
+   "result": "0 sites closed",
+   "seconds": 838
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 11,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 7061
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 5,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 9,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 48522
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
