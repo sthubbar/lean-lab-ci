@@ -5,6 +5,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalfHelpers
 import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalfHelpersQ8
 import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalfHelpersQ16
+import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalfHelpersQ7
 import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalfHelpersQ15
 
 /-!
@@ -2851,7 +2852,7 @@ theorem EM_main_beats_level_seven (χ : DirichletCharacter ℂ q) (hχ : χ.IsPr
         ((∑ n ∈ Finset.range 3, ((n : ℂ) + (a : ℂ) / q) ^ (-s)) +
           ((3 : ℂ) + (a : ℂ) / q) ^ (1 - s) / (s - 1) + ((3 : ℂ) + (a : ℂ) / q) ^ (-s) / 2 +
           s * ((3 : ℂ) + (a : ℂ) / q) ^ (-s - 1) / 12)‖ := by
-  sorry
+  exact EM_main_beats_level_seven_proved_t5w8 χ hχ hq
 
 /-- Twin of `Feed1127LowZeroRightHalf.rightHalfNoZero_level_seven` from the Euler Maclaurin leaves. -/
 theorem rightHalfNoZero_level_seven_of_EM (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
