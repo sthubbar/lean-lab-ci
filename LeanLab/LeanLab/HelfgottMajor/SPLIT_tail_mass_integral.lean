@@ -36,7 +36,13 @@ theorem mass_pointwise_envelope (q : ℕ) [NeZero q] (χ : DirichletCharacter �
 
 /-- LEAF. The counting step for the exponential branch: the zeros above height `T` are
 sparse enough that the series of the exponential decay is summable, and its total is at
-most the density weighted exponential tail integral. -/
+most the density weighted exponential tail integral.
+FALSE: by external numerics, not Lean-refuted outright, 2026-12-24. Witness q = 1, T = 101.3: the
+sum runs over both signs of the ordinate while the density is one sided. Lean receipt
+`Decomp269c.RefuteExpCount.not_exp_count_le_integral` in REFUTE_exp_count_le_integral.lean,
+CONDITIONAL ON three zeta zeros on the critical line near ordinates 101.3178, 103.7255 and
+105.4466, Arb certified in burst-20261122 S97 and tabulated by Odlyzko and LMFDB.
+-/
 theorem exp_count_le_integral (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (T : ℝ)
     (hT : 100 ≤ T) :
     Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
@@ -48,7 +54,13 @@ theorem exp_count_le_integral (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ 
 
 /-- LEAF. The counting step for the Gaussian branch: the series of the Gaussian decay of
 the zero heights is summable, and its total is at most the density weighted Gaussian tail
-integral. The branch is absent at zero shift, where the tail integral is zero. -/
+integral. The branch is absent at zero shift, where the tail integral is zero.
+FALSE: Lean-refuted, 2026-12-24. Witness q = 1, the unit character, a Hardy zero with ordinate
+above 100 from `Task733.exists_critical_line_zero_above`, a small positive shift and a cutoff just
+below that ordinate; the one zero outweighs the whole integral. Receipt
+`Decomp269c.gaussian_count_le_integral_false` in FALSE_gaussian_count_le_integral_above.lean,
+axioms propext, Classical.choice, Quot.sound in build/codex-task747.log.
+-/
 theorem gaussian_count_le_integral (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (δ T : ℝ)
     (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T) :
     Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧

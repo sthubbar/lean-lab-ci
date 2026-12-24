@@ -57,7 +57,33 @@ theorem leaf_lower_quarter_large_cutoff_two_prime_part_second_band (A : ℝ) (hA
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ :=
+    leaf_lower_quarter_large_cutoff_two_prime_part A hA
+  refine ⟨B0, hB0, fun B hB ε hε => ?_⟩
+  obtain ⟨C, X0, hC, hX0, k⟩ := h B hB ε hε
+  refine ⟨C, X0, hC, hX0, ?_⟩
+  intro X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
+  let Y := windowY X ε
+  have hY : 0 ≤ Y := by
+    dsimp [Y]
+    unfold windowY
+    exact Real.rpow_nonneg (by linarith [hX0.trans hX]) _
+  let F : ℝ → ℝ := fun t : ℝ =>
+    ‖∑ m ∈ (squareWindow Y).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
+      (if m.Prime then 0 else roughWeight z m) *
+        fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2
+  have hfi : IntervalIntegrable F volume (Y / 4) (3 * Y / 8) :=
+    short_sum_sq_intervalIntegrable _ _ _ _ _
+  have hmono : (∫ t in (9 * Y / 32)..(5 * Y / 16), F t) ≤
+      ∫ t in (Y / 4)..(3 * Y / 8), F t :=
+    intervalIntegral.integral_mono_interval (by linarith) (by linarith) (by linarith)
+      (Filter.Eventually.of_forall (fun _ => sq_nonneg _)) hfi
+  change (∫ t in (9 * Y / 32)..(5 * Y / 16), F t) ≤
+    C * H ^ 2 / Real.log X ^ A
+  refine hmono.trans ?_
+  simpa [Y, F] using
+    k X H hX hH hHU α q a hcop hqP hqQ hclose z hz hz6 hzY
 
 /-- LEAF: the composite part mean-square estimate on the third subinterval
 [5Y / 16, 11Y / 32] of the lower quarter; this isolates the quadratic estimate on

@@ -33,7 +33,14 @@ open Real LeanLab.HelfgottArcs Decomp269a Decomp269b Decomp389b
 /-- LEAF 1 of 2. The outer count. The multiplicity sum of the zeros of the window from minus
 three halves to minus five quarters is at most one quarter of the small height budget. This is
 the count over a range of height one quarter and it produces no weight, no character value and
-no energy; a zero with multiplicity contributes its multiplicity. -/
+no energy; a zero with multiplicity contributes its multiplicity.
+FALSE: by external numerics, Arb, not Lean-refuted outright, 2026-12-24. Witness: Conrey
+character 19.14, odd primitive modulo 19, has a critical line zero with ordinate between -1.461 and
+-1.459, inside the window at T = 3/2, so the sum is at least 1 while the quarter budget at q = 19
+is about 0.9577. Lean receipt
+`NegativeBottomOrderCounterexample735.negative_bottom_order_lower_window_refutes_at_nineteen`,
+CONDITIONAL ON two Arb sign inequalities in build/codex-task735-window-zeros.log. Off route.
+-/
 theorem negative_bottom_order_lower_window (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (T : ℝ) :
     (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧

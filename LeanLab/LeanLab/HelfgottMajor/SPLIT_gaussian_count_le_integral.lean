@@ -951,7 +951,11 @@ theorem gaussian_count_summable (q : ℕ) [NeZero q] (χ : DirichletCharacter �
 /-- LEAF. The comparison at nonzero shift: the total Gaussian weight of the strip zeros above
 height `T` is at most the density weighted Gaussian tail integral. This is the quantitative
 half of the branch, and it takes the summability of the weights as a hypothesis so that it is
-only the size of the total. -/
+only the size of the total.
+FALSE: Lean-refuted, 2026-12-24. Same witness as `gaussian_count_le_integral`. Receipt
+`Decomp269c.gaussian_count_tsum_le_false` in FALSE_gaussian_count_le_integral_above.lean, axioms
+propext, Classical.choice, Quot.sound in build/codex-task747.log.
+-/
 theorem gaussian_count_tsum_le (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (δ T : ℝ) (hδ : δ ≠ 0)
     (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T)

@@ -121,7 +121,17 @@ Searches run: LeanSearch for "bound on S(T) argument of Riemann zeta function",
 Loogle for "riemannZeta argument S(T) bound", Mathlib LSeries directory scan.
 No counterexample: the statement is mathematically plausible, T ≥ e^25.5 > 0 so log is defined.
 OUT OF REACH: the exact missing result is an unconditional bound |zetaS T| ≤ 6.3
-(or any bound < 6.3) for 25.5 ≤ log T ≤ 31. -/
+(or any bound < 6.3) for 25.5 ≤ log T ≤ 31.
+FALSE: Lean-refuted, 2026-12-24. The statement has no hypothesis 0 < T, and `Real.log` of a
+negative height is the log of its absolute value. Witness T = -exp 31: the count is 0, the main
+term is at most -23 and both inverse height terms are nonpositive. Receipt
+`BookZeroWindow757.zeta_window_type_false`, no sorry, and the witness form
+`BookZeroHonest1123.zeta_window_counterexample` at T = -exp 26 in ZetaWindowCounterexample715.lean,
+build/codex-task715.log. The sentence above saying there is no counterexample is superseded.
+Proposed restatement, not applied: add `(hT : 0 < T)` after `χ`, as in Helfgott Part I page 73
+display 3.62 with positive heights; the one use in `zeta_case_honest` has `hTpos` in scope, and
+`BookZeroWindow757.zeta_window_type_false` would have to be retired, so the statement is unchanged.
+-/
 theorem zeta_window (χ : DirichletCharacter ℂ 1) {T : ℝ} (hlo : 25.5 ≤ Real.log T)
     (hhi : Real.log T ≤ 31) :
     |bookCount χ T - bookMain 1 T - 7 / 8| ≤ 6.3 + 5 / (48 * Real.pi * T) + 0.068 / T ^ 3 := by

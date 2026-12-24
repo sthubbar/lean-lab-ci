@@ -66,7 +66,11 @@ theorem negative_bulk_mass_lower_window_partition (q : ℕ) [NeZero q] (χ : Dir
 over that piece is at most three sixteenths of the shifted log weight integral over the height
 interval, and carries no mean weight integral at all. This is the piece at the edge of the decay
 region of the Gaussian profile, so the decay of the profile past this height pays for the bounded
-number of ordinates it holds. -/
+number of ordinates it holds.
+QUESTION: FALSE by external numerics, mpmath at 35 and 55 digits, not Lean-refuted and not
+Arb certified, 2026-12-24. Witness q = 17, chi of 3 = i, delta = 3/10, T = 19/10, zero ordinate about -1.8945628888. Lean receipt `LowerWindowWitness720.not_far_bound_of_zero`, CONDITIONAL ON the
+zero and its mass separation; numbers in build/task720-numerical-witnesses.json.
+-/
 theorem negative_bulk_mass_lower_window_far_le (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (δ T : ℝ) (hT : 1 ≤ T) :
     (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
@@ -85,7 +89,11 @@ minus seven quarters. The mass over that piece is at most half of the mean weigh
 height interval plus three sixteenths of the shifted log weight integral. The piece sits against
 the reference height of the parent split where the profile is at its fullest, so the mean weight
 integral pays for half of it and only three sixteenths of the shifted log weight integral is spent
-on the rest. -/
+on the rest.
+QUESTION: FALSE by external numerics, mpmath at 35 and 55 digits, not Lean-refuted and not
+Arb certified, 2026-12-24. Witness q = 19, chi of 2 = exp of pi i over 3, delta = 7/20, T = 37/20, zero ordinate about -1.8448202825. Lean receipt `LowerWindowWitness720.not_near_bound_of_zero`, CONDITIONAL ON the
+zero and its mass separation; numbers in build/task720-numerical-witnesses.json.
+-/
 theorem negative_bulk_mass_lower_window_near_le (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (δ T : ℝ) (hT : 1 ≤ T) :
     (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧

@@ -355,7 +355,11 @@ theorem exp_count_summable (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) 
 /-- LEAF. The comparison step of the exponential counting bound: the total exponential weight
 of the strip zeros above height `T` is at most the density weighted exponential tail integral
 `expTailIntegral q T`. This is the quantitative half of the step, and it takes the summability
-of the weights as a hypothesis so that it is only the size of the total. -/
+of the weights as a hypothesis so that it is only the size of the total.
+FALSE: by external numerics, not Lean-refuted outright, 2026-12-24. It is the quantitative half
+of `Decomp269c.exp_count_le_integral` and fails at the same witness q = 1, T = 101.3. Receipt
+REFUTE_exp_count_le_integral.lean, CONDITIONAL ON three certified zeta zeros.
+-/
 theorem exp_count_tsum_le (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (T : ℝ)
     (hT : 100 ≤ T)
     (hs : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧

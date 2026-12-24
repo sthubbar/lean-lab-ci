@@ -1,0 +1,181 @@
+/-
+FREE-cursor task12152. Elementary block of the thetaChi_short reduction without importing
+Split1122A12Corr. AI wrote the Lean code. Goldbach is open.
+-/
+import LeanLab.KumchevLiu2007.PrimeCharacterCorrections874
+import LeanLab.KumchevLiu2007.PrimitivePsiShortLeaf870
+
+namespace LeanLab.KumchevLiu2007.Split1122A12Corr
+
+open Real Complex MeasureTheory LeanLab.KumchevLiu2007 Task556a Task556d
+open scoped BigOperators Topology
+attribute [local instance] Classical.propDecidable
+
+/-- PROVED task12152. Same bound as `vonMangoldt_prime_tail` in SPLIT_thetaChi_short.lean. -/
+theorem vonMangoldt_prime_tail_t12152 :
+    ∀ A : ℝ, 0 < A → ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 →
+    ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
+      ∀ q : ℕ, 1 ≤ q → ∀ χ : DirichletCharacter ℂ q, ∀ u v : ℝ,
+        X - windowY X ε ≤ u → u ≤ v → v ≤ X →
+        ‖∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+          (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * χ m -
+            (if m.Prime then χ m * ((Real.log (m : ℝ) : ℝ) : ℂ) else 0))‖ ≤
+          C * windowY X ε * Real.log X ^ (-A) := by
+  intro A hA ε hε hε'
+  have ht := psc_tail_log_absorb (A / 5) ε hε
+  obtain ⟨X0, hbig⟩ := Filter.eventually_atTop.mp
+    (ht.and (Filter.eventually_ge_atTop (2 : ℝ)))
+  refine ⟨1, X0, one_pos, ?_⟩
+  intro X hX q hq χ u v hu huv hv
+  obtain ⟨habs, hX2⟩ := hbig X hX
+  have hX0 : 0 < X := by linarith
+  have hL0 : 0 < Real.log X := Real.log_pos (by linarith)
+  have hp : (Real.log X ^ (A / 5)) ^ (-5 : ℤ) = Real.log X ^ (-A) := by
+    rw [← Real.rpow_intCast, ← Real.rpow_mul hL0.le]
+    congr 1
+    norm_num
+  rw [hp] at habs
+  let S := (Finset.range (⌊X⌋₊ + 1)).filter
+    (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v)
+  have hterm : ∀ m ∈ S,
+      ‖(((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * χ m -
+        (if m.Prime then χ m * ((Real.log (m : ℝ) : ℝ) : ℂ) else 0))‖ ≤
+      (if m.Prime then 0 else (ArithmeticFunction.vonMangoldt m : ℝ)) := by
+    intro m hm
+    by_cases hmP : m.Prime
+    · simp [hmP, ArithmeticFunction.vonMangoldt_apply_prime hmP, mul_comm]
+    · rw [if_neg hmP, if_neg hmP, sub_zero, norm_mul, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+      exact mul_le_of_le_one_right ArithmeticFunction.vonMangoldt_nonneg
+        (DirichletCharacter.norm_le_one χ m)
+  have hsub : S ⊆ Finset.Ioc 0 ⌊X⌋₊ ∪ {0} := by
+    intro m hm
+    have hmX := (Finset.mem_range.mp (Finset.mem_filter.mp hm).1)
+    by_cases hm0 : m = 0
+    · simp [hm0]
+    · apply Finset.mem_union_left
+      exact Finset.mem_Ioc.mpr ⟨Nat.pos_of_ne_zero hm0, by omega⟩
+  have hmass : ∑ m ∈ S, (if m.Prime then 0 else (ArithmeticFunction.vonMangoldt m : ℝ)) ≤
+      2 * Real.sqrt X * Real.log X := by
+    calc
+      _ ≤ ∑ m ∈ Finset.Ioc 0 ⌊X⌋₊ ∪ {0},
+          (if m.Prime then 0 else (ArithmeticFunction.vonMangoldt m : ℝ)) := by
+        apply Finset.sum_le_sum_of_subset_of_nonneg hsub
+        intro m _ _
+        split_ifs <;> positivity
+      _ = Chebyshev.psi X - Chebyshev.theta X := by
+        rw [Finset.sum_union (by simp), Finset.sum_singleton]
+        simp only [Nat.not_prime_zero, if_false, ArithmeticFunction.map_zero,
+          add_zero]
+        rw [Chebyshev.psi_sub_theta_eq_sum_not_prime, Finset.sum_filter]
+        apply Finset.sum_congr rfl
+        intro m _
+        split_ifs <;> simp_all
+      _ ≤ _ := Chebyshev.psi_sub_theta_le (by linarith)
+  change ‖∑ m ∈ S, _‖ ≤ _
+  exact (norm_sum_le _ _).trans ((Finset.sum_le_sum hterm).trans
+    (hmass.trans (by simpa only [one_mul] using habs)))
+
+/-- PROVED task12152. The exact theta form from the three elementary tails and the two
+analytic inputs matching `huxley_psi_short` and `primitive_psi_short_leaf`. -/
+theorem thetaChi_short_of_analytic_t12152
+    (hHuxley :
+      ∀ A : ℝ, 0 < A → ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 →
+        ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X → ∀ u v : ℝ,
+          X - windowY X ε ≤ u → u ≤ v → v ≤ X →
+          ‖∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+            (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) - 1)‖ ≤
+            C * windowY X ε * Real.log X ^ (-A))
+    (hPrimitive : type_of% LeanLab.Task5823.primitive_psi_short_leaf) :
+    ∀ A : ℝ, 0 < A → ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε ≤ 7 / 18 →
+      ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
+        ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
+        ∀ χ : DirichletCharacter ℂ q, ∀ u v : ℝ,
+          X - windowY X ε ≤ u → u ≤ v → v ≤ X →
+          ‖∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+            ((if m.Prime then χ m * ((Real.log (m : ℝ) : ℝ) : ℂ) else 0) -
+              (if χ = 1 then (1 : ℂ) else 0))‖ ≤
+            C * windowY X ε * Real.log X ^ (-A) := by
+  intro A hA B hB ε hε hε'
+  obtain ⟨C1, X1, hC1, h1⟩ := vonMangoldt_prime_tail_t12152 A hA ε hε hε'
+  obtain ⟨C2, X2, hC2, h2⟩ := hHuxley A hA ε hε hε'
+  obtain ⟨C3, X3, hC3, h3⟩ := principal_coprime_tail A hA B hB ε hε hε'
+  obtain ⟨C4, X4, hC4, h4⟩ := primitive_reduction_tail A hA B hB ε hε hε'
+  obtain ⟨C5, X5, hC5, h5⟩ := hPrimitive A hA B hB ε hε hε'
+  refine ⟨C1 + C2 + C3 + C4 + C5, max 2 (max X1 (max X2 (max X3 (max X4 X5)))),
+    by linarith, ?_⟩
+  intro X hX q hq hqB χ u v hu huv hv
+  simp only [max_le_iff] at hX
+  obtain ⟨hX2, hX1, hX2', hX3, hX4, hX5⟩ := hX
+  have hXpos : (0 : ℝ) < X := by linarith
+  have hY : 0 ≤ windowY X ε := by
+    unfold windowY; exact Real.rpow_nonneg hXpos.le _
+  have hL : 0 ≤ Real.log X ^ (-A) :=
+    Real.rpow_nonneg (Real.log_nonneg (by linarith)) _
+  have e1 : 0 ≤ C1 * windowY X ε * Real.log X ^ (-A) := mul_nonneg (mul_nonneg hC1.le hY) hL
+  have e2 : 0 ≤ C2 * windowY X ε * Real.log X ^ (-A) := mul_nonneg (mul_nonneg hC2.le hY) hL
+  have e3 : 0 ≤ C3 * windowY X ε * Real.log X ^ (-A) := mul_nonneg (mul_nonneg hC3.le hY) hL
+  have e4 : 0 ≤ C4 * windowY X ε * Real.log X ^ (-A) := mul_nonneg (mul_nonneg hC4.le hY) hL
+  have e5 : 0 ≤ C5 * windowY X ε * Real.log X ^ (-A) := mul_nonneg (mul_nonneg hC5.le hY) hL
+  have hsum : (C1 + C2 + C3 + C4 + C5) * windowY X ε * Real.log X ^ (-A) =
+      C1 * windowY X ε * Real.log X ^ (-A) + C2 * windowY X ε * Real.log X ^ (-A) +
+      C3 * windowY X ε * Real.log X ^ (-A) + C4 * windowY X ε * Real.log X ^ (-A) +
+      C5 * windowY X ε * Real.log X ^ (-A) := by ring
+  rw [hsum]
+  have tri : ∀ a b d : ℂ, ‖a + b - d‖ ≤ ‖a‖ + ‖b‖ + ‖d‖ := fun a b d =>
+    by
+      have h1 := norm_sub_le (a + b) d
+      have h2 := norm_add_le a b
+      linarith
+  have b1 := h1 X hX1 q hq χ u v hu huv hv
+  rcases eq_or_ne χ 1 with rfl | hχ
+  · have b2 := h2 X hX2' u v hu huv hv
+    have b3 := h3 X hX3 q hq hqB u v hu huv hv
+    have key : ∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter
+          (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+        ((if m.Prime then (1 : DirichletCharacter ℂ q) m * ((Real.log (m : ℝ) : ℝ) : ℂ)
+            else 0) - (if (1 : DirichletCharacter ℂ q) = 1 then (1 : ℂ) else 0)) =
+        ∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+          (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) - 1) +
+        ∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+          (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * (1 : DirichletCharacter ℂ q) m -
+            ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) -
+        ∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+          (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * (1 : DirichletCharacter ℂ q) m -
+            (if m.Prime then (1 : DirichletCharacter ℂ q) m * ((Real.log (m : ℝ) : ℝ) : ℂ)
+              else 0)) := by
+      rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl (fun m _ => ?_)
+      rw [if_pos rfl]
+      ring
+    rw [key]
+    refine (tri _ _ _).trans ?_
+    linarith
+  · haveI : NeZero q := ⟨by omega⟩
+    have hd1 : 1 ≤ χ.conductor := Nat.one_le_iff_ne_zero.mpr (χ.conductor_ne_zero)
+    have hdq : χ.conductor ≤ q := Nat.le_of_dvd (by omega) χ.conductor_dvd_level
+    have hdB : (χ.conductor : ℝ) ≤ Real.log X ^ B :=
+      le_trans (by exact_mod_cast hdq) hqB
+    have b4 := h4 X hX4 q hq hqB χ u v hu huv hv
+    have b5 := h5 X hX5 χ.conductor hd1 hdB χ.primitiveCharacter
+      χ.primitiveCharacter_isPrimitive (primitiveCharacter_ne_one χ hχ) u v hu huv hv
+    have key : ∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter
+          (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+        ((if m.Prime then χ m * ((Real.log (m : ℝ) : ℝ) : ℂ) else 0) -
+          (if χ = 1 then (1 : ℂ) else 0)) =
+        ∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+          (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * χ.primitiveCharacter m) +
+        ∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+          (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * (χ m - χ.primitiveCharacter m)) -
+        ∑ m ∈ (Finset.range (⌊X⌋₊ + 1)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+          (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * χ m -
+            (if m.Prime then χ m * ((Real.log (m : ℝ) : ℝ) : ℂ) else 0)) := by
+      rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl (fun m _ => ?_)
+      rw [if_neg hχ]
+      ring
+    rw [key]
+    refine (tri _ _ _).trans ?_
+    linarith
+
+end LeanLab.KumchevLiu2007.Split1122A12Corr

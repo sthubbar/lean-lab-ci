@@ -131,7 +131,14 @@ theorem negative_bottom_order_lower_window_sat (q : ℕ) [NeZero q]
 /-- LEAF: 3 of 3, the count at height three halves. The multiplicity sum of the zeros of the
 window from minus three halves to minus five quarters, taken over the band of index height
 three halves, is at most one quarter of the small height budget. This is the sealed count at a
-single height, a range of height one quarter, and it is what carries the analysis. -/
+single height, a range of height one quarter, and it is what carries the analysis.
+FALSE: by external numerics, Arb, not Lean-refuted outright, 2026-12-24. Witness: Conrey
+character 19.14, odd primitive modulo 19, has a critical line zero with ordinate between -1.461 and
+-1.459, inside the window at T = 3/2, so the sum is at least 1 while the quarter budget at q = 19
+is about 0.9577. Lean receipt
+`NegativeBottomOrderCounterexample735.negative_bottom_order_lower_window_refutes_at_nineteen`,
+CONDITIONAL ON two Arb sign inequalities in build/codex-task735-window-zeros.log. Off route.
+-/
 theorem negative_bottom_order_lower_window_at_max (q : ℕ) [NeZero q]
     (χ : DirichletCharacter ℂ q) :
     (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
@@ -144,7 +151,14 @@ theorem negative_bottom_order_lower_window_at_max (q : ℕ) [NeZero q]
 /-- The sealed statement of `negative_bottom_order_lower_window`, assembled from the three
 leaves. Below height three halves monotonicity bounds the sum by its value at three halves and
 above that height saturation does the same; the value at three halves is within a quarter of
-the budget. The case split is exhaustive without qualification on `T`. -/
+the budget. The case split is exhaustive without qualification on `T`.
+FALSE: by external numerics, Arb, not Lean-refuted outright, 2026-12-24. Witness: Conrey
+character 19.14, odd primitive modulo 19, has a critical line zero with ordinate between -1.461 and
+-1.459, inside the window at T = 3/2, so the sum is at least 1 while the quarter budget at q = 19
+is about 0.9577. Lean receipt
+`NegativeBottomOrderCounterexample735.negative_bottom_order_lower_window_refutes_at_nineteen`,
+CONDITIONAL ON two Arb sign inequalities in build/codex-task735-window-zeros.log. This assembly has no sorry of its own; it inherits the false leaf. Off route.
+-/
 theorem negative_bottom_order_lower_window_split (q : ℕ) [NeZero q]
     (χ : DirichletCharacter ℂ q) (T : ℝ) :
     (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧

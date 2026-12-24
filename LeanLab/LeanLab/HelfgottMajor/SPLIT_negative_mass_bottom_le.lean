@@ -52,7 +52,12 @@ theorem negative_bottom_order_summable (q : ℕ) [NeZero q] (χ : DirichletChara
 The count. Twice the multiplicity sum of the zeros of the window is at most
 the small height budget `0.15 * log q + 3.389`. The factor two is the slack that the weight
 estimate of the third leaf spends, so this leaf is easier than the sealed statement, which
-carries the budget without that factor. Nothing about the weight enters. -/
+carries the budget without that factor. Nothing about the weight enters.
+FALSE: by external numerics, Arb sign brackets, not Lean-refuted, 2026-12-24. Witness: primitive
+character 7393.765 has three disjoint zero brackets in the window at T = 3/2, so twice the count is
+6 against the budget about 4.7252. Receipt build/codex-task735-window-zeros.log, CODEX task735 and
+task747. Off route.
+-/
 theorem negative_bottom_order_sum_le (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (T : ℝ) :
     2 * (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
