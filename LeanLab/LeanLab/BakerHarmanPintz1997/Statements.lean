@@ -27,6 +27,7 @@ import LeanLab.PerelliPintz1992.Statements
 import LeanLab.BakerHarmanPintz1997.Parameter219
 import LeanLab.BHP1997.Decomp132b
 
+import LeanLab.BakerHarmanPintz1997.StatementsHelpers_k7q2
 namespace LeanLab.BakerHarmanPintz1997
 open Real Filter Topology ArithmeticFunction
 
@@ -1676,8 +1677,333 @@ def Lemma11 : Prop :=
           C * x ^ (1 / 2 : ℝ) / L x ^ A)) →
     Holds42 ε c
 
+set_option maxHeartbeats 2000000 in
+private theorem prove_lemma11_k7q2 : Lemma11 := by
+  refine ⟨1 / 8, by norm_num, ?_⟩
+  intro ε hε hε8 B c hc hmean
+  intro A hA
+  have hc_raw : ∀ x k, ‖c x k‖ ≤ ((fun n : ℕ => (ArithmeticFunction.sigma 0 n : ℝ))) k ^ B := by
+    simpa only [tau] using hc
+  obtain ⟨Cpre, Xpre, hCpre, hpre⟩ := perron_prefix_error_k7q2 B ε hε hε8 c hc_raw
+  obtain ⟨Clow, Xlow, hlow⟩ := low_height_window_bound_k7q2 c B hc_raw A hA
+  obtain ⟨Cmean, Xmean, hmeanA⟩ := hmean A hA
+  obtain ⟨Xev, hXev⟩ := Filter.eventually_atTop.mp
+    (eventually_low_height_le_power_k7q2 (α := 0.45 - 2 * ε / 3) (by linarith))
+  let CL : ℝ := |Clow|
+  let CM : ℝ := |Cmean|
+  have hCL : 0 ≤ CL := abs_nonneg Clow
+  have hCM : 0 ≤ CM := abs_nonneg Cmean
+  let C : ℝ := 2 * CL + 8 * CM + 4 * Cpre
+  have hC : 0 ≤ C := by dsimp [C]; linarith [hCL, hCM, hCpre]
+  refine ⟨C, max (max (max Xpre Xlow) (max Xmean Xev)) 3, ?_⟩
+  intro x hx q hq hqx χ y hy2 hyy1
+  haveI : NeZero q := hq
+  have hCtop : max (max (max Xpre Xlow) (max Xmean Xev)) 3 ≤ x := hx
+  have hCmid : max (max Xpre Xlow) (max Xmean Xev) ≤ x := (le_max_left _ _).trans hCtop
+  have hCleft : max Xpre Xlow ≤ x := (le_max_left _ _).trans hCmid
+  have hCright : max Xmean Xev ≤ x := (le_max_right _ _).trans hCmid
+  have hxpre : Xpre ≤ x := (le_max_left _ _).trans hCleft
+  have hxlow : Xlow ≤ x := (le_max_right _ _).trans hCleft
+  have hxmean : Xmean ≤ x := (le_max_left _ _).trans hCright
+  have hxev : Xev ≤ x := (le_max_right _ _).trans hCright
+  have hx3 : 3 ≤ x := (le_max_right _ _).trans hCtop
+  have hx0 : 0 < x := by linarith
+  have hx1 : 1 ≤ x := by linarith
+  have hLpos : 0 < Real.log x := Real.log_pos (by linarith)
+  have hLpowpos : 0 < Real.log x ^ A := Real.rpow_pos_of_pos hLpos A
+  let T0x : ℝ := Real.exp ((Real.log x) ^ (1 / 3 : ℝ))
+  let T1x : ℝ := x ^ (0.45 - 2 * ε / 3)
+  let y1x : ℝ := y1 x
+  let r : ℂ := ((y / y1x : ℝ) : ℂ)
+  let S : Finset ℕ := Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊
+  let F : ℝ → ℂ := fun t => ∑ n ∈ S, c x n * χ (n : ZMod q) * (n : ℂ) ^ (-((1 / 2 : ℂ) + (t : ℂ) * Complex.I))
+  let N : ℂ := 1 / (2 * Real.pi)
+  let D : ℝ → ℂ := fun u => ∑ k ∈ S, c x k * χ (k : ZMod q) * (if (k : ℝ) ≤ u then (1 : ℂ) else 0)
+  let I : ℝ → ℂ := fun u => N * (∫ t in (-T1x)..T1x, F t * (u : ℂ) ^ (((1 / 2 : ℂ) + (t : ℂ) * Complex.I)) / ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))
+  let Q : ℂ := N * (∫ t in (-T0x)..T0x, F t * (x : ℂ) ^ (((1 / 2 : ℂ) + (t : ℂ) * Complex.I) - 1))
+  let J : ℝ → ℝ → ℂ := fun T w => N * (∫ t in (-T)..T,
+      F t * (((x : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) - ((x - w : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)) / ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)))
+  have hypos : 0 < y := by linarith
+  have hy1pos : 0 < y1x := by
+    dsimp [y1x, y1]
+    exact mul_pos hx0 (Real.exp_pos _)
+  have hy1eq : y1x = LeanLab.BHP1997.Decomp312c.referenceWidth x := by
+    dsimp [y1x, y1, LeanLab.BHP1997.Decomp312c.referenceWidth]
+  have hy1half : y1x ≤ x / 2 := by
+    rw [hy1eq]
+    exact (LeanLab.BHP1997.Decomp312c.referenceWidth_lt_half_x hx3).le
+  have hyhalf : y ≤ x / 2 := hyy1.trans hy1half
+  have hxmypos : 0 < x - y := by linarith
+  have hxmy1pos : 0 < x - y1x := by linarith
+  have hT0pos : 0 < T0x := Real.exp_pos _
+  have hT1pos : 0 < T1x := Real.rpow_pos_of_pos hx0 _
+  have hTle : T0x ≤ T1x := hXev x hxev
+  have hFcont : Continuous F := by
+    simpa only [F, S] using eval_continuous_k7q2 c x (by linarith : 2 ≤ x) χ
+  have hconv : ∀ w : ℝ, 0 ≤ w → w ≤ x / 2 →
+      (∑ k ∈ Finset.Ioc ⌊x - w⌋₊ ⌊x⌋₊, c x k * χ (k : ZMod q)) = D x - D (x - w) := by
+    intro w hw0 hw2
+    have h := sum_range_convert_complex_k7q2 (x := x) (y := w) hx3 hw0 hw2
+      (fun k => c x k * χ (k : ZMod q))
+    dsimp [D, S]
+    rw [h]
+    simp_rw [mul_sub]
+    rw [Finset.sum_sub_distrib]
+  let p : ℝ := 0.55 + 11 * ε / 12
+  have hpre_u : ∀ u : ℝ, x / 2 ≤ u → u ≤ x → ‖D u - I u‖ ≤ Cpre * x ^ p := by
+    intro u hu0 hu1
+    exact hpre x hxpre q χ u hu0 hu1
+  have he0 : ‖D x - I x‖ ≤ Cpre * x ^ p := hpre_u x (by linarith) le_rfl
+  have he1 : ‖D (x - y) - I (x - y)‖ ≤ Cpre * x ^ p :=
+    hpre_u (x - y) (by linarith) (by linarith)
+  have he2 : ‖D (x - y1x) - I (x - y1x)‖ ≤ Cpre * x ^ p :=
+    hpre_u (x - y1x) (by linarith) (by linarith)
+  have hxppos : 0 ≤ x ^ p := Real.rpow_nonneg hx0.le _
+  have hrnorm : ‖r‖ = y / y1x := by
+    dsimp [r]
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (div_nonneg hypos.le hy1pos.le)]
+  have hrle : ‖r‖ ≤ 1 := by
+    rw [hrnorm]
+    exact (div_le_one hy1pos).mpr hyy1
+  have hr_mul : r * (y1x : ℂ) = (y : ℂ) := by
+    dsimp [r]
+    rw [← Complex.ofReal_mul]
+    congr 1
+    field_simp [hy1pos.ne']
+  let E0 : ℂ := D x - I x
+  let E1 : ℂ := D (x - y) - I (x - y)
+  let E2 : ℂ := D (x - y1x) - I (x - y1x)
+  have hE0 : ‖E0‖ ≤ Cpre * x ^ p := he0
+  have hE1 : ‖E1‖ ≤ Cpre * x ^ p := he1
+  have hE2 : ‖E2‖ ≤ Cpre * x ^ p := he2
+  have hErr : ‖(E0 - E1) - r * (E0 - E2)‖ ≤ 4 * Cpre * x ^ p := by
+    have h01 : ‖E0 - E1‖ ≤ 2 * Cpre * x ^ p := by
+      calc ‖E0 - E1‖ ≤ ‖E0‖ + ‖E1‖ := norm_sub_le _ _
+        _ ≤ Cpre * x ^ p + Cpre * x ^ p := add_le_add hE0 hE1
+        _ = 2 * Cpre * x ^ p := by ring
+    have h02 : ‖E0 - E2‖ ≤ 2 * Cpre * x ^ p := by
+      calc ‖E0 - E2‖ ≤ ‖E0‖ + ‖E2‖ := norm_sub_le _ _
+        _ ≤ Cpre * x ^ p + Cpre * x ^ p := add_le_add hE0 hE2
+        _ = 2 * Cpre * x ^ p := by ring
+    calc ‖(E0 - E1) - r * (E0 - E2)‖
+        ≤ ‖E0 - E1‖ + ‖r * (E0 - E2)‖ := norm_sub_le _ _
+      _ = ‖E0 - E1‖ + ‖r‖ * ‖E0 - E2‖ := by rw [norm_mul]
+      _ ≤ 2 * Cpre * x ^ p + 1 * (2 * Cpre * x ^ p) := by
+          apply add_le_add h01
+          exact mul_le_mul hrle h02 (norm_nonneg _) zero_le_one
+      _ = 4 * Cpre * x ^ p := by ring
+  have hMV := hmeanA x hxmean q hqx χ
+  obtain ⟨hMVplus0, hMVminus0⟩ := hMV
+  let M : ℝ := CM * x ^ (1 / 2 : ℝ) / Real.log x ^ A
+  have hfac : 0 ≤ x ^ (1 / 2 : ℝ) / Real.log x ^ A :=
+    div_nonneg (Real.rpow_nonneg hx0.le _) hLpowpos.le
+  have hplus : (∫ t in T0x..T1x, ‖F t‖) ≤ M := by
+    have h1 : (∫ t in T0x..T1x, ‖F t‖) ≤ Cmean * x ^ (1 / 2 : ℝ) / Real.log x ^ A := by
+      simpa only [F, S, T0x, T1x, T0, T1, L, DP.eval, half] using hMVplus0
+    have h2 : Cmean * x ^ (1 / 2 : ℝ) / Real.log x ^ A ≤ CM * x ^ (1 / 2 : ℝ) / Real.log x ^ A :=
+      div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (le_abs_self Cmean) (Real.rpow_nonneg hx0.le _))
+        hLpowpos.le
+    exact h1.trans h2
+  have hminus : (∫ t in T0x..T1x, ‖F (-t)‖) ≤ M := by
+    have h1 : (∫ t in T0x..T1x, ‖F (-t)‖) ≤ Cmean * x ^ (1 / 2 : ℝ) / Real.log x ^ A := by
+      simpa only [F, S, T0x, T1x, T0, T1, L, DP.eval, half] using hMVminus0
+    have h2 : Cmean * x ^ (1 / 2 : ℝ) / Real.log x ^ A ≤ CM * x ^ (1 / 2 : ℝ) / Real.log x ^ A :=
+      div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (le_abs_self Cmean) (Real.rpow_nonneg hx0.le _))
+        hLpowpos.le
+    exact h1.trans h2
+  have hrat : (x / 2) ^ (-(1 / 2 : ℝ)) * x ^ (1 / 2 : ℝ) ≤ 2 := by
+    have hx2pos : 0 < x / 2 := by linarith
+    have hsqrt : (x / 2) ^ (-(1 / 2 : ℝ)) * (x / 2) ^ (1 / 2 : ℝ) = 1 := by
+      rw [← Real.rpow_add hx2pos]
+      norm_num
+    have hxhalf : x ^ (1 / 2 : ℝ) = (2 : ℝ) ^ (1 / 2 : ℝ) * (x / 2) ^ (1 / 2 : ℝ) := by
+      conv_lhs => rw [show x = 2 * (x / 2) by ring]
+      rw [Real.mul_rpow (by norm_num) hx2pos.le]
+    calc (x / 2) ^ (-(1 / 2 : ℝ)) * x ^ (1 / 2 : ℝ)
+        = (2 : ℝ) ^ (1 / 2 : ℝ) * ((x / 2) ^ (-(1 / 2 : ℝ)) * (x / 2) ^ (1 / 2 : ℝ)) := by
+            rw [hxhalf]; ring
+      _ = (2 : ℝ) ^ (1 / 2 : ℝ) := by rw [hsqrt, mul_one]
+      _ ≤ 2 := by
+          calc (2 : ℝ) ^ (1 / 2 : ℝ) ≤ (2 : ℝ) ^ (1 : ℝ) :=
+                Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+            _ = 2 := Real.rpow_one _
+  have hhigh_y0 := high_height_window_bound_k7q2 F hFcont hx0 hypos.le hyhalf hT0pos hT1pos hTle hplus hminus
+  have hhigh_y : ‖J T1x y - J T0x y‖ ≤ 4 * CM * y * (Real.log x ^ A)⁻¹ := by
+    have hMexpr : M = CM * x ^ (1 / 2 : ℝ) * (Real.log x ^ A)⁻¹ := by
+      dsimp [M]; rw [div_eq_mul_inv]
+    have h0 : ‖J T1x y - J T0x y‖ ≤ 2 * ((x / 2) ^ (-(1 / 2 : ℝ)) * y) * M := hhigh_y0
+    rw [hMexpr] at h0
+    have hnonAB : 0 ≤ (x / 2) ^ (-(1 / 2 : ℝ)) * x ^ (1 / 2 : ℝ) :=
+      mul_nonneg (Real.rpow_nonneg (by linarith) _) (Real.rpow_nonneg hx0.le _)
+    have hstep : (x / 2) ^ (-(1 / 2 : ℝ)) * x ^ (1 / 2 : ℝ) * y * CM ≤ 2 * y * CM :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hrat hypos.le) hCM
+    calc ‖J T1x y - J T0x y‖
+        ≤ 2 * ((x / 2) ^ (-(1 / 2 : ℝ)) * y) * (CM * x ^ (1 / 2 : ℝ) * (Real.log x ^ A)⁻¹) := h0
+      _ = (2 * ((x / 2) ^ (-(1 / 2 : ℝ)) * x ^ (1 / 2 : ℝ) * y * CM)) * (Real.log x ^ A)⁻¹ := by ring
+      _ ≤ (2 * (2 * y * CM)) * (Real.log x ^ A)⁻¹ := by
+          apply mul_le_mul_of_nonneg_right _ (inv_nonneg.mpr hLpowpos.le)
+          exact mul_le_mul_of_nonneg_left hstep (by norm_num)
+      _ = 4 * CM * y * (Real.log x ^ A)⁻¹ := by ring
+  have hhigh_y10 := high_height_window_bound_k7q2 F hFcont hx0 hy1pos.le hy1half hT0pos hT1pos hTle hplus hminus
+  have hhigh_y1 : ‖J T1x y1x - J T0x y1x‖ ≤ 4 * CM * y1x * (Real.log x ^ A)⁻¹ := by
+    have hMexpr : M = CM * x ^ (1 / 2 : ℝ) * (Real.log x ^ A)⁻¹ := by
+      dsimp [M]; rw [div_eq_mul_inv]
+    have h0 : ‖J T1x y1x - J T0x y1x‖ ≤ 2 * ((x / 2) ^ (-(1 / 2 : ℝ)) * y1x) * M := hhigh_y10
+    rw [hMexpr] at h0
+    have hstep : (x / 2) ^ (-(1 / 2 : ℝ)) * x ^ (1 / 2 : ℝ) * y1x * CM ≤ 2 * y1x * CM :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hrat hy1pos.le) hCM
+    calc ‖J T1x y1x - J T0x y1x‖
+        ≤ 2 * ((x / 2) ^ (-(1 / 2 : ℝ)) * y1x) * (CM * x ^ (1 / 2 : ℝ) * (Real.log x ^ A)⁻¹) := h0
+      _ = (2 * ((x / 2) ^ (-(1 / 2 : ℝ)) * x ^ (1 / 2 : ℝ) * y1x * CM)) * (Real.log x ^ A)⁻¹ := by ring
+      _ ≤ (2 * (2 * y1x * CM)) * (Real.log x ^ A)⁻¹ := by
+          apply mul_le_mul_of_nonneg_right _ (inv_nonneg.mpr hLpowpos.le)
+          exact mul_le_mul_of_nonneg_left hstep (by norm_num)
+      _ = 4 * CM * y1x * (Real.log x ^ A)⁻¹ := by ring
+  have hHigh : ‖(J T1x y - J T0x y) - r * (J T1x y1x - J T0x y1x)‖ ≤ 8 * CM * y * (Real.log x ^ A)⁻¹ := by
+    have hnormr : ‖r‖ = y / y1x := hrnorm
+    calc ‖(J T1x y - J T0x y) - r * (J T1x y1x - J T0x y1x)‖
+        ≤ ‖J T1x y - J T0x y‖ + ‖r * (J T1x y1x - J T0x y1x)‖ := norm_sub_le _ _
+      _ = ‖J T1x y - J T0x y‖ + ‖r‖ * ‖J T1x y1x - J T0x y1x‖ := by rw [norm_mul]
+      _ ≤ 4 * CM * y * (Real.log x ^ A)⁻¹ + (y / y1x) * (4 * CM * y1x * (Real.log x ^ A)⁻¹) := by
+          apply add_le_add hhigh_y
+          rw [hnormr]
+          exact mul_le_mul_of_nonneg_left hhigh_y1 (div_nonneg hypos.le hy1pos.le)
+      _ = 8 * CM * y * (Real.log x ^ A)⁻¹ := by
+          have hc : (y / y1x) * (4 * CM * y1x * (Real.log x ^ A)⁻¹) =
+              4 * CM * y * (Real.log x ^ A)⁻¹ := by
+            field_simp [hy1pos.ne'] <;> ring
+          rw [hc]
+          ring
+  have hyy1_raw : y ≤ ((fun x : ℝ => x * Real.exp (-3 * Real.log x ^ (1 / 3 : ℝ))) x) := by
+    simpa only [y1] using hyy1
+  have hy1_raw : y1x ≤ ((fun x : ℝ => x * Real.exp (-3 * Real.log x ^ (1 / 3 : ℝ))) x) := by
+    rw [show y1x = ((fun x : ℝ => x * Real.exp (-3 * Real.log x ^ (1 / 3 : ℝ))) x) by dsimp [y1x, y1]]
+  have hlow_y := hlow x hxlow q χ y hypos hyy1_raw
+  have hlow_y1 := hlow x hxlow q χ y1x hy1pos hy1_raw
+  have hlow_y_abs : ‖J T0x y - (y : ℂ) * Q‖ ≤ CL * y * Real.log x ^ (-A) := by
+    have h0 : ‖J T0x y - (y : ℂ) * Q‖ ≤ Clow * y * Real.log x ^ (-A) := hlow_y
+    have h1 : Clow * y * Real.log x ^ (-A) ≤ CL * y * Real.log x ^ (-A) := by
+      have hyL : 0 ≤ y * Real.log x ^ (-A) := mul_nonneg hypos.le (Real.rpow_nonneg hLpos.le _)
+      have h2 : Clow * (y * Real.log x ^ (-A)) ≤ CL * (y * Real.log x ^ (-A)) :=
+        mul_le_mul_of_nonneg_right (le_abs_self Clow) hyL
+      calc Clow * y * Real.log x ^ (-A) = Clow * (y * Real.log x ^ (-A)) := by ring
+        _ ≤ CL * (y * Real.log x ^ (-A)) := h2
+        _ = CL * y * Real.log x ^ (-A) := by ring
+    exact h0.trans h1
+  have hlow_y1_abs : ‖J T0x y1x - (y1x : ℂ) * Q‖ ≤ CL * y1x * Real.log x ^ (-A) := by
+    have h0 : ‖J T0x y1x - (y1x : ℂ) * Q‖ ≤ Clow * y1x * Real.log x ^ (-A) := hlow_y1
+    have h1 : Clow * y1x * Real.log x ^ (-A) ≤ CL * y1x * Real.log x ^ (-A) := by
+      have hyL : 0 ≤ y1x * Real.log x ^ (-A) := mul_nonneg hy1pos.le (Real.rpow_nonneg hLpos.le _)
+      have h2 : Clow * (y1x * Real.log x ^ (-A)) ≤ CL * (y1x * Real.log x ^ (-A)) :=
+        mul_le_mul_of_nonneg_right (le_abs_self Clow) hyL
+      calc Clow * y1x * Real.log x ^ (-A) = Clow * (y1x * Real.log x ^ (-A)) := by ring
+        _ ≤ CL * (y1x * Real.log x ^ (-A)) := h2
+        _ = CL * y1x * Real.log x ^ (-A) := by ring
+    exact h0.trans h1
+  have hLow : ‖J T0x y - r * J T0x y1x‖ ≤ 2 * CL * y * (Real.log x ^ A)⁻¹ := by
+    have hzero : (y : ℂ) * Q - r * ((y1x : ℂ) * Q) = 0 := by
+      have h1 : r * ((y1x : ℂ) * Q) = (y : ℂ) * Q := by
+        calc r * ((y1x : ℂ) * Q) = (r * (y1x : ℂ)) * Q := (mul_assoc _ _ _).symm
+          _ = (y : ℂ) * Q := by rw [hr_mul]
+      rw [h1, sub_self]
+    have hid : J T0x y - r * J T0x y1x =
+        (J T0x y - (y : ℂ) * Q) - r * (J T0x y1x - (y1x : ℂ) * Q) := by
+      calc J T0x y - r * J T0x y1x
+          = (J T0x y - (y : ℂ) * Q) - r * (J T0x y1x - (y1x : ℂ) * Q) +
+              ((y : ℂ) * Q - r * ((y1x : ℂ) * Q)) := by ring
+        _ = (J T0x y - (y : ℂ) * Q) - r * (J T0x y1x - (y1x : ℂ) * Q) := by
+            rw [hzero]; ring
+    rw [hid]
+    calc ‖(J T0x y - (y : ℂ) * Q) - r * (J T0x y1x - (y1x : ℂ) * Q)‖
+        ≤ ‖J T0x y - (y : ℂ) * Q‖ + ‖r * (J T0x y1x - (y1x : ℂ) * Q)‖ := norm_sub_le _ _
+      _ = ‖J T0x y - (y : ℂ) * Q‖ + ‖r‖ * ‖J T0x y1x - (y1x : ℂ) * Q‖ := by rw [norm_mul]
+      _ ≤ CL * y * Real.log x ^ (-A) + (y / y1x) * (CL * y1x * Real.log x ^ (-A)) := by
+          apply add_le_add hlow_y_abs
+          rw [hrnorm]
+          exact mul_le_mul_of_nonneg_left hlow_y1_abs (div_nonneg hypos.le hy1pos.le)
+      _ = 2 * CL * y * Real.log x ^ (-A) := by field_simp [hy1pos.ne'] <;> ring
+      _ = 2 * CL * y * (Real.log x ^ A)⁻¹ := by
+          rw [← Real.rpow_neg hLpos.le A]
+  have hJ_y : I x - I (x - y) = J T1x y :=
+    integral_window_diff_k7q2 F hFcont (u := x) (v := x - y) (T := T1x) hx0 hxmypos hT1pos
+  have hJ_y1 : I x - I (x - y1x) = J T1x y1x :=
+    integral_window_diff_k7q2 F hFcont (u := x) (v := x - y1x) (T := T1x) hx0 hxmy1pos hT1pos
+  have hconv_y : (∑ k ∈ Finset.Ioc ⌊x - y⌋₊ ⌊x⌋₊, c x k * χ (k : ZMod q)) = D x - D (x - y) :=
+    hconv y hypos.le hyhalf
+  have hconv_y1 : (∑ k ∈ Finset.Ioc ⌊x - y1x⌋₊ ⌊x⌋₊, c x k * χ (k : ZMod q)) = D x - D (x - y1x) :=
+    hconv y1x hy1pos.le hy1half
+  have hWy : (∑ k ∈ Finset.Ioc ⌊x - y⌋₊ ⌊x⌋₊, c x k * χ (k : ZMod q)) =
+      (E0 - E1) + J T1x y := by
+    rw [hconv_y]
+    dsimp [E0, E1]
+    rw [show D x - D (x - y) = (D x - I x) - (D (x - y) - I (x - y)) + (I x - I (x - y)) by ring]
+    rw [hJ_y]
+  have hWy1 : (∑ k ∈ Finset.Ioc ⌊x - y1x⌋₊ ⌊x⌋₊, c x k * χ (k : ZMod q)) =
+      (E0 - E2) + J T1x y1x := by
+    rw [hconv_y1]
+    dsimp [E0, E2]
+    rw [show D x - D (x - y1x) = (D x - I x) - (D (x - y1x) - I (x - y1x)) + (I x - I (x - y1x)) by ring]
+    rw [hJ_y1]
+  have hTarget : (∑ k ∈ Finset.Ioc ⌊x - y⌋₊ ⌊x⌋₊, c x k * χ (k : ZMod q)) -
+        ((y / y1 x : ℝ) : ℂ) * ∑ k ∈ Finset.Ioc ⌊x - y1 x⌋₊ ⌊x⌋₊, c x k * χ (k : ZMod q) =
+      ((E0 - E1) - r * (E0 - E2)) +
+        ((J T1x y - J T0x y) - r * (J T1x y1x - J T0x y1x)) +
+        (J T0x y - r * J T0x y1x) := by
+    change (∑ k ∈ Finset.Ioc ⌊x - y⌋₊ ⌊x⌋₊, c x k * χ (k : ZMod q)) -
+        ((y / y1x : ℝ) : ℂ) * ∑ k ∈ Finset.Ioc ⌊x - y1x⌋₊ ⌊x⌋₊, c x k * χ (k : ZMod q) =
+      ((E0 - E1) - r * (E0 - E2)) +
+        ((J T1x y - J T0x y) - r * (J T1x y1x - J T0x y1x)) +
+        (J T0x y - r * J T0x y1x)
+    have hrdef : r = ((y / y1x : ℝ) : ℂ) := rfl
+    rw [hWy, hWy1, ← hrdef]
+    ring
+  have htriangle : ‖(∑ k ∈ Finset.Ioc ⌊x - y⌋₊ ⌊x⌋₊, c x k * χ (k : ZMod q)) -
+        ((y / y1 x : ℝ) : ℂ) * ∑ k ∈ Finset.Ioc ⌊x - y1 x⌋₊ ⌊x⌋₊, c x k * χ (k : ZMod q)‖
+      ≤ 4 * Cpre * x ^ p + 8 * CM * y * (Real.log x ^ A)⁻¹ + 2 * CL * y * (Real.log x ^ A)⁻¹ := by
+    rw [hTarget]
+    calc ‖((E0 - E1) - r * (E0 - E2)) +
+          ((J T1x y - J T0x y) - r * (J T1x y1x - J T0x y1x)) +
+          (J T0x y - r * J T0x y1x)‖
+        ≤ ‖((E0 - E1) - r * (E0 - E2)) +
+            ((J T1x y - J T0x y) - r * (J T1x y1x - J T0x y1x))‖ +
+            ‖J T0x y - r * J T0x y1x‖ := norm_add_le _ _
+      _ ≤ ‖(E0 - E1) - r * (E0 - E2)‖ +
+            ‖(J T1x y - J T0x y) - r * (J T1x y1x - J T0x y1x)‖ +
+            ‖J T0x y - r * J T0x y1x‖ := by
+          have h := norm_add_le ((E0 - E1) - r * (E0 - E2))
+            ((J T1x y - J T0x y) - r * (J T1x y1x - J T0x y1x))
+          nlinarith
+      _ ≤ 4 * Cpre * x ^ p + 8 * CM * y * (Real.log x ^ A)⁻¹ + 2 * CL * y * (Real.log x ^ A)⁻¹ := by
+          linarith [hErr, hHigh, hLow]
+  have hyinv_nonneg : 0 ≤ y * (Real.log x ^ A)⁻¹ := mul_nonneg hypos.le (inv_nonneg.mpr hLpowpos.le)
+  have hfin : 4 * Cpre * x ^ p + 8 * CM * y * (Real.log x ^ A)⁻¹ + 2 * CL * y * (Real.log x ^ A)⁻¹ ≤
+      C * (y / Real.log x ^ A + x ^ p) := by
+    dsimp [C]
+    have h2m : 0 ≤ 2 * CL + 8 * CM := by linarith [hCL, hCM]
+    have ha : 0 ≤ y / Real.log x ^ A := div_nonneg hypos.le hLpowpos.le
+    have hrew : 8 * CM * y * (Real.log x ^ A)⁻¹ + 2 * CL * y * (Real.log x ^ A)⁻¹ =
+        (2 * CL + 8 * CM) * (y / Real.log x ^ A) := by
+      rw [div_eq_mul_inv]
+      ring
+    have hLHS : 4 * Cpre * x ^ p + 8 * CM * y * (Real.log x ^ A)⁻¹ + 2 * CL * y * (Real.log x ^ A)⁻¹ =
+        4 * Cpre * x ^ p + (2 * CL + 8 * CM) * (y / Real.log x ^ A) := by
+      calc 4 * Cpre * x ^ p + 8 * CM * y * (Real.log x ^ A)⁻¹ + 2 * CL * y * (Real.log x ^ A)⁻¹
+          = 4 * Cpre * x ^ p + (8 * CM * y * (Real.log x ^ A)⁻¹ + 2 * CL * y * (Real.log x ^ A)⁻¹) := by ring
+        _ = 4 * Cpre * x ^ p + (2 * CL + 8 * CM) * (y / Real.log x ^ A) := by rw [hrew]
+    rw [hLHS]
+    have hdiff : (2 * CL + 8 * CM + 4 * Cpre) * (y / Real.log x ^ A + x ^ p) -
+        (4 * Cpre * x ^ p + (2 * CL + 8 * CM) * (y / Real.log x ^ A)) =
+        4 * Cpre * (y / Real.log x ^ A) + (2 * CL + 8 * CM) * x ^ p := by ring
+    have hnon : 0 ≤ 4 * Cpre * (y / Real.log x ^ A) + (2 * CL + 8 * CM) * x ^ p :=
+      add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hCpre) ha) (mul_nonneg h2m hxppos)
+    linarith
+  have hmain := htriangle.trans hfin
+  simpa only [L] using hmain
+
 /-- CITED. Lemma 11, after Heath-Brown [10]. -/
-theorem lemma11 : Lemma11 := by sorry
+theorem lemma11 : Lemma11 := by exact prove_lemma11_k7q2
 
 /-- `w = exp(log^{9/10} x)`, p. 25. -/
 noncomputable def wof (x : ℝ) : ℝ := Real.exp (Real.log x ^ (9 / 10 : ℝ))
