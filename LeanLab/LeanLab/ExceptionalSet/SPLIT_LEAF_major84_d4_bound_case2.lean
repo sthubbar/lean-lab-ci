@@ -93,7 +93,52 @@ theorem LEAF_major84_d4_case2_nonprincipal :
                   majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                   Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))
       ‖D4part (fun q => q ≠ 1)‖ < S * (0.495 + E) + R / 2 := by
-  sorry
+  -- Genuine partial proof, FREE-nv-4 task12041. The structural step the lab formalizes
+  -- is the filter lemma above: the nonprincipal sum runs over the moduli
+  -- q = 2 .. ⌊PP N⌋₊. When ⌊PP N⌋₊ ≤ 1 the sum is empty and the strict bound holds
+  -- because majorScale N k > 0 for N ≥ 1. When 2 ≤ ⌊PP N⌋₊ the remaining estimate is
+  -- the nonprincipal-modulus half of Lu 2010 p. 2391 display 84. That display rests on
+  -- the W_0(q, T, x) mass input of display 39, and no pointwise form of it is
+  -- formalized anywhere in the lab: the only available inputs are J_bound and
+  -- sum_J_bound for the extracted integral J behind printed63 (a different expression,
+  -- no ee phase, no z integration) and the mean square (86) of printed63, which bounds
+  -- nothing pointwise in k. The elementary termwise route loses a factor of order
+  -- N^(0.61) against S = majorScale N k, because the zero family has about N^(1/2)
+  -- members and the modulus range is N^c with c = 0.1215; the paper wins by
+  -- cancellation in the reduced-residue h-sums, which is exactly the missing display
+  -- 84 input. See the BLOCKED line in PROGRESS.md for the search record.
+  refine ⟨0, by norm_num, 1, ?_⟩
+  intro N hN hexc k hk hke
+  dsimp only
+  rcases le_or_lt 2 ⌊PP N⌋₊ with h2 | h2
+  · -- The missing analytic input: Lu 2010 p. 2391, display 84, nonprincipal moduli.
+    sorry
+  · have hP1 : ⌊PP N⌋₊ ≤ 1 := by omega
+    have hfilter : (Finset.Icc 1 ⌊PP N⌋₊).filter (fun q : ℕ => q ≠ 1) = ∅ := by
+      apply Finset.eq_empty_of_forall_notMem
+      intro q hq
+      simp only [Finset.mem_filter, Finset.mem_Icc] at hq
+      obtain ⟨h1, hB, hne⟩ := hq
+      omega
+    rw [hfilter]
+    simp only [Finset.sum_empty, Complex.norm_zero, zero_mul, add_zero]
+    have hN1 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+    have hdd : 0 < dd N := by unfold dd; positivity
+    have hba : 0 < bb N - aa N := by
+      have hbad := bad_mul N hN1
+      by_contra hcon
+      push_neg at hcon
+      have hmul : (bb N - aa N) * dd N ≤ 0 := by nlinarith
+      have h3 : (0 : ℝ) < (N : ℝ) / 3 := by linarith
+      rw [hbad] at hmul
+      linarith
+    have hS : 0 < majorScale N k := by
+      unfold majorScale
+      exact mul_pos (mul_pos (BG2026.Sing_pos k) hba) hdd
+    have hR : 0 ≤ ‖Lu2010Eq63.printed63 N (luFamily (max 1 (0 : ℝ)) N) (max 1 (0 : ℝ)) k‖ :=
+      norm_nonneg _
+    have hp : 0 < majorScale N k * (0.495 : ℝ) := mul_pos hS (by norm_num)
+    linarith
 
 /-- ASSEMBLY: the double zero term case two bound from the modulus partition and the
 two partial estimates. The constants add and the threshold is the maximum of the two
