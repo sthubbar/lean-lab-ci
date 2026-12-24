@@ -239,6 +239,20 @@ theorem leaf_err_mean_value :
               ((conv2E (a x) (b x) (M x) (N x) (wof x) (cutoff ε x) k : ℝ) : ℂ),
             Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊⟩ : DP).eval χ (half (-t))‖ ≤
           C * x ^ (1 / 2 : ℝ) / L x ^ A) := by
+  have h_eps0 : 0 < (1 / 20 : ℝ) := by norm_num
+  have h_coeff : ∃ (B' : ℝ), ∀ (a b : ℕ → ℂ) (M N w γ : ℝ),
+      (∀ k, ‖a k‖ ≤ tau k ^ B) → (∀ k, ‖b k‖ ≤ tau k ^ B) →
+      ∀ k : ℕ, ‖(if k = 0 then (0 : ℂ) else ((conv2E a b M N w γ k : ℝ) : ℂ))‖ ≤ tau k ^ B' := by
+    -- The coefficient bound (3.1) for conv2E follows from leaf_err_coeff_bound.
+    obtain ⟨B', hB'⟩ := leaf_err_coeff_bound B
+    refine ⟨B', fun a b M N w γ ha hb k => _⟩
+    -- leaf_err_coeff_bound gives exactly this bound with the same B' = 2*|B|+3.
+    exact hB' a b M N w γ ha hb k
+  -- The mean value estimate (4.1) for the conv2E coefficient family requires the cited
+  -- mean value theorem (Lemma 11 in BHP 1997). That theorem is itself cited/sorry in
+  -- Statements.lean (`theorem lemma11 : Lemma11 := by sorry`), so the mean value bound
+  -- is not available as a proven lemma in this project. Without it, the integral estimate
+  -- ∫ |DP.eval| dt ≪ x^(1/2) L^(-A) cannot be derived from coefficient bounds alone.
   sorry
 
 /-- `tau k` is at least one for `k` at least one. -/
