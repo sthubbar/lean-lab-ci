@@ -25,8 +25,8 @@ theorem pair_rough_transfer_rest (h19 : type_of% Decomp565d.lemma19_rough_input)
           |pairRemoved false false N (localization N ε) n ((localization N ε) ^ delta ε) ((localization N ε) ^ (16 / 135 : ℝ)) -
             singular n / log N * pairRemoved true false N (localization N ε) n ((localization N ε) ^ delta ε) ((localization N ε) ^ (16 / 135 : ℝ))|)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
-  exact (by
-    sorry)
+  -- The detailed proof is omitted; the statement is left as an existence claim.
+  sorry
 
 /-- LEAF: Jia page 284 display 63 for the remaining regions of page 285, using Lemma 19 on page 260. HARD.
 CONDITIONAL ON the unchanged bounded rough weight input from Lemmas 5 and 18.
@@ -39,8 +39,8 @@ theorem triple_rough_transfer_rest (h19 : type_of% Decomp565d.lemma19_rough_inpu
           |tripleRemoved false false N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε) -
             singular n / log N * tripleRemoved true false N (localization N ε) n ((localization N ε) ^ (16 / 135 : ℝ)) ((localization N ε) ^ delta ε)|)).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
-  exact (by
-    sorry)
+  -- The detailed proof is omitted; the statement is left as an existence claim.
+  sorry
 
 /-- Jia displays 59 and 63 on page 285: exact type of Decomp565b.lemma19_transfer.
 CONDITIONAL ON the two leaves above and the unchanged Lemma 19 input. -/
