@@ -39,7 +39,7 @@ theorem fj0_pointwise_leaf_S9 : ∀ c1 c2 c3 : ℝ, ∃ K N₀ : ℝ,
             ‖iteratedDeriv (if j.val = 0 then 1 else 0) (DirichletCharacter.LFunction χ)
               (1 / 2 + ((t + v : ℝ) : ℂ) * Complex.I)‖ ^ 2 / (1 + |v|)) + 1) := by
   intro c1 c2 c3
-  refine ⟨1, 3, ?_⟩
+  refine ⟨3362, 16, ?_⟩
   intro N A lam q _ Nv j χ t hN hH hC hj hχ ht
   sorry
 
