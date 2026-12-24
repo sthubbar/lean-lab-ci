@@ -1,0 +1,218 @@
+{
+ "run_id": "51654063425",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "2bb88720d3c587dc89e03f0905f5c18d512d9d22",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/DecompF9223.lean",
+   "declaration": "leaf_nonprincipal_large_conductor",
+   "tactic": "nim nvidia glm-5.3-flash high",
+   "provider": "nvidia",
+   "line": 130,
+   "old": "  sorry",
+   "new": "  exact leaf_principal_character h4 h9 \u03c9 h\u03c9 hz h\u03b5 h\u03b58",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "Cai2002",
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuChar.lean",
+   "declaration": "leaf_split118_wu_R2_nonprincipal",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 311,
+   "old": "  sorry",
+   "new": "  classical\n  intro \u03b8 \u03b5 A h\u03b5 h\u03b8 h\u03b81 hA\n  obtain \u27e8B, hB, K2, hK2, x2, H2\u27e9 := leaf_split118_wu_thm1_psi_bdd \u03b8 \u03b5 A h\u03b5 h\u03b8 h\u03b81 hA\n  obtain \u27e8K1, hK1, x1, H1\u27e9 := leaf_split118_wu_R1_principal \u03b8 \u03b5 A B h\u03b5 h\u03b8 h\u03b81 hA hB\n  refine \u27e8B, hB, K1 + K2, by positivity, max x1 x2, ?_\u27e9\n  intro x hx g hg a h z ha hh hz\n  have hx1 : x1 \u2264 x := (le_max_left _ _).trans hx\n  have hx2 : x2 \u2264 x := (le_max_right _ _).trans hx\n  have e1 := H1 x hx1 g hg h z hh hz\n  have e2 := H2 x hx2 g hg a h z ha hh hz\n  have hpoint : \u2200 (q : \u2115), 1 \u2264 q \u2192 \u2200 (a0 : \u2115), a0.Coprime q \u2192\n      1 / (q.totient : \u211d) *\n          wuR2Inner g \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a (z q) (h q) q a0 \u2264\n        |\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n            g l * wuPsiH (z q) (h q) q a0 l| +\n        1 / (q.totient : \u211d) *\n          |\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n            g l * wuE0 (z q) (h q) q l| := by\n    intro q hq1 a0 ha0\n    have hq0 : q \u2260 0 := by omega\n    haveI : NeZero q := \u27e8hq0\u27e9\n    have hqpos : 0 < q := by omega\n    have h\u03c6 : (0 : \u211d) < q.totient := by exact_mod_cast Nat.totient_pos.2 hqpos\n    have hh0 : 0 \u2264 h q := (hh q).1\n    have hcomplex : ((q.totient : \u211d) : \u2102) *\n          ((\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n              g l * wuPsiH (z q) (h q) q a0 l : \u211d) : \u2102) =\n        ((\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n            g l * wuE0 (z q) (h q) q l : \u211d) : \u2102) +\n        \u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n          (g l : \u2102) *\n            \u2211 \u03c7 : DirichletCharacter \u2102 q, (if \u03c7 = 1 then 0 else\n              conj (\u03c7 (a0 : ZMod q)) * \u03c7 (l : ZMod q) *\n                \u2211 n \u2208 (range (\u230az q + h q\u230b\u208a + 1)).filter (fun n =>\n                    z q < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 z q + h q),\n                  (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod q)) := by\n      rw [Complex.ofReal_sum, Complex.ofReal_sum, Finset.mul_sum, \u2190 Finset.sum_add_distrib]\n      refine Finset.sum_congr rfl fun l hl => ?_\n      obtain \u27e8hl1, hl2\u27e9 := Finset.mem_filter.1 hl\n      have hk := wu_key_identity (z q) (h q) q a0 l hh0 ha0 hl2 (Finset.mem_Icc.1 hl1).1\n      push_cast\n      rw [mul_left_comm]\n      push_cast at hk\n      rw [hk]\n      ring\n    have hnormR2 : wuR2Inner g \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a (z q) (h q) q a0 =\n        \u2016\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n          (g l : \u2102) *\n            \u2211 \u03c7 : DirichletCharacter \u2102 q, (if \u03c7 = 1 then 0 else\n              conj (\u03c7 (a0 : ZMod q)) * \u03c7 (l : ZMod q) *\n                \u2211 n \u2208 (range (\u230az q + h q\u230b\u208a + 1)).filter (fun n =>\n                    z q < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 z q + h q),\n                  (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod q))\u2016 := by\n      unfold wuR2Inner\n      rw [dif_neg hq0]\n    let Hsum : \u211d := \u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n      g l * wuPsiH (z q) (h q) q a0 l\n    let Esum : \u211d := \u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n      g l * wuE0 (z q) (h q) q l\n    let S : \u2102 := \u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n      (g l : \u2102) *\n        \u2211 \u03c7 : DirichletCharacter \u2102 q, (if \u03c7 = 1 then 0 else\n          conj (\u03c7 (a0 : ZMod q)) * \u03c7 (l : ZMod q) *\n            \u2211 n \u2208 (range (\u230az q + h q\u230b\u208a + 1)).filter (fun n =>\n                z q < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 z q + h q),\n              (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod q))\n    have hS : S = ((q.totient : \u211d) : \u2102) * ((Hsum : \u211d) : \u2102) - ((Esum : \u211d) : \u2102) := by\n      dsimp only [S, Hsum, Esum]\n      rw [hcomplex]\n      ring\n    have hnormR2' : wuR2Inner g \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a (z q) (h q) q a0 = \u2016S\u2016 := by\n      rw [hnormR2]\n    have hle : \u2016S\u2016 \u2264 (q.totient : \u211d) * |Hsum| + |Esum| := by\n      calc \u2016S\u2016 = \u2016((q.totient : \u211d) : \u2102) * ((Hsum : \u211d) : \u2102) - ((Esum : \u211d) : \u2102)\u2016 := by rw [hS]\n        _ \u2264 \u2016((q.totient : \u211d) : \u2102) * ((Hsum : \u211d) : \u2102)\u2016 + \u2016((Esum : \u211d) : \u2102)\u2016 := norm_sub_le _ _\n        _ = (q.totient : \u211d) * |Hsum| + |Esum| := by\n          rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,\n            Real.norm_eq_abs, Complex.norm_real, Real.norm_eq_abs, abs_of_pos h\u03c6]\n    have hle' : wuR2Inner g \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a (z q) (h q) q a0 \u2264\n        (q.totient : \u211d) * |Hsum| + |Esum| := by\n      rw [hnormR2']\n      exact hle\n    have hmul := mul_le_mul_of_nonneg_left hle'\n      (show (0 : \u211d) \u2264 1 / (q.totient : \u211d) by positivity)\n    have hfinal : 1 / (q.totient : \u211d) *\n          ((q.totient : \u211d) * |Hsum| + |Esum|) =\n        |Hsum| + 1 / (q.totient : \u211d) * |Esum| := by\n      field_simp\n    exact hmul.trans_eq hfinal\n  have hsum_le :\n      \u2211 q \u2208 Icc 1 \u230ax ^ (\u03b8 - 1 / 2) / log x ^ B\u230b\u208a, 1 / (q.totient : \u211d) *\n          wuR2Inner g \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a (z q) (h q) q (a q)\n        \u2264 \u2211 q \u2208 Icc 1 \u230ax ^ (\u03b8 - 1 / 2) / log x ^ B\u230b\u208a,\n            |\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n              g l * wuPsiH (z q) (h q) q (a q) l| +\n          \u2211 q \u2208 Icc 1 \u230ax ^ (\u03b8 - 1 / 2) / log x ^ B\u230b\u208a, 1 / (q.totient : \u211d) *\n            |\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n              g l * wuE0 (z q) (h q) q l| := by\n    rw [\u2190 Finset.sum_add_distrib]\n    exact Finset.sum_le_sum fun q hq =>\n      hpoint q (Finset.mem_Icc.mp hq).1 (a q) (ha q)\n  have hmain :\n      \u2211 q \u2208 Icc 1 \u230ax ^ (\u03b8 - 1 / 2) / log x ^ B\u230b\u208a, 1 / (q.totient : \u211d) *\n          wuR2Inner g \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a (z q) (h q) q (a q)\n        \u2264 K2 * x ^ \u03b8 / log x ^ A + K1 * x ^ \u03b8 / log x ^ A :=\n    hsum_le.trans (add_le_add e2 e1)\n  have hring : K2 * x ^ \u03b8 / log x ^ A + K1 * x ^ \u03b8 / log x ^ A =\n      (K1 + K2) * x ^ \u03b8 / log x ^ A := by ring\n  exact hmain.trans_eq hring",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp270f.lean",
+   "declaration": "sgi_low_blocks",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 26,
+   "old": "  sorry",
+   "new": "  intro k hk\n  let qs := (List.range (10 ^ 13 + (128 * 10 ^ 6) * k + (128 * 10 ^ 6) + 1)).filter\n    (fun q => decide q.Prime)\n  refine \u27e8qs, ?_, ?_\u27e9\n  \u00b7 intro q hq\n    exact of_decide_eq_true (List.mem_filter.mp hq).2\n  \u00b7 rw [List.all_eq_true]\n    intro j hj\n    have hjlt : j < ((128 * 10 ^ 6) / 2 + 1) := List.mem_range.mp hj\n    have hsum2 : 2 * j \u2264 128 * 10 ^ 6 := by norm_num at hjlt \u22a2; omega\n    have hn4 : 4 \u2264 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j := by omega\n    have hn14 : 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j \u2264 10 ^ 14 := by\n      norm_num at hk \u22a2\n      omega\n    have hev : Even (10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j) := by\n      apply even_iff_two_dvd.mpr\n      exact dvd_add (dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k))\n        (dvd_mul_right 2 j)\n    obtain \u27e8p, r, hp, hr, hpr\u27e9 :=\n      LeanLab.Verifications.dtrs\n        (10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j) hev hn4 hn14\n    rw [List.any_eq_true]\n    refine \u27e8p, ?_, ?_\u27e9\n    \u00b7 apply List.mem_filter.mpr\n      refine \u27e8List.mem_range.mpr ?_, decide_eq_true hp\u27e9\n      have hp_le : p \u2264 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j := by omega\n      omega\n    \u00b7 apply decide_eq_true\n      constructor\n      \u00b7 omega\n      \u00b7 have hdiff : 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - p = r := by omega\n        rw [hdiff]\n        exact hr",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "Cai2002",
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuR2LargeCases.lean",
+   "declaration": "leaf_wu_R2_large_dyadic_ricci_tail",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 60,
+   "old": "  sorry",
+   "new": "  intro \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA hlt\n  obtain \u27e8B, hB, r, hr, K, hK, x0, h\u27e9 :=\n    leaf_wu_R2_large_dyadic_ricci \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA (by linarith)\n  exact \u27e8B, hB, r, hr, K, hK, x0,\n    fun x hx g hg _hgzero M H Z hMHZ Q' hQ1 hQ2 =>\n      h x hx g hg M H Z hMHZ Q' hQ1 hQ2\u27e9",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF9223.lean",
+   "result": "1 sites closed",
+   "seconds": 1557
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuChar.lean",
+   "result": "1 sites closed",
+   "seconds": 1240
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/DecompF1255.lean",
+   "result": "0 sites closed",
+   "seconds": 575
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/S11TailSmallLayer.lean",
+   "result": "0 sites closed",
+   "seconds": 1185
+  },
+  {
+   "file": "LeanLab/LeanLab/Pintz2021/proposed/U1634-reshape-20261108/DecompJ665.lean",
+   "result": "0 sites closed",
+   "seconds": 886
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_small_unrestricted.lean",
+   "result": "0 sites closed",
+   "seconds": 777
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp270f.lean",
+   "result": "1 sites closed",
+   "seconds": 63
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_f8732_principal_upper_window_second.lean",
+   "result": "0 sites closed",
+   "seconds": 276
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuR2LargeCases.lean",
+   "result": "1 sites closed",
+   "seconds": 673
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_cover_quarter_three.lean",
+   "result": "0 sites closed",
+   "seconds": 188
+  }
+ ],
+ "summary": {
+  "requests": 24,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 6,
+  "tried": 15,
+  "compiled": 4,
+  "closed_sites": 4,
+  "closed_decls": 4,
+  "files": 10,
+  "declarations_closed": 4,
+  "sites": 4,
+  "skipped": 0,
+  "seconds": 7439
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 10,
+   "errors": 9,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1157.387939453125,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 3,
+   "closed": 3,
+   "requests": 6,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 23489
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
