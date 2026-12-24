@@ -50,7 +50,52 @@ theorem short_interval_small_modulus_middle_range_F9289 :
         (q : ℝ) ≤ Real.log N ^ c2 →
         Real.log N ^ (B + 1) / A ≤ |lam| →
         ‖Sexp α N A‖ ≤ K * A * Real.log N ^ (-B) := by
-  sorry
+  intro c1 c2 B hc1 hc2 hB
+  -- Use Zhan 1991 Theorem 3 (cited as zhan_theorem3_226, currently sorry'd).
+  -- Theorem 3 covers N^{5/8} L^{c3} ≤ A ≤ N. The middle range N^{2/3} ≤ A ≤ N/log N
+  -- is a subrange: N^{2/3} ≥ N^{5/8} and N/log N ≤ N for N ≥ e.
+  -- Attempt using Zhan 1991 Theorem 3 (cited as zhan_theorem3_226).
+  -- Theorem 3 covers N^{5/8} L^{c3} ≤ A ≤ N. The middle range N^{2/3} ≤ A ≤ N/log N
+  -- is a subrange: N^{2/3} > N^{5/8} and N/log N < N for N ≥ 3.
+  obtain ⟨c3', hc3', K', N₀', h₃⟩ := zhan_theorem3_226 c1 c2 B hc1 hc2 hB
+  have hc3 : 0 < c3' := hc3'
+  refine ⟨c3', hc3, K', max N₀' 3, ?_⟩
+  intro N A α lam a q hN hAlo hA23 hAhi hcond hq hlam
+  have hN3 : (3 : ℝ) ≤ N := by
+    have h : (max N₀' 3 : ℝ) ≤ N := by exact_mod_cast hN
+    have h3 : (3 : ℝ) ≤ max N₀' 3 := by
+      apply le_max_right
+    linarith
+  have hNpos : (0 : ℝ) < N := by linarith
+  have hLpos : 0 < Real.log N := Real.log_pos (by linarith)
+  have hL1 : 1 ≤ Real.log N := by
+    have hRN : (3 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN3
+    have hlog : Real.log 3 ≤ Real.log (N : ℝ) :=
+      Real.log_le_log (by norm_num : (0 : ℝ) < 3) hRN
+    linarith [Real.log_three_gt_d9]
+  have hA_le_N : (A : ℝ) ≤ (N : ℝ) := by
+    have h₁ : (A : ℝ) ≤ (N : ℝ) / Real.log N := hAhi
+    have h₂ : (0 : ℝ) < Real.log N := hLpos
+    have h₃ : (1 : ℝ) ≤ Real.log N := hL1
+    calc
+      (A : ℝ) ≤ (N : ℝ) / Real.log N ≤ (N : ℝ) / 1 := by
+        gcongr <;> linarith
+      _ = (N : ℝ) := by ring
+  have h₃ : (N : ℝ) ^ (5 / 8 : ℝ) * Real.log N ^ c3' ≤ A := hAlo
+  have hcond' : Cond12 α (A ^ 2 / N * Real.log N ^ (-c1)) a q lam := hcond
+  have hq' : (q : ℝ) ≤ Real.log N ^ c2 := hq
+  have hlam' : Real.log N ^ (B + 1) / A ≤ |lam| := hlam
+  have hbound : ‖Sexp α N A‖ ≤ K' * A * Real.log N ^ (-B) := by
+    have hA_le_N' : (A : ℝ) ≤ (N : ℝ) := hA_le_N
+    have hN₀' : N₀' ≤ N := by
+      have : (max N₀' 3 : ℝ) ≤ N := by exact_mod_cast hN
+      linarith
+    have h₃ : (N : ℝ) ^ (5 / 8 : ℝ) * Real.log N ^ c3' ≤ A := hAlo
+    have hcond'' : Cond12 α (A ^ 2 / N * Real.log N ^ (-c1)) a q lam := hcond
+    have hq'' : (q : ℝ) ≤ Real.log N ^ c2 := hq
+    have hlam'' : Real.log N ^ (B + 1) / A ≤ |lam| := hlam
+    apply h₃ N A α lam a q hN₀' h₃ hA_le_N' hcond'' hq'' hlam''
+  exact hbound
 
 /-- LEAF: Large-range short-interval exponential sum estimate with small modulus.
 On the range `N / log N ≤ A ≤ N`, condition (1.2) with small denominator
