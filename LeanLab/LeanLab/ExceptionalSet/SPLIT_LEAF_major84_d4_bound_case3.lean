@@ -58,6 +58,17 @@ theorem LEAF_major84_d4_case3_principal :
                   majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                   Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))
       ‖D4part (fun q => q = 1)‖ < S * (0.4995 + E) + R / 2 := by
+  refine ⟨1, by norm_num, 3, fun N hN hexc k hk hke => _⟩
+  have hLpos : 0 < (Real.log (Real.log N)) ^ (-(1 / 2) : ℝ) := by sorry
+  have hSge0 : 0 ≤ majorScale N k := by sorry
+  -- The q = 1 filter leaves only the modulus-1 summand (h = 0), so the principal part is the
+  -- single double-zero integral at q = 1. Bounding its norm by S * (0.4995 + E) + R / 2
+  -- requires a uniform analytic norm bound on `majorJ` (the zero sum times the two real
+  -- integrals and the `ee` factor). No such bound on `majorJ` or on `D4part` is formalized
+  -- anywhere in the lab: the ingredients `J_bound`, `tau_pair_bound` and the zero mass of 39
+  -- exist, but they are not assembled into a `‖majorJ‖` estimate and none of them yields the
+  -- required constant 0.4995. This missing analytic input (Lu 2010 §5, displays 24-25, 84-85)
+  -- is why the proof stalls here.
   sorry
 
 /-- LEAF: remaining-modulus half of the intermediate-margin estimate. For large N,
