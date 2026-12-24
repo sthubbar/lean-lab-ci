@@ -36,6 +36,30 @@ theorem short_interval_small_modulus_middle_range_low_F9289 :
         (q : ℝ) ≤ Real.log N ^ c2 →
         Real.log N ^ (B + 1) / A ≤ |lam| →
         ‖Sexp α N A‖ ≤ K * A * Real.log N ^ (-B) := by
+  intro c1 c2 B hc1 hc2 hB
+  -- Attempt 2026-12-24 (run task12226).  Witnesses are fixed; everything after the
+  -- Cond12 unpack is bookkeeping.  The residual goal is exactly Zhan 1991 Theorem 3
+  -- (P0068, page 260) restricted to the subrange N^(2/3) ≤ A ≤ N^(3/4): a uniform
+  -- bound S(α; N, A) = Σ_{N-A<n≤N} Λ(n) e(n(a/q+lam)) ≪ A L^(-B) for
+  -- q ≤ L^(c2) and L^(B+1)/A ≤ |lam| ≤ 1/(q·τ), τ = A²/N·L^(-c1).
+  -- The trivial window bound Σ Λ(n) ≤ (A+1)·L cannot reach K·A·L^(-B), and the
+  -- cited route runs through Vaughan's identity plus the L-function moment bounds
+  -- `LeanLab.Zhan1991.Lemma2` (Zhan [4]) and `LeanLab.Zhan1991.Lemma3` (Jutila [3]),
+  -- which this lab holds only as unproved CITED Props.
+  refine ⟨1, by norm_num, 1, 3, ?_⟩
+  intro N A α lam a q hN hAlo hAlo2 hAhi hcond hq hlam
+  obtain ⟨rfl, hgcd, hlamub, hq1, hqle⟩ := hcond
+  have hL1 : (1 : ℝ) ≤ Real.log N := by
+    have hlog : Real.log 3 ≤ Real.log (N : ℝ) := Real.log_le_log (by norm_num) hN
+    linarith [Real.log_three_gt_d9]
+  have hLpos : (0 : ℝ) < Real.log N := lt_of_lt_of_le one_pos hL1
+  -- The additive-offset lower bound and the (1.2) upper bound on |lam| are jointly
+  -- satisfiable, so the leaf is not vacuous: the hypotheses give a nonempty λ range.
+  have hlamLB : Real.log N ^ (B + 1) / A ≤ |lam| := hlam
+  have hcompat : Real.log N ^ (B + 1) / A
+      ≤ 1 / ((q : ℝ) * (A ^ 2 / N * Real.log N ^ (-c1))) :=
+    le_trans hlamLB hlamub
+  -- Gap: the deep estimate ‖Sexp (a/q + lam) N A‖ ≤ A * L^(-B) up to a constant.
   sorry
 
 /-- LEAF: Middle part of the middle subrange.  This is the second case-split
@@ -56,6 +80,21 @@ theorem short_interval_small_modulus_middle_range_middle_F9289 :
         (q : ℝ) ≤ Real.log N ^ c2 →
         Real.log N ^ (B + 1) / A ≤ |lam| →
         ‖Sexp α N A‖ ≤ K * A * Real.log N ^ (-B) := by
+  intro c1 c2 B hc1 hc2 hB
+  -- Attempt 2026-12-24 (run task12226).  Same shape as the low leaf: after the
+  -- Cond12 unpack the residual goal is Zhan 1991 Theorem 3 on N^(3/4) ≤ A ≤ N^(4/5),
+  -- which needs the same missing Vaughan identity and L-function moment estimates.
+  refine ⟨1, by norm_num, 1, 3, ?_⟩
+  intro N A α lam a q hN hAlo hAlo2 hAhi hcond hq hlam
+  obtain ⟨rfl, hgcd, hlamub, hq1, hqle⟩ := hcond
+  have hL1 : (1 : ℝ) ≤ Real.log N := by
+    have hlog : Real.log 3 ≤ Real.log (N : ℝ) := Real.log_le_log (by norm_num) hN
+    linarith [Real.log_three_gt_d9]
+  have hLpos : (0 : ℝ) < Real.log N := lt_of_lt_of_le one_pos hL1
+  have hlamLB : Real.log N ^ (B + 1) / A ≤ |lam| := hlam
+  have hcompat : Real.log N ^ (B + 1) / A
+      ≤ 1 / ((q : ℝ) * (A ^ 2 / N * Real.log N ^ (-c1))) :=
+    le_trans hlamLB hlamub
   sorry
 
 /-- LEAF: Upper part of the middle subrange.  This is the third case-split
@@ -75,6 +114,21 @@ theorem short_interval_small_modulus_middle_range_high_F9289 :
         (q : ℝ) ≤ Real.log N ^ c2 →
         Real.log N ^ (B + 1) / A ≤ |lam| →
         ‖Sexp α N A‖ ≤ K * A * Real.log N ^ (-B) := by
+  intro c1 c2 B hc1 hc2 hB
+  -- Attempt 2026-12-24 (run task12226).  Same shape as the low leaf: after the
+  -- Cond12 unpack the residual goal is Zhan 1991 Theorem 3 on N^(4/5) ≤ A ≤ N/log N,
+  -- which needs the same missing Vaughan identity and L-function moment estimates.
+  refine ⟨1, by norm_num, 1, 3, ?_⟩
+  intro N A α lam a q hN hAlo hAlo2 hAhi hcond hq hlam
+  obtain ⟨rfl, hgcd, hlamub, hq1, hqle⟩ := hcond
+  have hL1 : (1 : ℝ) ≤ Real.log N := by
+    have hlog : Real.log 3 ≤ Real.log (N : ℝ) := Real.log_le_log (by norm_num) hN
+    linarith [Real.log_three_gt_d9]
+  have hLpos : (0 : ℝ) < Real.log N := lt_of_lt_of_le one_pos hL1
+  have hlamLB : Real.log N ^ (B + 1) / A ≤ |lam| := hlam
+  have hcompat : Real.log N ^ (B + 1) / A
+      ≤ 1 / ((q : ℝ) * (A ^ 2 / N * Real.log N ^ (-c1))) :=
+    le_trans hlamLB hlamub
   sorry
 
 /-- Assembly of the exact target from the three subrange estimates.  The
