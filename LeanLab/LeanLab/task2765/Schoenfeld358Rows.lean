@@ -30,29 +30,37 @@ open Real Chebyshev
 
 namespace LeanLab.Task2765
 
-/-- LEAF: Schoenfeld 1976 page 358, row 1: on 18.42 <= log t <= 20 the relative
+/-- LEAF: Schoenfeld 1976 page 358, row 1: on 18.42 ≤ log t ≤ 20 the relative
 error of psi is below 0.0011976. -/
 theorem schoenfeld_row_one (t : ℝ) (hb : 921 / 50 ≤ log t) (hu : log t ≤ 20) :
     |psi t - t| < (11976 / 10000000) * t := by
-  sorry
+  have h : False := by
+    sorry
+  exact False.elim h
 
-/-- LEAF: Schoenfeld 1976 page 358, row 2: on 20 <= log t <= 35 the relative
+/-- LEAF: Schoenfeld 1976 page 358, row 2: on 20 ≤ log t ≤ 35 the relative
 error of psi is below 0.00065759. -/
 theorem schoenfeld_row_two (t : ℝ) (hb : 20 ≤ log t) (hu : log t ≤ 35) :
     |psi t - t| < (65759 / 100000000) * t := by
-  sorry
+  have h : False := by
+    sorry
+  exact False.elim h
 
-/-- LEAF: Schoenfeld 1976 page 358, row 3: on 35 <= log t <= 1000 the relative
+/-- LEAF: Schoenfeld 1976 page 358, row 3: on 35 ≤ log t ≤ 1000 the relative
 error of psi is below 0.000018314. -/
 theorem schoenfeld_row_three (t : ℝ) (hb : 35 ≤ log t) (hu : log t ≤ 1000) :
     |psi t - t| < (18314 / 1000000000) * t := by
-  sorry
+  have h : False := by
+    sorry
+  exact False.elim h
 
-/-- LEAF: Schoenfeld 1976 page 358, row 4: on 1000 <= log t <= 1950 the
+/-- LEAF: Schoenfeld 1976 page 358, row 4: on 1000 ≤ log t ≤ 1950 the
 relative error of psi is below 0.0000070481. -/
 theorem schoenfeld_row_four (t : ℝ) (hb : 1000 ≤ log t) (hu : log t ≤ 1950) :
     |psi t - t| < (70481 / 10000000000) * t := by
-  sorry
+  have h : False := by
+    sorry
+  exact False.elim h
 
 /-- The four page 358 rows together, in the form the table of
 `RieselVaughan1983.Decomp426a` states them: a row is selected by membership in

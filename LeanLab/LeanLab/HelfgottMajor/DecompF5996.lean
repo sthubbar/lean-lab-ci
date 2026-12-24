@@ -1103,6 +1103,85 @@ theorem thirteen_progression_error_F5996 (a : ZMod 13) (t : ℝ)
   apply (div_le_iff₀ hden).mpr
   nlinarith
 
+/-! The character reduction uses only multiplication modulo thirteen and roots of unity.
+It does not use the imported lower grid theorem. -/
+
+lemma thirteen_units_powers_t12181 (a : ZMod 13) (ha : a ≠ 0) :
+    ∃ j : Fin 12, a = (2 : ZMod 13) ^ (j : ℕ) := by
+  have h : ∀ a : ZMod 13, a ≠ 0 →
+      ∃ j : Fin 12, a = (2 : ZMod 13) ^ (j : ℕ) := by decide
+  exact h a ha
+
+lemma thirteen_character_root_t12181 (χ : DirichletCharacter ℂ 13) :
+    χ 2 ^ 12 = 1 := by
+  have h := map_pow χ (2 : ZMod 13) 12
+  rw [show (2 : ZMod 13) ^ 12 = 1 by decide, map_one] at h
+  exact h.symm
+
+lemma thirteen_primitive_ne_one_t12181 (χ : DirichletCharacter ℂ 13)
+    (hχ : χ.IsPrimitive) : χ ≠ 1 := by
+  intro h
+  have hc : χ.conductor = 1 := by rw [h, DirichletCharacter.conductor_one]
+  have hp : χ.conductor = 13 := hχ
+  omega
+
+lemma thirteen_primitive_generator_ne_one_t12181 (χ : DirichletCharacter ℂ 13)
+    (hχ : χ.IsPrimitive) : χ 2 ≠ 1 := by
+  have : Nontrivial (ZMod 13) := ⟨⟨0, 1, by decide⟩⟩
+  intro h
+  apply thirteen_primitive_ne_one_t12181 χ hχ
+  ext a
+  obtain ⟨j, hj⟩ := thirteen_units_powers_t12181 (a : ZMod 13) (Units.ne_zero a)
+  rw [hj, map_pow, map_pow, h,
+    MulChar.one_apply (show IsUnit (2 : ZMod 13) from
+      ⟨⟨2, 7, by decide, by decide⟩, rfl⟩)]
+
+lemma thirteen_primitive_generator_exp_t12181 (χ : DirichletCharacter ℂ 13)
+    (hχ : χ.IsPrimitive) :
+    ∃ j : Fin 12, 0 < (j : ℕ) ∧
+      χ 2 = Complex.exp (2 * Real.pi * Complex.I / 12) ^ (j : ℕ) := by
+  obtain ⟨j, hj, he⟩ := (Complex.isPrimitiveRoot_exp 12 (by decide)).eq_pow_of_pow_eq_one
+    (thirteen_character_root_t12181 χ)
+  have hj0 : j ≠ 0 := by
+    intro hz
+    rw [hz, pow_zero] at he
+    exact thirteen_primitive_generator_ne_one_t12181 χ hχ he.symm
+  exact ⟨⟨j, hj⟩, Nat.pos_of_ne_zero hj0, he.symm⟩
+
+lemma thirteen_generator_radical_t12181 :
+    Complex.exp (2 * Real.pi * Complex.I / 12) =
+      (Real.sqrt 3 : ℂ) / 2 + Complex.I / 2 := by
+  have he : (2 * Real.pi * Complex.I / 12 : ℂ) =
+      ((Real.pi / 6 : ℝ) : ℂ) * Complex.I := by
+    push_cast
+    ring
+  rw [he, Complex.exp_ofReal_mul_I, Real.cos_pi_div_six, Real.sin_pi_div_six]
+  push_cast
+  ring
+
+lemma thirteenApprox_reindex_t12181 (χ : DirichletCharacter ℂ 13) (s : ℂ) :
+    thirteenApprox_F5996 χ s =
+      ∑ j : Fin 12, χ 2 ^ (j : ℕ) *
+        thirteenEulerBlock_F5996 ((2 : ZMod 13) ^ (j : ℕ)).val s := by
+  classical
+  unfold thirteenApprox_F5996
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ (0 : ZMod 13))]
+  rw [χ.map_zero' (by decide), zero_mul, add_zero]
+  symm
+  refine Finset.sum_bij (fun j _ => (2 : ZMod 13) ^ (j : ℕ)) ?_ ?_ ?_ ?_
+  · intro j _
+    have hn : ∀ j : Fin 12, (2 : ZMod 13) ^ (j : ℕ) ≠ 0 := by decide
+    exact Finset.mem_erase.mpr ⟨hn j, Finset.mem_univ _⟩
+  · intro i _ j _ hij
+    have hinj : ∀ i j : Fin 12,
+        (2 : ZMod 13) ^ (i : ℕ) = (2 : ZMod 13) ^ (j : ℕ) → i = j := by decide
+    exact hinj i j hij
+  · intro a ha
+    obtain ⟨j, hj⟩ := thirteen_units_powers_t12181 a (Finset.mem_erase.mp ha).1
+    exact ⟨j, Finset.mem_univ _, hj.symm⟩
+  · intro j _
+    rw [map_pow]
+
 /-- LEAF Finite evaluation step. The explicitly corrected finite sum has norm
 at least three two-hundred-fiftieths at all ninety-two grid points for every
 primitive character modulo thirteen. This involves only finite sums,
@@ -1111,6 +1190,10 @@ the zero residue. -/
 theorem thirteen_finite_lower_F5996 (χ : DirichletCharacter ℂ 13) (hχ : χ.IsPrimitive)
     (k : ℕ) (hk : k < 92) :
     3 / 250 ≤ ‖thirteenApprox_F5996 χ ⟨1 / 2, (2 * k + 1) * (19 / 4000)⟩‖ := by
+  classical
+  obtain ⟨j, hj, hgen⟩ := thirteen_primitive_generator_exp_t12181 χ hχ
+  rw [thirteenApprox_reindex_t12181, hgen, thirteen_generator_radical_t12181]
+  simp_rw [← pow_mul]
   sorry
 
 /-- LEAF Grid location step. Every lower grid point lies on the unit height segment. -/
@@ -1174,6 +1257,13 @@ example : type_of% @thirteen_grid_lower_F5996 = type_of% @thirteen_grid_lower :=
 
 end LeanLab.HelfgottMajor.B1129S3_czh
 
+#print axioms LeanLab.HelfgottMajor.B1129S3_czh.thirteen_units_powers_t12181
+#print axioms LeanLab.HelfgottMajor.B1129S3_czh.thirteen_character_root_t12181
+#print axioms LeanLab.HelfgottMajor.B1129S3_czh.thirteen_primitive_ne_one_t12181
+#print axioms LeanLab.HelfgottMajor.B1129S3_czh.thirteen_primitive_generator_ne_one_t12181
+#print axioms LeanLab.HelfgottMajor.B1129S3_czh.thirteen_primitive_generator_exp_t12181
+#print axioms LeanLab.HelfgottMajor.B1129S3_czh.thirteen_generator_radical_t12181
+#print axioms LeanLab.HelfgottMajor.B1129S3_czh.thirteenApprox_reindex_t12181
 #print axioms LeanLab.HelfgottMajor.B1129S3_czh.thirteen_grid_range_F5996
 #print axioms LeanLab.HelfgottMajor.B1129S3_czh.thirteen_progression_error_F5996
 #print axioms LeanLab.HelfgottMajor.B1129S3_czh.thirteen_truncation_error_F5996

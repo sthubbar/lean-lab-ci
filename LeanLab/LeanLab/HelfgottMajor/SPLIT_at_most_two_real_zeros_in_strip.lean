@@ -19,7 +19,8 @@ theorem real_zero_sum_eq_filter (q : ℕ) [NeZero q] (χ : DirichletCharacter �
       if ρ.im = 0 then (ZeroCount1623.mult χ ρ : ℝ) else 0 : ℝ) =
     ∑ ρ ∈ ((ZeroCount1623.stripZeros_finite χ (2 * π * exp 1 * exp 1 * exp 1 / q)).toFinset.filter
       (fun ρ => ρ.im = 0)), (ZeroCount1623.mult χ ρ : ℝ) := by
-  sorry
+  classical
+  rw [Finset.sum_filter]
 
 /-- LEAF: The central point one half has multiplicity at most one as a zero of the Dirichlet L-function, so the center contributes at most one to the real zero count. -/
 theorem real_zero_mult_le_one_center (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) :
