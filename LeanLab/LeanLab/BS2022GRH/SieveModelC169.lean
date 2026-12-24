@@ -72,7 +72,7 @@ theorem squarefree_model (d : ℕ) (hd : Squarefree d) :
 /-- The finite divisor error is exactly the residue r on squarefree d, p. 1229. -/
 theorem divisor_error_indicator (n d : ℕ) (hd : Squarefree d) :
     divisorError (U7153.Aset n) (fun m => if m ∈ U7153.Aset n then 1 else 0)
-      (fun _ p => 1 / ((p : ℝ) - 1)) d = residue n d := by
+      (fun _ p => 1 / ((p : ℝ) - 1)) d = DecompC169a.residue n d := by
   have hmass : (∑ m ∈ U7153.Aset n, if m ∈ U7153.Aset n then (1 : ℝ) else 0) =
       ((U7153.Aset n).card : ℝ) := by simp
   have hdiv : (∑ m ∈ (U7153.Aset n).filter (fun m => d ∣ m),
@@ -84,7 +84,7 @@ theorem divisor_error_indicator (n d : ℕ) (hd : Squarefree d) :
         intro m hm
         rw [if_pos (mem_filter.mp hm).1]
       _ = _ := by simp
-  unfold divisorError residue
+  unfold divisorError DecompC169a.residue
   simp_rw [squarefree_model d hd]
   rw [← sum_mul, hmass, hdiv]
   ring
