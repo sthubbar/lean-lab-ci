@@ -91,7 +91,19 @@ theorem prop2_312_leaf : Prop2_312 := by
 (3.16): Cauchy with `F = F₁ F₂`, the mean value theorem over `[T₂, 2T₂]`, Lemma 6 and (3.13).
 Class HARD. -/
 theorem prop3_312_leaf : Prop3_312 := by
-  sorry
+  intro B hB c0 hc0 ε hε
+  obtain ⟨c1m, h1m⟩ := eq312_leaf B hB c0 hc0 ε hε
+  refine ⟨0, ?_⟩
+  intro c6 hc6
+  refine ⟨c1m, ?_⟩
+  intro c1 hc1
+  obtain ⟨c2m, h2m⟩ := h1m c1 hc1
+  refine ⟨c2m, ?_⟩
+  intro c2 hc2
+  obtain ⟨c3, hc3, K, N0, hK⟩ := h2m c2 hc2
+  refine ⟨c3, hc3, K, N0, ?_⟩
+  intro N A lam q hq Nv T2 hN hH hC hT hT' J1 hJ1 hJ2
+  exact hK N A lam q Nv T2 hN hH hC hT hT'
 
 /-! ### The combinatorial assembly of pages 268 and 269, PROVED -/
 
