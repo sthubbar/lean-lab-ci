@@ -166,16 +166,15 @@ theorem upD52_leaf_g_big_lemma33 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A) := by
-  refine upD52_gbig_of_wellspaced c ?_
-  intro A hA
-  -- Attempt 2026-11-22: the only well-spaced block bound in the lab is kept52_wellspaced,
-  -- whose polynomial carries the upperKept coefficients, not the one-prime coefficient c of
-  -- the big part of g_m. The attempt `exact kept52_wellspaced h4 h9 hε hε8 A hA` fails with
-  -- a type mismatch, upperKept ε (x ^ (11 / 20 + ε)) m against c x m; see PROGRESS.md,
-  -- BLOCKED 2026-11-22. The missing input is the page 48 Lemma 33 well-spaced block bound
-  -- for the one-prime coefficient, case 5.13, whose paper proof needs the Lemma 5 bound 3.2
-  -- for the prime polynomial, which the lab does not formalize either.
-  sorry
+  refine upD52_gbig_of_wellspaced c (fun A hA => by
+    -- Attempt 2026-12-24: `exact kept52_wellspaced h4 h9 hε hε8 A hA` fails with a type mismatch:
+    -- kept52_wellspaced sums the kept coefficient `upperKept ε (x ^ (11 / 20 + ε)) m`, but this leaf needs
+    -- the one-prime coefficient `c x m` (case 5.13 / g-big). Closing this leaf needs the Lemma 33
+    -- well-spaced block bound for the one-prime polynomial, whose paper proof uses the cited Lemma 5
+    -- bound 3.2 for the prime polynomial and a Vinogradov-Korobov zero-free region; neither analytic
+    -- input is formalized in the lab (Lemma 1, Lemma 2 strong form and Lemma 5 remain cited Props;
+    -- see PROGRESS.md). OUT OF REACH.
+    sorry)
 
 /-- LEAF: P0069 page 50, proof of Lemma 34, the part of g_m with w <= p1 < Y^eps: "For
 w <= P <= Y^eps, we iterate the decomposition in the same fashion as case ii of Lemma 13",
