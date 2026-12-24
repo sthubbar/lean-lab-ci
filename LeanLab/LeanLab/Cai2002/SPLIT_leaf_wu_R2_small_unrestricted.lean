@@ -1,4 +1,5 @@
 import LeanLab.Cai2002.Split118WuR2Small
+import LeanLab.Cai2002.Split118WuR2Lemma25
 
 open Filter Finset Real
 open scoped ComplexConjugate
@@ -21,7 +22,7 @@ theorem leaf_wu_R2_small_unrestricted_short :
                   Z f χ < (n : ℝ) ∧ (n : ℝ) ≤ Z f χ + Y f χ),
                 (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * y / log X ^ A := by
-  sorry
+  exact leaf_wu_lemma25_short
 
 /-- LEAF: harmonic summation over the coefficient length. The reciprocal sum from 1 to L
 is at most one plus the real logarithm of L, including the empty sum at L = 0. -/
