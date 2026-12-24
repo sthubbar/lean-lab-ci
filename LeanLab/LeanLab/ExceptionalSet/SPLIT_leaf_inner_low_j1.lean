@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.Decomp553c
+import LeanLab.ExceptionalSet.ParityInterval745
 
 /-!
 Split of `Decomp553c.leaf_inner_low_j1`, the derived inner large phase mass
@@ -27,6 +28,7 @@ open LeanLab.ExceptionalSet.U1539 (nu calE majorArcs)
 open LeanLab.ExceptionalSet.BrudernPerelli1998 (F)
 open LeanLab.ExceptionalSet.UpJ200.Decomp539a
 open LeanLab.ExceptionalSet.Decomp553a
+open LeanLab.ExceptionalSet.ParityInterval745 (parity_interval_localizes)
 
 /-- LEAF. Step 1, the localization of large values. For every admissible width
 `δ` and every admissible cap for `κ` there is an eventual threshold such that at
@@ -44,7 +46,32 @@ theorem leaf_low_j1_large_phase_localizes (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 
               (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <
                   ‖blockPhase (indices_low_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖ →
                 ∃ h : ℤ, |(b - a) - (h : ℝ) / 2| ≤ F γ N ^ (δ - 1) := by
-  sorry
+  classical
+  obtain ⟨δ₀, hδ₀, hloc⟩ := parity_interval_localizes γ h1 h2
+  refine ⟨δ₀, hδ₀, fun δ hδ hδcap => ?_⟩
+  obtain ⟨κ₀, hκ₀, hloc⟩ := hloc δ hδ hδcap
+  refine ⟨κ₀, hκ₀, fun κ hκ hκcap => ?_⟩
+  obtain ⟨N₀, hN₀⟩ := hloc κ hκ hκcap
+  refine ⟨N₀, fun N hN a ha b hb hlarge => ?_⟩
+  have hblock : indices_low_j1 γ N =
+      (Ioc (N / 2) (3 * N / 4)).filter (fun n => Even (nu γ n + (1 : ℤ))) := by
+    unfold indices_low_j1
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_Ioc]
+    omega
+  have hwindow : |b - a| ≤ 2 * calE γ κ N ^ (2 / 3 : ℝ) := by
+    rw [abs_le]
+    have h1 := ha.2.1
+    have h2 := ha.2.2
+    have h3 := hb.2.1
+    have h4 := hb.2.2
+    linarith
+  obtain ⟨h, hh⟩ := hloc N hN 1 (Or.inr rfl) (N / 2) (3 * N / 4) (by omega) (by omega)
+    (b - a) hwindow ?_
+  · exact ⟨h, hh⟩
+  · rw [hblock]
+    unfold blockPhase
+    exact hlarge
 
 /-- LEAF. Step 2, the prime square supremum on the truncated minor arc. There is
 an admissible width `δ` and a constant such that, eventually, every point of the
