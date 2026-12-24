@@ -5,6 +5,9 @@ import LeanLab.BS2022GRH.Decomp148f
 
 namespace LeanLab.BS2022GRH.SieveModelC169
 open Real Finset Classical DecompC169a Decomp148f
+section
+export DecompC169a (residue)
+end
 noncomputable section
 
 /-- The general sieve prime set specializes to the P primes of Theorem 5. -/
