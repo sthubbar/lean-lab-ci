@@ -96,7 +96,7 @@ theorem remainder_transfer :
                 model * scale N (localization N ε) n)).card : ℝ) ≤
             C * windowLength N ε / Real.log N ^ B := by
       sorry
-      /-- Attempted proof of hcount. The conclusion is exactly
+      /- Attempted proof of hcount. The conclusion is exactly
         Feed566cRemainder.remainder_count_from_leaves η hη, proved from
         `cell_transfer` (25 cells, Jia 1996 Lemma 24) and `cells_le_remainder`.
         The reduction: if n is bad (pieceSum + η·scale < model·scale) then,
