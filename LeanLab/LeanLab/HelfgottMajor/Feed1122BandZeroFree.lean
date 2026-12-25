@@ -2,6 +2,7 @@ import LeanLab.HelfgottMajor.Feed1122BandAboveOne
 import LeanLab.HelfgottMajor.DecompF1607
 import LeanLab.HelfgottMajor.DecompF3164
 import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux12_z4q7
+import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux8_z4q7
 /-!
 # S125 re-split of the conductor leaves of the band above height one
 `Feed1122BandAboveOne.lean` and `DecompF1607.lean` leave, for each conductor
@@ -177,7 +178,7 @@ argument principle count and by sign changes of the Hardy function. -/
 theorem band_window_zero_free_level_eight (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 8) :
     ∀ ρ ∈ stripZeros χ (2 * Real.pi * Real.exp 1 / (q : ℝ)), ρ.im ≤ 1 := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux.band_window_zero_free_level_eight_aux_z4q7 χ hχ hq
 /-- Twin of `Feed1122BandAboveOne.band_above_one_card_level_eight`, same statement, from the zero free LEAF of conductor `8`. -/
 theorem band_above_one_card_level_eight_s125 (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 8) :
