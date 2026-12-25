@@ -47,7 +47,17 @@ theorem leaf_coprime_even_err (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, H⟩ := leaf_coprime_selected γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, ?_⟩
+  intro δ hδ hδs
+  obtain ⟨κ₀, hκ₀, H⟩ := H δ hδ hδs
+  refine ⟨κ₀, hκ₀, ?_⟩
+  intro κ hκ hκs
+  obtain ⟨c, A, hc, hA, N₀, H⟩ := H κ hκ hκs
+  refine ⟨c, A, hc, hA, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn heven hm hr1 hgcd
+  simpa using H N hN r hr hrP hs 0 (Or.inl rfl) n hn
+    (by simpa using heven) (by simpa using hm) hr1 (by simpa using hgcd)
 
 /-- LEAF. Odd half, coprime exceptional conductor, error kept. On an index whose floor value
 `ν_n` is odd, the parent statement at the upper neighbour `ν_n + 1`. P0082 p. 363 case ii a. -/

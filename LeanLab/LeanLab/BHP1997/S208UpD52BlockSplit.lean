@@ -91,7 +91,25 @@ theorem s208_leaf_block_lemma32 (h4 : Thm4.Theorem4Paper)
             (1 : DirichletCharacter ℂ q) (m : ZMod q) /
               (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ :=
+    s130w_leaf_lemma33_block_wellspaced h4 h9 hε hε8 a ha c hc A hA
+  refine ⟨max C 1, fun x hx P hP hPc q hq1 hqQ u v huv hlen hrange S hS hsp => ?_⟩
+  have hxC : C ≤ x := (le_max_left C 1).trans hx
+  have hx1 : 1 ≤ x := (le_max_right C 1).trans hx
+  have hx0 : 0 < x := lt_of_lt_of_le one_pos hx1
+  have hYpos : 0 < (x ^ (11 / 20 + ε)) ^ ε :=
+    Real.rpow_pos_of_pos (Real.rpow_pos_of_pos hx0 _) _
+  have hP1 : 1 ≤ P := by
+    by_contra h
+    have hP0 : P = 0 := Nat.lt_one_iff.mp (not_le.mp h)
+    rw [hP0] at hP
+    simp at hP
+    linarith
+  refine (hC x hxC P hP1 hPc q hq1 hqQ u v huv hlen hrange S hS hsp).trans ?_
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (le_max_left C 1) (Real.rpow_nonneg hx0.le _))
+    (Real.rpow_nonneg (Real.log_nonneg hx1) _)
 
 /-- P0069 page 49, "if P >= Y^eps": a block with 2P <= Y^eps holds no prime p1 with
 P <= p1 < 2P and Y^eps <= p1, so the block coefficient h_m vanishes identically. PROVED. -/
