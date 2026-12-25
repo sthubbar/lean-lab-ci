@@ -1,4 +1,4 @@
-import LeanLab.LanguascoPintzZaccagnini2007.DecompJ218
+import LeanLab.LanguascoPintzZaccagnini2007.DecompJ218Head
 import Mathlib.Analysis.Analytic.Order
 import Mathlib.NumberTheory.LSeries.Dirichlet
 
