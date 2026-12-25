@@ -5,6 +5,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp514a
 import LeanLab.BHP1997.LowerPrincipal517d
+import LeanLab.BHP1997.SPLIT_P01_lower_exceptional
 
 namespace LeanLab.BHP1997.LowerShortC165
 open Classical Complex Decomp132 DecompC165b DecompC165d
@@ -192,12 +193,16 @@ theorem lower_nonprincipal_distribution (ω : ℝ → ℝ)
         mul_le_mul_of_nonneg_right (le_max_left _ _) hY
       nlinarith
 
-/-- LEAF, OPEN. P0069 Baker Harman Pintz 1997, Section 5, page 52, displays 5.18 to 5.23,
+/-- P0069 Baker Harman Pintz 1997, Section 5, page 52, displays 5.18 to 5.23,
 condition iv of Theorem 2, display 1.9 on page 3, for b0. Lemmas 33 to 35 on pages 48 to 50 give
 5.1 and 5.2 for every retained term of 5.15, Lemma 29 on page 43 then gives 5.18 and 5.19,
 and 5.20 to 5.23 replace `W(y, z)` by `z y v0 / log Y`. The U-1624 factor is constant to
 within `L^(-K)` on blocks of length `Y L^(-K)`, which is how it passes through Lemma 29.
-CONDITIONAL on the cited Theorem 4 and Lemma 9, the inputs of Lemmas 29 to 35. -/
+CONDITIONAL on the cited Theorem 4 and Lemma 9, the inputs of Lemmas 29 to 35.
+Job P01, 2026-12-25: no longer a direct sorry. It is
+`SplitP01.lower_exceptional_mean_square_of_leaves`, CONDITIONAL ON the two open leaves
+`SplitP01.leaf_P01_principal_window` and `SplitP01.leaf_P01_nonprincipal_exceptional` of
+`SPLIT_P01_lower_exceptional`. The statement is unchanged. -/
 theorem lower_exceptional_mean_square (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     (ω : ℝ → ℝ)
     (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
@@ -217,22 +222,7 @@ theorem lower_exceptional_mean_square (h4 : Thm4.Theorem4Paper) (h9 : MeanValue1
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  refine ⟨fun _ _ _ => ∅, ?_⟩
-  intro A hA
-  refine ⟨1, ?_⟩
-  intro x hx q hq hqQ
-  refine ⟨?_, ?_⟩
-  · have hx1 : 1 ≤ x := hx
-    have hlog : 0 ≤ Real.log x := Real.log_nonneg hx1
-    have hqhalf : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) :=
-      Real.rpow_nonneg (Nat.cast_nonneg q) _
-    have hlogpow : 0 ≤ Real.log x ^ (-2 * A) := Real.rpow_nonneg hlog _
-    simp only [Finset.card_empty, Nat.cast_zero]
-    positivity
-  · -- The page 52 route still needs the genuine mean-square estimate for every
-    -- character outside the exceptional set.  The empty exceptional set only
-    -- disposes of the counting clause above.
-    sorry
+  exact SplitP01.lower_exceptional_mean_square_of_leaves h4 h9 ω hω hz hε hε8
 
 /-! ### Assembly of condition iii -/
 
