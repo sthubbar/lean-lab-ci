@@ -16,6 +16,61 @@ namespace LeanLab.HelfgottMajor.MainTail123
 open Real Filter Topology LeanLab.HelfgottArcs
 open LeanLab.HelfgottMajor.SplitGaussian123
 
+private theorem summablePositiveExpPrimitive_v4k9z {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (T : ℝ) :
+    Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} =>
+        (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im)) := by
+  classical
+  let I0 := {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+    0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}
+  let T' := max T 1
+  have hT' : (1 : ℝ) ≤ T' := le_max_right _ _
+  obtain ⟨C, hC⟩ := SplitGaussian123.tail_shell_count_exists_quadratic χ hχ T'
+  have hsum_all := SplitGaussian123.tail_envelope_summable_of_shell_count
+    (χ := χ) (δ := 0) (T := T') (C := C) hT' hC
+  have hsum_exp : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ T' < |ρ.im|} =>
+        (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * |ρ.val.im|)) := by
+    simpa using hsum_all
+  let low : Set I0 := {ρ | ρ.val.im ≤ T'}
+  have hlow : Summable (fun ρ : low =>
+      (ZeroCount1623.mult χ ρ.val.val : ℝ) * Real.exp (-0.1598 * ρ.val.val.im)) := by
+    let S := (ZeroCount1623.stripZeros_finite χ T').toFinset
+    let e : low → {z // z ∈ S} := fun ρ =>
+      ⟨ρ.val.val, by
+        apply (ZeroCount1623.stripZeros_finite χ T').mem_toFinset.mpr
+        refine ⟨ρ.val.property.1, ρ.val.property.2.1, ρ.val.property.2.2.1, ?_⟩
+        rw [abs_of_pos ρ.val.property.2.2.2.1]
+        exact ρ.property⟩
+    have he_inj : Function.Injective e := by
+      intro a b hab
+      apply Subtype.ext
+      apply Subtype.ext
+      exact congrArg (fun z : {z // z ∈ S} => (z : ℂ)) hab
+    haveI : Finite low := Finite.of_injective e he_inj
+    exact Summable.of_finite
+  have hhigh : Summable (fun ρ : (lowᶜ : Set I0) =>
+      (ZeroCount1623.mult χ ρ.val.val : ℝ) * Real.exp (-0.1598 * ρ.val.val.im)) := by
+    let I2 := {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ T' < |ρ.im|}
+    let e : (lowᶜ : Set I0) → I2 := fun ρ =>
+      ⟨ρ.val.val, ρ.val.property.1, ρ.val.property.2.1, ρ.val.property.2.2.1, by
+        rw [abs_of_pos ρ.val.property.2.2.2.1]
+        exact lt_of_not_ge ρ.property⟩
+    have hinj : Function.Injective e := by
+      intro a b hab
+      apply Subtype.ext
+      apply Subtype.ext
+      exact congrArg (fun z : I2 => (z : ℂ)) hab
+    have hcomp := hsum_exp.comp_injective hinj
+    refine hcomp.congr (fun ρ => ?_)
+    dsimp only [Function.comp_apply, e]
+    rw [abs_of_pos ρ.val.property.2.2.2.1]
+  exact (summable_subtype_and_compl
+    (f := fun ρ : I0 => (ZeroCount1623.mult χ ρ.val : ℝ) *
+      Real.exp (-0.1598 * ρ.val.im)) (s := low)).mp ⟨hlow, hhigh⟩
+
 /-- LEAF. Summability step of the exponential branch.  For every cutoff and every
 primitive character, the multiplicity weighted exponential decay of the positive
 imaginary strip zeros above the cutoff is summable.  The zero count hypothesis
@@ -28,7 +83,7 @@ theorem exp_branch_summable_F6517 (hB : MainHyps123.BookZeroCount)
     Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
       0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} =>
         (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im)) := by
-  sorry
+  exact summablePositiveExpPrimitive_v4k9z χ hχ T
 
 /-- LEAF. High cutoff estimate of the exponential branch.  When the cutoff is at
 least one hundred, the one sided multiplicity weighted exponential sum is at most
