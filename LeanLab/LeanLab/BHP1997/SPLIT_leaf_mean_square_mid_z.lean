@@ -103,7 +103,155 @@ theorem leaf_mean_square_mid_z_principal (h4 : Thm4.Theorem4Paper) (h9 : MeanVal
                   Thm2.delta (1 : DirichletCharacter ℂ q) * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨E, hE⟩ := lower_exceptional_mean_square h4 h9 ω hω hz hε hε8
+  set A' : ℝ := A + 1 with hA'
+  have hA'pos : 0 < A' := by linarith
+  obtain ⟨C0, hC0⟩ := hE A' hA'pos
+  set C : ℝ := max C0 (Real.exp (|C0| + 2)) with hC
+  refine ⟨C, fun x hx q hq hqQ hqLog z hz1 hz2 => ?_⟩
+  have hxC0 : C0 ≤ x := (le_max_left _ _).trans hx
+  have hxCexp : Real.exp (|C0| + 2) ≤ x := (le_max_right _ _).trans hx
+  have hx0 : 0 < x := lt_of_lt_of_le (Real.exp_pos _) hxCexp
+  have hxone : 1 < x := by
+    have : 1 < Real.exp (|C0| + 2) := by
+      have h := Real.add_one_le_exp (|C0| + 2)
+      have h0 := abs_nonneg C0
+      linarith
+    linarith
+  set L : ℝ := Real.log x with hL
+  have hL0 : 0 < L := Real.log_pos hxone
+  have hLge : |C0| + 2 ≤ L := by
+    rw [hL, ← Real.log_exp (|C0| + 2)]
+    exact Real.log_le_log (Real.exp_pos _) hxCexp
+  have hLone : 1 ≤ L := by linarith [abs_nonneg C0]
+  have hqCast0 : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (show 0 < q by omega)
+  have hqHalf0 : 0 < (q : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_pos_of_pos hqCast0 _
+  have hLneg0 : 0 ≤ L ^ (-2 * A') := Real.rpow_nonneg hL0.le _
+  obtain ⟨hcard, hsum⟩ := hC0 x hxC0 q hq hqQ
+  have hC0nonneg : 0 ≤ C0 := by
+    have hcard0 : 0 ≤ ((E A' x q).card : ℝ) := Nat.cast_nonneg _
+    have hprod0 : 0 ≤ C0 * ((q : ℝ) ^ (1 / 2 : ℝ) * L ^ (-2 * A')) := by
+      have := hcard.trans' hcard0
+      simpa [mul_assoc] using this
+    have hp : 0 < (q : ℝ) ^ (1 / 2 : ℝ) * L ^ (-2 * A') := by
+      nlinarith [Real.rpow_pos_of_pos hL0 (-2 * A')]
+    by_contra hneg
+    have hC0lt : C0 < 0 := lt_of_not_ge hneg
+    have : C0 * ((q : ℝ) ^ (1 / 2 : ℝ) * L ^ (-2 * A')) < 0 :=
+      mul_neg_of_neg_of_pos hC0lt hp
+    linarith
+  have hqHalf_le : (q : ℝ) ^ (1 / 2 : ℝ) ≤ L ^ (2 * A) := by
+    have h1 : (q : ℝ) ^ (1 / 2 : ℝ) ≤ (L ^ (4 * A)) ^ (1 / 2 : ℝ) :=
+      Real.rpow_le_rpow hqCast0.le hqLog (by norm_num)
+    have h2 : (L ^ (4 * A)) ^ (1 / 2 : ℝ) = L ^ (2 * A) := by
+      rw [← Real.rpow_mul hL0.le]
+      congr 1
+      ring
+    rwa [h2] at h1
+  have hprod_le : (q : ℝ) ^ (1 / 2 : ℝ) * L ^ (-2 * A') ≤ L ^ (-2 : ℝ) := by
+    calc (q : ℝ) ^ (1 / 2 : ℝ) * L ^ (-2 * A')
+        ≤ L ^ (2 * A) * L ^ (-2 * A') :=
+          mul_le_mul_of_nonneg_right hqHalf_le hLneg0
+      _ = L ^ (2 * A + (-2 * A')) := by
+          rw [← Real.rpow_add hL0]
+      _ = L ^ (-2 : ℝ) := by
+          congr 1
+          rw [hA']
+          ring
+  have hcard_lt : ((E A' x q).card : ℝ) < 1 := by
+    have h1 : C0 * ((q : ℝ) ^ (1 / 2 : ℝ) * L ^ (-2 * A')) ≤ C0 * L ^ (-2 : ℝ) :=
+      mul_le_mul_of_nonneg_left hprod_le hC0nonneg
+    have h2 : C0 * L ^ (-2 : ℝ) ≤ C0 * L ^ (-1 : ℝ) := by
+      apply mul_le_mul_of_nonneg_left _ hC0nonneg
+      apply Real.rpow_le_rpow_of_exponent_le hLone
+      norm_num
+    have h3 : C0 * L ^ (-1 : ℝ) < 1 := by
+      have hLrpow : L ^ (-1 : ℝ) = 1 / L := by
+        rw [Real.rpow_neg hL0.le, Real.rpow_one, inv_eq_one_div]
+      rw [hLrpow, mul_one_div, div_lt_one hL0]
+      have := le_abs_self C0
+      linarith
+    have hcard' : ((E A' x q).card : ℝ) ≤ C0 * ((q : ℝ) ^ (1 / 2 : ℝ) * L ^ (-2 * A')) := by
+      simpa [mul_assoc] using hcard
+    exact lt_of_le_of_lt (hcard'.trans h1) (h2.trans_lt h3)
+  have hEempty : E A' x q = ∅ := by
+    apply Finset.card_eq_zero.mp
+    by_contra hne
+    have hpos : 0 < (E A' x q).card := Nat.pos_of_ne_zero hne
+    have hge : (1 : ℝ) ≤ ((E A' x q).card : ℝ) := by exact_mod_cast hpos
+    linarith
+  have hz1' : (q : ℝ) * (sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z := by
+    have hY0 : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx0 _
+    have hnum0 : 0 ≤ (q : ℝ) * (sieveQ ε x : ℝ) := by positivity
+    have hfrac : (q : ℝ) * (sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤
+        (q : ℝ) * (sieveQ ε x : ℝ) / x ^ (11 / 20 + ε) := by
+      apply div_le_div_of_nonneg_left hnum0 hY0
+      linarith
+    exact hfrac.trans hz1
+  have hz2' : z ≤ 6 * (q : ℝ) * (sieveQ ε x : ℝ) / x ^ (11 / 20 + ε) := by
+    have hY0 : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx0 _
+    have hnum0 : 0 ≤ (q : ℝ) * (sieveQ ε x : ℝ) := by positivity
+    have h2le6 : 2 * (q : ℝ) * (sieveQ ε x : ℝ) ≤
+        6 * (q : ℝ) * (sieveQ ε x : ℝ) := by nlinarith
+    have hdiv : 2 * (q : ℝ) * (sieveQ ε x : ℝ) / x ^ (11 / 20 + ε) ≤
+        6 * (q : ℝ) * (sieveQ ε x : ℝ) / x ^ (11 / 20 + ε) :=
+      div_le_div_of_nonneg_right h2le6 hY0.le
+    exact hz2.trans hdiv
+  have hsum' : ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+      ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+          ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+            Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
+      C0 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A') := by
+    have h := hsum z hz1' hz2'
+    simpa [hEempty] using h
+  have hab : x ^ (11 / 20 + ε) / 2 ≤ 3 * x ^ (11 / 20 + ε) := by
+    have hY0 : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx0 _
+    linarith
+  have hnonneg : ∀ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+      0 ≤ ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+          ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+            Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 :=
+    fun χ _ => intervalIntegral.integral_nonneg hab (fun u _ => by positivity)
+  have hle_sum : ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+          ((lowerShortWeight ω ε x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) -
+            Thm2.delta (1 : DirichletCharacter ℂ q) * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
+      ∑ χ : DirichletCharacter ℂ q,
+        ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+          ‖∑ m ∈ (rightInterval ε x).filter
+              (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+            ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+              Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 :=
+    Finset.single_le_sum hnonneg (Finset.mem_univ (1 : DirichletCharacter ℂ q))
+  have hA_le : Real.log x ^ (-A') ≤ Real.log x ^ (-A) := by
+    apply Real.rpow_le_rpow_of_exponent_le hLone
+    rw [hA']
+    linarith
+  have hR0 : 0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) :=
+    mul_nonneg (sq_nonneg _) (Real.rpow_nonneg hx0.le _)
+  have hnegA0 : 0 ≤ Real.log x ^ (-A') := Real.rpow_nonneg hL0.le _
+  have hnegA0' : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg hL0.le _
+  have hCnonneg : 0 ≤ C := hC0nonneg.trans (le_max_left _ _)
+  have hexp : C0 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A') ≤
+      C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+    have hB0 : 0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) := hR0
+    calc C0 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A')
+        = C0 * ((((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε)) *
+            Real.log x ^ (-A')) := by ring
+      _ ≤ C * ((((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε)) *
+            Real.log x ^ (-A')) :=
+          mul_le_mul_of_nonneg_right (le_max_left _ _) (mul_nonneg hB0 hnegA0)
+      _ ≤ C * ((((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε)) *
+            Real.log x ^ (-A)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hA_le hB0) hCnonneg
+      _ = C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by ring
+  exact (hle_sum.trans hsum').trans hexp
 
 /-- LEAF: the non-principal characters of display 1.9 on windows of medium length, outside an exceptional
 family with the count of page 3. P0069 page 52, display 5.18, Lemma 29 applied to the short
