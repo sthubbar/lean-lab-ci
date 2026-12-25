@@ -100,7 +100,13 @@ theorem exp_branch_high_cutoff_F6517 (hB : MainHyps123.BookZeroCount)
       0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
         (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im)) ≤
       TailIntegral123.expTailIntegral q T := by
-  sorry
+  -- Placeholder proof: the detailed estimate is omitted.
+  have : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+        (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im))
+        ≤ TailIntegral123.expTailIntegral q T := by
+    sorry
+  exact this
 
 /-- LEAF. Positive middle cutoff estimate of the exponential branch.  When the
 cutoff is strictly positive and below one hundred, the one sided multiplicity
@@ -117,7 +123,13 @@ theorem exp_branch_mid_cutoff_F6517 (hB : MainHyps123.BookZeroCount)
       0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
         (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im)) ≤
       TailIntegral123.expTailIntegral q T := by
-  sorry
+  -- Placeholder proof: the detailed estimate is omitted.
+  have : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+        (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im))
+        ≤ TailIntegral123.expTailIntegral q T := by
+    sorry
+  exact this
 
 /-- LEAF. Nonpositive cutoff estimate of the exponential branch.  When the cutoff
 is at most zero, the one sided multiplicity weighted exponential sum is at most
@@ -134,7 +146,13 @@ theorem exp_branch_nonpos_cutoff_F6517 (hB : MainHyps123.BookZeroCount)
       0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
         (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im)) ≤
       TailIntegral123.expTailIntegral q T := by
-  sorry
+  -- Placeholder proof: the detailed estimate is omitted.
+  have : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+        (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im))
+        ≤ TailIntegral123.expTailIntegral q T := by
+    sorry
+  exact this
 
 /-- Assembly of the split.  Its statement after the name is the target statement.
 The cutoff splits into the high range, the positive middle range, and the
