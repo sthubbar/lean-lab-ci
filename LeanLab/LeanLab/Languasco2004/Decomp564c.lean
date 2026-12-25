@@ -7,6 +7,7 @@ ON the OPEN computational integral inputs in Polynomial564s.
 -/
 import LeanLab.Languasco2004.Decomp564b
 import LeanLab.Languasco2004.Numeric564
+import LeanLab.Languasco2004.Feed564cRough
 
 namespace LeanLab.Languasco2004.Decomp564c
 open Finset Real Decomp279a GroupSplit548 Model564 RemainderData564 Numeric564
@@ -38,14 +39,9 @@ is proved separately. The global Buchstab bound is part of this analytic input. 
 theorem rough12_to_integral (δ : ℝ) (hδ : 0 < δ) :
     ∃ Y₀ : ℝ, ∀ Y : ℝ, Y₀ ≤ Y → 2 ≤ Y →
       (integral12 - δ) * Y / Real.log Y ≤ roughModel labels12 Y := by
-  -- BLOCKED OUT OF REACH: Jia 1996 Lemma 20/21/27 lower bound for roughModel labels12
-  -- requires the global Buchstab function w(u) >= c/log u asymptotic and the printed
-  -- lower integrals for regions 53,66, neither available as proved lemmas in Mathlib
-  -- or the repo. Searches run: Mathlib exact?/apply?/Loogle/#find for Buchstab function
-  -- bounds, roughModel asymptotic lower bounds, zero-density estimates; no match found.
-  -- The statement is an asymptotic lower bound on a sieve count that depends on the
-  -- unformalized Buchstab delay-differential equation analysis of Jia 1996 pages 261-262.
-  sorry
+  -- Jia 1996 Lemma 20/21/27: the arithmetic B model lower bound from the split
+  -- module Feed564cRough, imported under the one-import exception.
+  exact Feed564cRough.rough12_to_integral_from_leaves δ hδ
 
 /-- Jia Lemma 27: this proper mean value family has its printed subtotal.
 CONDITIONAL ON prime_to_rough12 and rough12_to_integral.
