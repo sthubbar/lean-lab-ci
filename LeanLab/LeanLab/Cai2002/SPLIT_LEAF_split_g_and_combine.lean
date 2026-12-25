@@ -52,7 +52,7 @@ theorem leaf_split_g_and_combine_ricci :
             ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
                 ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
           K * Q' * x ^ θ / Real.log x ^ (A + 5) := by
-  sorry
+  exact LEAF_sum_ricci_over_chars
 
 /-- The two cutoff estimates are combined by splitting the coefficients, using
 linearity and the triangle inequality, and taking common parameters. -/

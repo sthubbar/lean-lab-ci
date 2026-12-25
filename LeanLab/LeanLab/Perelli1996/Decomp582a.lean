@@ -889,20 +889,24 @@ theorem zero_density_left_strip :
     _ = C * ((q : ℝ) * T) * Real.log ((q : ℝ) * T) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpow hC.le) hlog
 
-/-- LEAF. Page 485 equation 21. The Huxley and Ramachandra density estimate.
+/-- LEAF. Page 485 equation 21, as cited from Ramachandra 1973, Remark 1, p. 170 (display):
+for each δ > 0 the Huxley and Ramachandra density estimate
+∑_{χ mod q} N(σ,T,χ) ≪_δ (qT)^(12(1-σ)/5) (log qT)^22 holds provided q ≤ T^(4-δ),
+with the implied constant depending on δ. Ramachandra gives no unconditional form in q.
 This finite subset formulation counts zeros with analytic multiplicity.
 It includes all characters modulo q and only nontrivial strip zeros.
-The paper cites the estimate rather than proving it. -/
+Restated U-1761, lean architect 20261225. -/
 theorem leaf_zero_density :
-    ∃ C d : ℝ, 0 < C ∧ 0 < d ∧
-      ∀ (q : ℕ) [NeZero q] (T σ : ℝ), 2 ≤ T → 1 / 2 ≤ σ → σ ≤ 1 →
+    ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, 0 < C ∧
+      ∀ (q : ℕ) [NeZero q] (T σ : ℝ), 2 ≤ T → (q : ℝ) ≤ T ^ (4 - δ) →
+      1 / 2 ≤ σ → σ ≤ 1 →
       ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
         (∀ χ ρ, ρ ∈ Z χ → DirichletCharacter.LFunction χ ρ = 0 ∧
           σ ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T) →
         (∑ χ : DirichletCharacter ℂ q,
           ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
           C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
-            Real.log ((q : ℝ) * T) ^ d := by
+            Real.log ((q : ℝ) * T) ^ (22 : ℕ) := by
   sorry
 
 /-- LEAF. Pages 484 and 485 equations 18 through 25, applied on page 487
