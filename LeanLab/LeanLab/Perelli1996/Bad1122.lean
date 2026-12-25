@@ -940,13 +940,13 @@ theorem bad_character_removal_of_split (F : ℤ[X]) (hF : Admissible F)
       _ = C1 * 1 * (gE + N * Real.log N ^ (-B)) := by ring
       _ ≤ C1 * K * (gE + N * Real.log N ^ (-B)) := by gcongr
 
-/-- Pages 484 and 485 displays 16 through 25, the same statement as
-Char1122.leaf_character_of_split, with display 24 from bad_character_removal_of_split. The exact statement of
-Decomp88.leaf_character, CONDITIONAL ON Decomp582a.leaf_zero_density and on the display 25 input h25,
-which is Char1122.leaf_good_character_mean with its B replaced by the B at least B₀ form: main states
-that leaf for a fixed B, and the B at least B₀ form of display 25 is Good1122.leaf_good_short_variance.
+/-- Pages 484 and 485 displays 16 through 25. REPAIRED: the statement of
+Decomp88.leaf_character for B ≥ B₀ with the density input (C d : R) (hC : 0 < C) (hd : 0 < d)
+(hDensity : DensityInput C d) added as a hypothesis, because Decomp582a.leaf_zero_density now
+needs delta > 0 and q at most T^(4-delta); display 25 is taken as the hypothesis h25.
 The assembly itself has no sorry. -/
 theorem leaf_character_of_split2 (F : ℤ[X]) (hF : Admissible F)
+    (C d : ℝ) (hC : 0 < C) (hd : 0 < d) (hDensity : DensityInput C d)
     (c : ℝ) (hc : 0 < c)
     (h25 : ∀ ε B : ℝ, 0 < ε → 0 < B →
       ∃ C' N₀ : ℝ, 0 < C' ∧ 3 ≤ N₀ ∧ ∀ N H : ℝ, N₀ ≤ N →
@@ -963,12 +963,11 @@ theorem leaf_character_of_split2 (F : ℤ[X]) (hF : Admissible F)
       (∫ η in (-(1 / ((q : ℝ) * fareyOrder F N H B)))..
         (1 / ((q : ℝ) * fareyOrder F N H B)),
         ‖characterRemainder ⌊c * N⌋₊ q a η‖ ^ 2) ≤ C * N * Real.log N ^ (-B) := by
-  obtain ⟨CD, d, hCD, hd, hDensity⟩ := leaf_zero_density
   refine ⟨1, one_pos, ?_⟩
   intro ε B hε hBB
   have hB : 0 < B := one_pos.trans_le hBB
   obtain ⟨C1, N1, hC1, hN1, h24⟩ :=
-    bad_character_removal_of_split F hF CD d hCD hd hDensity c hc ε B hε hB
+    bad_character_removal_of_split F hF C d hC hd hDensity c hc ε B hε hB
   obtain ⟨C2, N2, hC2, hN2, h25b⟩ := h25 ε B hε hB
   refine ⟨C1 * (C2 + 1), max N1 N2, by positivity, hN1.trans (le_max_left _ _), ?_⟩
   intro N H hN hH hHu q hq hqQ a hcop
