@@ -173,6 +173,28 @@ theorem hyp1_mono_error {θ x α η η' : ℝ} {ρp : ℕ → ℝ}
   · exact mul_le_mul_of_nonneg_right hη (Real.rpow_nonneg (by linarith) _)
   · exact mul_nonneg (by positivity) (Real.log_pos hx).le
 
+/-- The page 12 unsmoothing applied with the proved edge sieve and the proved bounded
+reference mean. The only remaining input is the smoothed estimate (SM) of MMS page 12,
+which is MMS Lemma 5.6 and Lemma 5.12 on the lopsided support. No limiting mean value
+or numerical Buchstab integral bound is used. CONDITIONAL ON the explicit smoothed estimate. -/
+theorem harman_fourier_reference_input_of_smoothed_t12419 (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1)
+    (hSmooth : ∀ ε : ℝ, 0 < ε → ε < 1 →
+    ∀ η : ℝ, 0 < η → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      ∀ c : ℕ, Nat.Coprime c (wheel x) → ∀ γ : ℝ,
+        ‖∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+            ((Task361.harmanMajorant x n * Task704.edgeCutoff ε θ x n : ℝ) : ℂ) * e (n * γ) -
+          ((Task379.referenceMean x / Real.log x * (wheel x / (wheel x).totient) : ℝ) : ℂ) *
+          ∑ n ∈ (ints (x - x ^ θ / 3) (x + x ^ θ)).filter (fun n => n ≡ c [MOD wheel x]),
+            ((Task704.edgeCutoff ε θ x n : ℝ) : ℂ) * e (n * γ)‖ ≤
+          η * x ^ θ / ((wheel x).totient * Real.log x)) :
+    ∀ η : ℝ, 0 < η → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      Hyp1 θ x (Task379.referenceMean x) η (Task361.harmanMajorant x) := by
+  exact Task704.hyp1_of_unsmoothing_estimates704 θ (by linarith)
+    (fun x => Task361.harmanMajorant x) Task379.referenceMean
+    (fun x n => Task361.harmanMajorant_nonneg x n) hSmooth
+    (Task704.harman_edge_sieve_upper704 θ hθ hθ1)
+    Task704.referenceMean_bounded_by_sieve704
+
 /-- LEAF. The actual reference mean normalizes the uniform short interval Fourier estimate.
 MMS page 11 Proposition 5.1 and page 12 unsmoothing displays, before replacing
 the long reference mean by its limiting coefficient. The written cancellation
@@ -181,6 +203,10 @@ numerical Buchstab integral bound is assumed or concluded here. -/
 theorem harman_fourier_reference_input (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1) :
     ∀ η : ℝ, 0 < η → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
       Hyp1 θ x (Task379.referenceMean x) η (Task361.harmanMajorant x) := by
+  refine harman_fourier_reference_input_of_smoothed_t12419 θ hθ hθ1 ?_
+  -- Remaining: the smoothed estimate (SM), that is MMS Lemma 5.6 and Lemma 5.12
+  -- on the lopsided support. Open as minor_arc_weighted and major_arc_prop51 in
+  -- Feed1122Decomp420d.lean. OUT OF REACH this run, see PROGRESS.md.
   sorry
 
 /-- The exact existing Fourier transfer statement from the reference mean estimate.
