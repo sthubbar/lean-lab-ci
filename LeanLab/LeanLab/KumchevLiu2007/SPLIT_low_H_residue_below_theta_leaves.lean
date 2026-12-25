@@ -15,6 +15,7 @@ No paper error is claimed. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Decomp556b
 import LeanLab.KumchevLiu2007.SPLIT_LargeEpsilon628_low_H_large_eps
+import LeanLab.KumchevLiu2007.SPLIT_P11_lowH_major
 
 namespace LeanLab.KumchevLiu2007.Task768r
 
@@ -47,10 +48,14 @@ theorem low_H_residue_below_theta_sub_two (A : ℝ) (hA : 1 < A) (hA2 : A < 2) :
       (by linarith : (1 / 8 : ℝ) ≤ 1 - ε)).trans hlow.le
   exact hcount X ((le_max_left _ _).trans hX) H hH
 
-/-- LEAF: P0088 pages 7 and 16, major arc mean square on the shorter residue
-below the written theta2 range for A at least two. Class HARD.
-UNWRITTEN RESIDUE, OPEN, not a cited result. Controls the L2 norm of
-majorError over intervalNumbers X H with exponent 3 * A. -/
+/-- P0088 pages 7 and 16, major arc mean square on the shorter residue
+below the written theta2 range for A at least two. Controls the L2 norm of
+majorError over intervalNumbers X H with exponent 3 * A. Split 2026-12-25,
+job P11, along the four terms of page 7 display 28 in SPLIT_P11_lowH_major:
+display 27 and display 24 for ε < 17/30 are PROVED there; the rest is
+CONDITIONAL ON Task768e.leaf_termD_low_theta,
+P11.leaf_P11_termB_residue_mean_square and
+P11.leaf_P11_termC_wide_arcs_mean_square. UNWRITTEN RESIDUE, OPEN. -/
 theorem leaf_low_H_residue_major_mean_square (A : ℝ) (hA : 2 ≤ A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ,
       11 / 24 ≤ ε → ε ≤ 5 / 6 → ∃ η : ℝ, 0 < η ∧
@@ -60,8 +65,8 @@ theorem leaf_low_H_residue_major_mean_square (A : ℝ) (hA : 2 ≤ A) :
           H < windowY X ε ^ (2 / 3 + η) →
           (∑ n ∈ intervalNumbers X H,
             ‖majorError X (windowY X ε) H (Real.log X ^ B) n‖ ^ 2) ≤
-            C * H * windowY X ε / Real.log X ^ (3 * A) := by
-  sorry
+            C * H * windowY X ε / Real.log X ^ (3 * A) :=
+  P11.low_H_residue_major_mean_square_of_leaves A hA
 
 /-- LEAF: P0088 pages 8 and 16, minor arc mean square on the shorter residue
 below the written theta2 range for A at least two. Class HARD.
