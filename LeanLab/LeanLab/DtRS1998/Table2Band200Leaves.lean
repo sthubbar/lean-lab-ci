@@ -205,7 +205,72 @@ theorem cover_chunk22 : ∀ x : ℕ, 220000000 ≤ x → x ≤ 229999998 → 2 �
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 230000000 through 239999998 has a prime small complement in the banded list.
 EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
 theorem cover_chunk23 : ∀ x : ℕ, 230000000 ≤ x → x ≤ 239999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+      intro x hlo hhi he
+      generalize hk : x / 500000 = k
+      have h1 : 460 ≤ k := by omega
+      have h2 : k ≤ 479 := by omega
+      interval_cases k
+      · exact Certificate294.offset_window (x0 := 230000000) (x1 := 230499998) (lo := 230000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 230500000) (x1 := 230999998) (lo := 230500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 231000000) (x1 := 231499998) (lo := 231000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 231500000) (x1 := 231999998) (lo := 231500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 232000000) (x1 := 232499998) (lo := 232000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 232500000) (x1 := 232999998) (lo := 232500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 233000000) (x1 := 233499998) (lo := 233000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 233500000) (x1 := 233999998) (lo := 233500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 234000000) (x1 := 234499998) (lo := 234000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 234500000) (x1 := 234999998) (lo := 234500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 235000000) (x1 := 235499998) (lo := 235000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 235500000) (x1 := 235999998) (lo := 235500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 236000000) (x1 := 236499998) (lo := 236000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 236500000) (x1 := 236999998) (lo := 236500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 237000000) (x1 := 237499998) (lo := 237000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 237500000) (x1 := 237999998) (lo := 237500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 238000000) (x1 := 238499998) (lo := 238000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 238500000) (x1 := 238999998) (lo := 238500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 239000000) (x1 := 239499998) (lo := 239000189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
+      · exact Certificate294.offset_window (x0 := 239500000) (x1 := 239999998) (lo := 239500189) (W := 899349)
+          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 240000000 through 249999998 has a prime small complement in the banded list.
 EASY. 20 windows as in Table2Band200Windows0.lean, each one kernel check. -/
