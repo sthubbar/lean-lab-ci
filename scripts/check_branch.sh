@@ -28,7 +28,12 @@ def rep(ok, msg):
     if ok is False: fails += 1
     R.append(("PASS " if ok is True else "FAIL " if ok is False else "WARN ") + msg)
 def sh(cmd, cwd=None, timeout=3600):
-    p = subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    # FCHK K3, 2026-12-25: a build over the timeout raised TimeoutExpired, the script died and no verdict file was written.
+    # Now it is exit 124 with a message, so the check records a FAIL line and the verdict is still written.
+    try:
+        p = subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 124, f"TIMEOUT after {timeout}s: {cmd[:120]}"
     return p.returncode, p.stdout + p.stderr
 if not base:
     rep(False, "no merge base with origin/main; run git fetch origin main first"); base = "HEAD~1"
@@ -53,13 +58,22 @@ leaf_new = bad_new = 0; bo = ao = 0
 for f in leans:
     tx = open(f).read()
     if f in new_files:
-        for mm in re.finditer(r"(?:theorem|lemma)\s+\S+", tx):
-            nxt_m = re.search(r"\n(?:/--|@\[|theorem |lemma |def |end |namespace |section )", tx[mm.end():])
+        # FCHK K1, 2026-12-25: a sorry outside any theorem or lemma body, in a def, instance, abbrev or example, was never counted,
+        # and a theorem with no doc comment of its own borrowed a LEAF doc up to 800 characters above. Now every sorry in a new
+        # file is bad unless it sits in the body of a theorem or lemma whose OWN doc comment, directly above its modifiers, starts LEAF.
+        strip = lambda t: re.sub(r"--[^\n]*|/-.*?-/", "", t, flags=re.S)
+        allowed = 0; bad_before = bad_new
+        for mm in re.finditer(r"(?m)^[ \t]*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma)\s+\S+", tx):
+            nxt_m = re.search(r"\n(?:/--|@\[|(?:(?:private|protected|noncomputable|unsafe|partial)\s+)*(?:theorem|lemma|def|abbrev|instance|example|structure|inductive|class|opaque|axiom|end|namespace|section)\b)", tx[mm.end():])
             body = tx[mm.start(): mm.end() + (nxt_m.start() if nxt_m else len(tx))]
-            if not re.search(r"\bsorry\b", re.sub(r"--[^\n]*|/-.*?-/", "", body, flags=re.S)): continue
-            doc = tx[max(0, mm.start() - 800):mm.start()]; d = doc.rfind("/--")
-            if d != -1 and re.match(r"/--\s*LEAF", doc[d:]): leaf_new += 1
+            k = len(re.findall(r"\bsorry\b", strip(body)))
+            if not k: continue
+            pre = re.sub(r"(?:@\[[^\]]*\]\s*)*$", "", tx[:mm.start()].rstrip()).rstrip()
+            d = pre.rfind("/--")
+            if d != -1 and pre.endswith("-/") and "-/" not in pre[d:-2] and re.match(r"/--\s*LEAF", pre[d:]): leaf_new += 1; allowed += k
             else: bad_new += 1
+        tot = len(re.findall(r"\bsorry\b", strip(tx)))
+        if tot > allowed and bad_before == bad_new: bad_new += tot - allowed
     else:
         ao += sorries(tx); rc, old_t = sh(f"git show {base}:{f}"); bo += sorries(old_t) if rc == 0 else 0
 rep(ao <= bo and bad_new == 0, f"sorry count in changed files {before} before, {after} after; existing files {bo} to {ao}; new files {leaf_new} LEAF sorries allowed, {bad_new} sorries not marked LEAF")
@@ -84,8 +98,10 @@ for f in leans:
 if names:
     mods = sorted(set(m for m, _ in names))
     src = "\n".join(f"import {m}" for m in mods) + "\n" + "\n".join(f"#print axioms {n}" for _, n in names) + "\n"
-    open("/tmp/LeanLabAxCheck.lean", "w").write(src)
-    rc, ax = sh("lake env lean /tmp/LeanLabAxCheck.lean", cwd="LeanLab")
+    # FCHK K2, 2026-12-25: a fixed /tmp path was shared by two checks on one machine, one read the other's theorem list.
+    import tempfile
+    axfile = os.path.join(tempfile.mkdtemp(prefix="leanlab-ax-"), "AxCheck.lean"); open(axfile, "w").write(src)
+    rc, ax = sh(f"lake env lean '{axfile}'", cwd="LeanLab")
     ok3 = {"propext", "Classical.choice", "Quot.sound"}
     # MULTILINE AXIOMS, lrefresh 20261120T2300Z: Lean wraps a long axiom list over several lines, so the old one-line read missed a sorryAx
     # or Lean.ofReduceBool on a continuation line and printed PASS; the cited-wall session saw it on initial_segment_bound 11-20.
