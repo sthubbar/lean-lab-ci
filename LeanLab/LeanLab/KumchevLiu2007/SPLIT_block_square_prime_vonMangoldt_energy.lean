@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SPLIT_block_square_additive_transfer
+import LeanLab.KumchevLiu2007.SPLIT_P10_vonMangoldt_energy
 
 /-!
 Kumchev and Liu 2007, P0088 page 5 hypothesis A2.2 and page 15, the prime part
@@ -1200,8 +1201,12 @@ theorem leaf_block_square_vonMangoldt_primitive_energy (B ε : ℝ)
         additiveSquareEnergy (windowY X ε) u
           (squareCharacterCoefficient χ
             (fun m => ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ)) (fun _ => 1)) ≤
-          C * u ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) * Real.log X ^ 2 := by
-  sorry
+          C * u ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) * Real.log X ^ 2 :=
+  -- Job P10: split into four cited leaves in SPLIT_P10_vonMangoldt_energy.
+  -- CONDITIONAL ON P10.leaf_P10_explicit_formula_difference,
+  -- P10.leaf_P10_unit_height_count, P10.leaf_P10_zero_free_log_power and
+  -- P10.leaf_P10_huxley_density.
+  P10.vonMangoldt_primitive_energy_of_leaves B ε hB hε hε'
 
 /-- LEAF: removal of the von Mangoldt weight, P0088 page 15 with f1 = 1 / log u of page 15. Class MEDIUM.
 On the square window m lies between sqrt Y / 2 and sqrt Y, so the prime
