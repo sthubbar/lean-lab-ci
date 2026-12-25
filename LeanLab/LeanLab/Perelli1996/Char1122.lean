@@ -2,7 +2,9 @@
 P0083 Perelli 1996, pages 484 and 485, equations 18 through 25.
 ROUTE BURST S79 burst-20261122 split of Decomp88.leaf_character.
 The density estimate 21 is the existing Decomp582a.leaf_zero_density, shared with
-the Theorem 2 route, so it is named once. Display 24, the removal of the bad
+the Theorem 2 route. REPAIRED: leaf_zero_density now needs delta > 0 and q at most
+T^(4-delta), so the density input DensityInput C d is taken as an explicit
+hypothesis of leaf_character_of_split. Display 24, the removal of the bad
 characters, and display 25, the good character mean, are new LEAFs.
 The combination of 24 and 25 into the leaf_character statement is proved here.
 AI wrote the Lean code. Binary Goldbach is open.
@@ -111,10 +113,13 @@ theorem leaf_good_character_mean (F : ℤ[X]) (hF : Admissible F)
         goodEnergy B ε N ⌊c * N⌋₊ q (fareyOrder F N H B) ≤ C' * N * Real.log N ^ (-B) := by
   sorry
 
-/-- Pages 484 and 485 displays 16 through 25. The exact statement of
-Decomp88.leaf_character, CONDITIONAL ON Decomp582a.leaf_zero_density and the two
-LEAFs above. The assembly itself has no sorry. -/
+/-- Pages 484 and 485 displays 16 through 25. REPAIRED: the statement of
+Decomp88.leaf_character with the density input DensityInput C d as an added
+hypothesis, because Decomp582a.leaf_zero_density now carries delta > 0 and
+q at most T^(4-delta). CONDITIONAL ON the density input and the two LEAFs above.
+The assembly itself has no sorry. -/
 theorem leaf_character_of_split (F : ℤ[X]) (hF : Admissible F)
+    (C d : ℝ) (hC : 0 < C) (hd : 0 < d) (hDensity : DensityInput C d)
     (c : ℝ) (hc : 0 < c) (ε B : ℝ) (hε : 0 < ε) (hB : 0 < B) :
     ∃ C N₀ : ℝ, 0 < C ∧ 3 ≤ N₀ ∧ ∀ N H : ℝ, N₀ ≤ N →
       N ^ (1 / (3 * (F.natDegree : ℝ)) + ε) ≤ H →
@@ -124,11 +129,10 @@ theorem leaf_character_of_split (F : ℤ[X]) (hF : Admissible F)
       (∫ η in (-(1 / ((q : ℝ) * fareyOrder F N H B)))..
         (1 / ((q : ℝ) * fareyOrder F N H B)),
         ‖characterRemainder ⌊c * N⌋₊ q a η‖ ^ 2) ≤ C * N * Real.log N ^ (-B) := by
-  obtain ⟨CD, d, hCD, hd, hDensity⟩ := leaf_zero_density
   obtain ⟨C1, N1, hC1, hN1, h24⟩ :=
-    leaf_bad_character_removal F hF CD d hCD hd hDensity c hc ε B hε hB
+    leaf_bad_character_removal F hF C d hC hd hDensity c hc ε B hε hB
   obtain ⟨C2, N2, hC2, hN2, h25⟩ :=
-    leaf_good_character_mean F hF CD d hCD hd hDensity c hc ε B hε hB
+    leaf_good_character_mean F hF C d hC hd hDensity c hc ε B hε hB
   refine ⟨C1 * (C2 + 1), max N1 N2, by positivity, hN1.trans (le_max_left _ _), ?_⟩
   intro N H hN hH hHu q hq hqQ a hcop
   haveI : NeZero q := ⟨hq.ne'⟩
