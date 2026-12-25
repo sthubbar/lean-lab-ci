@@ -6,6 +6,7 @@ three endpoints coincide; at `z = 0` the filters select zero-width windows; empt
 zero sums. No new hypothesis excludes these cases.
 -/
 import LeanLab.BHP1997.SPLIT_LEAF_f8732_mean_square_sum_principal
+import LeanLab.BHP1997.SPLIT_B1_LEAF_f8732_principal_upper_window_second
 
 namespace LeanLab.BHP1997.DecompF8732
 open Classical Complex Decomp132 DecompC165b LeanLab.BHP1997.DecompC165d
@@ -162,7 +163,7 @@ theorem LEAF_f8732_principal_upper_window_second
               (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
             route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact LEAF_f8732_principal_upper_window_second_b1 h4 h9 hε hε8 v hc hDc hDLip
 
 
 /-- The upper-window estimate, assembled from its two adjacent half-window estimates. -/
