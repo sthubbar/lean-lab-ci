@@ -58,7 +58,23 @@ theorem leaf_split118_wu_large_low_right (θ ε A : ℝ) (hε : 0 < ε) (hθ1 : 
               q ≤ 3 * ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 4),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
-  sorry
+  obtain ⟨K, hK, x0, hx0⟩ :=
+    leaf_split118_wu_large_low θ ε A hε hθ1 hθ2 hA
+  refine ⟨K, hK, x0, ?_⟩
+  intro x hx g hg a h z ha hh hz
+  let Q : ℕ := ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊
+  let S : Finset ℕ :=
+    (Icc 1 Q).filter (fun q => Q / 2 < q ∧ q ≤ 3 * Q / 4)
+  let T : Finset ℕ :=
+    (Icc 1 Q).filter (fun q => 5 * Q / 8 < q ∧ q ≤ 3 * Q / 4)
+  let F : ℕ → ℝ := fun q =>
+    |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+      g l * wuH1 (z q) (h q) q (a q) l|
+  have hsub : T ⊆ S := by
+    simpa only [S, T] using split118_wu_large_low_right_subset Q
+  have hbound : ∑ q ∈ S, F q ≤ K * x ^ θ / log x ^ A := by
+    simpa only [S, F, Q] using hx0 x hx g hg a h z ha hh hz
+  exact split118_wu_large_low_sum_mono hsub F (fun q => abs_nonneg _) hbound
 
 /-- LEAF: the lower-quarter index set is the disjoint union of its parts below and
 above five eighths of the floor cutoff. -/
