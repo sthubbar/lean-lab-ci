@@ -1012,8 +1012,20 @@ theorem sum_moduli_bound (P x : ℝ) (hP : 0 ≤ P) (hx : 0 ≤ x)
 /-- Page 487 equation 32. The exact remainder leaf follows from the
 single modulus character comparison, the shorter character mean and
 trivial summation over moduli. CONDITIONAL ON the two analytic LEAF inputs.
+REPAIRED U-1761 20261225: the displayed density input is an explicit
+hypothesis, because the restated `leaf_zero_density` only gives the
+Ramachandra form restricted to q ≤ T^(4 - δ).
 There is no sorry in this assembly. -/
 theorem remainder_mean (F : ℤ[X]) (hF : Admissible F)
+    (C d : ℝ) (hC : 0 < C) (hd : 0 < d)
+    (hDensity : ∀ (q : ℕ) [NeZero q] (T σ : ℝ), 2 ≤ T → 1 / 2 ≤ σ → σ ≤ 1 →
+      ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+        (∀ χ ρ, ρ ∈ Z χ → DirichletCharacter.LFunction χ ρ = 0 ∧
+          σ ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T) →
+        (∑ χ : DirichletCharacter ℂ q,
+          ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
+          C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
+            Real.log ((q : ℝ) * T) ^ d)
     (c B A ε : ℝ) (hc : 0 < c) (hB : 0 < B) (hA : 0 < A) (hε : 0 < ε) :
     ∃ C N₀ : ℝ, 0 < C ∧ 3 ≤ N₀ ∧ ∀ N H : ℝ, N₀ ≤ N →
       N ^ (1 / (6 * (F.natDegree : ℝ)) + ε) ≤ H →
@@ -1021,9 +1033,8 @@ theorem remainder_mean (F : ℤ[X]) (hF : Admissible F)
       remainderMass F c N H B ≤ C * N * Real.log N ^ (-2 * A - 1) := by
   let D := 2 * A + 1 + B
   have hD : 0 < D := by dsimp [D]; positivity
-  obtain ⟨CD, d, hCD, hd, hDensity⟩ := leaf_zero_density
   obtain ⟨CW, NW, hCW, hNW, hw⟩ :=
-    leaf_short_character_mean F hF CD d hCD hd hDensity c B D ε hc hB hD hε
+    leaf_short_character_mean F hF C d hC hd hDensity c B D ε hc hB hD hε
   obtain ⟨CO, NO, hCO, hNO, ho⟩ := leaf_arc_orthogonality c B hc hB
   let δ := 1 / (12 * (F.natDegree : ℝ)) + ε / 2
   have hk : 0 < (F.natDegree : ℝ) := by
