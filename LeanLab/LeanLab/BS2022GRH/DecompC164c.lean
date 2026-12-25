@@ -43,10 +43,9 @@ theorem main_at_threshold (α A u ε C₁ X₂ ε₁ : ℝ) (n : ℕ)
     have hn' : 0 < (n : ℝ) := by linarith [le_trans hX hn, exp_pos (exp 10)]
     have hlog : 0 < log n := by
       have h₁ : (1 : ℝ) < exp (exp 10) := by
-        have h₂ : (0 : ℝ) < exp 10 := exp_pos 10
-        have h₃ : (1 : ℝ) = exp 0 := by norm_num [exp_zero]
-        linarith
-      have h₂ : (1 : ℝ) < (n : ℝ) := by linarith [lt_trans h₁ (le_trans hX hn)]
+        have h₂ : exp 0 < exp (exp 10) := exp_lt_exp.mpr (exp_pos 10)
+        simpa [exp_zero] using h₂
+      have h₂ : (1 : ℝ) < (n : ℝ) := h₁.trans_le (hX.trans hn)
       exact log_pos h₂
     have h₂ : 0 < UNfull n / log n := by positivity
     have h₃ : 0 < (1 + 0.06 * log n / (n : ℝ) ^ (1 / 6 : ℝ)) := by
@@ -62,13 +61,12 @@ theorem main_at_threshold (α A u ε C₁ X₂ ε₁ : ℝ) (n : ℕ)
       have h₉ : 0 < 2 / (1 / 2 - α) * exp eulerMascheroniConstant := by positivity
       have h₁₀ : 0 ≤ 3 * ε * C₁ := by positivity
       nlinarith
-    calc
-      (0 : ℝ) < UNfull n / log n * (1 + 0.06 * log n / (n : ℝ) ^ (1 / 6 : ℝ)) := h₄
-      _ * (2 / (1 / 2 - α) * exp eulerMascheroniConstant + 3 * ε * C₁) > 0 := by positivity
-      _ = sieveCoefficient n α ε C₁ := rfl
+    have h₆ : 0 < UNfull n / log n * (1 + 0.06 * log n / (n : ℝ) ^ (1 / 6 : ℝ)) *
+        (2 / (1 / 2 - α) * exp eulerMascheroniConstant + 3 * ε * C₁) := mul_pos h₄ h₅
+    simpa [sieveCoefficient] using h₆
   have h₂ : mass n ε₁ * sieveCoefficient n α ε C₁ ≤ massBound n ε₁ * sieveCoefficient n α ε C₁ := by
     have h₃ : 0 ≤ sieveCoefficient n α ε C₁ := by linarith [h₁]
-    exact mul_le_mul_of_nonneg_left hm h₃
+    exact mul_le_mul_of_nonneg_right hm h₃
   -- The remaining step, massBound * sieveCoefficient ≤ UNfull * n / log n ^ 2 * mainBracket,
   -- is FALSE at the threshold X₂ = n (the project audit records this scalar mismatch as a QUESTION).
   -- With L = log n > 1, T = log(8 / 3) + 64 / L ^ 2 > 0 and
