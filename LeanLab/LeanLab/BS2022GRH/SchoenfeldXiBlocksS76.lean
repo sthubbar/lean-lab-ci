@@ -1281,7 +1281,7 @@ theorem thetaBlock_41 : (997460.759672 : ℝ) ≤ thetaBlock 41000000 42000000 �
 of log p over primes p in [42000000, 43000000) is 999710.0536499260 to ten places. MEDIUM -/
 theorem thetaBlock_42 : (999710.053649 : ℝ) ≤ thetaBlock 42000000 43000000 ∧
     thetaBlock 42000000 43000000 ≤ 999710.053650 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_42_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 43: the sum
 of log p over primes p in [43000000, 44000000) is 999874.4654441304 to ten places. MEDIUM -/
