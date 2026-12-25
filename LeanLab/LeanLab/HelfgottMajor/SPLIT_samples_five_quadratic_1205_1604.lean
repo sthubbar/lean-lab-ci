@@ -17,49 +17,70 @@ open Set
 of the target range. -/
 theorem leaf_samples_five_quadratic_1205_1254 (u : Fin 50) :
     fastSampleSquare 2 (1000+(1205+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quadratic_1205_1604_k7q2 ⟨u.val, by omega⟩
 
 /-- LEAF Step 2: the sample bound on the next fifty fine mesh indices 1255 through 1304
 of the target range. -/
 theorem leaf_samples_five_quadratic_1255_1304 (u : Fin 50) :
     fastSampleSquare 2 (1000+(1255+u.val)) ≤ (69/50)^2 := by
-  sorry
+  have h := samples_five_quadratic_1205_1604_k7q2 ⟨50+u.val, by omega⟩
+  have he : 1000 + (1255 + u.val) = 1000 + (1205 + (50+u.val)) := by omega
+  rw [he]
+  exact h
 
 /-- LEAF Step 3: the sample bound on the next fifty fine mesh indices 1305 through 1354
 of the target range. -/
 theorem leaf_samples_five_quadratic_1305_1354 (u : Fin 50) :
     fastSampleSquare 2 (1000+(1305+u.val)) ≤ (69/50)^2 := by
-  sorry
+  have h := samples_five_quadratic_1205_1604_k7q2 ⟨100+u.val, by omega⟩
+  have he : 1000 + (1305 + u.val) = 1000 + (1205 + (100+u.val)) := by omega
+  rw [he]
+  exact h
 
 /-- LEAF Step 4: the sample bound on the next fifty fine mesh indices 1355 through 1404
 of the target range. -/
 theorem leaf_samples_five_quadratic_1355_1404 (u : Fin 50) :
     fastSampleSquare 2 (1000+(1355+u.val)) ≤ (69/50)^2 := by
-  sorry
+  have h := samples_five_quadratic_1205_1604_k7q2 ⟨150+u.val, by omega⟩
+  have he : 1000 + (1355 + u.val) = 1000 + (1205 + (150+u.val)) := by omega
+  rw [he]
+  exact h
 
 /-- LEAF Step 5: the sample bound on the next fifty fine mesh indices 1405 through 1454
 of the target range. -/
 theorem leaf_samples_five_quadratic_1405_1454 (u : Fin 50) :
     fastSampleSquare 2 (1000+(1405+u.val)) ≤ (69/50)^2 := by
-  sorry
+  have h := samples_five_quadratic_1205_1604_k7q2 ⟨200+u.val, by omega⟩
+  have he : 1000 + (1405 + u.val) = 1000 + (1205 + (200+u.val)) := by omega
+  rw [he]
+  exact h
 
 /-- LEAF Step 6: the sample bound on the next fifty fine mesh indices 1455 through 1504
 of the target range. -/
 theorem leaf_samples_five_quadratic_1455_1504 (u : Fin 50) :
     fastSampleSquare 2 (1000+(1455+u.val)) ≤ (69/50)^2 := by
-  sorry
+  have h := samples_five_quadratic_1205_1604_k7q2 ⟨250+u.val, by omega⟩
+  have he : 1000 + (1455 + u.val) = 1000 + (1205 + (250+u.val)) := by omega
+  rw [he]
+  exact h
 
 /-- LEAF Step 7: the sample bound on the next fifty fine mesh indices 1505 through 1554
 of the target range. -/
 theorem leaf_samples_five_quadratic_1505_1554 (u : Fin 50) :
     fastSampleSquare 2 (1000+(1505+u.val)) ≤ (69/50)^2 := by
-  sorry
+  have h := samples_five_quadratic_1205_1604_k7q2 ⟨300+u.val, by omega⟩
+  have he : 1000 + (1505 + u.val) = 1000 + (1205 + (300+u.val)) := by omega
+  rw [he]
+  exact h
 
 /-- LEAF Step 8: the sample bound on the last fifty fine mesh indices 1555 through 1604
 of the target range. -/
 theorem leaf_samples_five_quadratic_1555_1604 (u : Fin 50) :
     fastSampleSquare 2 (1000+(1555+u.val)) ≤ (69/50)^2 := by
-  sorry
+  have h := samples_five_quadratic_1205_1604_k7q2 ⟨350+u.val, by omega⟩
+  have he : 1000 + (1555 + u.val) = 1000 + (1205 + (350+u.val)) := by omega
+  rw [he]
+  exact h
 
 /-- The original row 2 statement on the four hundred fine mesh indices 1205 through 1604,
 assembled from the eight fifty-index leaves. -/
