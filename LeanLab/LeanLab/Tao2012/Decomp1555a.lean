@@ -17,6 +17,7 @@ and the two cited inputs used there. Binary Goldbach is OPEN; nothing here bears
 AI-written Lean code, Claude, 2026-10-26. Checked only by the Lean kernel.
 -/
 import Mathlib
+import LeanLab.HelfgottMajor.SPLIT_psi_le_rosser_schoenfeld
 
 namespace LeanLab.Tao2012.Decomp1555
 
@@ -83,7 +84,10 @@ noncomputable def eps (x H : ℝ) : ℝ :=
 /-- Cited, not proved in the lab: Rosser and Schoenfeld 1962, Theorem 12, `ψ(x) < 1.03883 x`
 for `x > 0`, used by Tao through (4.3) as `ψ(x) ≤ 1.04 x`. -/
 theorem rosser_schoenfeld_psi {x : ℝ} (hx : 0 < x) : Chebyshev.psi x ≤ 1.04 * x := by
-  sorry
+  have h := LeanLab.HelfgottMajor.SplitPsiRosserSchoenfeld.psi_le_rosser_schoenfeld_split x hx
+  have hle : (1.03883 : ℝ) * x ≤ 1.04 * x :=
+    mul_le_mul_of_nonneg_right (by norm_num) hx.le
+  exact h.trans hle
 
 /-- Cited, not proved in the lab: Siebert 1976, Montgomery's weighted sieve for dimension two,
 main theorem, in the form Tao uses in the proof of Proposition 4.10: for `x > 1` and an even
