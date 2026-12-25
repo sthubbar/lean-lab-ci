@@ -211,5 +211,12 @@ class Claims(unittest.TestCase):
         self.assertEqual([sorted(v) for v in seen.values() if len(v) > 1], [])
 
 
+class WindowsNames(unittest.TestCase):
+    def test_reserved_and_invalid_names(self):
+        for p in ("Tasks/W1/CON.md", "research/w1/con/x.tsv", "a/Nul", "a/com1.txt", "a/b./c", "a/b ", "a/b:c", "a\\b"):
+            self.assertTrue(seal_check.WIN_BAD.search(p), p)
+        for p in ("Tasks/W1/CONS.md", "Tasks/W1/CON-handover.txt", "research/w1/w10fix-CON-1/x", "a/.github", "a/console.lean"):
+            self.assertFalse(seal_check.WIN_BAD.search(p), p)
+
 if __name__ == "__main__":
     unittest.main()
