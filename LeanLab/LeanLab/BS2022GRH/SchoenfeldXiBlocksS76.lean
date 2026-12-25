@@ -1167,55 +1167,55 @@ theorem thetaBlock_22 : (998132.060535 : ℝ) ≤ thetaBlock 22000000 23000000 �
 of log p over primes p in [23000000, 24000000) is 999692.1310789097 to ten places. MEDIUM -/
 theorem thetaBlock_23 : (999692.131078 : ℝ) ≤ thetaBlock 23000000 24000000 ∧
     thetaBlock 23000000 24000000 ≤ 999692.131079 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_23_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 24: the sum
 of log p over primes p in [24000000, 25000000) is 1000513.1410773732 to ten places. MEDIUM -/
 theorem thetaBlock_24 : (1000513.141077 : ℝ) ≤ thetaBlock 24000000 25000000 ∧
     thetaBlock 24000000 25000000 ≤ 1000513.141078 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_24_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 25: the sum
 of log p over primes p in [25000000, 26000000) is 999372.7869393146 to ten places. MEDIUM -/
 theorem thetaBlock_25 : (999372.786939 : ℝ) ≤ thetaBlock 25000000 26000000 ∧
     thetaBlock 25000000 26000000 ≤ 999372.786940 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_25_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 26: the sum
 of log p over primes p in [26000000, 27000000) is 1000566.7577925899 to ten places. MEDIUM -/
 theorem thetaBlock_26 : (1000566.757792 : ℝ) ≤ thetaBlock 26000000 27000000 ∧
     thetaBlock 26000000 27000000 ≤ 1000566.757793 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_26_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 27: the sum
 of log p over primes p in [27000000, 28000000) is 999771.2740179797 to ten places. MEDIUM -/
 theorem thetaBlock_27 : (999771.274017 : ℝ) ≤ thetaBlock 27000000 28000000 ∧
     thetaBlock 27000000 28000000 ≤ 999771.274018 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_27_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 28: the sum
 of log p over primes p in [28000000, 29000000) is 999812.5882427904 to ten places. MEDIUM -/
 theorem thetaBlock_28 : (999812.588242 : ℝ) ≤ thetaBlock 28000000 29000000 ∧
     thetaBlock 28000000 29000000 ≤ 999812.588243 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_28_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 29: the sum
 of log p over primes p in [29000000, 30000000) is 1000740.6851595751 to ten places. MEDIUM -/
 theorem thetaBlock_29 : (1000740.685159 : ℝ) ≤ thetaBlock 29000000 30000000 ∧
     thetaBlock 29000000 30000000 ≤ 1000740.685160 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_29_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 30: the sum
 of log p over primes p in [30000000, 31000000) is 1001591.4471108076 to ten places. MEDIUM -/
 theorem thetaBlock_30 : (1001591.44711 : ℝ) ≤ thetaBlock 30000000 31000000 ∧
     thetaBlock 30000000 31000000 ≤ 1001591.447111 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_30_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 31: the sum
 of log p over primes p in [31000000, 32000000) is 998566.0312590071 to ten places. MEDIUM -/
 theorem thetaBlock_31 : (998566.031259 : ℝ) ≤ thetaBlock 31000000 32000000 ∧
     thetaBlock 31000000 32000000 ≤ 998566.031260 := by
-  sorry
+  simpa only [thetaBlock] using thetaBlock_31_z3v8
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 32: the sum
 of log p over primes p in [32000000, 33000000) is 1000649.5817441864 to ten places. MEDIUM -/
