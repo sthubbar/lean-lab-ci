@@ -34,7 +34,8 @@ theorem LEAF_lemma34_applies_to_three_sieve (h4 : Thm4.Theorem4Paper) (h9 : Mean
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
     Full52 ε (1/2)
       (threeSieve (fun a b c => pairBase ε a b ∧ regionD ε a b ∧
-        (1+7*(2*(1/16-1/10^5)))/15-ε ≤ c ∧ a+b+c ≤ 1/2+(2*(1/16-1/10^5))/4-2*ε) ε) := by sorry
+        (1+7*(2*(1/16-1/10^5)))/15-ε ≤ c ∧ a+b+c ≤ 1/2+(2*(1/16-1/10^5))/4-2*ε) ε) := by
+  simpa using leaf_full_D_three_sieve h4 h9 hε hε8
 
 /-- LEAF: The pointwise bound for the three-sieve family (already proved as
 logBounded_D_three_sieve in Fable1129M1KeptFull) is compatible with the
