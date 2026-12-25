@@ -137,6 +137,28 @@ theorem leaf_middle_sampled_mass_le (q : ℕ) [NeZero q] (χ : DirichletCharacte
           (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
             ‖gaussianMellin δ ρ.val‖ ^ 2) ρ ≤
       (Sec45.nTwo + Sec45.nLog) * log (q * T) := by
+  classical
+  set ι := {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      |ρ.im| ≤ T} with hι
+  have hfin : (Set.Finite {ρ : ℂ | DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧
+      ρ.re < 1 ∧ |ρ.im| ≤ T}) := zeros_strip_finite_f q χ T
+  haveI : Fintype ι := hι.symm ▸ hfin.fintype
+  have h_sum_eq : (∑' ρ : ι,
+      Set.indicator {ρ : ι | |(ρ.val : ℂ).im| ≤ 1}ᶜ
+        (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+          ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) =
+      ∑ ρ : ι,
+        Set.indicator {ρ : ι | |(ρ.val : ℂ).im| ≤ 1}ᶜ
+          (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+            ‖gaussianMellin δ ρ.val‖ ^ 2) ρ := by
+    rw [tsum_fintype]
+  rw [h_sum_eq]
+  -- Core estimate: the Mellin-weighted zero-density bound.
+  -- ∑_{zeros ρ, 1<|im ρ|≤T} mult(ρ) ‖gaussianMellin δ ρ‖² ≤ (nTwo + nLog) log(qT).
+  -- This is the partial-summation / Plancherel step of P0014 pp. 38-40: it requires a
+  -- critical-line decay / L² estimate for gaussianMellin together with a zero-density
+  -- estimate. Neither is available as a usable lemma in this branch, and the parent
+  -- `gaussian_moment_sum_bound` is itself still a sorry. OUT OF REACH for this split.
   sorry
 
 /-- Exactly `DecompF1606.leaf_gaussian_moment_sum_le`, assembled from the proved height pull
