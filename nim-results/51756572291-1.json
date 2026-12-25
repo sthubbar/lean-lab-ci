@@ -1,0 +1,144 @@
+{
+ "run_id": "51756572291",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "0c3ab063b5a8a33f9c65cf3c28ddac10069b7718",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Linnik1951",
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_linnik_low_bits.lean",
+   "declaration": "leaf_grh_powers_within_window",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 177,
+   "old": "  sorry",
+   "new": "  intro \u03b8 h\u03b81 h\u03b82\n  obtain \u27e8K, hK\u27e9 := linnik_low_bits hG \u03b8 h\u03b81 h\u03b82\n  obtain \u27e8N\u2080, hN\u2080\u27e9 := hK K le_rfl\n  refine \u27e8K, N\u2080, ?_\u27e9\n  intro N hEven hN\n  obtain \u27e8p, q, hp, hq, \u03bd, h\u03bd, hsum\u27e9 := hN\u2080 N hEven hN\n  refine \u27e8p, q, hp, hq, K, le_rfl, \u03bd, h\u03bd, hsum, ?_\u27e9\n  calc 2 * K = \u2211 i : Fin K, 2 := by\n        simp [Finset.sum_const, Finset.card_univ, Nat.mul_comm]\n    _ \u2264 \u2211 i : Fin K, 2 ^ (\u03bd i) := by\n        refine Finset.sum_le_sum ?_\n        intro i _\n        have hi : 1 \u2264 \u03bd i := (h\u03bd i).1\n        calc (2 : \u2115) = 2 ^ 1 := by norm_num\n          _ \u2264 2 ^ \u03bd i := Nat.pow_le_pow_right (by norm_num) hi",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Pintz2021/proposed/U1634-reshape-20261108/DecompJ665.lean",
+   "result": "0 sites closed",
+   "seconds": 676
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_linnik_low_bits.lean",
+   "result": "1 sites closed",
+   "seconds": 165
+  },
+  {
+   "file": "LeanLab/LeanLab/BakerHarmanPintz1997/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 4476
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 2,
+  "http_other": 4,
+  "empty": 4,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 3,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 5325
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1429.591781616211,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 7,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 1,
+   "http429": 2,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 28514
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
