@@ -33,3 +33,5 @@ import LeanLab.BS2022GRH.Block26Z3v8
 import LeanLab.BS2022GRH.Block27Z3v8
 import LeanLab.BS2022GRH.Block28Z3v8
 import LeanLab.BS2022GRH.Block29Z3v8
+import LeanLab.BS2022GRH.Block30Z3v8
+import LeanLab.BS2022GRH.Block31Z3v8

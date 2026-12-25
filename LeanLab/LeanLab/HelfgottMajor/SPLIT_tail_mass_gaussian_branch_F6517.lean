@@ -29,7 +29,101 @@ theorem gaussian_branch_summable_F6517 (hB : MainHyps123.BookZeroCount)
         (ZeroCount1623.mult χ ρ.val : ℝ) *
           if δ = 0 then 0 else
             Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) := by
-  sorry
+  classical
+  by_cases hδ : δ = 0
+  · have h0 : (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} =>
+          (ZeroCount1623.mult χ ρ.val : ℝ) *
+            if δ = 0 then 0 else
+              Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) =
+        fun _ => (0 : ℝ) := by
+      funext ρ
+      simp [hδ]
+    rw [h0]
+    exact summable_zero
+  · simp only [if_neg hδ]
+    let I0 := {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}
+    let T' := max T 1
+    have hT' : (1 : ℝ) ≤ T' := le_max_right _ _
+    have hsum2 : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ T' < |ρ.im|} =>
+          (ZeroCount1623.mult χ ρ.val : ℝ) *
+            (Real.exp (-0.1598 * |ρ.val.im|) +
+              if δ = 0 then 0 else
+                Real.exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2))) :=
+      tail_envelope_summable_of_shell_count (χ := χ) (δ := δ) (T := T')
+        (C := 2 * (q : ℝ) + 18) hT'
+        (tail_shell_count_le_quadratic_of_book hB χ hχ T')
+    change Summable (fun ρ : I0 =>
+      (ZeroCount1623.mult χ ρ.val : ℝ) *
+        Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))
+    let low : Set I0 := {ρ | ρ.val.im ≤ T'}
+    have hlow : Summable (fun ρ : low =>
+        (ZeroCount1623.mult χ ρ.val.val : ℝ) *
+          Real.exp (-0.1065 * (ρ.val.val.im / (π * |δ|)) ^ 2)) := by
+      let S := (ZeroCount1623.stripZeros_finite χ 1).toFinset
+      let e : low → {z // z ∈ S} := fun ρ =>
+        ⟨ρ.val.val, by
+          apply (ZeroCount1623.stripZeros_finite χ 1).mem_toFinset.mpr
+          refine ⟨ρ.val.property.1, ρ.val.property.2.1, ρ.val.property.2.2.1, ?_⟩
+          rw [abs_of_pos ρ.val.property.2.2.2.1]
+          have himle : ρ.val.val.im ≤ 1 := by
+            by_cases hT1 : 1 ≤ T
+            · have hT'eq : T' = T := max_eq_left hT1
+              have h1 : T < ρ.val.val.im := ρ.val.property.2.2.2.2
+              have h2 : ρ.val.val.im ≤ T := by
+                have hprop : ρ.val.val.im ≤ T' := ρ.property
+                rw [hT'eq] at hprop
+                exact hprop
+              linarith
+            · have hT'eq : T' = 1 := max_eq_right (le_of_not_ge hT1)
+              have hprop : ρ.val.val.im ≤ T' := ρ.property
+              rw [hT'eq] at hprop
+              exact hprop
+          exact himle⟩
+      have he_inj : Function.Injective e := by
+        intro a b hab
+        apply Subtype.ext
+        apply Subtype.ext
+        exact congrArg (fun z : {z // z ∈ S} => (z : ℂ)) hab
+      haveI : Finite low := Finite.of_injective e he_inj
+      exact Summable.of_finite
+    have hhigh : Summable (fun ρ : (lowᶜ : Set I0) =>
+        (ZeroCount1623.mult χ ρ.val.val : ℝ) *
+          Real.exp (-0.1065 * (ρ.val.val.im / (π * |δ|)) ^ 2)) := by
+      let I2 := {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ T' < |ρ.im|}
+      let e : (lowᶜ : Set I0) → I2 := fun ρ =>
+        ⟨ρ.val.val, ρ.val.property.1, ρ.val.property.2.1, ρ.val.property.2.2.1, by
+          rw [abs_of_pos ρ.val.property.2.2.2.1]
+          exact lt_of_not_ge ρ.property⟩
+      have hinj : Function.Injective e := by
+        intro a b hab
+        apply Subtype.ext
+        apply Subtype.ext
+        exact congrArg (fun z : I2 => (z : ℂ)) hab
+      have hcomp := hsum2.comp_injective hinj
+      refine Summable.of_nonneg_of_le (f := fun ρ : (lowᶜ : Set I0) =>
+          (ZeroCount1623.mult χ ρ.val.val : ℝ) *
+            (Real.exp (-0.1598 * |(e ρ).val.im|) +
+              if δ = 0 then 0 else
+                Real.exp (-0.1065 * (|(e ρ).val.im| / (π * |δ|)) ^ 2)))
+        (fun ρ => ?_) (fun ρ => ?_) hcomp
+      · exact mul_nonneg (Nat.cast_nonneg _) (Real.exp_pos _).le
+      · rw [if_neg hδ]
+        have himpos : 0 < ρ.val.val.im := ρ.val.property.2.2.2.1
+        change (ZeroCount1623.mult χ ρ.val.val : ℝ) *
+            Real.exp (-0.1065 * (ρ.val.val.im / (π * |δ|)) ^ 2) ≤
+          (ZeroCount1623.mult χ ρ.val.val : ℝ) *
+            (Real.exp (-0.1598 * |ρ.val.val.im|) +
+              Real.exp (-0.1065 * (|ρ.val.val.im| / (π * |δ|)) ^ 2))
+        rw [abs_of_pos himpos]
+        apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+        nlinarith [Real.exp_pos (-0.1598 * ρ.val.val.im)]
+    exact (summable_subtype_and_compl
+      (f := fun ρ : I0 => (ZeroCount1623.mult χ ρ.val : ℝ) *
+        Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) (s := low)).mp ⟨hlow, hhigh⟩
 
 /-- LEAF. High cutoff estimate of the Gaussian branch.  At nonzero shift, when the
 cutoff is at least the maximum of one hundred and four times pi squared times the
