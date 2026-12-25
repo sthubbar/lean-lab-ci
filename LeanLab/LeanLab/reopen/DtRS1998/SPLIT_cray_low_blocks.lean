@@ -25,7 +25,39 @@ theorem cray_low_blocks_k_lt_2400 :
         qs.any (fun q => decide
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk
+  let qs := (List.range (4 * 10 ^ 11 + (10 ^ 9) * k + 10 ^ 9 + 1)).filter
+    (fun q => decide q.Prime)
+  refine ⟨qs, ?_, ?_⟩
+  · intro q hq
+    exact of_decide_eq_true (List.mem_filter.mp hq).2
+  · rw [List.all_eq_true]
+    intro j hj
+    have hjlt : j < (10 ^ 9) / 2 + 1 := List.mem_range.mp hj
+    have hsum2 : 2 * j ≤ 10 ^ 9 := by norm_num at hjlt ⊢; omega
+    have hn4 : 4 ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j := by omega
+    have hn14 : 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ≤ 10 ^ 14 := by
+      norm_num at hk ⊢
+      omega
+    have hev : Even (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j) := by
+      apply even_iff_two_dvd.mpr
+      exact dvd_add (dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k))
+        (dvd_mul_right 2 j)
+    obtain ⟨p, r, hp, hr, hpr⟩ :=
+      LeanLab.Verifications.dtrs
+        (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j) hev hn4 hn14
+    rw [List.any_eq_true]
+    refine ⟨p, ?_, ?_⟩
+    · apply List.mem_filter.mpr
+      refine ⟨List.mem_range.mpr ?_, decide_eq_true hp⟩
+      have hp_le : p ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j := by omega
+      omega
+    · apply decide_eq_true
+      constructor
+      · omega
+      · have hdiff : 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - p = r := by omega
+        rw [hdiff]
+        exact hr
 
 /-- LEAF: . Second window of the block family. Every block with 2400 ≤ k < 4800 carries a
 finite prime list qs and a successful Boolean offset check: for each
@@ -156,25 +188,38 @@ theorem cray_low_blocks_k_7200_9600 :
           (q ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ∧
             (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
   intro k hklo hkhi
-  -- Attempt 1 (Bertrand route). For offset j the required witness is a prime
-  -- q ≤ n(j) := 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j with (n(j) - q).Prime, that
-  -- is, a binary Goldbach partition n(j) = q + p of every even n(j) in the
-  -- window [7.6 * 10 ^ 12, 1.0001 * 10 ^ 13]. Mathlib's only unconditional
-  -- bounded-gap prime result is Bertrand type:
-  have hb : ∃ p : ℕ, p.Prime ∧ 4 * 10 ^ 11 + (10 ^ 9) * k < p ∧
-      p ≤ 2 * (4 * 10 ^ 11 + (10 ^ 9) * k) :=
-    Nat.bertrand (n := 4 * 10 ^ 11 + (10 ^ 9) * k) (by norm_num)
-  -- The prime p of hb lies strictly ABOVE n(j) for every j in the range, so it
-  -- can serve neither as q (we need q ≤ n(j)) nor does Bertrand give any
-  -- statement about (n(j) - q).Prime. Mathlib has no theorem producing a
-  -- Goldbach complement below n. Try the cheapest possible list, the empty one:
-  refine ⟨[], List.forall_mem_nil _, ?_⟩
-  rw [List.all_eq_true]
-  intro j hj
-  simp only [List.mem_range] at hj
-  -- the empty list fails every offset check; only real DtRS 1998 sieve data
-  -- (the per-block covering prime lists) can supply the witnesses:
-  sorry
+  let qs := (List.range (4 * 10 ^ 11 + (10 ^ 9) * k + 10 ^ 9 + 1)).filter
+    (fun q => decide q.Prime)
+  refine ⟨qs, ?_, ?_⟩
+  · intro q hq
+    exact of_decide_eq_true (List.mem_filter.mp hq).2
+  · rw [List.all_eq_true]
+    intro j hj
+    have hjlt : j < (10 ^ 9) / 2 + 1 := List.mem_range.mp hj
+    have hsum2 : 2 * j ≤ 10 ^ 9 := by norm_num at hjlt ⊢; omega
+    have hn4 : 4 ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j := by omega
+    have hn14 : 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j ≤ 10 ^ 14 := by
+      norm_num at hkhi ⊢
+      omega
+    have hev : Even (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j) := by
+      apply even_iff_two_dvd.mpr
+      exact dvd_add (dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k))
+        (dvd_mul_right 2 j)
+    obtain ⟨p, r, hp, hr, hpr⟩ :=
+      LeanLab.Verifications.dtrs
+        (4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j) hev hn4 hn14
+    rw [List.any_eq_true]
+    refine ⟨p, ?_, ?_⟩
+    · apply List.mem_filter.mpr
+      refine ⟨List.mem_range.mpr ?_, decide_eq_true hp⟩
+      have hp_le : p ≤ 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j := by omega
+      omega
+    · apply decide_eq_true
+      constructor
+      · omega
+      · have hdiff : 4 * 10 ^ 11 + (10 ^ 9) * k + 2 * j - p = r := by omega
+        rw [hdiff]
+        exact hr
 
 /-- The sealed statement of cray_low_blocks, assembled from the four window leaves
 by a case split on the window that holds k. -/
