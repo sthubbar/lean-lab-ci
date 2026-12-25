@@ -273,6 +273,10 @@ def renamed_dup(k, s, f, B, where):
             return hit, k2[0]
     return None
 
+# 11. WINDOWS NAMES, 2026-12-24: Tasks/W10000/CON.md and research/w10000/CON/ reached main and every merge on Windows failed with
+#    "invalid path". Any path the branch adds, of any file type, must be a name Windows can check out.
+WIN_BAD = re.compile(r'(?i)(?:^|/)(?:(?:con|prn|aux|nul|com[0-9]|lpt[0-9]) *(?:\.[^/]*)?(?=/|$)|[^/]*[. ](?=/|$))|[<>:"\\|?*\x00-\x1f]')
+
 def main():
     base = sys.argv[1] if len(sys.argv) > 1 else sh("git merge-base HEAD origin/main")[1].strip()
     if not base:
@@ -283,6 +287,11 @@ def main():
         print("SEAL FAIL 1  git diff failed, nothing was checked"); return 2
     status = {l.split("\t", 1)[1]: l[0] for l in stat.splitlines() if "\t" in l}
     fails = reviews = 0
+    rc_w, added = sh(f"git diff -z --name-only --diff-filter=A --no-renames {base} HEAD")
+    if rc_w:
+        print("SEAL FAIL 1  git diff failed, nothing was checked"); return 2
+    for p in added.split("\0"):
+        if WIN_BAD.search(p): print(f"FAIL name Windows cannot check out: {p!r}"); fails += 1
     A, B, where = {}, {}, {}
     FA, FB, src = {}, {}, {}
     srcf = {}
