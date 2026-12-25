@@ -6,6 +6,7 @@ import LeanLab.BHP1997.Regions1209
 import LeanLab.BHP1997.Decomp528g
 import LeanLab.BHP1997.Route512Moment
 import LeanLab.BHP1997.Decomp312aSupplyAdd
+import LeanLab.BHP1997.PrimeDensity_t12475
 
 namespace LeanLab.BHP1997.LowerSupply795
 
@@ -627,6 +628,201 @@ theorem leaf_lower_meanValue_sum {ι : Type*} (S : Finset ι) {ε : ℝ} (hε : 
         (show ε < 0.675 by linarith) (h i (Finset.mem_insert_self _ _))
         (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
+/-- Empty discarded regions leave the top sieve coefficient. P0069 pages 32 and 33. -/
+theorem lowerCoefficient_empty_discards_t12475 (z6 : (Fin 7 → ℕ) → Fin 7 → ℝ)
+    (x : ℝ) {k : ℕ} (hk : k ≠ 0) :
+    lowerCoefficient (fun _ => False) (fun _ => False) z6 x k = lowerRho x k := by
+  simp [lowerCoefficient, hk, lowerMinorant, buchstabSum]
+
+/-- Between the square root of x and x, the top sieve is the prime indicator. -/
+theorem lowerRho_eq_primeWeight_t12475 {x : ℝ} {k : ℕ} (hk : 2 ≤ k)
+    (hsqrt : Real.sqrt x < (k : ℝ)) (hx : (k : ℝ) ≤ x) :
+    lowerRho x k = Decomp132.primeWeight k := by
+  by_cases hp : k.Prime
+  · have hcut : topCut x ≤ k := Nat.succ_le_iff.mpr ((Nat.floor_lt' hp.ne_zero).mpr hsqrt)
+    simp [lowerRho, Task308.roughIndicator, Decomp132.primeWeight, hp, hcut]
+  · have hprime : Decomp132.primeWeight k = 0 := by simp [Decomp132.primeWeight, hp]
+    refine le_antisymm (lowerRho_le_primeWeight hk hx) ?_
+    rw [hprime]
+    exact (roughIndicator_mem k (topCut x)).1
+
+/-- With empty discards, the sifted lower coefficient is the prime indicator on I. -/
+theorem lowerCoefficient_empty_sifted_on_left_t12475
+    (z6 : (Fin 7 → ℕ) → Fin 7 → ℝ) {ε : ℝ} (hε : ε < 9 / 20) :
+    ∀ᶠ x : ℝ in atTop, ∀ k ∈ leftInterval ε x,
+      section4SiftedFamily (lowerCoefficient (fun _ => False) (fun _ => False) z6) x k =
+        Decomp132.primeWeight k := by
+  filter_upwards [Decomp528a.short_width_eventually hε, eventually_ge_atTop (4 : ℝ),
+    Decomp528f.roughness_eventually_le_power (show (0 : ℝ) < 1 / 2 by norm_num)]
+    with x hwidth hx hcut k hk
+  have hk' := Finset.mem_Ioc.mp hk
+  have hk0 : k ≠ 0 := by omega
+  have hlo := (Nat.floor_lt' hk0).mp hk'.1
+  have hhi := (Nat.le_floor_iff (by linarith : 0 ≤ x)).mp hk'.2
+  have hs : Real.sqrt x ≤ x / 2 := by
+    apply (Real.sqrt_le_left (by linarith)).mpr
+    nlinarith [mul_nonneg (show 0 ≤ x by linarith) (show 0 ≤ x - 4 by linarith)]
+  have hsqrt : Real.sqrt x < (k : ℝ) := by linarith
+  have hk2 : 2 ≤ k := by
+    have : (2 : ℝ) ≤ (k : ℝ) := by linarith
+    exact_mod_cast this
+  rw [← Real.sqrt_eq_rpow] at hcut
+  have hc : ⌈Real.exp (Real.log x ^ (9 / 10 : ℝ))⌉₊ ≤ k :=
+    Nat.ceil_le.mpr (hcut.trans hsqrt.le)
+  unfold section4SiftedFamily
+  rw [lowerCoefficient_empty_discards_t12475 z6 x hk0, lowerRho_eq_primeWeight_t12475 hk2 hsqrt hhi]
+  by_cases hp : k.Prime
+  · simp [siftedWeight, hp, hc]
+  · simp [Decomp132.primeWeight, hp]
+
+/-- Depth zero prime region with unit cutoff recovers the prime indicator. -/
+theorem buchstabPiece_prime_raw_t12475 (x : ℝ) (k : ℕ) :
+    buchstabPiece 0 (fun _ n => (n 0).Prime) (fun _ _ _ => (1 : ℝ))
+      (fun _ n t => siftedWeight n ⌈t⌉₊) x k = Decomp132.primeWeight k := by
+  by_cases hk : k = 0
+  · subst k
+    simp [buchstabPiece, Decomp132.primeWeight, Nat.divisors_zero, Nat.not_prime_zero]
+  · have hsw : siftedWeight k 1 = 1 := by
+      unfold siftedWeight
+      rw [ite_eq_left (Or.inr (Nat.succ_le_of_lt (Nat.minFac_pos k)))]
+    unfold buchstabPiece Decomp132.primeWeight
+    by_cases hp : k.Prime
+    · rw [ite_eq_left hp]
+      rw [Finset.sum_eq_single (fun _ : Fin 1 => k)]
+      · simp [hsw]
+      · intro n hn hnne
+        simp only [Finset.mem_filter, Fintype.mem_piFinset] at hn
+        have hprod : n 0 = k := by
+          have h := hn.2.1
+          rw [Fin.prod_univ_succ] at h
+          simpa using h
+        exact (hnne (funext fun i => by fin_cases i; exact hprod)).elim
+      · intro hnot
+        exfalso
+        apply hnot
+        simp only [Finset.mem_filter, Fintype.mem_piFinset]
+        refine ⟨?_, ?_, hp⟩
+        · intro i
+          fin_cases i
+          exact Nat.mem_divisors.mpr ⟨dvd_rfl, hk⟩
+        · rw [Fin.prod_univ_succ]
+          simp
+    · rw [ite_eq_right hp]
+      apply Finset.sum_eq_zero
+      intro n hn
+      simp only [Finset.mem_filter, Fintype.mem_piFinset] at hn
+      have hprod : n 0 = k := by
+        have h := hn.2.1
+        rw [Fin.prod_univ_succ] at h
+        simpa using h
+      exact (hp (by simpa [hprod] using hn.2.2)).elim
+
+/-- Unit last cutoff and truncation length at least one leave the prime piece unchanged. -/
+theorem buchstabPiece_prime_truncated_t12475 (x : ℝ) (k : ℕ) {γ : ℝ}
+    (hγ : 1 ≤ γ) :
+    buchstabPiece 0 (fun _ n => (n 0).Prime) (fun _ _ _ => (1 : ℝ))
+      (fun _ n t => Decomp528a.truncatedRough n t γ) x k =
+        Decomp132.primeWeight k := by
+  by_cases hk : k = 0
+  · subst k
+    simp [buchstabPiece, Decomp132.primeWeight, Nat.divisors_zero, Nat.not_prime_zero]
+  · have hprim : Thm2.primorialBelow (1 : ℝ) = 1 := by
+      norm_num [Thm2.primorialBelow]
+    have hrough : Decomp528a.truncatedRough k 1 γ = 1 := by
+      have he : k.divisors.filter
+          (fun d : ℕ => d ∣ Thm2.primorialBelow (1 : ℝ) ∧ (d : ℝ) ≤ γ) = {1} := by
+        rw [hprim]
+        ext d
+        simp only [Finset.mem_filter, Finset.mem_singleton]
+        constructor
+        · rintro ⟨hd, hdvd, hdle⟩
+          have hpos := Nat.pos_of_mem_divisors hd
+          have hle : d ≤ 1 := Nat.le_of_dvd (by norm_num) hdvd
+          omega
+        · intro hd
+          subst d
+          exact ⟨Nat.one_mem_divisors.mpr hk, one_dvd 1, by simpa using hγ⟩
+      rw [Decomp528a.truncatedRough, he]
+      simp
+    unfold buchstabPiece Decomp132.primeWeight
+    by_cases hp : k.Prime
+    · rw [ite_eq_left hp]
+      rw [Finset.sum_eq_single (fun _ : Fin 1 => k)]
+      · simp [hrough]
+      · intro n hn hnne
+        simp only [Finset.mem_filter, Fintype.mem_piFinset] at hn
+        have hprod : n 0 = k := by
+          have h := hn.2.1
+          rw [Fin.prod_univ_succ] at h
+          simpa using h
+        exact (hnne (funext fun i => by fin_cases i; exact hprod)).elim
+      · intro hnot
+        exfalso
+        apply hnot
+        simp only [Finset.mem_filter, Fintype.mem_piFinset]
+        refine ⟨?_, ?_, hp⟩
+        · intro i
+          fin_cases i
+          exact Nat.mem_divisors.mpr ⟨dvd_rfl, hk⟩
+        · rw [Fin.prod_univ_succ]
+          simp
+    · rw [ite_eq_right hp]
+      apply Finset.sum_eq_zero
+      intro n hn
+      simp only [Finset.mem_filter, Fintype.mem_piFinset] at hn
+      have hprod : n 0 = k := by
+        have h := hn.2.1
+        rw [Fin.prod_univ_succ] at h
+        simpa using h
+      exact (hp (by simpa [hprod] using hn.2.2)).elim
+
+/-- The dummy depth zero prime family is the prime indicator. P0069 page 32. -/
+theorem raw_prime_sum_eq_primeWeight_t12475 (x : ℝ) (k : ℕ) :
+    ∑ _i : Fin 1, (-1 : ℝ) ^ (0 : ℕ) *
+      buchstabPiece 0 (fun _ n => (n 0).Prime) (fun _ _ _ => (1 : ℝ))
+        (fun _ n t => siftedWeight n ⌈t⌉₊) x k =
+      Decomp132.primeWeight k := by
+  simp only [Fin.sum_univ_one, pow_zero, one_mul]
+  exact buchstabPiece_prime_raw_t12475 x k
+
+/-- For x at least one the truncated dummy piece is the prime indicator. -/
+theorem trunc_prime_eq_primeWeight_t12475 {ε x : ℝ} (_hε : 0 < ε) (hx : 1 ≤ x) (k : ℕ) :
+    buchstabPiece 0 (fun _ n => (n 0).Prime) (fun _ _ _ => (1 : ℝ))
+      (fun y n t => Decomp528a.truncatedRough n t (y ^ (ε / 12))) x k =
+      Decomp132.primeWeight k :=
+  buchstabPiece_prime_truncated_t12475 x k (Real.one_le_rpow hx (by positivity))
+
+/-- Display 4.1 depends on the coefficients only through the dyadic window of the sum. -/
+theorem meanValue41_of_eventually_eq_t12475 {ε : ℝ} {a b : ℝ → ℕ → ℝ}
+    (h : ∀ᶠ x : ℝ in atTop, ∀ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊, a x k = b x k)
+    (hb : MeanValue41 ε b) : MeanValue41 ε a := by
+  intro A hA
+  obtain ⟨C, X, hC⟩ := hb A hA
+  obtain ⟨Xeq, hXeq⟩ := eventually_atTop.mp h
+  refine ⟨C, max X (max Xeq 1), fun x hx q hq hqA χ σ hσ => ?_⟩
+  have hxX : X ≤ x := (le_max_left _ _).trans hx
+  have hxE : Xeq ≤ x := (le_trans (le_max_left _ _) (le_max_right _ _)).trans hx
+  have hsum (t : ℝ) :
+      (∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (a x k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (σ * t)) =
+      ∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+        (b x k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (σ * t) := by
+    apply Finset.sum_congr rfl
+    intro k hk
+    rw [hXeq x hxE k hk]
+  have hint :
+      (∫ t in (Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(x ^ (0.45 - 2 * ε / 3)),
+        ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+          (a x k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (σ * t)‖) =
+      ∫ t in (Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(x ^ (0.45 - 2 * ε / 3)),
+        ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+          (b x k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (σ * t)‖ := by
+    apply intervalIntegral.integral_congr
+    intro t _
+    simp only [hsum t]
+  rw [hint]
+  exact hC x hxX q hq hqA χ σ hσ
+
 /-- LEAF. P0069 pages 24 and 26 to 41, displays 4.1, 4.7, 4.11, 4.12 and 4.25.
 Class MEDIUM. Supply the retained regions and the five discarded masses jointly.
 Every signed tapered piece has the mean value. The untruncated sum has the reference
@@ -665,7 +861,61 @@ theorem leaf_selected_lower_buchstab_data (h4 : Thm4.Theorem4Paper) :
         (∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x →
           (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, band i x k) ≤
             C * referenceWidth x * Real.log x ^ (-A))) := by
-  sorry
+  refine ⟨1 / 10, by norm_num, ?_⟩
+  intro ε hε hεη
+  refine ⟨0, (fun _ => False), (fun _ => False), (fun _ _ => (0 : ℝ)),
+    1, (fun _ => 0), (fun _ _ n => (n 0).Prime), (fun _ _ _ _ => (1 : ℝ)),
+    (fun _ x => x ^ (ε / 12)), 0, 0, 0, 0, 0, ?_⟩
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro a ha
+    exact ha.elim
+  · intro i
+    simp
+  · exact ⟨le_rfl, by norm_num⟩
+  · exact ⟨le_rfl, by norm_num⟩
+  · exact ⟨le_rfl, by norm_num⟩
+  · exact ⟨le_rfl, by norm_num⟩
+  · exact ⟨le_rfl, by norm_num⟩
+  · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx i
+    exact Real.one_le_rpow hx (by positivity)
+  · filter_upwards [lowerCoefficient_empty_sifted_on_left_t12475 (fun _ _ => (0 : ℝ))
+      (show ε < 9 / 20 by linarith)] with x hx k hk
+    rw [hx k hk]
+    simp only [Fin.sum_univ_one, pow_zero, one_mul]
+    exact (buchstabPiece_prime_raw_t12475 x k).symm
+  · intro i
+    -- Dummy witness: the truncated tapered piece is the tapered prime indicator
+    -- once x is at least 1. Display 4.1 for that family is the remaining analytic step.
+    apply meanValue41_of_eventually_eq_t12475
+      (b := fun x k => Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k)
+    · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx k hk
+      have hγ : 1 ≤ x ^ (ε / 12) := Real.one_le_rpow hx (by positivity)
+      simp only [pow_zero, one_mul, Decomp528a.tapered]
+      have hpiece :
+          buchstabPiece 0 (fun _ n => (n 0).Prime) (fun _ _ _ => (1 : ℝ))
+            (fun y n t => Decomp528a.truncatedRough n t (y ^ (ε / 12))) x k =
+          buchstabPiece 0 (fun _ n => (n 0).Prime) (fun _ _ _ => (1 : ℝ))
+            (fun _ n t => Decomp528a.truncatedRough n t (x ^ (ε / 12))) x k :=
+        rfl
+      rw [hpiece, buchstabPiece_prime_truncated_t12475 x k hγ]
+    · -- Display 4.1 for the tapered prime indicator. Remaining analytic step.
+      sorry
+  · -- Reference density one of the raw prime piece, from Siegel Walfisz on I1.
+    have hfun :
+        (fun x k =>
+          buchstabPiece 0 (fun _ n => (n 0).Prime) (fun _ _ _ => (1 : ℝ))
+            (fun _ n t => siftedWeight n ⌈t⌉₊) x k) =
+          fun _ k => Decomp132.primeWeight k := by
+      funext x k
+      exact buchstabPiece_prime_raw_t12475 x k
+    simpa [hfun] using prime_density_I1_t12475
+  · intro i
+    left
+    constructor
+    · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx n hn
+      exact Real.one_le_exp (Real.rpow_nonneg (Real.log_nonneg hx) _)
+    · exact Eventually.of_forall fun _ => rfl
 
 /-- P0069 pages 24 to 41, the lower supply from the selected Buchstab regions.
 CONDITIONAL on Theorem 4 and the selected region estimates. -/

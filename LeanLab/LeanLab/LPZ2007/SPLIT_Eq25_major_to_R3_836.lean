@@ -14,6 +14,7 @@ import LeanLab.BhowmikGrimmelt2026.RouteAbel508
 import LeanLab.HeathBrown1985.DivisorEps
 import LeanLab.PNTPort.BV.Helpers
 import LeanLab.PNTPort.Gallagher.Basic
+import LeanLab.LPZ2007.SPLIT_P08_eq25
 
 /-!
 P0045 pages 5 and 6 and Pintz 2018 sections 6 through 10.
@@ -24,25 +25,8 @@ namespace LeanLab.LPZ2007
 
 open Finset MeasureTheory Real
 
-open scoped ArithmeticFunction.vonMangoldt in
-/-- Pintz 2018 page 16, display 6.1. The prime sum at a rational center
-in primitive character coordinates. The outer Gauss sum uses modulus q.
-The inner character has its primitive conductor. -/
-noncomputable def eq25PrimitivePrimeArc (q : ℕ) [NeZero q] (a X : ℕ) (Y η : ℝ) : ℂ :=
-  ∑ χ : DirichletCharacter ℂ q,
-    (gaussSum χ (ZMod.stdAddChar.mulShift (a : ZMod q)) / (q.totient : ℂ)) *
-      ∑ m ∈ range (X+1), (if m.Prime ∧ Y < m then (Λ m : ℂ) else 0) *
-        χ⁻¹.primitiveCharacter (m : ZMod χ⁻¹.conductor) * e (m * η)
-
-/-- P0045 page 3, display 4. Reduced numerators a and positive denominators
-q up to P, indexed by the pair consisting of q minus one and a. -/
-noncomputable def eq25ArcIndices (P : ℝ) : Finset (ℕ × ℕ) :=
-  ((range ⌊P⌋₊) ×ˢ (Icc 1 ⌊P⌋₊)).filter fun t => t.2 ≤ t.1+1 ∧ t.2.Coprime (t.1+1)
-
-/-- P0045 page 3, display 4. The closed arc at a reduced rational center.
-The first index is the denominator minus one. -/
-def eq25ArcCell (X P : ℝ) (t : ℕ × ℕ) : Set ℝ :=
-  Set.Icc (((t.2 : ℝ) - P/X) / (t.1+1)) (((t.2 : ℝ) + P/X) / (t.1+1))
+/- Job P08. The definitions eq25PrimitivePrimeArc, eq25ArcIndices and
+eq25ArcCell moved unchanged to SPLIT_P08_eq25.lean, which this file imports. -/
 
 /-- Pintz 2018 pages 7 and 8, displays 2.1 to 2.3. One modulus in
 the binary singular series. The inverse characters occur in the two
@@ -73,20 +57,8 @@ noncomputable def eq25PairScale (r s c n : ℕ) : ℝ :=
   max ((r : ℝ)^2 / (Nat.gcd r s : ℝ)^2) (max ((s : ℝ)^2 / (Nat.gcd r s : ℝ)^2)
     (max ((r : ℝ) / (Nat.gcd n r : ℝ)) (max ((s : ℝ) / (Nat.gcd n s : ℝ)) c)))
 
-/-- Pintz 2018 page 8, display 2.7 and page 16, display 6.4.
-The finite additive mode for a pole or a zero uses the same prime cutoff. -/
-noncomputable def eq25ZeroMode836 (X : ℕ) (ε : ℝ) (ρ : ℂ) (η : ℝ) : ℂ :=
-  ∑ m ∈ Ico (⌊(X : ℝ) ^ (1 - ε)⌋₊ + 1) (X + 1), (m : ℂ) ^ (ρ - 1) * e (m * η)
-
-/-- Pintz 2018 page 16, display 6.1. At a reduced center the coefficient
-of a primitive mode is the lifted Gauss factor divided by the totient.
-It is zero when the conductor does not divide the denominator. -/
-noncomputable def eq25CellCoefficient836 (t : ℕ × ℕ) {r : ℕ}
-    (χ : DirichletCharacter ℂ r) : ℂ :=
-  if h : r ∣ t.1 + 1 then
-    gaussSum (DirichletCharacter.changeLevel h χ)⁻¹
-      (ZMod.stdAddChar.mulShift (t.2 : ZMod (t.1 + 1))) / ((t.1 + 1).totient : ℂ)
-  else 0
+/- Job P08. The definitions eq25ZeroMode836 and eq25CellCoefficient836
+moved unchanged to SPLIT_P08_eq25.lean. -/
 
 /-- Pintz 2018 page 33, display 10.4, before changing variables.
 The contribution of one ordered pair is summed over the original cells. -/
@@ -268,7 +240,72 @@ theorem eq25_average_primitive_truncation836 :
                         eq25ZeroMode836 X ε (ρ i) (α - (t.2 : ℝ) / (t.1 + 1))) ^ 2 *
                           e (-(n * α))‖ ≤
                     B * (1 + sing n) * (X * Real.exp (-c * H) + X / √T) + D * X ^ (1 - σ) := by
-  sorry
+  classical
+  obtain ⟨c, B, H0, T0, hc, hest⟩ := p08_truncation_estimate
+  refine ⟨c, B, H0, T0, hc, ?_⟩
+  intro H T hH hT
+  obtain ⟨M, X1, hcount⟩ := p08_zero_order_count H T
+    ((le_max_left _ _).trans hH) ((le_max_left _ _).trans hT)
+  obtain ⟨κ, hκ, X2, hgap⟩ := p08_gap_pigeonhole ((M + 1) ^ 2)
+  obtain ⟨ε, σ, D, X3, hε, hε2, hσ, hD, hmain⟩ := hest H T hH hT κ M hκ
+  refine ⟨ε, κ, σ, D, M, max X1 (max X2 X3), hε, hε2, hκ, hσ, hD, ?_⟩
+  intro X hX
+  have hX1 : X1 ≤ X := (le_max_left _ _).trans hX
+  have hX2 : X2 ≤ X := ((le_max_left _ _).trans (le_max_right _ _)).trans hX
+  have hX3 : X3 ≤ X := ((le_max_right _ _).trans (le_max_right _ _)).trans hX
+  obtain ⟨S, hS, hScard, hSord⟩ := hcount X hX1
+  let R : Finset ℕ := insert 1 (S.image Sigma.fst)
+  let Lset : Finset ℕ := (R ×ˢ R).image fun p => Nat.lcm p.1 p.2
+  have hR : R.card ≤ M + 1 :=
+    (card_insert_le _ _).trans (Nat.succ_le_succ (card_image_le.trans hScard))
+  have hL : Lset.card ≤ (M + 1) ^ 2 := by
+    refine card_image_le.trans ?_
+    rw [card_product, pow_two]
+    exact Nat.mul_le_mul hR hR
+  obtain ⟨P, hP1, hP2, hPgap⟩ := hgap X hX2 Lset hL
+  refine ⟨P, hP1, hP2, ?_⟩
+  intro K r χ ρ hr0 hχ0 hρ0 hmem hfib
+  have hsub : ∀ z, z ∈ EZero X H T P → z ∈ S := by
+    intro z hz
+    have hz' : z ∈ (S : Set (Σ q : ℕ, DirichletCharacter ℂ q × ℂ)) := by
+      rw [hS]
+      exact ⟨hz.1, hz.2.1.trans hP2, hz.2.2⟩
+    exact hz'
+  let idx : Fin (K + 1) → (Σ q : ℕ, DirichletCharacter ℂ q × ℂ) := fun i => ⟨r i, χ i, ρ i⟩
+  have hK : K ≤ M := by
+    have hcardK : (univ.erase (0 : Fin (K + 1))).card = K := by
+      rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
+      rfl
+    have hmaps : ∀ i ∈ univ.erase (0 : Fin (K + 1)), idx i ∈ S :=
+      fun i hi => hsub _ (hmem i (ne_of_mem_erase hi))
+    have hfiber := Finset.card_eq_sum_card_fiberwise (f := idx) hmaps
+    have hterm : ∀ w ∈ S, ((univ.erase (0 : Fin (K + 1))).filter fun i => idx i = w).card ≤
+        analyticOrderNatAt (Lfun w.2.1) w.2.2 := by
+      intro w _
+      by_cases hw : w ∈ EZero X H T P
+      · exact (hfib w hw).le
+      · have hempty : ((univ.erase (0 : Fin (K + 1))).filter fun i => idx i = w) = ∅ := by
+          apply filter_eq_empty_iff.mpr
+          intro i hi hiw
+          exact hw (hiw ▸ hmem i (ne_of_mem_erase hi))
+        rw [hempty, card_empty]
+        exact Nat.zero_le _
+    calc K = (univ.erase (0 : Fin (K + 1))).card := hcardK.symm
+      _ = ∑ w ∈ S, ((univ.erase (0 : Fin (K + 1))).filter fun i => idx i = w).card := hfiber
+      _ ≤ ∑ w ∈ S, analyticOrderNatAt (Lfun w.2.1) w.2.2 := sum_le_sum hterm
+      _ ≤ M := hSord
+  have hrR : ∀ i, r i ∈ R := by
+    intro i
+    by_cases hi : i = 0
+    · rw [hi, hr0]
+      exact mem_insert_self _ _
+    · exact mem_insert_of_mem (mem_image.mpr ⟨idx i, hsub _ (hmem i hi), rfl⟩)
+  have hgapr : ∀ i j, (Nat.lcm (r i) (r j) : ℝ) ≤ P →
+      (Nat.lcm (r i) (r j) : ℝ) ≤ P * (X : ℝ) ^ (-κ) := by
+    intro i j hij
+    refine hPgap _ ?_ hij
+    exact mem_image.mpr ⟨(r i, r j), mem_product.mpr ⟨hrR i, hrR j⟩, rfl⟩
+  exact ⟨hK, hgapr, hmain X hX3 P hP1 hP2 K r χ ρ hr0 hχ0 hρ0 hmem hfib hK hgapr⟩
 
 
 /-- LEAF. Class EASY. Pintz 2018 pages 7 and 33, displays 2.2 and 10.4.

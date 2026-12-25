@@ -410,7 +410,7 @@ def EZero (X H T P : ℝ) : Set (Σ r : ℕ, DirichletCharacter ℂ r × ℂ) :=
     1 - H / Real.log X ≤ z.2.2.re ∧ |z.2.2.im| ≤ T}
 
 /-- Jutila as quoted p.5: `0 ≤ K ≤ C0 e^{4H}` if `T ≤ P ≤ √X`. Counted without multiplicity,
-so weaker than the quote; `H, T ≥ 1` and `X` large added. Jutila's paper not read. -/
+so weaker than the quote; `H, T ≥ 1` and `X` large added. Checked against Jutila 1977, Math. Scand. 41, Theorem 1, display 1.8, page 46, in the P20 audit research/fx/P20/AUDIT.md: weaker than published, so sound. -/
 def JutilaBound : Prop :=
   ∃ C0 : ℝ, ∀ H T : ℝ, 1 ≤ H → 1 ≤ T → ∃ X0 : ℝ, ∀ X P : ℝ, X0 ≤ X → T ≤ P → P ≤ √X →
     (EZero X H T P).Finite ∧ ((EZero X H T P).ncard : ℝ) ≤ C0 * Real.exp (4 * H)
