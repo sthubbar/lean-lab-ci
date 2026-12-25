@@ -6,6 +6,7 @@ import LeanLab.BHP1997.Regions1209
 import LeanLab.BHP1997.Decomp528g
 import LeanLab.BHP1997.Route512Moment
 import LeanLab.BHP1997.Decomp312aSupplyAdd
+import LeanLab.BHP1997.SPLIT_P02_buchstab
 
 namespace LeanLab.BHP1997.LowerSupply795
 
@@ -664,8 +665,8 @@ theorem leaf_selected_lower_buchstab_data (h4 : Thm4.Theorem4Paper) :
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) ∧
         (∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x →
           (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, band i x k) ≤
-            C * referenceWidth x * Real.log x ^ (-A))) := by
-  sorry
+            C * referenceWidth x * Real.log x ^ (-A))) :=
+  P02Buchstab.selected_lower_buchstab_data h4
 
 /-- P0069 pages 24 to 41, the lower supply from the selected Buchstab regions.
 CONDITIONAL on Theorem 4 and the selected region estimates. -/
