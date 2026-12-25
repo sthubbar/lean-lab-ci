@@ -14,6 +14,7 @@ out in the assembly below.
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.SPLIT_lemma9
+import LeanLab.ExceptionalSet.Lemma9Proved1129
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -120,52 +121,21 @@ theorem leaf_signed_sum_localizes (γ δ : ℝ) (hγ₁ : 1 < γ) (hγ₂ : γ <
 
 /-! ### Assembly -/
 
-/-- `leaf_gap_core` from the two leaves and the parity identity. -/
+/-- `leaf_gap_core` from `KaracubaSplit.lemma9_proved`: the large-value localization of
+Lemma 9 of the paper, with the height bound on the integer `h` dropped. -/
 theorem leaf_gap_core_split :
     ∀ γ : ℝ, 1 < γ → γ < 3 / 2 → ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →
       ∃ κ : ℝ, 0 < κ ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ α : ℝ,
         |α| ≤ F γ N ^ δ → N * calE γ κ N ^ (-(1 / 3 : ℝ)) < ‖Phie γ N α‖ →
         ∃ h : ℤ, |α - h / 2| ≤ F γ N ^ (δ - 1) := by
   intro γ hγ₁ hγ₂
-  refine ⟨1, one_pos, ?_⟩
-  intro δ hδpos hδ₁
-  obtain ⟨κ₁, hκ₁pos, hunif₁⟩ := leaf_full_sum_minor_arc γ δ hγ₁ hγ₂ hδpos hδ₁
-  obtain ⟨κ₂, hκ₂pos, hunif₂⟩ := leaf_signed_sum_localizes γ δ hγ₁ hγ₂ hδpos hδ₁
-  have hκpos : 0 < min κ₁ κ₂ := lt_min hκ₁pos hκ₂pos
-  obtain ⟨N₁, hN₁⟩ := hunif₁ (min κ₁ κ₂) hκpos (min_le_left κ₁ κ₂)
-  obtain ⟨N₂, hN₂⟩ := hunif₂ (min κ₁ κ₂) hκpos (min_le_right κ₁ κ₂)
-  refine ⟨min κ₁ κ₂, hκpos, max (max N₁ N₂) 1, ?_⟩
+  obtain ⟨δ₀, hδ₀pos, hδ₀⟩ := KaracubaSplit.lemma9_proved γ hγ₁ hγ₂
+  refine ⟨δ₀, hδ₀pos, ?_⟩
+  intro δ hδpos hδlt
+  obtain ⟨κ, hκpos, N₀, hN₀⟩ := hδ₀ δ hδpos hδlt
+  refine ⟨κ, hκpos, N₀, ?_⟩
   intro N hN α hα hlarge
-  have hN₁' : N₁ ≤ N := le_trans (le_trans (le_max_left N₁ N₂) (le_max_left _ 1)) hN
-  have hN₂' : N₂ ≤ N := le_trans (le_trans (le_max_right N₁ N₂) (le_max_left _ 1)) hN
-  by_cases hnear : ∃ h : ℤ, |α - h / 2| ≤ F γ N ^ (δ - 1)
-  · exact hnear
-  · exfalso
-    have hgap : ∀ h : ℤ, F γ N ^ (δ - 1) < |α - h / 2| := by
-      intro h
-      by_contra hcon
-      exact hnear ⟨h, le_of_not_gt hcon⟩
-    have hS₀ : ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n)‖
-        ≤ (N : ℝ) * calE γ (min κ₁ κ₂) N ^ (-(1 / 3 : ℝ)) / 8 :=
-      hN₁ N hN₁' α (by simpa using hgap 0) hα
-    have htri : 2 * ‖Phie γ N α‖
-        ≤ ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n)‖
-          + ‖∑ n ∈ Finset.Ioc (N / 2) N, (-1 : ℂ) ^ (nu γ n) * eC (α * F γ n)‖ := by
-      have h2 : 2 * ‖Phie γ N α‖ = ‖(2 : ℂ) * Phie γ N α‖ := by
-        rw [norm_mul, Complex.norm_ofNat]
-      rw [h2, two_mul_phie_eq]
-      exact norm_add_le _ _
-    have hS₁ : N * calE γ (min κ₁ κ₂) N ^ (-(1 / 3 : ℝ))
-        < ‖∑ n ∈ Finset.Ioc (N / 2) N, (-1 : ℂ) ^ (nu γ n) * eC (α * F γ n)‖ := by
-      have hN1 : (0 : ℝ) < (N : ℝ) := by
-        have h1N : 1 ≤ N := le_trans (le_max_right _ 1) hN
-        exact_mod_cast lt_of_lt_of_le Nat.zero_lt_one h1N
-      have hEc : 0 < calE γ (min κ₁ κ₂) N := by
-        rw [calE]
-        exact Real.exp_pos _
-      have hTpos : 0 < (N : ℝ) * calE γ (min κ₁ κ₂) N ^ (-(1 / 3 : ℝ)) :=
-        mul_pos hN1 (Real.rpow_pos_of_pos hEc _)
-      linarith
-    exact hnear (hN₂ N hN₂' α hα hS₁)
+  obtain ⟨h, _, hgap⟩ := hN₀ N hN α hα hlarge
+  exact ⟨h, hgap⟩
 
 end LeanLab.ExceptionalSet.U1539
