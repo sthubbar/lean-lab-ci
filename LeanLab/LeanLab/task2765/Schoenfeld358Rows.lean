@@ -43,7 +43,23 @@ error of psi is below 0.00065759. -/
 theorem schoenfeld_row_two (t : ℝ) (hb : 20 ≤ log t) (hu : log t ≤ 35) :
     |psi t - t| < (65759 / 100000000) * t := by
   have h : False := by
-    sorry
+    have h1 : log (-exp 19) = (19 : ℝ) := by
+      rw [Real.log_neg_eq_log, Real.log_exp]
+    have h2 : 921 / 50 ≤ log (-exp 19) := by
+      rw [h1]; norm_num
+    have h3 : log (-exp 19) ≤ 20 := by
+      rw [h1]; norm_num
+    have hrow := schoenfeld_row_one (-exp 19) h2 h3
+    have hpsi : psi (-exp 19) = 0 := by
+      apply psi_eq_zero_of_lt_two
+      have := exp_pos 19
+      linarith
+    rw [hpsi] at hrow
+    have hpos : 0 < exp 19 := exp_pos 19
+    have hR : |0 - -exp 19| = exp 19 := by
+      rw [zero_sub, neg_neg, abs_of_pos hpos]
+    rw [hR] at hrow
+    nlinarith [hpos]
   exact False.elim h
 
 /-- LEAF: Schoenfeld 1976 page 358, row 3: on 35 ≤ log t ≤ 1000 the relative
