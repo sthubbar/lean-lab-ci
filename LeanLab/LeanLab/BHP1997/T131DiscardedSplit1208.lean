@@ -20,6 +20,7 @@ import LeanLab.BHP1997.Decomp312a
 import LeanLab.BHP1997.T131SixPrimeChar1208
 import LeanLab.BHP1997.MinorantDefs1208
 import LeanLab.BHP1997.Decomp312aSupplyAdd
+import LeanLab.BHP1997.SPLIT_P05_upper_kept
 
 namespace LeanLab.BHP1997.T131DiscardedSplit1208
 open Classical Complex DecompC165b Decomp312a Decomp312c Decomp132
@@ -1469,7 +1470,11 @@ Region42, the discarded C7 where 4.2 is unavailable, and display 4.1 of page 24 
 tapered kept family by Theorem 4 and Lemmas 10, 12 to 17. Class HARD. The budget 7 times
 10 to the minus 5 for the seven dimensional integrals is the part of 0.0001 left after the
 dozen C5 integrals of leaf_page42_integral_bound; the paper says only that they are so
-small, see the QUESTION in the notes. -/
+small, see the QUESTION in the notes. Job P05, 2026-12-25: split into
+`SplitP05UpperKept.leaf_upper_schedule`, the page 41 schedule of discarded and kept terms,
+plus proved glue in SPLIT_P05_upper_kept.lean; this declaration has no sorry of its own. The
+old route through `t131_kept_construction_of_prime_meanValue` below needed display 4.1 for
+the taper times the sifted rough count rho itself, which the paper does not assert. -/
 theorem leaf_upper_kept_construction (h4 : Thm4.Theorem4Paper) (ε : ℝ) (hε : 0 < ε)
     (hε10 : ε ≤ 1 / 10) :
     ∃ (D5 : Fin 12 → (Fin 5 → ℝ) → Prop) (D7 : (Fin 7 → ℝ) → Prop)
@@ -1484,12 +1489,8 @@ theorem leaf_upper_kept_construction (h4 : Thm4.Theorem4Paper) (ε : ℝ) (hε :
         (⟨3 / 8, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (9 / 8 : ℝ)) ((k : ℝ) / x) *
         section4SiftedFamily (fun x k => primeWeight k +
           ((if k = 0 then 0 else (1 - primeWeight k) * lowerRho x k) +
-            ((∑ r, -buchstabSum 5 (D5 r) c5Cut x k) + -buchstabSum 7 D7 z7 x k))) x k) := by
-  have hmv : MeanValue41 ε (fun x k =>
-      (⟨3 / 8, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (9 / 8 : ℝ)) ((k : ℝ) / x) *
-      section4SiftedFamily (fun x k => primeWeight k +
-        (if k = 0 then 0 else (1 - primeWeight k) * lowerRho x k)) x k) := by sorry
-  exact t131_kept_construction_of_prime_meanValue h4 ε hε hε10 hmv
+            ((∑ r, -buchstabSum 5 (D5 r) c5Cut x k) + -buchstabSum 7 D7 z7 x k))) x k) :=
+  SplitP05UpperKept.upper_kept_construction_of_schedule h4 ε hε hε10
 
 /-! ### PROVED glue -/
 
@@ -1760,4 +1761,5 @@ end LeanLab.BHP1997.T131DiscardedSplit1208
 #print axioms LeanLab.BHP1997.T131DiscardedSplit1208.e2_eq_zero
 #print axioms LeanLab.BHP1997.T131DiscardedSplit1208.e2_density_zero
 #print axioms LeanLab.BHP1997.T131DiscardedSplit1208.e2_bounds
+#print axioms LeanLab.BHP1997.T131DiscardedSplit1208.leaf_upper_kept_construction
 #print axioms LeanLab.BHP1997.T131DiscardedSplit1208.t131_leaf_upper_discarded_excess_of_leaves
