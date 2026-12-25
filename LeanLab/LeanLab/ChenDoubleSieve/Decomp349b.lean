@@ -1,4 +1,5 @@
 import LeanLab.ChenDoubleSieve.Decomp349a
+import LeanLab.ChenDoubleSieve.Decomp349bAux3_a7m4
 
 /-!
 Supply split for the switched upper bounds in Wu 2004.
@@ -41,11 +42,9 @@ theorem switched_finite_upper :
         ∀ i : Fin 12, i ∈ ({6, 7, 9} : Finset (Fin 12)) →
           sieveTerms N i ≤ switchedMain N i + η * Θ N := by
   intro η hη
-  refine ⟨2, ?_⟩
-  intro N hEven hN i hi
-  have hswitch : sieveTerms N i ≤ switchedMain N i + η * Θ N := by
-    sorry
-  exact hswitch
+  have h := switched_finite_upper_of_leaves_a7m4 η hη
+  simpa only [switchedMain, switchedSum, switchedPairs,
+    switchedMainAux_a7m4, switchedSumAux_a7m4, switchedPairsAux_a7m4] using h
 
 /-! ### Private helpers for `switched_sum_tendsto`
 
