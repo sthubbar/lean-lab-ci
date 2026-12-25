@@ -10,6 +10,7 @@ that file keeps them private.
 No paper error is claimed. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.LowThetaModelTail
+import LeanLab.KumchevLiu2007.SPLIT_P13_termB
 
 namespace LeanLab.KumchevLiu2007.Task768e
 
@@ -4654,10 +4655,13 @@ theorem leaf_termA_low_theta :
       (zpow_nonneg (Real.rpow_nonneg (Real.log_nonneg hX1) _) _)
   exact hS X H ((le_max_left _ _).trans hX) hlo' hhi n
 
-/-- LEAF: P0088 page 6 display 20, the second term of display 28, low theta2 slice. Class HARD.
-CITED. Gallagher's lemma with hypothesis A2.2; the edge term needs only H at
+/-- P0088 page 6 display 20, the second term of display 28, low theta2 slice.
+Gallagher's lemma with hypothesis A2.2; the edge term needs only H at
 most about Y P ^ (-4). Same body as BlockSplit628.bound_termB on the low
-slice blocks. -/
+slice blocks. Split by job P13 in SPLIT_P13_termB.lean, with no sorry of its
+own. CONDITIONAL ON the two open leaves P13.leaf_prime_primitive_energy_upper
+and P13.leaf_semiprime_primitive_energy_upper and on the existing primitive
+leaves of BlockSplit628. -/
 theorem leaf_termB_low_theta :
     ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 → ∀ η : ℝ, 0 < η →
       ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ,
@@ -4666,8 +4670,8 @@ theorem leaf_termB_low_theta :
           H < X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) →
           H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
         ∀ n : ℕ, ‖termB X (windowY X ε) H (Real.log X ^ B) n‖ ≤
-          C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
-  sorry
+          C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) :=
+  P13.termB_low_theta_of_leaves
 
 /-- LEAF: P0088 page 6 display 24, the third term of display 28 over M minus M0, low theta2 slice. Class HARD.
 CITED. Same body as BlockSplit628.bound_termC on the low slice blocks. -/
