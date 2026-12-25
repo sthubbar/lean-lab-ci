@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_leaf_moment_plancherel_bound
+import LeanLab.HelfgottMajor.MomentBand12437
 
 /-!
 Split of the open target `leaf_moment_full_mass_plancherel` of
@@ -121,6 +122,17 @@ theorem leaf_moment_low_mass_le (q : ℕ) [NeZero q] (χ : DirichletCharacter �
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nTwo := by
+  classical
+  by_cases hT : T < 0
+  · haveI : IsEmpty {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} :=
+      ⟨fun ρ => (not_le_of_gt hT)
+        ((abs_nonneg ρ.val.im).trans ρ.property.2.2.2)⟩
+    simp only [tsum_of_isEmpty]
+    unfold Sec45.nTwo
+    positivity
+  haveI := (leaf_moment_window_finite q χ T).fintype
+  rw [tsum_fintype]
   sorry
 
 /-- LEAF. High band mass.  The part of the zero mass carried by the zeros with
@@ -136,6 +148,21 @@ theorem leaf_moment_high_mass_le (q : ℕ) [NeZero q] (χ : DirichletCharacter �
         (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
           ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) ≤
     Sec45.nLog := by
+  classical
+  haveI := (leaf_moment_window_finite q χ T).fintype
+  rw [tsum_fintype]
+  by_cases hT : T ≤ 1
+  · have hzero : (∑ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | |ρ.val.im| ≤ 1}ᶜ
+          (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
+            ‖gaussianMellin δ ρ.val‖ ^ 2) ρ) = 0 := by
+      apply Finset.sum_eq_zero
+      intro ρ _
+      have hρ : |ρ.val.im| ≤ 1 := ρ.property.2.2.2.trans hT
+      simp [Set.indicator, hρ]
+    rw [hzero]
+    exact Sec45.nLog_nonneg
   sorry
 
 /-- Assembly of the split: the window is finite, so the zero mass is the sum of its low
