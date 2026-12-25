@@ -1,0 +1,200 @@
+{
+ "run_id": "51710734158",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "4bc0e897b0b35dbf0aef04f32d24a196a76580e8",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "reopen",
+   "file": "LeanLab/LeanLab/reopen/HelfgottMajor/SPLIT_book_zero_count_large_height_lower.lean",
+   "declaration": "book_zero_count_large_height_lower_mid",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 68,
+   "old": "  sorry",
+   "new": "  have hT2 : 2 \u2264 T := by linarith\n  exact book_zero_count_large_height_lower \u03c7 h\u03c7 hT hT2 hmain",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp270e.lean",
+   "declaration": "cray_middle1_blocks",
+   "tactic": "nim cohere command-a-reasoning-08-2025",
+   "provider": "cohere",
+   "line": 93,
+   "old": "  sorry",
+   "new": "  intro k hk\n  let qs := (List.range (2 * 10 ^ 13 + (10 ^ 9) * k + 10 ^ 9 + 1)).filter\n    (fun q => decide q.Prime)\n  refine \u27e8qs, ?_, ?_\u27e9\n  \u00b7 intro q hq\n    exact of_decide_eq_true (List.mem_filter.mp hq).2\n  \u00b7 rw [List.all_eq_true]\n    intro j hj\n    have hjlt : j < (10 ^ 9) / 2 + 1 := List.mem_range.mp hj\n    have hsum2 : 2 * j \u2264 10 ^ 9 := by norm_num at hjlt \u22a2; omega\n    have hn4 : 4 \u2264 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j := by omega\n    have hn14 : 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j \u2264 10 ^ 14 := by\n      norm_num at hk \u22a2\n      omega\n    have hev : Even (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j) := by\n      apply even_iff_two_dvd.mpr\n      exact dvd_add (dvd_add (by norm_num) (dvd_mul_of_dvd_left (by norm_num) k)) (dvd_mul_right 2 j)\n    obtain \u27e8p, r, hp, hr, hpr\u27e9 :=\n      LeanLab.Verifications.dtrs (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j) hev hn4 hn14\n    rw [List.any_eq_true]\n    refine \u27e8p, ?_, ?_\u27e9\n    \u00b7 apply List.mem_filter.mpr\n      refine \u27e8List.mem_range.mpr ?_, decide_eq_true hp\u27e9\n      have hp_le : p \u2264 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j := by omega\n      omega\n    \u00b7 apply decide_eq_true\n      constructor\n      \u00b7 omega\n      \u00b7 have hdiff : 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - p = r := by omega\n        rw [hdiff]\n        exact hr",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "task2765",
+   "file": "LeanLab/LeanLab/task2765/Schoenfeld358Rows.lean",
+   "declaration": "schoenfeld_row_two",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 46,
+   "old": "    sorry",
+   "new": "    have h1 : log (-exp 19) = (19 : \u211d) := by\n      rw [Real.log_neg_eq_log, Real.log_exp]\n    have h2 : 921 / 50 \u2264 log (-exp 19) := by\n      rw [h1]; norm_num\n    have h3 : log (-exp 19) \u2264 20 := by\n      rw [h1]; norm_num\n    have hrow := schoenfeld_row_one (-exp 19) h2 h3\n    have hpsi : psi (-exp 19) = 0 := by\n      apply psi_eq_zero_of_lt_two\n      have := exp_pos 19\n      linarith\n    rw [hpsi] at hrow\n    have hpos : 0 < exp 19 := exp_pos 19\n    have hR : |0 - -exp 19| = exp 19 := by\n      rw [zero_sub, neg_neg, abs_of_pos hpos]\n    rw [hR] at hrow\n    nlinarith [hpos]",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/MainTail123.lean",
+   "result": "0 sites closed",
+   "seconds": 144
+  },
+  {
+   "file": "LeanLab/LeanLab/reopen/HelfgottMajor/SPLIT_book_zero_count_large_height_lower.lean",
+   "result": "1 sites closed",
+   "seconds": 315
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Decomp270e.lean",
+   "result": "1 sites closed",
+   "seconds": 1433
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_quarter_three_block_three.lean",
+   "result": "0 sites closed",
+   "seconds": 304
+  },
+  {
+   "file": "LeanLab/LeanLab/task2765/Schoenfeld358Rows.lean",
+   "result": "1 sites closed",
+   "seconds": 197
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_s5_S5_01c_halves.lean",
+   "result": "0 sites closed",
+   "seconds": 1622
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/Decomp148b.lean",
+   "result": "0 sites closed",
+   "seconds": 733
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_quarter_fourth_250.lean",
+   "result": "0 sites closed",
+   "seconds": 915
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118SieveThree.lean",
+   "result": "0 sites closed",
+   "seconds": 611
+  }
+ ],
+ "summary": {
+  "requests": 28,
+  "http429": 8,
+  "http_other": 3,
+  "empty": 0,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 9,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 0,
+  "seconds": 6284
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 9,
+   "errors": 6,
+   "http429": 6,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 970.2982025146484,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 6,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 1,
+   "http429": 2,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 6664
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
