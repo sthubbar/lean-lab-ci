@@ -12,6 +12,8 @@ integrals with interval additivity and combines the four constants by addition.
 No new definition. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_leaf_lower_quarter_large_cutoff_real
+import LeanLab.KumchevLiu2007.SPLIT_B2_leaf_lower_quarter_large_cutoff_two_prime_part_third_band
+import LeanLab.KumchevLiu2007.SPLIT_B2_leaf_lower_quarter_large_cutoff_two_prime_part_fourth_band
 
 namespace LeanLab.KumchevLiu2007.Eq33RouteD.SixthTwin1122.QuarterParts
 
@@ -102,8 +104,8 @@ theorem leaf_lower_quarter_large_cutoff_two_prime_part_third_band (A : ℝ) (hA 
               (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
-            C * H ^ 2 / Real.log X ^ A := by
-  sorry
+            C * H ^ 2 / Real.log X ^ A :=
+  LeanLab.KumchevLiu2007.B2.leaf_lower_quarter_large_cutoff_two_prime_part_third_band A hA
 
 /-- LEAF: the composite part mean-square estimate on the fourth subinterval
 [11Y / 32, 3Y / 8] of the lower quarter; this isolates the quadratic estimate on
@@ -122,8 +124,8 @@ theorem leaf_lower_quarter_large_cutoff_two_prime_part_fourth_band (A : ℝ) (hA
               (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + H),
             (if m.Prime then 0 else roughWeight z m) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
-            C * H ^ 2 / Real.log X ^ A := by
-  sorry
+            C * H ^ 2 / Real.log X ^ A :=
+  LeanLab.KumchevLiu2007.B2.Eq33RouteD.SixthTwin1122.QuarterParts.leaf_lower_quarter_large_cutoff_two_prime_part_fourth_band A hA
 
 /-- Assembly: glue the four consecutive time bands and add their estimates. -/
 theorem leaf_lower_quarter_large_cutoff_two_prime_part_split (A : ℝ) (hA : 0 < A) :
