@@ -22,8 +22,8 @@ open LeanLab.HelfgottMajor.SplitS3PsiMid
 equals the finite sum of `Real.log q` over the primes `q ≤ m`, as given by
 `Chebyshev.theta_eq_sum_primesLE_log`. -/
 theorem leaf_theta_cast_eq_sum_primesLE_log_F6575 (m : ℕ) :
-    Chebyshev.theta (m : ℝ) = ∑ q ∈ Nat.primesLE m, Real.log q := by
-  sorry
+    Chebyshev.theta (m : ℝ) = ∑ q ∈ Nat.primesLE m, Real.log q :=
+  Chebyshev.theta_eq_sum_primesLE_log m
 
 /-- LEAF. Step 2 of the argument: if `p ≤ n` and every prime `q ≤ n` satisfies
 `q ≤ p`, then the two finite sets of primes below `n` and below `p` are equal,
@@ -31,7 +31,13 @@ because each contains the primes `q` with `q ≤ p`. -/
 theorem leaf_primesLE_eq_of_le_and_forall_prime_le_F6575 (n p : ℕ) (hpn : p ≤ n)
     (h : ∀ q : ℕ, Nat.Prime q → q ≤ n → q ≤ p) :
     Nat.primesLE n = Nat.primesLE p := by
-  sorry
+  ext q
+  simp only [Nat.mem_primesLE]
+  constructor
+  · rintro ⟨hqn, hq⟩
+    exact ⟨h q hq hqn, hq⟩
+  · rintro ⟨hqp, hq⟩
+    exact ⟨le_trans hqp hpn, hq⟩
 
 /-- LEAF. Step 3 of the argument: the hypothesis on primes below `n` forces
 `p ≤ n`. This is the missing range step of the target; it does not hold in
