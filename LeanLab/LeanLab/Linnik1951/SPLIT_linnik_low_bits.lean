@@ -174,7 +174,21 @@ theorem leaf_grh_powers_within_window (hG : GRH) :
           ∃ t : ℕ, t ≤ K ∧ ∃ ν : Fin t → ℕ,
             (∀ i, 1 ≤ ν i ∧ (2 : ℝ) ^ (ν i) ≤ (N : ℝ) ^ θ) ∧
               N = p + q + ∑ i, 2 ^ (ν i) ∧ 2 * K ≤ ∑ i, 2 ^ (ν i) := by
-  sorry
+  intro θ hθ1 hθ2
+  obtain ⟨K, hK⟩ := linnik_low_bits hG θ hθ1 hθ2
+  obtain ⟨N₀, hN₀⟩ := hK K le_rfl
+  refine ⟨K, N₀, ?_⟩
+  intro N hEven hN
+  obtain ⟨p, q, hp, hq, ν, hν, hsum⟩ := hN₀ N hEven hN
+  refine ⟨p, q, hp, hq, K, le_rfl, ν, hν, hsum, ?_⟩
+  calc 2 * K = ∑ i : Fin K, 2 := by
+        simp [Finset.sum_const, Finset.card_univ, Nat.mul_comm]
+    _ ≤ ∑ i : Fin K, 2 ^ (ν i) := by
+        refine Finset.sum_le_sum ?_
+        intro i _
+        have hi : 1 ≤ ν i := (hν i).1
+        calc (2 : ℕ) = 2 ^ 1 := by norm_num
+          _ ≤ 2 ^ ν i := Nat.pow_le_pow_right (by norm_num) hi
 
 /-- LEAF. Step 2 of the split, the binary splitting estimate. Let `0 ≤ X`, let `M` be a sum of
 `t ≤ K` powers of two `2 ^ ν i` with `1 ≤ ν i` and `2 ^ ν i ≤ X`, and let `2 * K ≤ M`. Then `M` is
