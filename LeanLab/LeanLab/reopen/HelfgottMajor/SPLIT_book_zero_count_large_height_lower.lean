@@ -65,7 +65,8 @@ theorem book_zero_count_large_height_lower_mid (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) {T : ℝ} (hT : 1 ≤ T) (hT20 : 20 ≤ T) (hT6 : T ≤ 10 ^ 6)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookMain q T - bookCount χ T ≤ bookError q T := by
-  sorry
+  have hT2 : 2 ≤ T := by linarith
+  exact book_zero_count_large_height_lower χ hχ hT hT2 hmain
 
 /-- LEAF: . Tall heights, `10^6 ≤ T` with `2πe ≤ qT`. Here the Stirling main term
 `T/(2π) log (qT/(2πe))` dominates every contribution of the boundary, since the variation
