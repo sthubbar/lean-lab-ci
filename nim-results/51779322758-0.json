@@ -1,0 +1,189 @@
+{
+ "run_id": "51779322758",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "95ba016e01eb1a02d32c52e9046fefc698b362c0",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p2_S133_hj1b.lean",
+   "declaration": "leaf_theorem2_subblock_S133hj1b",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 1311,
+   "old": "  sorry",
+   "new": "  intro c C' hc hc1 hC' hC'\u03b3\n  have h\u03b3 : 0 < \u03b3 := by linarith\n  let p : \u211d := 3 - 2 * \u03b3\n  have hp : 0 < p := by dsimp [p]; linarith\n  have hp1 : 0 < 1 - p := by dsimp [p]; linarith\n  let c\u2081 := (c + 1) / 2\n  let C\u2081 := (C' + (\u03b3 - 1)) / 2\n  have hc\u2081 : 0 < c\u2081 := by dsimp [c\u2081]; linarith\n  have hC\u2081 : 0 < C\u2081 := by dsimp [C\u2081]; linarith\n  obtain \u27e8\u03b7, B, h\u03b7, hsource\u27e9 :=\n    LeanLab.ExceptionalSet.U1539.KaracubaSplit.theorem2_proved\n      \u03b3 h1 h2 c\u2081 C\u2081 hc\u2081 (by dsimp [c\u2081]; linarith) hC\u2081 (by dsimp [C\u2081]; linarith)\n  let D := |B| + 1\n  have hD : 0 < D := by dsimp [D]; positivity\n  have hBD : B \u2264 D := by dsimp [D]; linarith [le_abs_self B]\n  let r := max (c / c\u2081) (C' / C\u2081)\n  have hr : 0 < r := (div_pos hc hc\u2081).trans_le (le_max_left _ _)\n  have hr1 : r < 1 := max_lt\n    ((div_lt_one hc\u2081).mpr (by dsimp [c\u2081]; linarith))\n    ((div_lt_one hC\u2081).mpr (by dsimp [C\u2081]; linarith))\n  let q\u2080 := r ^ (1 / \u03b3)\n  have hq\u2080 : 0 < q\u2080 := Real.rpow_pos_of_pos hr _\n  have hq\u20801 : q\u2080 < 1 := Real.rpow_lt_one hr.le hr1 (one_div_pos.mpr h\u03b3)\n  have hq\u2080\u03b3 : q\u2080 ^ \u03b3 = r := by\n    dsimp [q\u2080]\n    rw [\u2190 Real.rpow_mul hr.le, one_div, inv_mul_cancel\u2080 h\u03b3.ne', Real.rpow_one]\n  have hc_scale : c \u2264 c\u2081 * q\u2080 ^ \u03b3 := by\n    rw [hq\u2080\u03b3, mul_comm]\n    exact (div_le_iff\u2080 hc\u2081).mp (le_max_left _ _)\n  have hC_scale : C' \u2264 C\u2081 * q\u2080 ^ \u03b3 := by\n    rw [hq\u2080\u03b3, mul_comm]\n    exact (div_le_iff\u2080 hC\u2081).mp (le_max_right _ _)\n  let q := (q\u2080 + 1) / 2\n  have hq : 0 < q := by dsimp [q]; linarith\n  have hq1 : q < 1 := by dsimp [q]; linarith\n  have hqGap : 0 < q - q\u2080 := by dsimp [q]; linarith\n  let \u03ba := \u03b7 * q\u2080 ^ p / 2\n  have h\u03ba : 0 < \u03ba := by dsimp [\u03ba]; positivity\n  have htLog : Filter.Tendsto (fun N : \u2115 => Real.log (N : \u211d)) Filter.atTop Filter.atTop :=\n    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop\n  have htGain : Filter.Tendsto (fun N : \u2115 => \u03ba * Real.log (N : \u211d) ^ p) Filter.atTop Filter.atTop :=\n    ((tendsto_rpow_atTop hp).comp htLog).const_mul_atTop h\u03ba\n  have htCut : Filter.Tendsto (fun N : \u2115 => (N : \u211d) ^ (q - q\u2080)) Filter.atTop Filter.atTop :=\n    (tendsto_rpow_atTop hqGap).comp tendsto_natCast_atTop_atTop\n  have hbudget (a L : \u211d) (ha : 0 < a) :\n      \u2200\u1da0 N : \u2115 in Filter.atTop, Real.log L + \u03ba * Real.log (N : \u211d) ^ p \u2264 a * Real.log (N : \u211d) := by\n    have hlin := (htLog.const_mul_atTop (show 0 < a / 2 by positivity)).eventually_ge_atTop\n      (Real.log L)\n    have hpow := (((tendsto_rpow_atTop hp1).comp htLog).const_mul_atTop\n      (show 0 < a / 2 by positivity)).eventually_ge_atTop \u03ba\n    filter_upwards [Filter.eventually_ge_atTop (2 : \u2115), hlin, hpow] with N hN hlin hpow\n    have hL : 0 < Real.log (N : \u211d) := Real.log_pos (by exact_mod_cast (by omega : 1 < N))\n    change \u03ba \u2264 (a / 2) * Real.log (N : \u211d) ^ (1 - p) at hpow\n    change Real.log L \u2264 (a / 2) * Real.log (N : \u211d) at hlin\n    have hmul := mul_le_mul_of_nonneg_right hpow (Real.rpow_nonneg hL.le p)\n    rw [mul_assoc, \u2190 Real.rpow_add hL, sub_add_cancel, Real.rpow_one] at hmul\n    linarith\n  have hlarge : \u2200\u1da0 N : \u2115 in Filter.atTop, \u2200 u v : \u2115, u \u2264 v \u2192 v \u2264 N \u2192 \u2200 t : \u211d,\n      F \u03b3 N ^ (-c) \u2264 |t| \u2192 |t| \u2264 F \u03b3 N ^ C' \u2192\n        \u2016\u2211 n \u2208 Finset.Ioc u v, eC (t * F \u03b3 n)\u2016 \u2264 N * Real.exp (-\u03ba * Real.log N ^ p) := by\n    filter_upwards [Filter.eventually_ge_atTop (2 : \u2115), htCut.eventually_ge_atTop (4 : \u211d),\n      htGain.eventually_ge_atTop (Real.log (16 * D)), hbudget (1 - q) 4 (by linarith),\n      hbudget q 32 hq] with N hN hcut hgain htail hendpoint\n    intro u v huv hv t htlo hthi\n    have hN\u2081 : (1 : \u211d) < N := by exact_mod_cast (show 1 < N by omega)\n    have hNpos : (0 : \u211d) < N := zero_lt_one.trans hN\u2081\n    have hL : 0 < Real.log (N : \u211d) := Real.log_pos hN\u2081\n    have hLp : 0 \u2264 Real.log (N : \u211d) ^ p := Real.rpow_nonneg hL.le _\n    have hcut' : 4 * (N : \u211d) ^ q\u2080 \u2264 (N : \u211d) ^ q := by\n      calc\n        _ \u2264 (N : \u211d) ^ (q - q\u2080) * (N : \u211d) ^ q\u2080 :=\n          mul_le_mul_of_nonneg_right hcut (Real.rpow_nonneg hNpos.le _)\n        _ = _ := by rw [\u2190 Real.rpow_add hNpos, sub_add_cancel]\n    let s := Real.exp (-\u03ba * Real.log (N : \u211d) ^ p)\n    have hs : 0 < s := Real.exp_pos _\n    have htare : 4 * (N : \u211d) ^ q \u2264 N * s := by\n      calc\n        _ = Real.exp (Real.log 4 + Real.log (N : \u211d) * q) := by\n          rw [Real.exp_add, Real.exp_log (by norm_num : (0 : \u211d) < 4),\n            \u2190 Real.rpow_def_of_pos hNpos]\n        _ \u2264 Real.exp (Real.log (N : \u211d) + -\u03ba * Real.log (N : \u211d) ^ p) :=\n          Real.exp_le_exp.mpr (by nlinarith only [htail])\n        _ = _ := by rw [Real.exp_add, Real.exp_log hNpos]\n    have hsmall (m : \u2115) (hmcut : (N : \u211d) ^ q \u2264 (m : \u211d)) :\n        \u2016LeanLab.ExceptionalSet.UpJ200.Decomp404e.phaseSum \u03b3 m t\u2016 \u2264\n          (m : \u211d) * (s / 8) := by\n      let m\u2080 := m / 2\n      have hmlarge : 4 \u2264 m := by\n        have hOne : 1 \u2264 (N : \u211d) ^ q\u2080 := Real.one_le_rpow hN\u2081.le hq\u2080.le\n        exact_mod_cast (show (4 : \u211d) \u2264 (m : \u211d) by\n          calc\n            _ \u2264 4 * (N : \u211d) ^ q\u2080 := by linarith\n            _ \u2264 _ := hcut'.trans hmcut)\n      have hm\u2080 : 1 \u2264 m\u2080 := by dsimp [m\u2080]; omega\n      have hm\u2080cut : (N : \u211d) ^ q\u2080 \u2264 (m\u2080 : \u211d) := by\n        have hm : (m : \u211d) \u2264 4 * (m\u2080 : \u211d) := by\n          exact_mod_cast (show m \u2264 4 * m\u2080 by dsimp [m\u2080]; omega)\n        linarith [(hcut'.trans hmcut).trans hm]\n      have hm\u2080double : (N : \u211d) ^ q\u2080 \u2264 2 * (m\u2080 : \u211d) := by\n        linarith [Nat.cast_nonneg (\u03b1 := \u211d) m\u2080, hm\u2080cut]\n      have hpow (x a : \u211d) (hx : (N : \u211d) ^ q\u2080 \u2264 x) (ha : 0 \u2264 a) :\n          q\u2080 ^ a * Real.log (N : \u211d) ^ a \u2264 Real.log x ^ a := by\n        have hlog := Real.log_le_log (Real.rpow_pos_of_pos hNpos q\u2080) hx\n        rw [Real.log_rpow hNpos] at hlog\n        have hlog' : q\u2080 * Real.log (N : \u211d) \u2264 Real.log x := by simpa [mul_comm] using hlog\n        rw [\u2190 Real.mul_rpow hq\u2080.le hL.le]\n        exact Real.rpow_le_rpow (mul_nonneg hq\u2080.le hL.le) hlog' ha\n      have hscaledLog (x a b : \u211d) (hx : (N : \u211d) ^ q\u2080 \u2264 x) (hab : a \u2264 b * q\u2080 ^ \u03b3)\n          (hb : 0 \u2264 b) : Real.log (N : \u211d) ^ \u03b3 * a \u2264 Real.log x ^ \u03b3 * b := by\n        calc\n          _ \u2264 Real.log (N : \u211d) ^ \u03b3 * (b * q\u2080 ^ \u03b3) :=\n            mul_le_mul_of_nonneg_left hab (Real.rpow_nonneg hL.le _)\n          _ = (q\u2080 ^ \u03b3 * Real.log (N : \u211d) ^ \u03b3) * b := by ring\n          _ \u2264 _ := mul_le_mul_of_nonneg_right (hpow x \u03b3 hx h\u03b3.le) hb\n      have hlo : F \u03b3 (2 * (m\u2080 : \u211d)) ^ (-c\u2081) \u2264 |t| := by\n        refine le_trans ?_ htlo\n        simp only [F, \u2190 Real.exp_mul, Real.exp_le_exp]\n        linarith [hscaledLog _ _ _ hm\u2080double hc_scale hc\u2081.le]\n      have hhi : |t| \u2264 F \u03b3 m\u2080 ^ C\u2081 := by\n        refine hthi.trans ?_\n        simp only [F, \u2190 Real.exp_mul, Real.exp_le_exp]\n        exact hscaledLog _ _ _ hm\u2080cut hC_scale hC\u2081.le\n      have hcomp : D * Real.exp (-\u03b7 * Real.log (m\u2080 : \u211d) ^ p) \u2264 s / 16 := by\n        apply (le_div_iff\u2080 (by norm_num : (0 : \u211d) < 16)).mpr\n        calc\n          _ = Real.exp (-\u03b7 * Real.log (m\u2080 : \u211d) ^ p + Real.log (16 * D)) := by\n            rw [Real.exp_add, Real.exp_log (by positivity : 0 < 16 * D)]\n            ring\n          _ \u2264 s := by\n            apply Real.exp_le_exp.mpr\n            have hgrow := mul_le_mul_of_nonneg_left (hpow _ p hm\u2080cut hp.le) h\u03b7.le\n            dsimp only [\u03ba] at hgain \u22a2\n            nlinarith only [hgrow, hgain]\n      have htwo : (2 : \u211d) \u2264 (m : \u211d) * (s / 16) := by\n        have hmargin : (32 : \u211d) \u2264 (N : \u211d) ^ q * s := by\n          calc\n            _ = Real.exp (Real.log 32) := (Real.exp_log (by norm_num)).symm\n            _ \u2264 Real.exp (Real.log (N : \u211d) * q + -\u03ba * Real.log (N : \u211d) ^ p) :=\n              Real.exp_le_exp.mpr (by nlinarith only [hendpoint])\n            _ = _ := by rw [Real.exp_add, \u2190 Real.rpow_def_of_pos hNpos]\n        have h := mul_le_mul_of_nonneg_right hmcut hs.le\n        linarith\n      have hm\u2080m : (m\u2080 : \u211d) \u2264 m := by exact_mod_cast (Nat.div_le_self m 2)\n      have hmain : \u2016LeanLab.ExceptionalSet.U1539.expSumF \u03b3 t m\u2080\u2016 \u2264 (m : \u211d) * (s / 16) := by\n        calc\n          _ \u2264 B * m\u2080 * Real.exp (-\u03b7 * Real.log (m\u2080 : \u211d) ^ p) :=\n            hsource m\u2080 hm\u2080 t hlo hhi\n          _ \u2264 D * m\u2080 * Real.exp (-\u03b7 * Real.log (m\u2080 : \u211d) ^ p) := by gcongr\n          _ = (m\u2080 : \u211d) * (D * Real.exp (-\u03b7 * Real.log (m\u2080 : \u211d) ^ p)) := by ring\n          _ \u2264 (m\u2080 : \u211d) * (s / 16) := mul_le_mul_of_nonneg_left hcomp (Nat.cast_nonneg _)\n          _ \u2264 _ := mul_le_mul_of_nonneg_right hm\u2080m (by positivity)\n      have ht' := LeanLab.ExceptionalSet.UpJ200.PhaseInterval446.phase_interval_norm_le \u03b3 t m\n      change \u2016LeanLab.ExceptionalSet.UpJ200.Decomp404e.phaseSum \u03b3 m t\u2016 \u2264\n        \u2016LeanLab.ExceptionalSet.U1539.expSumF \u03b3 t m\u2080\u2016 + 2 at ht'\n      linarith\n    let L : \u2115 := \u230a(N : \u211d) ^ q\u230b\u208a\n    have hsmall' (m : \u2115) (hm : L < m) (hmN : m \u2264 N) :\n        \u2016\u2211 n \u2208 Finset.Ioc (m / 2) m, eC (t * F \u03b3 n)\u2016 \u2264 (m : \u211d) * (s / 8) := by\n      have hmcut : (N : \u211d) ^ q \u2264 (m : \u211d) := (Nat.lt_of_floor_lt hm).le\n      simpa only [LeanLab.ExceptionalSet.UpJ200.Decomp404e.phaseSum] using hsmall m hmcut\n    have hm := LeanLab.ExceptionalSet.SubintervalSum745.interval_norm_le_of_half_norm_le\n      (fun n => eC (t * F \u03b3 n)) N L (s / 8) (by positivity)\n      (fun n => by simp [LeanLab.ExceptionalSet.U1539.norm_eC]) hsmall' u v huv hv\n    have hLle : (L : \u211d) \u2264 (N : \u211d) ^ q := Nat.floor_le (Real.rpow_nonneg hNpos.le q)\n    have huvN : (u : \u211d) + (v : \u211d) \u2264 2 * (N : \u211d) := by\n      have h1 : (u : \u211d) \u2264 (v : \u211d) := by exact_mod_cast huv\n      have h2 : (v : \u211d) \u2264 (N : \u211d) := by exact_mod_cast hv\n      linarith\n    have hfirst : 2 * ((u : \u211d) + (v : \u211d)) * (s / 8) \u2264 (N : \u211d) * s / 2 := by\n      calc\n        2 * ((u : \u211d) + (v : \u211d)) * (s / 8) = ((u : \u211d) + (v : \u211d)) * (s / 4) := by ring\n        _ \u2264 (2 * (N : \u211d)) * (s / 4) :=\n          mul_le_mul_of_nonneg_right huvN (by positivity)\n        _ = (N : \u211d) * s / 2 := by ring\n    have htailL : 2 * (L : \u211d) \u2264 (N : \u211d) * s / 2 := by linarith [hLle, htare]\n    exact hm.trans (by linarith)\n  obtain \u27e8N\u2080, hN\u2080\u27e9 := Filter.eventually_atTop.mp hlarge\n  let A := Real.exp (\u03ba * Real.log (max N\u2080 2 : \u2115) ^ p)\n  have hA : 1 \u2264 A := by\n    apply Real.one_le_exp\n    exact mul_nonneg h\u03ba.le (Real.rpow_nonneg (Real.log_natCast_nonneg _) _)\n  refine \u27e8\u03ba, A, h\u03ba, zero_le_one.trans hA, fun N hN u v hu hv \u03b1 htlo hthi => ?_\u27e9\n  by_cases huv : u \u2264 v\n  \u00b7 by_cases hNbig : N\u2080 \u2264 N\n    \u00b7 exact (hN\u2080 N hNbig u v huv hv \u03b1 htlo hthi).trans (by\n        have hNexp : 0 \u2264 (N : \u211d) * Real.exp (-\u03ba * Real.log N ^ p) := by positivity\n        change (N : \u211d) * Real.exp (-\u03ba * Real.log N ^ p) \u2264\n          A * N * Real.exp (-\u03ba * Real.log N ^ p)\n        nlinarith only [mul_le_mul_of_nonneg_right hA hNexp])\n    \u00b7 have hcard : \u2016\u2211 n \u2208 Finset.Ioc u v, eC (\u03b1 * F \u03b3 n)\u2016 \u2264 (N : \u211d) := by\n        calc\n          _ \u2264 \u2211 n \u2208 Finset.Ioc u v, \u2016eC (\u03b1 * F \u03b3 n)\u2016 := norm_sum_le _ _\n          _ = ((v - u : \u2115) : \u211d) := by\n            simp [LeanLab.ExceptionalSet.U1539.norm_eC, Nat.card_Ioc]\n          _ \u2264 _ := by exact_mod_cast (Nat.sub_le v u).trans hv\n      have hNpos : (0 : \u211d) < N := by exact_mod_cast (show 0 < N by omega)\n      have hNle : (N : \u211d) \u2264 (max N\u2080 2 : \u2115) := by\n        exact_mod_cast (show N \u2264 max N\u2080 2 by omega)\n      have hmono : Real.log (N : \u211d) ^ p \u2264 Real.log (max N\u2080 2 : \u2115) ^ p :=\n        Real.rpow_le_rpow (Real.log_natCast_nonneg _)\n          (Real.log_le_log hNpos hNle) hp.le\n      have hbudget : 1 \u2264 A * Real.exp (-\u03ba * Real.log N ^ p) := by\n        dsimp [A]\n        rw [\u2190 Real.exp_add]\n        apply Real.one_le_exp\n        linarith [mul_le_mul_of_nonneg_left hmono h\u03ba.le]\n      apply hcard.trans\n      change (N : \u211d) \u2264 A * N * Real.exp (-\u03ba * Real.log N ^ p)\n      nlinarith only [mul_le_mul_of_nonneg_right hbudget (Nat.cast_nonneg (\u03b1 := \u211d) N)]\n  \u00b7 rw [Finset.Ioc_eq_empty_of_le (le_of_not_ge huv), Finset.sum_empty, norm_zero]\n    positivity",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_large_dyadic_pps_block_prime_part.lean",
+   "result": "0 sites closed",
+   "seconds": 1012
+  },
+  {
+   "file": "LeanLab/LeanLab/reopen/HelfgottMajor/SPLIT_book_count_band_above_one_mult_le.lean",
+   "result": "0 sites closed",
+   "seconds": 244
+  },
+  {
+   "file": "LeanLab/LeanLab/DERZ1997/SPLIT_feed1122_explicit_formula_zeta.lean",
+   "result": "0 sites closed",
+   "seconds": 1112
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1CutSteps.lean",
+   "result": "0 sites closed",
+   "seconds": 1268
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_local_arc_shoulder1622.lean",
+   "result": "0 sites closed",
+   "seconds": 860
+  },
+  {
+   "file": "LeanLab/LeanLab/DensityGoldbach/Alsetri2025.lean",
+   "result": "0 sites closed",
+   "seconds": 886
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Feed1122SmallModuli.lean",
+   "result": "0 sites closed",
+   "seconds": 765
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Decomp561b.lean",
+   "result": "0 sites closed",
+   "seconds": 735
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/DecompJ228.lean",
+   "result": "0 sites closed",
+   "seconds": 218
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p4_S133_completion_lj0.lean",
+   "result": "0 sites closed",
+   "seconds": 2805
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p2_S133_hj1b.lean",
+   "result": "1 sites closed",
+   "seconds": 240
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompC165b.lean",
+   "result": "0 sites closed",
+   "seconds": 3436
+  }
+ ],
+ "summary": {
+  "requests": 25,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 12,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 13590
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 747.1717529296875,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 7,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 32749
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
