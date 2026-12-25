@@ -1,0 +1,10 @@
+import LeanLab.HelfgottMajor.Window813AuxBase_k7q2
+namespace LeanLab.HelfgottMajor.Window813
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+theorem samples_three_quadratic_4005_4799_k7q2 (u : Fin 795) :
+    fastSampleSquare_k7q2 0 (1000+(4005+u.val)) ≤ (69/50)^2 := by
+  rw [row0_le_iff_k7q2]
+  fin_cases u <;> decide +kernel
+end LeanLab.HelfgottMajor.Window813
