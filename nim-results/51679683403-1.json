@@ -1,0 +1,159 @@
+{
+ "run_id": "51679683403",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "b3b543e457d729cfa66db79b382ff3abf8b17c97",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Leaves.lean",
+   "declaration": "cover_chunk23",
+   "tactic": "nim requesty gemma-4-31b-it",
+   "provider": "requesty",
+   "line": 208,
+   "old": "    \u2203 d \u2208 offsets, (x + d).Prime := by sorry",
+   "new": "    \u2203 d \u2208 offsets, (x + d).Prime := by\n      intro x hlo hhi he\n      generalize hk : x / 500000 = k\n      have h1 : 460 \u2264 k := by omega\n      have h2 : k \u2264 479 := by omega\n      interval_cases k\n      \u00b7 exact Certificate294.offset_window (x0 := 230000000) (x1 := 230499998) (lo := 230000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 230500000) (x1 := 230999998) (lo := 230500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 231000000) (x1 := 231499998) (lo := 231000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 231500000) (x1 := 231999998) (lo := 231500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 232000000) (x1 := 232499998) (lo := 232000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 232500000) (x1 := 232999998) (lo := 232500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 233000000) (x1 := 233499998) (lo := 233000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 233500000) (x1 := 233999998) (lo := 233500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 234000000) (x1 := 234499998) (lo := 234000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 234500000) (x1 := 234999998) (lo := 234500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 235000000) (x1 := 235499998) (lo := 235000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 235500000) (x1 := 235999998) (lo := 235500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 236000000) (x1 := 236499998) (lo := 236000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 236500000) (x1 := 236999998) (lo := 236500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 237000000) (x1 := 237499998) (lo := 237000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 237500000) (x1 := 237999998) (lo := 237500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 238000000) (x1 := 238499998) (lo := 238000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 238500000) (x1 := 238999998) (lo := 238500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 239000000) (x1 := 239499998) (lo := 239000189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))\n      \u00b7 exact Certificate294.offset_window (x0 := 239500000) (x1 := 239999998) (lo := 239500189) (W := 899349)\n          (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])\n          (by decide +kernel) (by decide +kernel) (by omega) (by omega) (Nat.dvd_sub he (by decide))",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 3711
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF9976.lean",
+   "result": "0 sites closed",
+   "seconds": 705
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/DecompF8519.lean",
+   "result": "0 sites closed",
+   "seconds": 767
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_residue_log_derivative_bound.lean",
+   "result": "0 sites closed",
+   "seconds": 174
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122LeafOddMoment.lean",
+   "result": "0 sites closed",
+   "seconds": 1708
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Leaves.lean",
+   "result": "1 sites closed",
+   "seconds": 1327
+  }
+ ],
+ "summary": {
+  "requests": 26,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 6,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 8401
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 9,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 930.4803771972656,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 47572
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
