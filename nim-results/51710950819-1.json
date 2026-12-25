@@ -1,0 +1,205 @@
+{
+ "run_id": "51710950819",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "4bc0e897b0b35dbf0aef04f32d24a196a76580e8",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Cai2002",
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_split118_wu_large_low.lean",
+   "declaration": "leaf_split118_wu_large_low_right",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 61,
+   "old": "  sorry",
+   "new": "  obtain \u27e8K, hK, x0, hx0\u27e9 :=\n    leaf_split118_wu_large_low \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA\n  refine \u27e8K, hK, x0, ?_\u27e9\n  intro x hx g hg a h z ha hh hz\n  let Q : \u2115 := \u230ax ^ (\u03b8 - 1 / 2) / log x ^ (A + 10)\u230b\u208a\n  let S : Finset \u2115 :=\n    (Icc 1 Q).filter (fun q => Q / 2 < q \u2227 q \u2264 3 * Q / 4)\n  let T : Finset \u2115 :=\n    (Icc 1 Q).filter (fun q => 5 * Q / 8 < q \u2227 q \u2264 3 * Q / 4)\n  let F : \u2115 \u2192 \u211d := fun q =>\n    |\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime q),\n      g l * wuH1 (z q) (h q) q (a q) l|\n  have hsub : T \u2286 S := by\n    simpa only [S, T] using split118_wu_large_low_right_subset Q\n  have hbound : \u2211 q \u2208 S, F q \u2264 K * x ^ \u03b8 / log x ^ A := by\n    simpa only [S, F, Q] using hx0 x hx g hg a h z ha hh hz\n  exact split118_wu_large_low_sum_mono hsub F (fun q => abs_nonneg _) hbound",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "RamareSaouter2003",
+   "file": "LeanLab/LeanLab/RamareSaouter2003/Decomp359d.lean",
+   "declaration": "zero_series_difference",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 43,
+   "old": "  sorry",
+   "new": "  classical\n  have h\u03b4 : 0 < (m : \u211d) * u :=\n    mul_pos (by exact_mod_cast (by omega : 0 < m)) hu\n  have hXpos : 0 < X := by linarith\n  have hX2 : 2 \u2264 X := by linarith\n  have hXE : 2 \u2264 X * Real.exp u := by\n    have he := Real.one_le_exp hu.le\n    nlinarith\n  have hrec : Summable (fun i : ZI => 1 / \u2016(i.1 : \u2102) * ((i.1 : \u2102) + 1)\u2016) := by\n    rw [summable_sigma_of_nonneg (fun _ => by positivity)]\n    refine \u27e8fun _ => Summable.of_finite, ?_\u27e9\n    simpa only [tsum_fintype, Finset.sum_const, Finset.card_univ,\n      Fintype.card_fin, nsmul_eq_mul, LeanLab.PNTPort.ExplicitPsi1.hw,\n      div_eq_mul_inv, one_mul] using LeanLab.PNTPort.ExplicitPsi1.summable_hw\n  have hibp : \u2200 {s : \u2102}, s \u2260 -1 \u2192 \u2200 {\u03b4 : \u211d}, 0 < \u03b4 \u2192 \u2200 {g g' : \u211d \u2192 \u211d},\n      (\u2200 t, HasDerivAt g (g' t) t) \u2192 Continuous g' \u2192 g 0 = 0 \u2192 g 1 = 0 \u2192\n      \u222b t in (0 : \u211d)..1, (((1 + \u03b4 * t : \u211d) : \u2102) ^ s) * (g t : \u2102) =\n        -(1 / ((s + 1) * \u03b4)) * \u222b t in (0 : \u211d)..1,\n          (((1 + \u03b4 * t : \u211d) : \u2102) ^ (s + 1)) * (g' t : \u2102) := by\n    intro s hs \u03b4 h\u03b4 g g' hg hg' h0 h1\n    let U : \u211d \u2192 \u2102 := fun t => ((1 + \u03b4 * t : \u211d) : \u2102) ^ (s + 1) / (s + 1) / (\u03b4 : \u2102)\n    have hbase (t : \u211d) (ht : t \u2208 Set.Icc (0 : \u211d) 1) : 0 < 1 + \u03b4 * t := by\n      nlinarith [ht.1]\n    have hc (r : \u2102) : ContinuousOn (fun t : \u211d => ((1 + \u03b4 * t : \u211d) : \u2102) ^ r) (Set.Icc 0 1) := by\n      intro t ht\n      apply ContinuousAt.continuousWithinAt\n      exact (Complex.continuousAt_ofReal_cpow_const (1 + \u03b4 * t) r (Or.inr (hbase t ht).ne')).comp_of_eq (by fun_prop : ContinuousAt (fun x : \u211d => 1 + \u03b4 * x) t) rfl\n    have hdu (t : \u211d) (ht : t \u2208 Set.Icc (0 : \u211d) 1) :\n        HasDerivAt U (((1 + \u03b4 * t : \u211d) : \u2102) ^ s) t := by\n      have hi : HasDerivAt (fun x : \u211d => 1 + \u03b4 * x) \u03b4 t := by\n        simpa using ((hasDerivAt_id t).const_mul \u03b4).const_add 1\n      have hd := ((hasDerivAt_ofReal_cpow_const' (hbase t ht).ne' hs).scomp t hi).div_const (\u03b4 : \u2102)\n      have hd' : HasDerivAt U (\u03b4 \u2022 (((1 + \u03b4 * t : \u211d) : \u2102) ^ s) / (\u03b4 : \u2102)) t := by\n        simpa only [U, Function.comp_apply] using hd\n      convert hd' using 1\n      change _ = (\u03b4 : \u2102) * _ / (\u03b4 : \u2102)\n      field_simp [Complex.ofReal_ne_zero.mpr h\u03b4.ne']\n    have hgcont : Continuous (fun t => (g t : \u2102)) :=\n      Complex.continuous_ofReal.comp (continuous_iff_continuousAt.mpr fun t => (hg t).continuousAt)\n    have hg'cont : Continuous (fun t => (g' t : \u2102)) := Complex.continuous_ofReal.comp hg'\n    have hUcont : ContinuousOn U (Set.Icc 0 1) := fun t ht => (hdu t ht).continuousAt.continuousWithinAt\n    have hp := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt\n      (u := fun t => (g t : \u2102)) (v := U)\n      (u' := fun t => (g' t : \u2102)) (v' := fun t => ((1 + \u03b4 * t : \u211d) : \u2102) ^ s)\n      hgcont.continuousOn\n      (by simpa only [Set.uIcc_of_le (show (0 : \u211d) \u2264 1 by norm_num)] using hUcont)\n      (fun t _ => (hg t).ofReal_comp)\n      (fun t ht => hdu t \u27e8by simpa using ht.1.le, by simpa using ht.2.le\u27e9)\n      (hg'cont.intervalIntegrable _ _)\n      ((hc s).intervalIntegrable_of_Icc (by norm_num))\n    simp only [h0, h1, Complex.ofReal_zero, zero_mul, sub_self, zero_sub] at hp\n    calc\n      (\u222b t in (0 : \u211d)..1, ((1 + \u03b4 * t : \u211d) : \u2102) ^ s * (g t : \u2102)) =\n          \u222b t in (0 : \u211d)..1, (g t : \u2102) * ((1 + \u03b4 * t : \u211d) : \u2102) ^ s := by\n            congr 1; funext t; ring\n      _ = -(\u222b t in (0 : \u211d)..1, (g' t : \u2102) * U t) := hp\n      _ = -(1 / ((s + 1) * \u03b4)) * \u222b t in (0 : \u211d)..1,\n          (((1 + \u03b4 * t : \u211d) : \u2102) ^ (s + 1)) * (g' t : \u2102) := by\n        rw [\u2190 intervalIntegral.integral_const_mul, \u2190 intervalIntegral.integral_neg]\n        congr 1\n        funext t\n        dsimp [U]\n        have hs1 : s + 1 \u2260 0 := by\n          intro h\n          apply hs\n          linear_combination h\n        field_simp [hs1, Complex.ofReal_ne_zero.mpr h\u03b4.ne']\n  have hdiff : ContDiff \u211d (\u22a4 : \u2115\u221e) (fm m) := by\n    unfold fm\n    fun_prop\n  have hnormshift : \u2200 {\u03c1 : \u2102}, 0 \u2264 \u03c1.re \u2192 \u03c1.re \u2264 1 \u2192 \u2200 {\u03b4 : \u211d}, 0 \u2264 \u03b4 \u2192\n      \u2200 {t : \u211d}, t \u2208 Set.Icc (0 : \u211d) 1 \u2192 \u2200 (k : \u2115),\n      \u2016((1 + \u03b4 * t : \u211d) : \u2102) ^ (\u03c1 + k)\u2016 \u2264 (1 + \u03b4) ^ (k + 1) := by\n    intro \u03c1 h0 h1 \u03b4 h\u03b4 t ht k\n    have hb : 1 \u2264 1 + \u03b4 * t := by nlinarith [ht.1]\n    have hB : 1 + \u03b4 * t \u2264 1 + \u03b4 := by nlinarith [ht.2]\n    rw [Complex.norm_cpow_eq_rpow_re_of_pos (by linarith : 0 < 1 + \u03b4 * t)]\n    simp only [Complex.add_re, Complex.natCast_re]\n    calc\n      (1 + \u03b4 * t) ^ (\u03c1.re + k) \u2264 (1 + \u03b4 * t) ^ ((k + 1 : \u2115) : \u211d) := by\n        apply Real.rpow_le_rpow_of_exponent_le hb\n        push_cast\n        linarith\n      _ = (1 + \u03b4 * t) ^ (k + 1) := Real.rpow_natCast _ _\n      _ \u2264 (1 + \u03b4) ^ (k + 1) := pow_le_pow_left\u2080 (by linarith) hB _\n  have hsingle_norm : \u2200 (A \u03b4 : \u211d), 2 \u2264 A \u2192 0 < \u03b4 \u2192 \u2200 i : ZI,\n      \u2016\u222b t in (0 : \u211d)..1,\n        (((A * (1 + \u03b4 * t) : \u211d) : \u2102) ^ (i.1 : \u2102)) /\n          (i.1 : \u2102) * (fm m t : \u2102)\u2016 \u2264\n        (A * ((1 + \u03b4) ^ 2 / \u03b4 *\n          \u222b t in (0 : \u211d)..1, |iteratedDeriv 1 (fm m) t|)) *\n            (1 / \u2016(i.1 : \u2102) * ((i.1 : \u2102) + 1)\u2016) := by\n    intro A \u03b4 hA h\u03b4 i\n    let \u03c1 : \u2102 := (i.1 : \u2102)\n    have h0 : 0 \u2264 \u03c1.re := (bZ_mem i).1\n    have h1 : \u03c1.re \u2264 1 := (bZ_mem i).2\n    have hs : \u03c1 \u2260 -1 := by\n      intro hh\n      rw [hh] at h0\n      norm_num at h0\n    have hd (t : \u211d) : HasDerivAt (fm m) (iteratedDeriv 1 (fm m) t) t := by\n      rw [iteratedDeriv_one]\n      exact ((hdiff.differentiable (by simp) t).hasDerivAt)\n    have hdc : Continuous (iteratedDeriv 1 (fm m)) :=\n      hdiff.continuous_iteratedDeriv 1 (by simp)\n    have hb0 : fm m 0 = 0 := by\n      unfold fm\n      have hm0 : m \u2260 0 := by omega\n      simp [hm0]\n    have hb1 : fm m 1 = 0 := by\n      unfold fm\n      have hm0 : m \u2260 0 := by omega\n      simp [hm0]\n    have hb_step := hibp hs h\u03b4 hd hdc hb0 hb1\n    have hI : \u2016\u222b t in (0 : \u211d)..1,\n        (((1 + \u03b4 * t : \u211d) : \u2102) ^ (\u03c1 + 1)) *\n          ((iteratedDeriv 1 (fm m) t : \u211d) : \u2102)\u2016 \u2264\n        (1 + \u03b4) ^ 2 * \u222b t in (0 : \u211d)..1, |iteratedDeriv 1 (fm m) t| := by\n      rw [\u2190 intervalIntegral.integral_const_mul]\n      apply intervalIntegral.norm_integral_le_of_norm_le zero_le_one\n      \u00b7 apply Filter.Eventually.of_forall\n        intro t ht\n        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]\n        apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)\n        simpa using (hnormshift h0 h1 h\u03b4.le \u27e8ht.1.le, ht.2\u27e9 1)\n      \u00b7 exact (continuous_const.mul hdc.abs).intervalIntegrable 0 1\n    have hfactor : (\u222b t in (0 : \u211d)..1,\n        (((A * (1 + \u03b4 * t) : \u211d) : \u2102) ^ \u03c1) / \u03c1 * (fm m t : \u2102)) =\n        ((A : \u2102) ^ \u03c1 / \u03c1) *\n          \u222b t in (0 : \u211d)..1, (((1 + \u03b4 * t : \u211d) : \u2102) ^ \u03c1) * (fm m t : \u2102) := by\n      rw [\u2190 intervalIntegral.integral_const_mul]\n      apply intervalIntegral.integral_congr\n      intro t ht\n      rw [Set.uIcc_of_le zero_le_one] at ht\n      have hb : 0 \u2264 1 + \u03b4 * t := by nlinarith [ht.1]\n      dsimp only\n      rw [Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (by linarith : 0 \u2264 A) hb]\n      ring\n    have hApow : \u2016(A : \u2102) ^ \u03c1\u2016 \u2264 A := by\n      rw [Complex.norm_cpow_eq_rpow_re_of_pos (by linarith : 0 < A)]\n      calc _ \u2264 A ^ (1 : \u211d) := Real.rpow_le_rpow_of_exponent_le (by linarith) h1\n        _ = A := Real.rpow_one A\n    change \u2016\u222b t in (0 : \u211d)..1,\n      (((A * (1 + \u03b4 * t) : \u211d) : \u2102) ^ \u03c1) / \u03c1 * (fm m t : \u2102)\u2016 \u2264 _\n    rw [hfactor, hb_step, norm_mul, norm_mul, norm_div, norm_neg, norm_div, norm_one,\n      norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos h\u03b4]\n    calc\n      _ \u2264 (A / \u2016\u03c1\u2016) * (1 / (\u2016\u03c1 + 1\u2016 * \u03b4) *\n          ((1 + \u03b4) ^ 2 * \u222b t in (0 : \u211d)..1, |iteratedDeriv 1 (fm m) t|)) := by\n        apply mul_le_mul\n        \u00b7 exact div_le_div_of_nonneg_right hApow (norm_nonneg _)\n        \u00b7 exact mul_le_mul_of_nonneg_left hI (by positivity)\n        \u00b7 positivity\n        \u00b7 positivity\n      _ = _ := by\n        simp only [norm_mul, div_eq_mul_inv, mul_inv_rev]\n        ring\n  have hsumm : \u2200 (A \u03b4 : \u211d), 2 \u2264 A \u2192 0 < \u03b4 \u2192\n      Summable (fun i : ZI => \u222b t in (0 : \u211d)..1,\n        (((A * (1 + \u03b4 * t) : \u211d) : \u2102) ^ (i.1 : \u2102)) /\n          (i.1 : \u2102) * (fm m t : \u2102)) := by\n    intro A \u03b4 hA h\u03b4\n    exact Summable.of_norm_bounded\n      (hrec.mul_left (A * ((1 + \u03b4) ^ 2 / \u03b4 *\n        \u222b t in (0 : \u211d)..1, |iteratedDeriv 1 (fm m) t|)))\n      (hsingle_norm A \u03b4 hA h\u03b4)\n  have hsingle (i : ZI) :\n      (\u222b t in (0 : \u211d)..1,\n        (((X * Real.exp u * (1 + m * u * t) : \u211d) : \u2102) ^ (i.1 : \u2102)) /\n          (i.1 : \u2102) * (fm m t : \u2102)) -\n      (\u222b t in (0 : \u211d)..1,\n        (((X * (1 + m * u * t) : \u211d) : \u2102) ^ (i.1 : \u2102)) /\n          (i.1 : \u2102) * (fm m t : \u2102)) = zeroTerm m X u i := by\n    have h\u03b40 : 0 \u2264 (m : \u211d) * u := by positivity\n    have hint (A : \u211d) (hA : 0 < A) : IntervalIntegrable (fun t : \u211d =>\n        (((A * (1 + m * u * t) : \u211d) : \u2102) ^ (i.1 : \u2102)) /\n          (i.1 : \u2102) * (fm m t : \u2102)) MeasureTheory.volume 0 1 := by\n      apply ContinuousOn.intervalIntegrable_of_Icc (by norm_num)\n      apply ContinuousOn.mul\n      \u00b7 apply ContinuousOn.div_const\n        intro t ht\n        apply ContinuousAt.continuousWithinAt\n        apply (Complex.continuousAt_ofReal_cpow_const _ _ (Or.inr ?_)).comp_of_eq\n          (by fun_prop : ContinuousAt (fun t : \u211d => A * (1 + m * u * t)) t) rfl\n        have : 0 \u2264 (m : \u211d) * u * t := mul_nonneg h\u03b40 ht.1\n        positivity\n      \u00b7 exact (Complex.continuous_ofReal.comp (continuous_fm m)).continuousOn\n    rw [\u2190 intervalIntegral.integral_sub (hint (X * Real.exp u) (by positivity)) (hint X hXpos)]\n    unfold zeroTerm\n    rw [\u2190 intervalIntegral.integral_const_mul]\n    apply intervalIntegral.integral_congr\n    intro t ht\n    rw [Set.uIcc_of_le zero_le_one] at ht\n    have hb : 0 \u2264 1 + (m : \u211d) * u * t := by\n      have hp : 0 \u2264 (m : \u211d) * u * t := mul_nonneg h\u03b40 ht.1\n      nlinarith\n    have he : ((Real.exp u : \u211d) : \u2102) ^ (i.1 : \u2102) = Complex.exp (u * (i.1 : \u2102)) := by\n      rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (Real.exp_pos u).ne'),\n        \u2190 Complex.ofReal_log (Real.exp_pos u).le, Real.log_exp]\n    have htop : (((X * Real.exp u * (1 + (m : \u211d) * u * t) : \u211d) : \u2102) ^ (i.1 : \u2102))\n        = Complex.exp (u * (i.1 : \u2102)) *\n            ((1 + (m : \u211d) * u * t : \u211d) : \u2102) ^ (i.1 : \u2102) *\n              (X : \u2102) ^ (i.1 : \u2102) := by\n      rw [show X * Real.exp u * (1 + (m : \u211d) * u * t) =\n        Real.exp u * (1 + (m : \u211d) * u * t) * X by ring]\n      rw [Complex.ofReal_mul,\n        Complex.mul_cpow_ofReal_nonneg\n          (mul_nonneg (Real.exp_pos u).le hb) hXpos.le,\n        Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (Real.exp_pos u).le hb, he]\n    have hbot : (((X * (1 + (m : \u211d) * u * t) : \u211d) : \u2102) ^ (i.1 : \u2102))\n        = ((1 + (m : \u211d) * u * t : \u211d) : \u2102) ^ (i.1 : \u2102) *\n            (X : \u2102) ^ (i.1 : \u2102) := by\n      rw [show X * (1 + (m : \u211d) * u * t) =\n        (1 + (m : \u211d) * u * t) * X by ring]\n      rw [Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg hb hXpos.le]\n    dsimp only\n    rw [htop, hbot]\n    ring\n  have hts := hsumm (X * Real.exp u) (m * u) hXE h\u03b4\n  have hbs := hsumm X (m * u) hX2 h\u03b4\n  rw [\u2190 Complex.sub_re, \u2190 hts.tsum_sub hbs]\n  congr 1\n  apply tsum_congr\n  exact hsingle",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/Recut1202CoprimeSelected.lean",
+   "declaration": "leaf_coprime_even_err",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 50,
+   "old": "  sorry",
+   "new": "  obtain \u27e8\u03b4\u2080, h\u03b4\u2080, H\u27e9 := leaf_coprime_selected \u03b3 h1 h2 a ha\n  refine \u27e8\u03b4\u2080, h\u03b4\u2080, ?_\u27e9\n  intro \u03b4 h\u03b4 h\u03b4s\n  obtain \u27e8\u03ba\u2080, h\u03ba\u2080, H\u27e9 := H \u03b4 h\u03b4 h\u03b4s\n  refine \u27e8\u03ba\u2080, h\u03ba\u2080, ?_\u27e9\n  intro \u03ba h\u03ba h\u03bas\n  obtain \u27e8c, A, hc, hA, N\u2080, H\u27e9 := H \u03ba h\u03ba h\u03bas\n  refine \u27e8c, A, hc, hA, N\u2080, ?_\u27e9\n  intro N hN r hr hrP hs n hn heven hm hr1 hgcd\n  simpa using H N hN r hr hrP hs 0 (Or.inl rfl) n hn\n    (by simpa using heven) (by simpa using hm) hr1 (by simpa using hgcd)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Kaniecki1995/Decomp95.lean",
+   "result": "0 sites closed",
+   "seconds": 724
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_split118_wu_large_low.lean",
+   "result": "1 sites closed",
+   "seconds": 260
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_quarter_two_block_one.lean",
+   "result": "0 sites closed",
+   "seconds": 1838
+  },
+  {
+   "file": "LeanLab/LeanLab/RamareSaouter2003/Decomp359d.lean",
+   "result": "1 sites closed",
+   "seconds": 315
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_bennett_lemma_6_1_b.lean",
+   "result": "0 sites closed",
+   "seconds": 237
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Decomp353c.lean",
+   "result": "0 sites closed",
+   "seconds": 268
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Recut1202CoprimeSelected.lean",
+   "result": "1 sites closed",
+   "seconds": 1451
+  },
+  {
+   "file": "LeanLab/LeanLab/Ricci1937/Decomp87.lean",
+   "result": "0 sites closed",
+   "seconds": 627
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1Lemma34Three.lean",
+   "result": "0 sites closed",
+   "seconds": 1293
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/Table2Band200Leaves.lean",
+   "result": "0 sites closed",
+   "seconds": 823
+  }
+ ],
+ "summary": {
+  "requests": 23,
+  "http429": 0,
+  "http_other": 4,
+  "empty": 1,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 10,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 0,
+  "seconds": 7876
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1160.7305374145508,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 3,
+   "closed": 3,
+   "requests": 5,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 20787
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
