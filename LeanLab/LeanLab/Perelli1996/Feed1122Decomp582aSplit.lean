@@ -90,8 +90,14 @@ theorem meanOrder_ge_two (F : ℤ[X]) (hF : Admissible F) (B ε : ℝ) (hε : 0 
         (Real.rpow_nonneg (Real.log_nonneg hN1) _)
 
 /-- Assembly. Pages 484, 485 and 487. The statement of
-Decomp582a.leaf_short_character_mean, proved from characterEnergy_gallagher,
-meanOrder_ge_two and leaf_window_variance. No sorry in this assembly. -/
+Decomp582a.leaf_short_character_mean as it stood before 20261225, proved from
+characterEnergy_gallagher, meanOrder_ge_two and leaf_window_variance. No sorry in
+this assembly. NOT IN LINE since 20261225: the hypothesis hDensity here and in
+leaf_window_variance is still the old unconditional density form with a real log
+exponent d, while Decomp582a.leaf_short_character_mean now takes the statement of
+leaf_zero_density as restated in U-1761, with the range q ≤ T^(4-δ) and log power 22.
+So this assembly no longer closes that leaf, and its hypothesis cannot be supplied
+from the restated leaf. Both statements here are left unchanged. -/
 theorem leaf_short_character_mean_assembled (F : ℤ[X]) (hF : Admissible F)
     (C d : ℝ) (hC : 0 < C) (hd : 0 < d)
     (hDensity : ∀ (q : ℕ) [NeZero q] (T σ : ℝ), 2 ≤ T → 1 / 2 ≤ σ → σ ≤ 1 →

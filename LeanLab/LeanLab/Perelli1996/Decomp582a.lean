@@ -913,17 +913,23 @@ theorem leaf_zero_density :
 below equation 31. The short interval explicit formula and the zero free
 region turn the density estimate into an all character energy bound.
 This is a single modulus statement on the exact Theorem 2 window.
-CONDITIONAL ON the displayed density estimate. -/
+CONDITIONAL ON the displayed density estimate.
+The hypothesis hDensity is word for word the statement of leaf_zero_density
+as restated in U-1761: for each δ > 0 a constant, the range q ≤ T^(4-δ)
+and the fixed log power 22. Before 20261225 it was the unconditional form
+with a real log exponent d, which Ramachandra 1973 does not print.
+Hypothesis restated 20261225, repair of the U-1761 restatement. -/
 theorem leaf_short_character_mean (F : ℤ[X]) (hF : Admissible F)
-    (C d : ℝ) (hC : 0 < C) (hd : 0 < d)
-    (hDensity : ∀ (q : ℕ) [NeZero q] (T σ : ℝ), 2 ≤ T → 1 / 2 ≤ σ → σ ≤ 1 →
+    (hDensity : ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, 0 < C ∧
+      ∀ (q : ℕ) [NeZero q] (T σ : ℝ), 2 ≤ T → (q : ℝ) ≤ T ^ (4 - δ) →
+      1 / 2 ≤ σ → σ ≤ 1 →
       ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
         (∀ χ ρ, ρ ∈ Z χ → DirichletCharacter.LFunction χ ρ = 0 ∧
           σ ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T) →
         (∑ χ : DirichletCharacter ℂ q,
           ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
           C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
-            Real.log ((q : ℝ) * T) ^ d)
+            Real.log ((q : ℝ) * T) ^ (22 : ℕ))
     (c B D ε : ℝ) (hc : 0 < c) (hB : 0 < B) (hD : 0 < D) (hε : 0 < ε) :
     ∃ K N₀ : ℝ, 0 < K ∧ 3 ≤ N₀ ∧ ∀ N H : ℝ, N₀ ≤ N →
       N ^ (1 / (6 * (F.natDegree : ℝ)) + ε) ≤ H →
@@ -1021,9 +1027,8 @@ theorem remainder_mean (F : ℤ[X]) (hF : Admissible F)
       remainderMass F c N H B ≤ C * N * Real.log N ^ (-2 * A - 1) := by
   let D := 2 * A + 1 + B
   have hD : 0 < D := by dsimp [D]; positivity
-  obtain ⟨CD, d, hCD, hd, hDensity⟩ := leaf_zero_density
   obtain ⟨CW, NW, hCW, hNW, hw⟩ :=
-    leaf_short_character_mean F hF CD d hCD hd hDensity c B D ε hc hB hD hε
+    leaf_short_character_mean F hF leaf_zero_density c B D ε hc hB hD hε
   obtain ⟨CO, NO, hCO, hNO, ho⟩ := leaf_arc_orthogonality c B hc hB
   let δ := 1 / (12 * (F.natDegree : ℝ)) + ε / 2
   have hk : 0 < (F.natDegree : ℝ) := by
