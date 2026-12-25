@@ -2,6 +2,7 @@ import LeanLab.HelfgottMajor.Feed1127LowZeroEMHalf
 import LeanLab.HelfgottMajor.DirichletPowerCertificate748
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
+import LeanLab.HelfgottMajor.Window813AuxAll_k7q2
 
 /-!
 # Finite checks for the conductor 3, 4 and 5 windows
@@ -2259,77 +2260,77 @@ Row 0, fine indices 5 through 804. Each step has height one thousandth.
 Check the integer Horner evaluator on the 800 specified indices. -/
 theorem samples_three_quadratic_5_804 (u : Fin 800) :
     fastSampleSquare 0 (1000+(5+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_three_quadratic_5_804_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 0, fine indices 805 through 1604. Each step has height one thousandth.
 Check the integer Horner evaluator on the 800 specified indices. -/
 theorem samples_three_quadratic_805_1604 (u : Fin 800) :
     fastSampleSquare 0 (1000+(805+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_three_quadratic_805_1604_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 0, fine indices 1605 through 2404. Each step has height one thousandth.
 Check the integer Horner evaluator on the 800 specified indices. -/
 theorem samples_three_quadratic_1605_2404 (u : Fin 800) :
     fastSampleSquare 0 (1000+(1605+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_three_quadratic_1605_2404_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 0, fine indices 2405 through 3204. Each step has height one thousandth.
 Check the integer Horner evaluator on the 800 specified indices. -/
 theorem samples_three_quadratic_2405_3204 (u : Fin 800) :
     fastSampleSquare 0 (1000+(2405+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_three_quadratic_2405_3204_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 0, fine indices 3205 through 4004. Each step has height one thousandth.
 Check the integer Horner evaluator on the 800 specified indices. -/
 theorem samples_three_quadratic_3205_4004 (u : Fin 800) :
     fastSampleSquare 0 (1000+(3205+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_three_quadratic_3205_4004_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 0, fine indices 4005 through 4799. Each step has height one thousandth.
 Check the integer Horner evaluator on the 795 specified indices. -/
 theorem samples_three_quadratic_4005_4799 (u : Fin 795) :
     fastSampleSquare 0 (1000+(4005+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_three_quadratic_4005_4799_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 1, fine indices 5 through 604. Each step has height one thousandth.
 Check the integer Horner evaluator on the 600 specified indices. -/
 theorem samples_four_quadratic_5_604 (u : Fin 600) :
     fastSampleSquare 1 (1000+(5+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_four_quadratic_5_604_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 1, fine indices 605 through 1204. Each step has height one thousandth.
 Check the integer Horner evaluator on the 600 specified indices. -/
 theorem samples_four_quadratic_605_1204 (u : Fin 600) :
     fastSampleSquare 1 (1000+(605+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_four_quadratic_605_1204_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 1, fine indices 1205 through 1804. Each step has height one thousandth.
 Check the integer Horner evaluator on the 600 specified indices. -/
 theorem samples_four_quadratic_1205_1804 (u : Fin 600) :
     fastSampleSquare 1 (1000+(1205+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_four_quadratic_1205_1804_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 1, fine indices 1805 through 2404. Each step has height one thousandth.
 Check the integer Horner evaluator on the 600 specified indices. -/
 theorem samples_four_quadratic_1805_2404 (u : Fin 600) :
     fastSampleSquare 1 (1000+(1805+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_four_quadratic_1805_2404_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 1, fine indices 2405 through 3004. Each step has height one thousandth.
 Check the integer Horner evaluator on the 600 specified indices. -/
 theorem samples_four_quadratic_2405_3004 (u : Fin 600) :
     fastSampleSquare 1 (1000+(2405+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_four_quadratic_2405_3004_k7q2 u
 
 set_option maxHeartbeats 100000000 in
 private theorem chunk_3005 : ∀ i : Fin 50,
@@ -2698,42 +2699,42 @@ Row 2, fine indices 5 through 404. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quadratic_5_404 (u : Fin 400) :
     fastSampleSquare 2 (1000+(5+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quadratic_5_404_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 2, fine indices 405 through 804. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quadratic_405_804 (u : Fin 400) :
     fastSampleSquare 2 (1000+(405+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quadratic_405_804_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 2, fine indices 805 through 1204. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quadratic_805_1204 (u : Fin 400) :
     fastSampleSquare 2 (1000+(805+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quadratic_805_1204_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 2, fine indices 1205 through 1604. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quadratic_1205_1604 (u : Fin 400) :
     fastSampleSquare 2 (1000+(1205+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quadratic_1205_1604_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 2, fine indices 1605 through 2004. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quadratic_1605_2004 (u : Fin 400) :
     fastSampleSquare 2 (1000+(1605+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quadratic_1605_2004_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 2, fine indices 2005 through 2404. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quadratic_2005_2404 (u : Fin 400) :
     fastSampleSquare 2 (1000+(2005+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quadratic_2005_2404_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 2, fine indices 2405 through 2599. Each step has height one thousandth.
@@ -2747,97 +2748,97 @@ Row 3, fine indices 5 through 404. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_pos_5_404 (u : Fin 400) :
     fastSampleSquare 3 (1000+(5+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_pos_5_404_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 3, fine indices 405 through 804. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_pos_405_804 (u : Fin 400) :
     fastSampleSquare 3 (1000+(405+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_pos_405_804_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 3, fine indices 805 through 1204. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_pos_805_1204 (u : Fin 400) :
     fastSampleSquare 3 (1000+(805+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_pos_805_1204_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 3, fine indices 1205 through 1604. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_pos_1205_1604 (u : Fin 400) :
     fastSampleSquare 3 (1000+(1205+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_pos_1205_1604_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 3, fine indices 1605 through 2004. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_pos_1605_2004 (u : Fin 400) :
     fastSampleSquare 3 (1000+(1605+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_pos_1605_2004_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 3, fine indices 2005 through 2404. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_pos_2005_2404 (u : Fin 400) :
     fastSampleSquare 3 (1000+(2005+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_pos_2005_2404_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 3, fine indices 2405 through 2599. Each step has height one thousandth.
 Check the integer Horner evaluator on the 195 specified indices. -/
 theorem samples_five_quartic_pos_2405_2599 (u : Fin 195) :
     fastSampleSquare 3 (1000+(2405+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_pos_2405_2599_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 4, fine indices 5 through 404. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_neg_5_404 (u : Fin 400) :
     fastSampleSquare 4 (1000+(5+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_neg_5_404_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 4, fine indices 405 through 804. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_neg_405_804 (u : Fin 400) :
     fastSampleSquare 4 (1000+(405+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_neg_405_804_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 4, fine indices 805 through 1204. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_neg_805_1204 (u : Fin 400) :
     fastSampleSquare 4 (1000+(805+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_neg_805_1204_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 4, fine indices 1205 through 1604. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_neg_1205_1604 (u : Fin 400) :
     fastSampleSquare 4 (1000+(1205+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_neg_1205_1604_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 4, fine indices 1605 through 2004. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_neg_1605_2004 (u : Fin 400) :
     fastSampleSquare 4 (1000+(1605+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_neg_1605_2004_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 4, fine indices 2005 through 2404. Each step has height one thousandth.
 Check the integer Horner evaluator on the 400 specified indices. -/
 theorem samples_five_quartic_neg_2005_2404 (u : Fin 400) :
     fastSampleSquare 4 (1000+(2005+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_neg_2005_2404_k7q2 u
 
 /-- LEAF Class MEDIUM. Helfgott section 4.6 page 56, lab rational derivative data.
 Row 4, fine indices 2405 through 2599. Each step has height one thousandth.
 Check the integer Horner evaluator on the 195 specified indices. -/
 theorem samples_five_quartic_neg_2405_2599 (u : Fin 195) :
     fastSampleSquare 4 (1000+(2405+u.val)) ≤ (69/50)^2 := by
-  sorry
+  exact samples_five_quartic_neg_2405_2599_k7q2 u
 
 end LeanLab.HelfgottMajor.Window813
