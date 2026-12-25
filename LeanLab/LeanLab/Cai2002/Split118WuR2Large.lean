@@ -146,7 +146,99 @@ theorem leaf_wu_R2_large_dyadic_ricci :
             ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
                 ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 5) := by
-  sorry
+  intro θ ε A hε hθ hθ1 hA hstrict
+  obtain ⟨B0, hB0, r0, hr0, K0, hK0, x0, hx⟩ :=
+    leaf_wu_R2_large_conductor θ ε (A + 4) hε hθ hθ1 (by linarith)
+  refine ⟨B0 + 1, by linarith, r0, hr0, 2 * K0, by positivity,
+    max x0 (Real.exp 2), fun x hxle g hg M H Z hMHZ Q' hQ1 hQ2 => ?_⟩
+  have hx0 : x0 ≤ x := le_trans (le_max_left _ _) hxle
+  have hxexp : Real.exp 2 ≤ x := le_trans (le_max_right _ _) hxle
+  have hlog : 2 ≤ Real.log x := by
+    have h := Real.log_le_log (Real.exp_pos 2) hxexp
+    rwa [Real.log_exp] at h
+  have hlogpos : 0 < Real.log x := by linarith
+  have hxpos : 0 < x := lt_of_lt_of_le (Real.exp_pos 2) hxexp
+  have hMHZB0 : ∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ B0 ∧
+      0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x := by
+    intro f χ
+    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hMHZ f χ
+    refine ⟨h1, ?_, h3, h4, h5, h6⟩
+    refine le_trans h2 ?_
+    apply div_le_div_of_nonneg_left (Real.rpow_nonneg hxpos.le _)
+      (Real.rpow_pos_of_pos hlogpos _)
+    exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
+  have hpar := hx x hx0 g hg M H Z hMHZB0
+  have hAeq : A + 4 + 1 = A + 5 := by ring
+  rw [hAeq] at hpar
+  let F : Finset ℕ := (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ))
+  let T : ℕ → ℝ := fun f =>
+    ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+      ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖
+  let P : ℝ := ∑ f ∈ (Icc 2 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B0⌋₊).filter
+      (fun (f : ℕ) => Real.log x ^ r0 < (f : ℝ)),
+    1 / (f.totient : ℝ) * T f
+  have hQpos : 0 < Q' := by
+    have hlogpow : 0 < Real.log x ^ r0 := Real.rpow_pos_of_pos hlogpos r0
+    linarith
+  have hsubset : F ⊆ (Icc 2 ⌊x ^ (θ - 1 / 2) / Real.log x ^ B0⌋₊).filter
+      (fun (f : ℕ) => Real.log x ^ r0 < (f : ℝ)) := by
+    intro f hf
+    simp only [F, Finset.mem_filter, Finset.mem_Icc] at hf
+    obtain ⟨⟨hf2, hfu⟩, hfQ⟩ := hf
+    have hfuR : (f : ℝ) ≤ 2 * Q' :=
+      le_trans (by exact_mod_cast hfu) (Nat.floor_le (by positivity))
+    have hQ2R : Q' ≤ x ^ (θ - 1 / 2) / Real.log x ^ (B0 + 1) := hQ2
+    have hlog_split : Real.log x ^ (B0 + 1) = Real.log x ^ B0 * Real.log x := by
+      rw [Real.rpow_add hlogpos, Real.rpow_one]
+    have hlogB0pos : 0 < Real.log x ^ B0 := Real.rpow_pos_of_pos hlogpos B0
+    have hxpowpos : 0 < x ^ (θ - 1 / 2) := Real.rpow_pos_of_pos hxpos _
+    have hfrac : 2 * (x ^ (θ - 1 / 2) / Real.log x ^ (B0 + 1)) ≤
+        x ^ (θ - 1 / 2) / Real.log x ^ B0 := by
+      rw [hlog_split]
+      field_simp
+      nlinarith [Real.rpow_pos_of_pos hlogpos B0]
+    have hfY : (f : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ B0 := by
+      calc (f : ℝ) ≤ 2 * Q' := hfuR
+        _ ≤ 2 * (x ^ (θ - 1 / 2) / Real.log x ^ (B0 + 1)) := by
+            nlinarith [hQ2R, hQpos]
+        _ ≤ x ^ (θ - 1 / 2) / Real.log x ^ B0 := hfrac
+    have hflog : Real.log x ^ r0 < (f : ℝ) := lt_of_le_of_lt hQ1 hfQ
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    refine ⟨⟨hf2, Nat.le_floor hfY⟩, hflog⟩
+  have hPdy : ∑ f ∈ F, 1 / (f.totient : ℝ) * T f ≤ P := by
+    apply Finset.sum_le_sum_of_subset_of_nonneg hsubset
+    intro f _ _
+    have hT : 0 ≤ T f := Finset.sum_nonneg (fun χ _ => norm_nonneg _)
+    exact mul_nonneg (by positivity) hT
+  have hmul : (1 / (2 * Q')) * (∑ f ∈ F, T f) ≤ ∑ f ∈ F, 1 / (f.totient : ℝ) * T f := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun f hf => ?_
+    have hfmem := Finset.mem_filter.mp hf
+    have hfI := Finset.mem_Icc.mp hfmem.1
+    have hfposN : 0 < f := by omega
+    have hfpos : 0 < (f : ℝ) := by exact_mod_cast hfposN
+    have hfuR : (f : ℝ) ≤ 2 * Q' :=
+      le_trans (by exact_mod_cast hfI.2) (Nat.floor_le (by positivity))
+    have hphi_pos : 0 < (f.totient : ℝ) := by
+      exact_mod_cast Nat.totient_pos.mpr hfposN
+    have hphi_le : (f.totient : ℝ) ≤ (f : ℝ) := by
+      exact_mod_cast Nat.totient_le f
+    have hcoef2 : 1 / (2 * Q') ≤ 1 / (f : ℝ) :=
+      one_div_le_one_div_of_le hfpos hfuR
+    have hcoef1 : 1 / (f : ℝ) ≤ 1 / (f.totient : ℝ) :=
+      one_div_le_one_div_of_le hphi_pos hphi_le
+    exact mul_le_mul_of_nonneg_right (le_trans hcoef2 hcoef1)
+      (Finset.sum_nonneg fun χ _ => norm_nonneg _)
+  have hchain : (1 / (2 * Q')) * (∑ f ∈ F, T f) ≤
+      K0 * x ^ θ / Real.log x ^ (A + 5) :=
+    le_trans hmul (le_trans hPdy hpar)
+  have hpos2Q : 0 < 2 * Q' := by positivity
+  have hmul2 := mul_le_mul_of_nonneg_left hchain hpos2Q.le
+  have hleft : (2 * Q') * ((1 / (2 * Q')) * (∑ f ∈ F, T f)) = ∑ f ∈ F, T f := by
+    field_simp [ne_of_gt hQpos]
+  rw [hleft] at hmul2
+  calc ∑ f ∈ F, T f ≤ (2 * Q') * (K0 * x ^ θ / Real.log x ^ (A + 5)) := hmul2
+    _ = 2 * K0 * Q' * x ^ θ / Real.log x ^ (A + 5) := by ring
 
 open Classical in
 /-- Relation 3.8 for every theta, from the two cases of Wu 1993 page 119, split on the constant
