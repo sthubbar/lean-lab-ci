@@ -10,6 +10,7 @@ that file keeps them private.
 No paper error is claimed. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.LowThetaModelTail
+import LeanLab.KumchevLiu2007.SPLIT_P13_termB
 
 namespace LeanLab.KumchevLiu2007.Task768e
 
@@ -4654,10 +4655,13 @@ theorem leaf_termA_low_theta :
       (zpow_nonneg (Real.rpow_nonneg (Real.log_nonneg hX1) _) _)
   exact hS X H ((le_max_left _ _).trans hX) hlo' hhi n
 
-/-- LEAF: P0088 page 6 display 20, the second term of display 28, low theta2 slice. Class HARD.
-CITED. Gallagher's lemma with hypothesis A2.2; the edge term needs only H at
+/-- P0088 page 6 display 20, the second term of display 28, low theta2 slice.
+Gallagher's lemma with hypothesis A2.2; the edge term needs only H at
 most about Y P ^ (-4). Same body as BlockSplit628.bound_termB on the low
-slice blocks. -/
+slice blocks. Split by job P13 in SPLIT_P13_termB.lean, with no sorry of its
+own. CONDITIONAL ON the two open leaves P13.leaf_prime_primitive_energy_upper
+and P13.leaf_semiprime_primitive_energy_upper and on the existing primitive
+leaves of BlockSplit628. -/
 theorem leaf_termB_low_theta :
     ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 → ∀ η : ℝ, 0 < η →
       ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ,
@@ -4666,8 +4670,8 @@ theorem leaf_termB_low_theta :
           H < X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) →
           H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
         ∀ n : ℕ, ‖termB X (windowY X ε) H (Real.log X ^ B) n‖ ≤
-          C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
-  sorry
+          C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) :=
+  P13.termB_low_theta_of_leaves
 
 /-- LEAF: P0088 page 6 display 24, the third term of display 28 over M minus M0, low theta2 slice. Class HARD.
 CITED. Same body as BlockSplit628.bound_termC on the low slice blocks. -/
@@ -5001,6 +5005,64 @@ theorem major_arc_block_low_theta_of_terms (A : ℝ) (hA : 0 < A) :
 #print axioms kA_tail_at_equal_windows
 #print axioms kA_complete_termA
 #print axioms leaf_termA_low_theta
+
+/-! ### Public restatements for the shorter residue, job P11, 2026-12-25.
+The three arc lemmas are the private lemmas above with their statements
+unchanged. The display 27 bound is the proof of leaf_termA_low_theta with the
+block lower end `X^(7/18) P^(-4)` kept in place of `Y^(2/3+η) P^(-4)`, which
+is all that proof used. Nothing above is changed. -/
+
+/-- PROVED. Public restatement of kA_Ioc_inter_majorArcs_eq: on one period the
+set M0 is the union of the arcs around a/q once the width P^3/Y is below one. -/
+theorem Ioc_inter_majorArcs_eq_arcs {R0 P : ℝ} (hP1 : 1 ≤ P) (h1 : (R0 / P)⁻¹ < 1) :
+    Set.Ioc (0 : ℝ) 1 ∩ majorArcs R0 P =
+      ⋃ v ∈ arcPairs P, Set.Ioc (0 : ℝ) 1 ∩ arc (R0 / P) v :=
+  kA_Ioc_inter_majorArcs_eq hP1 h1
+
+/-- PROVED. Public restatement of kA_S1star_on_arc: inside the arc around a/q of
+M0 the model S1* reduces to the single term of that arc. -/
+theorem S1star_on_arc {X Y H P R0 α : ℝ} {v : ℕ × ℕ} (hv : v ∈ arcPairs P)
+    (hδ : (R0 / P)⁻¹ ≤ (H / P)⁻¹) (hs : P * ((R0 / P)⁻¹ + (H / P)⁻¹) < 1)
+    (hα : α ∈ arc (R0 / P) v) :
+    S1star X Y H P α = ((ArithmeticFunction.moebius v.1 : ℤ) : ℂ) / (Nat.totient v.1 : ℂ) *
+      T1 X Y (α - v.2 / v.1) :=
+  kA_S1star_on_arc hv hδ hs hα
+
+/-- PROVED. Public restatement of kA_S2star_on_arc. -/
+theorem S2star_on_arc {Y H P R0 α : ℝ} {v : ℕ × ℕ} (hv : v ∈ arcPairs P)
+    (hδ : (R0 / P)⁻¹ ≤ (H / P)⁻¹) (hs : P * ((R0 / P)⁻¹ + (H / P)⁻¹) < 1)
+    (hα : α ∈ arc (R0 / P) v) :
+    S2star Y H P α = U1534.gaussS v.1 v.2 / (Nat.totient v.1 : ℂ) *
+      T2 Y P (α - v.2 / v.1) :=
+  kA_S2star_on_arc hv hδ hs hα
+
+/-- PROVED. P0088 page 7 display 27 for every block length between
+`X^(7/18) P^(-4)` and `Y P^(-4)`, for every `ε` in `(0, 5/6]`. The proof of
+leaf_termA_low_theta, without its lower bound `Y^(2/3+η) P^(-4)`. -/
+theorem termA_main_of_lower_bound :
+    ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 →
+      ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ, X0 ≤ X →
+        X ^ (7 / 18 : ℝ) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H →
+        H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
+        ∀ n : ℕ,
+          ‖termA X (windowY X ε) H (Real.log X ^ B) n -
+            series2 n (Real.log X ^ B) * (singInt X (windowY X ε) (Real.log X ^ B) n : ℂ)‖ ≤
+          C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
+  intro B hB ε hε hε56
+  rcases lt_or_eq_of_le hε56 with hεlt | rfl
+  · exact kA_block_inner_model_tail B hB ε hε hεlt
+  have hYX (X : ℝ) : windowY X (5 / 6) = X := by
+    unfold windowY
+    rw [show (7 / 12 + (5 / 6 : ℝ) / 2) = 1 by norm_num, Real.rpow_one]
+  obtain ⟨T, hT⟩ := kA_tail_at_equal_windows B hB
+  exact kA_complete_termA B hB (5 / 6) hε (by
+    refine ⟨480, T, by norm_num, ?_⟩
+    simpa only [hYX] using hT)
+
+#print axioms Ioc_inter_majorArcs_eq_arcs
+#print axioms S1star_on_arc
+#print axioms S2star_on_arc
+#print axioms termA_main_of_lower_bound
 
 end LeanLab.KumchevLiu2007.Task768e
 

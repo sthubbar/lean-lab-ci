@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SPLIT_block_square_relative_width
+import LeanLab.KumchevLiu2007.SPLIT_P09_semiprime_energy
 import LeanLab.PNTSieve.BrunTitchmarsh
 
 /-!
@@ -580,8 +581,9 @@ theorem leaf_block_square_distinct_semiprime_primitive_energy (B ε : ℝ)
           (fun m => ((if IsSquare m then 0 else blockSquareSemiprimeWeight X B ε m) -
             (if χ = 1 then ((f2Weight (Task506b.z0 X B ε) (m : ℝ) -
                 1 / Real.log (m : ℝ) : ℝ) : ℂ) else 0)) * χ m) ≤
-          C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+          C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) :=
+  -- Job P09: CONDITIONAL ON the two leaves of SPLIT_P09_semiprime_energy.lean.
+  leaf_block_square_distinct_semiprime_primitive_energy_P09 B ε hB hBig hε hε'
 
 /-- LEAF. Class EASY. P0088 page 5 hypothesis A2.2 and page 15.
 Use the upper sieve for B at most one half. For larger B add the equal-factor

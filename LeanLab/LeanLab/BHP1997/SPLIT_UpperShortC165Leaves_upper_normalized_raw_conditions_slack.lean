@@ -5,6 +5,7 @@ The principal part and display 1.9 use the same normalizer.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.SPLIT_upslack_raw_local_density
+import LeanLab.BHP1997.SPLIT_P04_upper_slack
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -12,7 +13,9 @@ open Classical Complex Decomp132 DecompC165b
 /-- LEAF. Class MEDIUM. P0069 pages 43 to 53, Lemmas 29, 33 and 34, and displays
 5.18 to 5.23. For the coefficient recentered by the positive local profile,
 the moving window satisfies display 1.9 at moduli up to Q.
-CONDITIONAL on the paper inputs Theorem 4 and Lemma 9. -/
+CONDITIONAL on the paper inputs Theorem 4 and Lemma 9. Since P04, 2026-12-25, proved from the
+five leaves of SPLIT_P04_upper_slack, the four piece leaves of Lemmas 33, 34 and 29 and the
+principal character leaf of page 52; the statement is unchanged. -/
 theorem upper_slack_window_of_profile
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
@@ -24,8 +27,8 @@ theorem upper_slack_window_of_profile
         |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           (upperRawWeight ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :
-    Task308.ShortMeanSquare ε v (upperNormCoeff ε (fun x m => v / D x m)) := by
-  sorry
+    Task308.ShortMeanSquare ε v (upperNormCoeff ε (fun x m => v / D x m)) :=
+  p04_upper_slack_window_of_profile h4 h9 hε hε8 v hc hD hLip hmain
 
 /-- P0069 page 53 with displays 1.8 and 1.9. The two estimates use the
 same local profile and the same normalization. -/
