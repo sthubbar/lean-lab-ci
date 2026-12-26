@@ -9,6 +9,7 @@ AI wrote this Lean code for the split of cover_quarter_four.
 Binary Goldbach is open.
 -/
 import LeanLab.DtRS1998.SPLIT_certificate270
+import Mathlib.Tactic.Omega
 
 namespace LeanLab.DtRS1998.Decomp270c
 
