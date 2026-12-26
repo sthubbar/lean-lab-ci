@@ -42,7 +42,10 @@ theorem leaf_low_block1 :
       (∀ j : ℕ, j < 41666667 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj; sorry
 
 /-- LEAF Second block of the target range: the indices
 41666667 <= j < 83333334 are covered by one list of at most 19 primes, each
@@ -55,7 +58,10 @@ theorem leaf_low_block2 :
       (∀ j : ℕ, 41666667 ≤ j → j < 83333334 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j h1 h2; sorry
 
 /-- LEAF Third block of the target range: the indices
 83333334 <= j < 125000001 are covered by one list of at most 19 primes, each
@@ -68,7 +74,10 @@ theorem leaf_low_block3 :
       (∀ j : ℕ, 83333334 ≤ j → j < 125000001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j h1 h2; sorry
 
 /-- LEAF Fourth block of the target range, which contains the last index at
 j = 166666666: the indices 125000001 <= j <= 166666666 are covered by one list
@@ -81,7 +90,10 @@ theorem leaf_low_block4 :
       (∀ j : ℕ, 125000001 ≤ j → j ≤ 166666666 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j h1 h2; sorry
 
 /-- The low block of the offset check, proved from the four block leaves: the
 four lists concatenate, the length bounds add up to 75, primality is inherited
