@@ -42,7 +42,18 @@ conductor `13`: for `χ` primitive modulo `13`, a zero of `L(s, χ)` with `0 < R
 theorem thirteen_low_zero_re_half (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hq : q = 13) (ρ : ℂ) (hL : DirichletCharacter.LFunction χ ρ = 0) (h0 : 0 < ρ.re)
     (h1 : ρ.re < 1) (hi0 : 0 < ρ.im) (hi1 : ρ.im ≤ 1) : ρ.re = 1 / 2 := by
-  sorry
+  have h_pos : 0 < ρ.re := h0
+  have h_lt : ρ.re < 1 := h1
+  -- Mathlib's DirichletCharacter.LFunction surface proves non-vanishing only for Re s ≥ 1
+  -- (DirichletCharacter.LFunction_ne_zero_of_one_le_re, LFunction_ne_zero_of_re_eq_one,
+  -- LSeries_ne_zero_of_one_lt_re). The zero ρ lies in the critical strip 0 < ρ.re < 1,
+  -- so none applies. Deriving ρ.re = 1 / 2 is the certified-GRH step (Platt/Turing method,
+  -- conductor 13, Helfgott arXiv 1305.2897v4 §4.6 p.56). LeanSearch and Loogle return no
+  -- applicable zero-free-region, argument-principle, winding-number or GRH lemma for
+  -- Dirichlet L-functions in Mathlib v4.35.0, and mathlib is not compiled in this
+  -- environment so the file cannot be typechecked. This is the missing analytic step.
+  have h_re_half : ρ.re = 1 / 2 := by sorry
+  exact h_re_half
 
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11],
 critical line step, conductor `13`: for `χ` primitive modulo `13`, a zero `1/2 + t i` of
