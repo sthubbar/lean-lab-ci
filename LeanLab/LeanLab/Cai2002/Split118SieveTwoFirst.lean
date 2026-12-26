@@ -74,20 +74,19 @@ theorem buchstab_split_split118TwoF (D : ℝ) (g : ℕ → ℝ) (PP : Finset ℕ
   split_ifs <;> simp
 
 open Classical in
-/-- Opera de Cribro (11.19) at n = 1, s = 2: V_1(D, z) = Σ_{D^{1/3} ≤ q < z} g(q) V(q) is at most
-(1/2 + ε) V(z), by telescoping, V_1 = V(D^{1/3}) - V(z), and (11.129) at w = D^{1/3}, z' = z,
-log z/log w = 3/2. -/
-theorem first_term_split118TwoF (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < ε) :
+/-- Cai 2002 page 598, Lemma 1. The rank-one Rosser contribution uses the
+reciprocal product estimate only with the upper endpoint equal to the sieve cut. -/
+theorem first_term_endpoint_split118TwoF908 (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < ε) :
     ∃ D0 : ℝ, ∀ D : ℝ, D0 ≤ D → ∀ PP : Finset ℕ,
       (∀ p ∈ PP, p.Prime ∧ (p : ℝ) < Real.sqrt D) →
       ∀ g : ℕ → ℝ, (∀ p ∈ PP, 0 ≤ g p ∧ g p < 1) →
-      (∀ w z' : ℝ, 2 ≤ w → w < z' → z' ≤ Real.sqrt D →
-        ∏ p ∈ PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z'), (1 - g p)⁻¹ ≤
-          Real.log z' / Real.log w * (1 + K / Real.log w)) →
+      (∀ w : ℝ, 2 ≤ w → w < Real.sqrt D →
+        ∏ p ∈ PP.filter (fun p : ℕ => w ≤ (p : ℝ)), (1 - g p)⁻¹ ≤
+          Real.log (Real.sqrt D) / Real.log w * (1 + K / Real.log w)) →
       ∑ q ∈ PP.filter (fun q : ℕ => D ≤ (q : ℝ) ^ 3),
           (∏ p ∈ PP.filter (fun p => p < q), (1 - g p)) * g q ≤
         (∏ p ∈ PP, (1 - g p)) * (1 / 2 + ε) := by
-  refine ⟨max 8 (Real.exp (9 * K / ε)), fun D hD PP hPP g hg hA2 => ?_⟩
+  refine ⟨max 8 (Real.exp (9 * K / ε)), fun D hD PP _ g hg hA2 => ?_⟩
   have hD8 : 8 ≤ D := le_trans (le_max_left _ _) hD
   have hDe : Real.exp (9 * K / ε) ≤ D := le_trans (le_max_right _ _) hD
   have hDpos : 0 < D := by linarith
@@ -117,17 +116,18 @@ theorem first_term_split118TwoF (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < ε)
     exact (Real.log_lt_log_iff hwpos (Real.sqrt_pos.mpr hDpos)).mp h1
   set S := PP.filter (fun q : ℕ => D ≤ (q : ℝ) ^ 3) with hS
   set R := PP.filter (fun q : ℕ => ¬ D ≤ (q : ℝ) ^ 3) with hR
-  have hSeq : S = PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < Real.sqrt D) := by
+  have hSeq : S = PP.filter (fun p : ℕ => w ≤ (p : ℝ)) := by
     ext p
     simp only [hS, Finset.mem_filter]
     constructor
     · rintro ⟨hp, hle⟩
-      refine ⟨hp, ?_, (hPP p hp).2⟩
+      refine ⟨hp, ?_⟩
       by_contra h
-      have : (p : ℝ) ^ 3 < w ^ 3 := pow_lt_pow_left₀ (not_le.mp h) (Nat.cast_nonneg p) (by norm_num)
+      have : (p : ℝ) ^ 3 < w ^ 3 :=
+        pow_lt_pow_left₀ (not_le.mp h) (Nat.cast_nonneg p) (by norm_num)
       rw [hw3] at this
-      linarith
-    · rintro ⟨hp, hle, _⟩
+      exact (not_lt_of_ge hle) this
+    · rintro ⟨hp, hle⟩
       refine ⟨hp, ?_⟩
       rw [← hw3]
       exact pow_le_pow_left₀ hwpos.le hle 3
@@ -171,7 +171,7 @@ theorem first_term_split118TwoF (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < ε)
   have hPPsplit : ∏ p ∈ PP, (1 - g p) = (∏ p ∈ S, (1 - g p)) * ∏ p ∈ R, (1 - g p) := by
     rw [hS, hR, Finset.prod_filter_mul_prod_filter_not]
   -- (11.129) at w = D^{1/3}, z' = D^{1/2}
-  have hA := hA2 w (Real.sqrt D) hw2 hwz le_rfl
+  have hA := hA2 w hw2 hwz
   rw [← hSeq, Finset.prod_inv_distrib, hlogw, hlogz] at hA
   have hratio : Real.log D / 2 / (Real.log D / 3) = 3 / 2 := by field_simp
   rw [hratio] at hA
@@ -196,6 +196,30 @@ theorem first_term_split118TwoF (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < ε)
     have : VS * VR * VS⁻¹ = VR := by field_simp
     linarith
   nlinarith [mul_nonneg hVS.le hVR]
+
+open Classical in
+/-- Opera de Cribro (11.19) at n = 1, s = 2: V_1(D, z) = Σ_{D^{1/3} ≤ q < z} g(q) V(q) is at most
+(1/2 + ε) V(z), by telescoping, V_1 = V(D^{1/3}) - V(z), and (11.129) at w = D^{1/3}, z' = z,
+log z/log w = 3/2. -/
+theorem first_term_split118TwoF (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < ε) :
+    ∃ D0 : ℝ, ∀ D : ℝ, D0 ≤ D → ∀ PP : Finset ℕ,
+      (∀ p ∈ PP, p.Prime ∧ (p : ℝ) < Real.sqrt D) →
+      ∀ g : ℕ → ℝ, (∀ p ∈ PP, 0 ≤ g p ∧ g p < 1) →
+      (∀ w z' : ℝ, 2 ≤ w → w < z' → z' ≤ Real.sqrt D →
+        ∏ p ∈ PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z'), (1 - g p)⁻¹ ≤
+          Real.log z' / Real.log w * (1 + K / Real.log w)) →
+      ∑ q ∈ PP.filter (fun q : ℕ => D ≤ (q : ℝ) ^ 3),
+          (∏ p ∈ PP.filter (fun p => p < q), (1 - g p)) * g q ≤
+        (∏ p ∈ PP, (1 - g p)) * (1 / 2 + ε) := by
+  obtain ⟨D0, hD0⟩ := first_term_endpoint_split118TwoF908 K hK ε hε
+  refine ⟨D0, fun D hD PP hPP g hg hA => hD0 D hD PP hPP g hg ?_⟩
+  intro w hw hwz
+  have hFilter : PP.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < Real.sqrt D) =
+      PP.filter (fun p : ℕ => w ≤ (p : ℝ)) := by
+    ext p
+    simp only [Finset.mem_filter]
+    exact ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2, (hPP p h.1).2⟩⟩
+  simpa only [hFilter] using hA w (Real.sqrt D) hw hwz le_rfl
 
 open Classical in
 /-- LEAF: Cai 2002 page 598, Lemma 1, reference [7]; Opera de Cribro, proof of Theorem 11.18 by

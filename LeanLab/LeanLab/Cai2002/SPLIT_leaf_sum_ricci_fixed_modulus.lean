@@ -36,7 +36,19 @@ theorem leaf_sum_ricci_fixed_modulus_n_cut
               Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
                     n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ)),
             (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) := by
-  sorry
+  classical
+  unfold wuEm
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [← mul_add]
+  congr 1
+  let S := (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n : ℕ =>
+    Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+      n.Coprime (M f χ))
+  let p := fun n : ℕ => (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 2 * ε)
+  simpa [S, p, Finset.filter_filter, and_assoc, not_le] using
+    (Finset.sum_filter_add_sum_filter_not S p
+      (fun n => (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))).symm
 
 /-- LEAF: Lower piece of the inner n-cut, with (n : ℝ) at most x ^ ((5 - 5 * θ) / 2 + 2 * ε). The inner von Mangoldt window in every character sum is restricted to this lower n-range, and the sum over primitive characters modulo each fixed modulus f is bounded by K * x ^ θ / Real.log x ^ (A + 5). -/
 theorem leaf_sum_ricci_fixed_modulus_low :

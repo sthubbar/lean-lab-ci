@@ -15,7 +15,7 @@ identity `leaf118TwoH_calculus`, PROVED here. The assembly of `leaf118TwoH_prime
 AI wrote the Lean code, Claude, burst-20261210, session S4. Binary Goldbach is open.
 -/
 import Mathlib
-import LeanLab.Cai2002.Split118SieveTwoHuxley
+import LeanLab.Cai2002.Split118SieveTwoHuxleyEndpoint
 import LeanLab.Cai2002.Split118SieveTwoHuxleyPNTWeighted
 
 open Finset Real
