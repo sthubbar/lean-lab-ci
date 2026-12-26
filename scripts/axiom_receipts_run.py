@@ -36,7 +36,7 @@ def folder(a):
             if f.endswith(".lean") and not re.search(r"\bsorry\b", open(os.path.join(d, f), encoding="utf-8", errors="replace").read()): out.append(os.path.join(d, f)[len("LeanLab/"):-5].replace(os.sep, "."))
     return out[i - 1::n]
 def run(cmd, left):   # timeout ends the whole process group, so no lean child keeps the pipe open
-    r = subprocess.run(["timeout", "-k", "10", str(int(max(5, min(EACH, left))))] + cmd, capture_output=True, encoding="utf-8", errors="replace"); return r.returncode, r.stdout + r.stderr
+    r = subprocess.run(["timeout", "-k", "10", str(int(max(5, min(EACH, left))))] + cmd, capture_output=True, encoding="utf-8", errors="replace", creationflags=0x08000000 if os.name == "nt" else 0); return r.returncode, r.stdout + r.stderr
 def main(args):
     mods = [m for a in args for m in (folder(a) if a.startswith("dir:") else G[a].split())]; t = {"clean": 0, "bad": 0, "not": 0}; print(len(mods), "modules", flush=True)
     for m in mods:
@@ -47,5 +47,5 @@ def main(args):
         open("/tmp/chk.lean", "w").write(CHK.replace("%s", m)); rc, o = run(["lake", "env", "lean", "/tmp/chk.lean"], TOTAL - (time.time() - T0))
         g = re.search(r"RECEIPT .* bad (\d+)", o); t["not" if rc or not g else "clean" if g.group(1) == "0" else "bad"] += 1
         print(o.strip()[-3000:] if g else f"NOT RUN {m} check rc {rc} {o[-300:]}", f"| {time.time() - s:.0f} s", flush=True)
-    print("TOTAL", t)
-if __name__ == "__main__": main(sys.argv[1:])
+    print("TOTAL", t); return 1 if t["bad"] or t["not"] or not mods else 0
+if __name__ == "__main__": sys.exit(main(sys.argv[1:]))

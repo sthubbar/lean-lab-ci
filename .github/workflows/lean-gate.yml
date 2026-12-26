@@ -29,9 +29,15 @@ on:
         description: 'Agent branch to gate with this workflow file; empty means build main'
         required: false
         default: ''
+      reviewed:
+        description: 'Full sha of the branch tip a reader has judged; releases a HOLD for that commit only'
+        required: false
+        default: ''
 concurrency:
   group: lean-gate-${{ inputs.branch || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' || inputs.branch != '' }}
+permissions:
+  contents: read  # the job runs Lean code from the branch
 jobs:
   gate:
     if: github.ref != 'refs/heads/main' || inputs.branch
@@ -76,6 +82,7 @@ jobs:
         run: |
           export PATH="$HOME/.elan/bin:$PATH"
           OUT="$RUNNER_TEMP/gate"; mkdir -p "$OUT"
+          git rev-parse HEAD > "$OUT/tip.txt"
           git fetch -q origin main
           git config user.name lean-gate; git config user.email lean-gate@users.noreply.github.com
           # Ledger files take both sides, as the gate does.
@@ -84,17 +91,22 @@ jobs:
           case "$BR" in codex/*) TAG=CODEX-CI;; agy/*) TAG=AGY-CI;; free-*) TAG=FREE-CI;; omos/*) TAG=OMOS-CI;; claude/*) TAG=CLAUDE-CI;; sweep/*) TAG=SWEEP-CI;; sweepnim/*) TAG=SWEEP-CI;; sweepcf/*) TAG=SWEEP-CI;; sweepoc/*) TAG=SWEEP-CI;; sweepco/*) TAG=SWEEP-CI;; sweeppo/*) TAG=SWEEP-CI;; sweeprq/*) TAG=SWEEP-CI;; sweepds/*) TAG=SWEEP-CI;; sweepvk/*) TAG=SWEEP-CI;; aristotle/*) TAG=ARISTOTLE-CI;; grok/*) TAG=GROK-CI;; *) TAG=GEMINI-CI;; esac
           FOLDERS=$(git diff --name-only origin/main HEAD -- LeanLab/LeanLab | cut -d/ -f3 | sort -u | grep -v '^$' | paste -sd, -)
           echo "branch: $BR  tag: $TAG  folders: $FOLDERS"
-          python3 scripts/seal_check.py origin/main | tee "$OUT/seal.txt"
-          if [ -n "$FOLDERS" ]; then bash scripts/check_branch.sh "$FOLDERS" "$TAG" | tee "$OUT/check.txt"; else echo "RESULT PASS no Lean folders changed" | tee "$OUT/check.txt"; fi
+          # job D4 20261225: judge with the checkers of main, never with the copies the branch carries
+          JUDGE="$RUNNER_TEMP/judge"; mkdir -p "$JUDGE"; git archive origin/main scripts | tar -x -C "$JUDGE"
+          python3 "$JUDGE/scripts/seal_check.py" origin/main | tee "$OUT/seal.txt"
+          if [ -n "$FOLDERS" ]; then CHECK_ROOT="$PWD" bash "$JUDGE/scripts/check_branch.sh" "$FOLDERS" "$TAG" | tee "$OUT/check.txt"; else echo "RESULT PASS no Lean folders changed" | tee "$OUT/check.txt"; fi
           cp LeanLab/LeanLab/*/build/$TAG-CHECK.txt "$OUT/" 2>/dev/null || true
+          # job D4 20261225: a checker that dies prints no verdict line, and through the pipe into tee its exit code is lost
+          grep -qE "^SEAL (PASS|REVIEW|FAIL)" "$OUT/seal.txt" || { echo "GATE CI: seal_check gave no verdict"; exit 1; }
+          grep -q "^RESULT " "$OUT/check.txt" || { echo "GATE CI: check_branch gave no verdict"; exit 1; }
           # LOOP CHECK, Steve live 2026-12-22 (Q50 T07): a step may not be closed by a proof that rests on that same statement. Circular verdicts only.
-          if [ -f scripts/q50_loop_check.py ] && [ -n "$FOLDERS" ]; then
+          if [ -f "$JUDGE/scripts/q50_loop_check.py" ] && [ -n "$FOLDERS" ]; then
             BASE="$RUNNER_TEMP/loopbase"; mkdir -p "$BASE/LeanLab/LeanLab"
             for f in $(git diff --name-only --no-renames --diff-filter=M origin/main HEAD -- LeanLab/LeanLab | grep '\.lean$'); do if git show "origin/main:$f" | grep -qw sorry; then mkdir -p "$BASE/$(dirname "$f")"; git show "origin/main:$f" > "$BASE/$f"; fi; done
           fi
           # nothing to check unless a changed file had a sorry on main; the index of the whole lab takes minutes
           if [ -n "$(find "$RUNNER_TEMP/loopbase" -name '*.lean' 2>/dev/null)" ]; then
-            timeout 1800 python3 scripts/q50_loop_check.py . --closed-since "$BASE" > "$OUT/loop.txt" 2>&1 || true
+            timeout 1800 python3 "$JUDGE/scripts/q50_loop_check.py" . --closed-since "$BASE" > "$OUT/loop.txt" 2>&1 || true
             cat "$OUT/loop.txt"
             grep -q "^checked " "$OUT/loop.txt" || echo "::warning::loop check did not finish, not counted"
             awk -F'\t' '$1=="CIRCULAR"{print "FAIL loop check CIRCULAR " $2 ": " $4}' "$OUT/loop.txt" >> "$OUT/check.txt"
@@ -102,15 +114,36 @@ jobs:
           if grep -q "^SEAL FAIL" "$OUT/seal.txt"; then echo "GATE CI: SEAL FAIL"; exit 1; fi
           REAL=$(grep "^FAIL" "$OUT/check.txt" | grep -v -E "LOG.md has a line|STATEMENTS.md updated|PROGRESS.md updated|everything committed|uncommitted changes remain" || true)
           if [ -n "$REAL" ]; then echo "GATE CI: real FAIL lines:"; echo "$REAL"; exit 1; fi
-          echo "GATE CI: PASS"
-      - name: Vacuity warning, never fails the gate
+          echo "GATE CI: CHECKS OK, verdict below"  # gate_tick.py takes GATE CI: PASS anywhere in the log as a pass, so only the last step prints it
+      - name: Vacuity check, a flag is a HOLD
         if: success() && (github.ref != 'refs/heads/main' || inputs.branch)
         continue-on-error: true
         timeout-minutes: 45
         run: |
           export PATH="$HOME/.elan/bin:$PATH"
           OUT="$RUNNER_TEMP/gate"; mkdir -p "$OUT"
-          python3 scripts/vacuity_check.py origin/main --timeout 1500 | tee "$OUT/vacuity.txt" || true
+          python3 "$RUNNER_TEMP/judge/scripts/vacuity_check.py" origin/main --timeout 1500 | tee "$OUT/vacuity.txt" || true
+      - name: Hypothesis check
+        if: success() && (github.ref != 'refs/heads/main' || inputs.branch)
+        continue-on-error: true
+        timeout-minutes: 45
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          OUT="$RUNNER_TEMP/gate"; mkdir -p "$OUT"
+          python3 "$RUNNER_TEMP/judge/scripts/hyp_check.py" origin/main | tee "$OUT/hyp.txt" || true
+      - name: Verdict, a HOLD is red until a reader has judged this commit
+        if: success() && (github.ref != 'refs/heads/main' || inputs.branch)
+        env:
+          REVIEWED: ${{ inputs.reviewed }}
+        run: |
+          OUT="$RUNNER_TEMP/gate"; : > "$OUT/hold.txt"
+          grep -E "^REVIEW " "$OUT/seal.txt" >> "$OUT/hold.txt" || true
+          grep -E "^VERDICT (VACUOUS|VACUOUS_ANTECEDENT|VIA_SORRY|ERROR) " "$OUT/vacuity.txt" >> "$OUT/hold.txt" || true
+          grep -q "^VACUITY " "$OUT/vacuity.txt" || echo "vacuity check gave no verdict" >> "$OUT/hold.txt"
+          grep -E "^HYP " "$OUT/hyp.txt" >> "$OUT/hold.txt" || true
+          grep -q "^HYPOTHESES " "$OUT/hyp.txt" || echo "hypothesis check gave no verdict" >> "$OUT/hold.txt"
+          if [ -s "$OUT/hold.txt" ] && [ "$REVIEWED" != "$(cat "$OUT/tip.txt")" ]; then echo "GATE CI: HOLD, a reader must judge these lines"; cat "$OUT/hold.txt"; exit 1; fi
+          echo "GATE CI: PASS"
       - name: Keep the reports
         if: always()
         uses: actions/upload-artifact@v4

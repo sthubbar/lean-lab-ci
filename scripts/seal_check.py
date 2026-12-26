@@ -32,12 +32,14 @@ Prints one line per finding and a last line:
   SEAL REVIEW n        no sealed statement changed, n new trust-surface items: Claude review before merge
   SEAL FAIL n          n sealed statements changed or removed: reject, or a Claude reviewer must justify each
 """
-import re, subprocess, sys, shlex
+import os, re, subprocess, sys, shlex
+NOWIN = 0x08000000 if os.name == "nt" else 0  # no console window for git or lake on Windows, Steve live 20261226
 
 def sh(c):
     # 2026-12-22, Claude Code for Steve: no shell and always utf-8. Through cmd.exe the single quotes reached git, every git show failed, the
     # files were skipped and a native Windows run always said SEAL PASS. Every command here is one plain git call, so no shell is needed.
-    p = subprocess.run(shlex.split(c), capture_output=True, encoding="utf-8", errors="replace")
+    try: p = subprocess.run(shlex.split(c), capture_output=True, encoding="utf-8", errors="replace", timeout=300, creationflags=NOWIN)
+    except subprocess.TimeoutExpired: return 124, ""
     return p.returncode, p.stdout
 
 KW = r"(?:theorem|lemma|def|abbrev|structure|class|instance|axiom|opaque|inductive)"
@@ -61,6 +63,8 @@ def strip_comments(t, blank_strings=False):
             m = _INNER.search(t, i + 1); i = m.start() if m else n; continue
         if t.startswith("--", i):
             j = t.find("\n", i); i = n if j == -1 else j; continue
+        if t.startswith("'\\\"'", i):  # the escaped quote character opened a string that hid the code after it, DUET-ENG1 S7
+            out.append("' '" if blank_strings else "'\\\"'"); i += 4; continue
         if t.startswith("'\"'", i):
             out.append("' '" if blank_strings else "'\"'"); i += 3; continue
         m = _RAW.match(t, i) if t[i] == "r" and (i == 0 or not (t[i - 1].isalnum() or t[i - 1] in "_'.")) else None
@@ -78,7 +82,7 @@ def strip_comments(t, blank_strings=False):
 _RAW = re.compile(r'r(#*)"')
 # lmerge 2026-11-02: jump to the next character that matters. The char loop took 1.4 s on a 2 MB certificate, about 20 minutes on
 # codex/task227, 337 Lean files, and each timeout wedged the gate queue. Output is byte-identical, tested on those 337 files.
-_OUTER = re.compile(r"""/-|--|'"'|"|r#*\"""")
+_OUTER = re.compile(r"""/-|--|'\\?"'|"|r#*\"""")
 _INNER = re.compile(r"/-|-/|\n")
 
 TOPLVL = re.compile(r"^(?:end|namespace|section|open|variable|universe|attribute|set_option|noncomputable\s+section|#)\b", re.M)
@@ -148,7 +152,7 @@ def W(*ws):
 # native_decide, plus kernel and environment hacks the judge does not need to name because it has no such surface.
 # Not banned on purpose: @[simp], unif_hint, simproc, local instance of a proved fact: all pass through the kernel.
 BAN = {
-    "hole": W("sorryAx", "mkSorry") + r"|(?<![\w'.])admit(?![\w'])|(?<![\w'.])stop(?=\s*$)",
+    "hole": W("sorryAx", "mkSorry") + r"|(?<![\w'.])admit(?![\w'])|(?:^|\bby|[;·])\s*stop(?=\s|$)",
     "axiom": r"(?<![\w'.«])axiom(?![\w'»])",
     "native": W("native_decide", "ofReduceBool", "ofReduceNat", "reduceBool", "reduceNat", "trustCompiler") + r"|\bdecide\s*\+native|native\s*:=\s*true",
     "kernel_skip": r"\b(?:debug|bootstrap)\.\w+|" + W("skipKernelTC", "addDeclWithoutChecking"),
@@ -166,7 +170,7 @@ SHIFT = {
     "instance": r"^\s*(?:@\[[^\]]*\]\s*)*(?:local|scoped)\s+instance\b|^\s*attribute\s*\[[^\]]*\binstance\b(?![^\]]*\]\s*Classical\.)|^\s*deriving\s+instance\b",
     "variable": r"^\s*(?:variable|include|universe|export)\b",
 }
-TRUST = re.compile(r"^(?:\.github/|scripts/|(?:LeanLab/)?(?:lakefile\.\w+|lean-toolchain|lake-manifest\.json)$)")
+TRUST = re.compile(r"^(?:\.github/|\.claude/|scripts/|(?:gate_merge|claim_unit|triad|p2m_pull)\.py$|lab_state\.sh$|(?:CLAUDE|AGENTS|GEMINI)\.md$|(?:LeanLab/)?(?:lakefile\.\w+|lean-toolchain|lake-manifest\.json)$)")
 
 def added_lines(old, new):
     """(index in new, text) of code lines the branch added: comments and strings removed, a line counts as added
@@ -277,11 +281,29 @@ def renamed_dup(k, s, f, B, where):
 #    "invalid path". Any path the branch adds, of any file type, must be a name Windows can check out.
 WIN_BAD = re.compile(r'(?i)(?:^|/)(?:(?:con|prn|aux|nul|com[0-9]|lpt[0-9]) *(?:\.[^/]*)?(?=/|$)|[^/]*[. ](?=/|$))|[<>:"\\|?*\x00-\x1f]')
 
+# 12. CITED LEAVES, job D4 20261225: scripts/mountain.py takes a sorry off the open list as soon as its text looks cited, so an own claim with
+#     the word cited is never proved by anyone. A new sorry it would class as CITED is REVIEW with a locator, FAIL without one.
+CITED = re.compile(r"\bcited\b|not proved in the lab|\bquoted\b|taken from the paper|\bpublished\b|paper\W+cited", re.I)
+LOCATOR = re.compile(r"(?:\b(?:theorems?|thms?|lemmas?|props?|propositions?|corollar(?:y|ies)|cors?|sections?|secs?|chapters?|equations?|eqn?s?|displays?|formulas?|pages?|pp?|tables?|remarks?|conditions?|items?)|§)\.?\s*[\[(]?[A-Z]?\.?\d", re.I)
+def cited_leaves(f, old, new):
+    out = []; t = re.sub(r"--[^\n]*|/-.*?-/", lambda m: re.sub(r"[^\n]", " ", m.group()), new, flags=re.S); ms = list(DECL.finditer(t))
+    was = {k[0].split(".")[-1] for k in decls(old)}
+    for i, m in enumerate(ms):
+        body = t[m.start():ms[i + 1].start() if i + 1 < len(ms) else len(t)]; short = m.group(2).split(".")[-1]
+        if m.group(1) not in ("theorem", "lemma") or short in was or not re.search(r"\bsorry\b", body): continue
+        h = new[:m.start()].rstrip(); doc = h[h.rfind("/--"):] if h.endswith("-/") and "/--" in h else ""
+        k = new.rfind("/-!", 0, m.start()); section = new[k:k + 300] if k != -1 else ""
+        bare = re.match(r"(?:theorem|lemma)\s+\S+\s*:\s*[A-Z][\w.]*\s*:=\s*by\s+sorry", body.strip())
+        if CITED.search(doc) or CITED.search(section) or f.endswith("/Statements.lean") or re.search(r"\bP\d{4}\b", doc) or bare:
+            out.append((m.group(2), bool(LOCATOR.search(doc)), " ".join(doc.split())[:200]))
+    return out
+
 def main():
+    if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # a Windows pipe is cp1252, a printed ∀ ended the run with no verdict, DUET-ENG1 S6
     base = sys.argv[1] if len(sys.argv) > 1 else sh("git merge-base HEAD origin/main")[1].strip()
     if not base:
         print("SEAL FAIL 1  no merge base; git fetch origin main first"); return 2
-    rc_d, files = sh(f"git -c core.quotepath=off diff --name-only {base} HEAD -- '*.lean'")
+    rc_d, files = sh(f"git -c core.quotepath=off diff --name-only --no-renames {base} HEAD -- '*.lean'")  # job D4 20261225: with rename detection the old path was never listed, so its statements were never compared
     rc_s, stat = sh(f"git -c core.quotepath=off diff --name-status --no-renames {base} HEAD -- '*.lean'")
     if rc_d or rc_s:
         print("SEAL FAIL 1  git diff failed, nothing was checked"); return 2
@@ -291,11 +313,19 @@ def main():
     if rc_w:
         print("SEAL FAIL 1  git diff failed, nothing was checked"); return 2
     for p in added.split("\0"):
+        # the Duet bridge keeps its queue and raw answers on branch duet; a chosen result goes to its paper folder, coordinator 20261226
+        if p.startswith(("research/duet/out/", "research/duet/queue/", "research/duet/held/")): print(f"FAIL Duet bridge file, it stays on branch duet: {p}"); fails += 1
         if WIN_BAD.search(p): print(f"FAIL name Windows cannot check out: {p!r}"); fails += 1
+        # job D4 20261225: the gate builds and lists axioms only under LeanLab/LeanLab, so a proof
+        # committed as lean-lab/LeanLab/LeanLab/X.lean reached main unbuilt, 113 files by 20261225. research, prove2me and old hold no lab record
+        if p.endswith(".lean") and not p.startswith(("LeanLab/LeanLab/", "research/", "prove2me/", "old/")): print(f"FAIL new Lean file outside LeanLab/LeanLab, nothing would build it: {p}"); fails += 1
     A, B, where = {}, {}, {}
     FA, FB, src = {}, {}, {}
     srcf = {}
-    _, every = sh(f"git diff --name-only {base} HEAD")
+    fresh = []
+    per = {}  # job D4 20261225: per file, since one name in two changed files, private lemmas mostly, kept only the last copy
+    rc_e, every = sh(f"git diff --name-only --no-renames {base} HEAD")
+    if rc_e: print("FAIL cannot list the changed files, trust files not checked"); fails += 1
     for t in [x for x in every.split() if TRUST.match(x)]:
         print(f"REVIEW trust file changed: {t}"); reviews += 1
     rc_st, dirty = sh("git status --porcelain -- '*.lean'")
@@ -312,9 +342,15 @@ def main():
         if rc_new == 0:
             d = decls(new, path=f); B.update(d); where.update({k: f for k in d}); FB.update(bodies(new, f))
             sealed = {k[0].split(".")[-1] for k in decls(old)} if rc_old == 0 else set()
+            if rc_old == 0: per[f] = (d0, d, bodies(old, f), bodies(new, f))
             fl, rv = token_scan(f, old if rc_old == 0 else "", new, sealed)
             for l in fl + rv: print(l)
             fails += len(fl); reviews += len(rv)
+            for n, ok, doc in cited_leaves(f, old if rc_old == 0 else "", new):
+                print(f"{'REVIEW' if ok else 'FAIL'} new cited leaf {n} in {f}{'' if ok else ', no theorem, equation or page number in its doc comment'}: {doc}")
+                reviews += ok; fails += not ok
+            olds = {n for _, n in DECL.findall(strip_comments(old))} if rc_old == 0 else set()
+            fresh += [(f, m.group(2)) for m in DECL.finditer(strip_comments(new)) if m.group(1) not in ("theorem", "lemma", "axiom") and m.group(2) and m.group(2) not in olds]
     # a declaration moved between changed files keeps its name: compare across all changed files together
     allow = repair_allow(); repairs = 0
     for k, s in A.items():
@@ -330,6 +366,28 @@ def main():
             else: print(f"FAIL changed {k[1]} {k[0]} in {where[k]}, listed in REPAIR_ALLOW.tsv but {why}\n  was: {s[:300]}\n  now: {B[k][:300]}"); fails += 1
         elif B[k] != s:
             print(f"FAIL changed {k[1]} {k[0]} in {where[k]}\n  was: {s[:300]}\n  now: {B[k][:300]}"); fails += 1
+    # 13. SHADOWS, job D4 20261225: a new def in the namespace captures a name a sealed statement already uses, and its text stays equal.
+    #     At BASE the name meant something else, or the sealed statement would not have compiled. Bound variables of that name are left out.
+    base_names = {k[0] for k in A}
+    for f, n in fresh:
+        if any(x == n or x.endswith("." + n) for x in base_names): continue
+        use = re.compile(r"(?<![\w'.])" + re.escape(n) + r"(?![\w'])"); bound = re.compile(r"(?:[({\[⦃⟨]|[∀∃∃!λ∑∏∫⋃⋂]|\bfun\b)[^:()]*?(?<![\w'.])" + re.escape(n) + r"(?![\w'.])[^:()]*?(?::|,|=>|↦|∈|<|≤|>|≥)")
+        for k, s in A.items():
+            x = FA.get(k, s)
+            head = x.split(None, 2)[2] if len(x.split(None, 2)) > 2 else ""
+            if B.get(k) == s and use.search(head) and not bound.search(head):
+                print(f"REVIEW new declaration {n} in {f} takes over a name used in sealed {k[0]}: {s[:200]}"); reviews += 1; break
+    here = {}
+    for _, d, _, _ in per.values():
+        for k, s in d.items(): here.setdefault(k, set()).add(s)
+    for f, (d0, d, b0, b1) in per.items():
+        for k, s in d0.items():
+            if sum(k in v[0] or k in v[1] for v in per.values()) < 2 or k not in B: continue
+            now = d.get(k)
+            if (now is None and s not in here.get(k, ())) or (now is not None and now != s and not (where[k] == f and B[k] != A[k])):
+                print(f"FAIL changed {k[1]} {k[0]} in {f}, a name other changed files declare too\n  was: {s[:300]}\n  now: {(now or 'removed')[:300]}"); fails += 1
+            elif now == s and k in b0 and b1.get(k) != b0[k] and where[k] != f:
+                print(f"REVIEW changed body {k[1]} {k[0]} in {f}, a name other changed files declare too"); reviews += 1
     for k, s in FA.items():
         if k in FB and k in B and B[k] == A.get(k) and FB[k] != s:
             if k[1] in ("def", "abbrev") and re.search(r":\s*(?:[^:=]*→\s*)?Prop\s*$", A[k]):

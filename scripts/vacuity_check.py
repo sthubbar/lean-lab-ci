@@ -19,11 +19,12 @@ Words: VACUOUS, the F form compiled; VACUOUS_ANTECEDENT, the S form compiled; VI
 open sorry, so a leaf and these hypotheses clash; NOT_FLAGGED; UNPARSED, skipped rather than guessed; SKIP, conclusion
 is already False or nothing to mutate; ERROR, no verdict. Scratch files go in a fresh system temp folder. Exit is 0."""
 import re, os, sys, subprocess, tempfile
+NOWIN = 0x08000000 if os.name == "nt" else 0  # no console window for git or lake on Windows, Steve live 20261226
 
 OPEN, CLOSE = "([{⦃⟨", ")]}⦄⟩"
 
 def sh(c, cwd=None):
-    p = subprocess.run(c, shell=True, capture_output=True, cwd=cwd)
+    p = subprocess.run(c, shell=isinstance(c, str), capture_output=True, cwd=cwd, timeout=600, creationflags=NOWIN)  # a list never meets a shell, D9 6a
     return p.returncode, p.stdout.decode("utf-8", "replace")
 
 def blank(t):
@@ -188,7 +189,7 @@ def compile_file(text, leandir, timeout):
     d = tempfile.mkdtemp(prefix="vacuity-"); p = os.path.join(d, "Mutant.lean")
     with open(p, "w", encoding="utf-8", newline="\n") as f: f.write(text)
     try:
-        r = subprocess.run(["lake", "env", "lean", p], cwd=leandir, capture_output=True, timeout=timeout)
+        r = subprocess.run(["lake", "env", "lean", p], cwd=leandir, capture_output=True, timeout=timeout, creationflags=NOWIN)
     except subprocess.TimeoutExpired: return None, "timeout"
     except OSError as e: return None, str(e)
     return r.returncode, r.stdout.decode("utf-8", "replace") + r.stderr.decode("utf-8", "replace")
@@ -266,11 +267,11 @@ def main():
         R += [(v, file_, n, d) for v, n, d in check_file(file_, raw, names, leandir, timeout)]
     else:
         base = A[0] if A else sh("git merge-base HEAD origin/main")[1].strip()
-        _, files = sh(f'git diff --name-only {base} HEAD -- "*.lean"')
+        _, files = sh(["git", "diff", "--name-only", "--no-renames", base, "HEAD", "--", "*.lean"])
         for f in [x for x in files.split() if x]:
             if not os.path.exists(f): continue
             raw = open(f, encoding="utf-8", newline="").read().replace("\r\n", "\n")
-            rc, old = sh(f"git show {base}:{f}")
+            rc, old = sh(["git", "show", f"{base}:{f}"])
             names = closed_in(old if rc == 0 else "", raw, closed_only)
             if names: R += [(v, f, n, d) for v, n, d in check_file(f, raw, names, leandir, timeout)]
     for v, f, n, d in R: print(f"VERDICT {v} {f} {n} {d}", flush=True)
