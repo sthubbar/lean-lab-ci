@@ -51,7 +51,8 @@ theorem leaf_display71_paper_half_singular_lower :
         cS * (((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2)) *
           ((Q : ℝ) / #(QRes Q (WW J w) b)) ≤
         singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b) := by
-  sorry
+  obtain ⟨cS, hcS, H⟩ := SingularLower1122d.singular_series_lower_proved
+  exact ⟨cS, hcS, fun J w hJ hw b _ _ hAmen Q hQ c₀ hc₀ => H J w hJ hw b hAmen Q hQ c₀ hc₀⟩
 
 /-- LEAF: the main factor `(W / φ(W))^(3/2) * Q / #(QRes Q W b)` is
 nonnegative for every admissible modulus, shift and residue class, including
@@ -59,7 +60,17 @@ the degenerate case of an empty residue set where Lean division is zero. -/
 theorem leaf_display71_paper_half_main_factor_nonneg (J w Q : ℕ) (b : ℤ) :
     0 ≤ (((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2)) *
       ((Q : ℝ) / #(QRes Q (WW J w) b)) := by
-  sorry
+  have hW : 0 < WW J w := WW_pos' J w
+  have hWnat : 0 < (WW J w).toNat := by omega
+  have hφnat : 0 < Nat.totient (WW J w).toNat := Nat.totient_pos.mpr hWnat
+  have hφ : (0 : ℝ) < (Nat.totient (WW J w).toNat : ℝ) := by exact_mod_cast hφnat
+  have hWr : (0 : ℝ) < (WW J w : ℝ) := by exact_mod_cast hW
+  have hratio : 0 ≤ (WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ) := by positivity
+  have hpow : 0 ≤ ((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2) :=
+    Real.rpow_nonneg hratio _
+  have hcard : (0 : ℝ) ≤ (#(QRes Q (WW J w) b) : ℕ) := Nat.cast_nonneg _
+  have hq : 0 ≤ (Q : ℝ) / (#(QRes Q (WW J w) b) : ℕ) := div_nonneg (Nat.cast_nonneg Q) hcard
+  exact mul_nonneg hpow hq
 
 /-- The sealed statement, from the three leaves: the unnormalized display on
 the positive bracket, the singular-product lower comparison, and the
