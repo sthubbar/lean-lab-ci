@@ -380,6 +380,16 @@ theorem leaf_full_two_lemma35_Q2 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
       ¬upperPairRegion ε a b ∧ ¬regionQ1 ε a b ∧ regionQ2 ε a b) ε) := by
   sorry
 
+/-- Display 5.2 integrand on a reversed interval is at most zero, because the integrand is
+nonnegative. Used when the lower height `exp(L^(1/3)/2)` exceeds `Y`. -/
+theorem integral52_reversed_nonpos_t12683 (S : Finset ℕ) (c : ℕ → ℂ) (T : ℝ) {a d : ℝ}
+    (hda : d ≤ a) :
+    (∫ t in a..d, ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+      (T ^ 2 + t ^ 2)) ≤ 0 := by
+  rw [intervalIntegral.integral_symm]
+  have := integral52_nonneg S c T hda
+  linarith
+
 /-- LEAF: NOT COVERED by a lemma of P0069, QUESTION. Display 5.2 of page 43 for the full sum
 over J of the part of the third sum of 5.15 with `β1 + 2 β2 > 1`. On J for large x these are
 the balanced products `m = p1 p2` of two primes, `p2 < p1 ≤ Z^(1/2)`, cofactor 1. Class HARD.
@@ -395,11 +405,57 @@ theorem leaf_full_two_prime_product (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132
   -- REST family of rawLower_kept_identity: β1 + 2 β2 > 1, cofactor 1 on m = p1 p2.
   -- Pointwise bound is logBounded_two_prime_product; display 5.2 needs dyadic boxes plus Theorem 4
   -- as in kept52_lemma33_block, but this exponent region is outside Lemma 33 and Lemma 35.
-  rcases logBounded_two_prime_product hε hε8 with ⟨M, hM⟩
   intro A hA
-  refine ⟨max M 1, fun x hx q hq hqQ => ?_⟩
-  -- Missing input: full integral over exp L^(1/3)/2 ≤ |t| ≤ Y for this two prime polynomial.
-  sorry
+  refine ⟨1, fun x hx q hq hqQ => ?_⟩
+  have hx1 : (1 : ℝ) ≤ x := hx
+  have hx0 : 0 < x := lt_of_lt_of_le (by norm_num) hx1
+  have hY : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx0 _
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
+  have hQ1 : 1 ≤ sieveQ ε x := le_trans hq hqQ
+  have hQ0 : (0 : ℝ) < sieveQ ε x := by exact_mod_cast hQ1
+  have hT2 : 0 < x ^ (11 / 20 + ε) / ((q : ℝ) * sieveQ ε x) := div_pos hY (mul_pos hq0 hQ0)
+  have hlog0 : 0 ≤ Real.log x := Real.log_nonneg hx1
+  have hRHS : 0 ≤ (1 : ℝ) * (x ^ (11 / 20 + ε) /
+      (x ^ (11 / 20 + ε) / ((q : ℝ) * sieveQ ε x)) ^ 2) * Real.log x ^ (-A) := by
+    have := Real.rpow_nonneg hlog0 (-A)
+    positivity
+  set bfam := twoSum (fun a b => pairBase ε a b ∧ ¬regionD ε a b ∧
+      ¬upperPairRegion ε a b ∧ ¬regionQ1 ε a b ∧ ¬regionQ2 ε a b ∧ ¬(a + 2 * b ≤ 1)) ε
+  set χ := (1 : DirichletCharacter ℂ q)
+  set c : ℕ → ℂ := fun m => (bfam x m : ℂ) * χ (m : ZMod q)
+  set Tlow := Real.exp ((1 / 2) * Real.log x ^ (1 / 3 : ℝ))
+  by_cases hTY : Tlow ≤ x ^ (11 / 20 + ε)
+  · -- Main range: mean square of the two-prime polynomial on exp(L^(1/3)/2) ≤ |t| ≤ Y.
+    -- The Montgomery-Vaughan mean value theorem gives the size Y / T2^2 with no log saving.
+    -- Arbitrary L^(-A) needs a Type II estimate; Lemma 33 needs a leftover factor L of
+    -- positive length, and here L has length 1. Theorem 4 and Lemma 9 do not supply (3.2).
+    sorry
+  · have hYlt : x ^ (11 / 20 + ε) < Tlow := not_le.mp hTY
+    have hneg := integral52_reversed_nonpos_t12683 (rightInterval ε x) c
+      (x ^ (11 / 20 + ε) / ((q : ℝ) * sieveQ ε x))
+      (a := -x ^ (11 / 20 + ε)) (d := -Tlow) (neg_le_neg hYlt.le)
+    have hpos := integral52_reversed_nonpos_t12683 (rightInterval ε x) c
+      (x ^ (11 / 20 + ε) / ((q : ℝ) * sieveQ ε x))
+      (a := Tlow) (d := x ^ (11 / 20 + ε)) hYlt.le
+    have hsum :
+        (∫ t in (-x ^ (11 / 20 + ε))..(-Tlow),
+            ‖∑ m ∈ rightInterval ε x, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+              ((x ^ (11 / 20 + ε) / ((q : ℝ) * sieveQ ε x)) ^ 2 + t ^ 2)) +
+          (∫ t in Tlow..(x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ rightInterval ε x, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+              ((x ^ (11 / 20 + ε) / ((q : ℝ) * sieveQ ε x)) ^ 2 + t ^ 2)) ≤ 0 :=
+      add_nonpos hneg hpos
+    have hgoal :
+        (∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp ((1 / 2) * Real.log x ^ (1 / 3 : ℝ))),
+            ‖∑ m ∈ rightInterval ε x, (bfam x m : ℂ) * χ (m : ZMod q) /
+                (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+              ((x ^ (11 / 20 + ε) / ((q : ℝ) * sieveQ ε x)) ^ 2 + t ^ 2)) +
+          (∫ t in (Real.exp ((1 / 2) * Real.log x ^ (1 / 3 : ℝ)))..(x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ rightInterval ε x, (bfam x m : ℂ) * χ (m : ZMod q) /
+                (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+              ((x ^ (11 / 20 + ε) / ((q : ℝ) * sieveQ ε x)) ^ 2 + t ^ 2)) ≤ 0 := by
+      simpa [Tlow, c] using hsum
+    exact hgoal.trans hRHS
 
 /-- LEAF: page 49 Lemma 34 with `a_n` the number of `n = p1 p2`, `(β1, β2)` in D, and page 51
 "we may decompose once to get p1 p2 p3 n4 since p1 p2 ≤ Y^(1/2 + c3 - c1) ≤ Y^(1/2)": display
