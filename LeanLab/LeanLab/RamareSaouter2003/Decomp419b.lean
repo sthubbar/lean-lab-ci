@@ -1,4 +1,5 @@
 import LeanLab.RamareSaouter2003.Circle419
+import LeanLab.RamareSaouter2003.Decomp419bAuxC_r8m4
 
 /-!
 Rosser pp. 223 and 224 and Backlund pp. 354 to 361, displays 44 to 50.
@@ -142,12 +143,85 @@ theorem backlund_zero_mass_count (A T : ℝ) (hA : 1400 ≤ A)
       |L1Zeta.NZr T - (T / (2 * π) * Real.log (T / (2 * π)) - T / (2 * π) + 7 / 8)| ≤
         zeroMass T N / (2 * Real.log (4 * 1.32 / 3) * N) +
           1 / 2 + 4 / (π * T) + |gammaRemainder T| / π + k / N := by
-  -- Partial attempt, unit C-0279 task12013: the witness k = 3 is the pairing
-  -- slack 3/N of Backlund p. 360 display 48. The remaining step is the
-  -- Backlund cut C1 to C23 of the repair design, recorded BLOCKED in
-  -- PROGRESS.md. The proof step left open is the whole count bound.
   refine ⟨3, by norm_num, fun N hN hG => ?_⟩
-  sorry
+  have hT1400 : 1400 ≤ T := le_trans hA hT
+  have hq : 0 < Real.log (4 * 1.32 / 3) := Real.log_pos (by norm_num)
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+  have h54 : (((5 / 4 : ℝ) : ℂ)) = (5 / 4 : ℂ) := by norm_num
+  have hG' : (riemannZeta (((5 / 4 : ℝ) : ℂ) + (T : ℂ) * Complex.I) ^ N +
+      riemannZeta (((5 / 4 : ℝ) : ℂ) - (T : ℂ) * Complex.I) ^ N) / 2 ≠ 0 := by
+    have hEq : poweredZeta T N 0 =
+        (riemannZeta (((5 / 4 : ℝ) : ℂ) + (T : ℂ) * Complex.I) ^ N +
+          riemannZeta (((5 / 4 : ℝ) : ℂ) - (T : ℂ) * Complex.I) ^ N) / 2 := by
+      unfold poweredZeta
+      simp only [zero_add, h54]
+    rw [hEq] at hG
+    exact hG
+  have hbound :=
+    LeanLab.RamareSaouter2003.HelpersStage4.powered_count_bound_all_r8m4
+      T hT1400 N hN hG'
+  have hmass := zeroMass_eq_average T hT1400 N hG
+  rw [average_eq_semicircle T hT1400 N] at hmass
+  have hI : (∫ φ in (0 : ℝ)..π,
+      Real.log ‖(riemannZeta ((((1.32 : ℂ) * Complex.exp (φ * Complex.I)) + 5 / 4 +
+        (T : ℂ) * Complex.I)) ^ N +
+        riemannZeta ((((1.32 : ℂ) * Complex.exp (φ * Complex.I)) + 5 / 4 -
+          (T : ℂ) * Complex.I)) ^ N) / 2‖) =
+      ∫ φ in (0 : ℝ)..π,
+        Real.log ‖poweredZeta T N ((1.32 : ℂ) * Complex.exp (φ * Complex.I))‖ := by
+    apply intervalIntegral.integral_congr
+    intro φ _
+    unfold poweredZeta
+    rfl
+  have hGam : (∫ y in (0 : ℝ)..(T / 2),
+        (deriv Complex.Gamma (((1 / 4 : ℝ) : ℂ) + (y : ℂ) * I) /
+          Complex.Gamma (((1 / 4 : ℝ) : ℂ) + (y : ℂ) * I)).re) -
+        T / 2 * Real.log (T / 2) + T / 2 + Real.pi / 8 = gammaRemainder T := by
+    unfold gammaRemainder
+    simp only [show (((1 / 4 : ℝ) : ℂ)) = (1 / 4 : ℂ) by norm_num]
+  have hcenter : Real.log ‖(riemannZeta ((((5 / 4 : ℝ) : ℂ) + (T : ℂ) * Complex.I)) ^ N +
+      riemannZeta ((((5 / 4 : ℝ) : ℂ) - (T : ℂ) * Complex.I)) ^ N) / 2‖ =
+      Real.log ‖poweredZeta T N 0‖ := by
+    have hEq : poweredZeta T N 0 =
+        (riemannZeta (((5 / 4 : ℝ) : ℂ) + (T : ℂ) * Complex.I) ^ N +
+          riemannZeta (((5 / 4 : ℝ) : ℂ) - (T : ℂ) * Complex.I) ^ N) / 2 := by
+      unfold poweredZeta
+      simp only [zero_add, h54]
+    rw [hEq]
+  calc
+    |L1Zeta.NZr T - (T / (2 * π) * Real.log (T / (2 * π)) - T / (2 * π) + 7 / 8)|
+        ≤ (∫ φ in (0 : ℝ)..π,
+            Real.log ‖(riemannZeta ((((1.32 : ℂ) * Complex.exp (φ * Complex.I)) + 5 / 4 +
+              (T : ℂ) * Complex.I)) ^ N +
+              riemannZeta ((((1.32 : ℂ) * Complex.exp (φ * Complex.I)) + 5 / 4 -
+                (T : ℂ) * Complex.I)) ^ N) / 2‖) /
+              (2 * Real.pi * Real.log (4 * 1.32 / 3) * (N : ℝ)) +
+            1 / 2 + 4 / (Real.pi * T) -
+            Real.log ‖(riemannZeta ((((5 / 4 : ℝ) : ℂ) + (T : ℂ) * Complex.I)) ^ N +
+              riemannZeta ((((5 / 4 : ℝ) : ℂ) - (T : ℂ) * Complex.I)) ^ N) / 2‖ /
+              (2 * Real.log (4 * 1.32 / 3) * (N : ℝ)) +
+            |(∫ y in (0 : ℝ)..(T / 2),
+              (deriv Complex.Gamma (((1 / 4 : ℝ) : ℂ) + (y : ℂ) * I) /
+                Complex.Gamma (((1 / 4 : ℝ) : ℂ) + (y : ℂ) * I)).re) -
+              T / 2 * Real.log (T / 2) + T / 2 + Real.pi / 8| / Real.pi +
+            3 / (N : ℝ) := hbound
+    _ = zeroMass T N / (2 * Real.log (4 * 1.32 / 3) * (N : ℝ)) +
+          1 / 2 + 4 / (Real.pi * T) + |gammaRemainder T| / Real.pi + 3 / (N : ℝ) := by
+      rw [hI, hcenter, hGam]
+      set A : ℝ := ∫ φ in (0 : ℝ)..π,
+        Real.log ‖poweredZeta T N ((1.32 : ℂ) * Complex.exp (φ * Complex.I))‖
+      set B : ℝ := Real.log ‖poweredZeta T N 0‖
+      have hmassAB : zeroMass T N = A / π - B := hmass
+      rw [hmassAB]
+      have hscalar : A / (2 * Real.pi * Real.log (4 * 1.32 / 3) * (N : ℝ)) +
+          1 / 2 + 4 / (Real.pi * T) -
+          B / (2 * Real.log (4 * 1.32 / 3) * (N : ℝ)) +
+          |gammaRemainder T| / Real.pi + 3 / (N : ℝ) =
+          (A / π - B) / (2 * Real.log (4 * 1.32 / 3) * (N : ℝ)) +
+          1 / 2 + 4 / (Real.pi * T) + |gammaRemainder T| / Real.pi + 3 / (N : ℝ) := by
+        field_simp [hq.ne', Real.pi_ne_zero, hNpos.ne']
+        ring
+      exact hscalar
 
 /-- Rosser pp. 223 and 224, exactly the original powered_jensen_count target.
 CONDITIONAL ON backlund_zero_mass_count. Jensen and conjugation are proved. -/
