@@ -8,6 +8,7 @@ ON the OPEN computational integral inputs in Polynomial564s.
 import LeanLab.Languasco2004.Decomp564b
 import LeanLab.Languasco2004.Numeric564
 import LeanLab.Languasco2004.Feed564cRough
+import LeanLab.Languasco2004.Decomp564cLeaves
 
 namespace LeanLab.Languasco2004.Decomp564c
 open Finset Real Decomp279a GroupSplit548 Model564 RemainderData564 Numeric564
@@ -25,12 +26,7 @@ theorem prime_to_rough12 (δ : ℝ) (hδ : 0 < δ) :
         primeModel labels12 N (localization N ε) n + δ * scale N (localization N ε) n <
           singular n / Real.log N * roughModel labels12 (localization N ε))).card : ℝ) ≤
       C * windowLength N ε / Real.log N ^ B := by
-  -- BLOCKED OUT OF REACH: Jia 1996 Lemma 12/27 exceptional set estimate.
-  -- Requires zero-density or large-sieve bounds for the prime model on regions 53,66
-  -- not available in Mathlib or existing repo lemmas.
-  -- Searches run: Mathlib exact?/apply?/Loogle for large sieve, zero density,
-  -- exceptional set cardinality bounds; no matching lemma found.
-  sorry
+  exact Decomp564cLeaves.prime_to_rough12_leaf δ hδ
 
 /-- LEAF. Jia pages 261, 262, 280, 281 and 282, display 40 and Lemmas 20, 21 and 27.
 Only the arithmetic B model of regions 53 and 66 is bounded by its
