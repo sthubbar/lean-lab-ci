@@ -56,7 +56,42 @@ theorem leaf_tall_pointwise_envelope (q : ℕ) [NeZero q] (χ : DirichletCharact
       2 * (4.226 * exp (-0.1598 * |ρ.val.im|)) ^ 2 +
         2 * (4.226 * (if δ = 0 then 0 else
           exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2))) ^ 2 := by
-  sorry
+  have hσ0 : 0 ≤ ρ.val.re := le_of_lt ρ.2.2.1
+  have hσ1 : ρ.val.re ≤ 1 := le_of_lt ρ.2.2.2.1
+  have hτ : max 100 (4 * π ^ 2 * |δ|) ≤ |ρ.val.im| := le_of_lt hρ
+  have hpair := LeanLab.HelfgottMajor.SplitGaussian123.corollary_3_2_k0 δ ρ.val hσ0 hσ1 hτ
+  have hpair' : ‖gaussianMellin δ ρ.val‖ + ‖gaussianMellin δ (1 - ρ.val)‖ ≤
+      4.226 * LeanLab.HelfgottMajor.SplitGaussian123.corEnvelope δ ρ.val.im := by
+    simpa only [LeanLab.HelfgottMajor.Decomp269a.gaussianMellin,
+      LeanLab.HelfgottMajor.SplitGaussian123.gaussianMellin] using hpair
+  have hle := LeanLab.HelfgottMajor.SplitGaussian123.corEnvelope_le δ ρ.val.im
+  have hnorm : ‖gaussianMellin δ ρ.val‖ ≤
+      4.226 * (exp (-0.1598 * |ρ.val.im|) +
+        if δ = 0 then 0 else exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2)) := by
+    have hp : ‖gaussianMellin δ ρ.val‖ ≤
+        4.226 * LeanLab.HelfgottMajor.SplitGaussian123.corEnvelope δ ρ.val.im := by
+      have := norm_nonneg (gaussianMellin δ (1 - ρ.val))
+      linarith
+    exact hp.trans (mul_le_mul_of_nonneg_left hle (by norm_num))
+  set A : ℝ := 4.226 * exp (-0.1598 * |ρ.val.im|) with hA
+  set B : ℝ := 4.226 * (if δ = 0 then 0 else
+          exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2)) with hB
+  have hAB : ‖gaussianMellin δ ρ.val‖ ≤ A + B := by
+    have hE : 4.226 * (exp (-0.1598 * |ρ.val.im|) +
+        if δ = 0 then 0 else exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2)) = A + B := by
+      rw [hA, hB]; ring
+    rwa [hE] at hnorm
+  have hsq : ‖gaussianMellin δ ρ.val‖ ^ 2 ≤ (A + B) ^ 2 :=
+    pow_le_pow_left₀ (norm_nonneg _) hAB 2
+  have htwo : (A + B) ^ 2 ≤ 2 * A ^ 2 + 2 * B ^ 2 := by
+    nlinarith [sq_nonneg (A - B)]
+  have hfin : 2 * A ^ 2 + 2 * B ^ 2 =
+      2 * (4.226 * exp (-0.1598 * |ρ.val.im|)) ^ 2 +
+        2 * (4.226 * (if δ = 0 then 0 else
+          exp (-0.1065 * (|ρ.val.im| / (π * |δ|)) ^ 2))) ^ 2 := by
+    rw [hA, hB]
+  rw [← hfin]
+  exact hsq.trans htwo
 
 /-- LEAF. Exponential branch mass.  The sum over the tall window of the multiplicity weighted
 squared exponential branch `(4.226 * exp (-0.1598 * t))²` of the envelope is at most an eighth of
