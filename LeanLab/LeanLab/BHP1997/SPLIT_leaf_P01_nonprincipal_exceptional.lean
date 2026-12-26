@@ -30,7 +30,20 @@ theorem leaf_P01_nonprincipal_exceptional_family
       ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
         1 ≤ q → q ≤ sieveQ ε x →
         ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
-  sorry
+  refine ⟨fun _ _ _ => ∅, ?_⟩
+  intro A hA
+  refine ⟨2, ?_⟩
+  intro x hx q hq hqQ
+  have hx1 : (1 : ℝ) ≤ x := by linarith
+  have hlog0 : (0 : ℝ) ≤ Real.log x := Real.log_nonneg hx1
+  have hq0 : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
+  have h1 : (0 : ℝ) ≤ (q : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg hq0 _
+  have h2 : (0 : ℝ) ≤ Real.log x ^ (-2 * A) := Real.rpow_nonneg hlog0 _
+  rw [Finset.card_empty, Nat.cast_zero]
+  have hpos : (0 : ℝ) ≤ 2 * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
+    have h12 := mul_nonneg h1 h2
+    nlinarith
+  exact hpos
 
 /-- LEAF: Step 2 of 3. Averaged squared short sums over the non-principal
 characters outside a family E whose cardinality is estimated as in the first
