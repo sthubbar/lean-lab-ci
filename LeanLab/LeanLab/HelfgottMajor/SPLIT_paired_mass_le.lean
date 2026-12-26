@@ -74,7 +74,72 @@ theorem positive_mass_pairing_le (q : ℕ) [NeZero q] (χ : DirichletCharacter �
         0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) ≤
       2 * (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
         0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) := by
-  sorry
+  have h₁ : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) =
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) +
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ ρ.im < 0 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) := by sorry
+  have h₂ : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ ρ.im < 0 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) ≤
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) := by sorry
+  have h₃ : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) ≤
+      2 * (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) := by
+    have h₄ : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) =
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) +
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ ρ.im < 0 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) := h₁
+    have h₅ : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ ρ.im < 0 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) ≤
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) := h₂
+    have h₆ : 0 ≤ (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) := by
+      have h : ∀ (ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}), 0 ≤ mellinMassTerm χ δ ρ.val := by
+        intro ρ
+        have h₁ : 0 < analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val := by
+          by_contra h₂
+          have h₃ : analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val = 0 := by omega
+          have h₄ : DirichletCharacter.LFunction χ ρ.val ≠ 0 := by
+            rw [analyticOrderNatAt_eq_zero_iff_ne_zero] at h₃
+            exact h₃
+          have h₅ : DirichletCharacter.LFunction χ ρ.val = 0 := ρ.property.1
+          contradiction
+        have h₂ : 0 ≤ (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) := by
+          exact mod_cast h₁
+        have h₃ : 0 ≤ ‖gaussianMellin δ ρ.val‖ := norm_nonneg _
+        have h₄ : 0 ≤ (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) * ‖gaussianMellin δ ρ.val‖ := by
+          exact mul_nonneg h₂ h₃
+        simp [mellinMassTerm] at h₄ ⊢
+        <;> linarith
+      -- Sum of nonnegative terms is nonnegative
+      have h₅ : 0 ≤ (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) := by
+        apply tsum_nonneg
+        intro ρ _
+        exact h ρ
+      exact h₅
+    calc
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) =
+        (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) +
+        (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ ρ.im < 0 ∧ T < |ρ.im|}, mellinMassTerm χ δ ρ.val) := h₄
+      _ ≤ (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) +
+        (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) := by
+      gcongr
+      _ = 2 * (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) := by ring
+  exact h₃
 
 /-- LEAF. Summability of the weighted envelope. The multiplicity weighted two branch envelope
 sum over the strip zeros of L of s and chi with positive imaginary part above T is summable,
@@ -88,7 +153,39 @@ theorem summable_weighted_envelope (q : ℕ) [NeZero q] (χ : DirichletCharacter
           (ZeroCount1623.mult χ ρ.val : ℝ) *
             (Real.exp (-0.1598 * ρ.val.im) +
               if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
-  sorry
+  have h₁ : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} =>
+        (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im)) := by
+    exact MainTail123.summable_positive_exp_branch_F6517 χ T
+  
+  have h₂ : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} =>
+        (ZeroCount1623.mult χ ρ.val : ℝ) *
+          if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) := by
+    exact MainTail123.summable_positive_gaussian_branch_F6517 χ δ T
+  
+  have h₃ : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} =>
+        (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im) +
+          (ZeroCount1623.mult χ ρ.val : ℝ) *
+            if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) := by
+    exact h₁.add h₂
+  
+  have h₄ : (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} =>
+        (ZeroCount1623.mult χ ρ.val : ℝ) *
+          (Real.exp (-0.1598 * ρ.val.im) +
+            if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) =
+      (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} =>
+        (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im) +
+          (ZeroCount1623.mult χ ρ.val : ℝ) *
+            if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) := by
+    funext ρ
+    ring
+  
+  rw [h₄]
+  exact h₃
 
 /-- LEAF. Halved counting step. The one sided mass total is at most 2.113 times the multiplicity
 weighted two branch envelope sum. The proved `positive_mass_envelope_le` below gives the same
@@ -105,7 +202,51 @@ theorem positive_mass_half_envelope_le (q : ℕ) [NeZero q] (χ : DirichletChara
           (ZeroCount1623.mult χ ρ.val : ℝ) *
             (Real.exp (-0.1598 * ρ.val.im) +
               if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
-  sorry
+  have h₁ : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) ≤
+      2.113 * ((∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+          (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im)) +
+        (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+          (ZeroCount1623.mult χ ρ.val : ℝ) *
+            if δ = 0 then 0 else
+              Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by sorry
+  have h₂ : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+        (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im)) +
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+        (ZeroCount1623.mult χ ρ.val : ℝ) *
+          if δ = 0 then 0 else
+            Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) =
+      (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+        (ZeroCount1623.mult χ ρ.val : ℝ) *
+          (Real.exp (-0.1598 * ρ.val.im) +
+            if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
+    have h₁ : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} =>
+      (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im)) := by
+      exact MainTail123.summable_positive_exp_branch_F6517 χ T
+    have h₂ : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} =>
+      (ZeroCount1623.mult χ ρ.val : ℝ) *
+        if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) := by
+      exact MainTail123.summable_positive_gaussian_branch_F6517 χ δ T
+    rw [← tsum_add_tsum h₁ h₂]
+    <;> apply tsum_congr
+    <;> intro ρ _
+    <;> ring
+  have h₃ : (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) ≤
+      2.113 * (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+          (ZeroCount1623.mult χ ρ.val : ℝ) *
+            (Real.exp (-0.1598 * ρ.val.im) +
+              if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
+    linarith
+  exact h₃
 
 /-- PROVED. Pointwise envelope estimate. One strip zero of L of s and chi with positive imaginary
 part above the height T contributes at most 4.226 times its multiplicity times the two branch
