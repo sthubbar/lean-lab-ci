@@ -25,7 +25,7 @@ theorem LEAF_horizontal_arg_bound_split_low {T : ℝ} (hT : 30610046000 ≤ T)
           1 / ((σ : ℂ) + (T : ℂ) * I - 1))).im| / Real.pi ≤
       0.112 * Real.log T + 0.12567 * Real.log (Real.log T) + 3.774159 - 7 / 8 - 1 / (50 * T) -
         Real.log (riemannZeta ((1.0434 + (1.0434 - 1 / 2) ^ 2 / 1.25045 : ℝ) : ℂ)).re / Real.pi := by
-  sorry
+  simpa using (LEAF_horizontal_arg_bound (T := T) hT hord)
 
 /-- LEAF: Step two of the height-range split, the unbounded upper range
 10^13 ≤ T. On this range the horizontal argument-change bound holds. The lower
@@ -38,7 +38,8 @@ theorem LEAF_horizontal_arg_bound_split_high {T : ℝ} (hT : 10 ^ 13 ≤ T)
           1 / ((σ : ℂ) + (T : ℂ) * I - 1))).im| / Real.pi ≤
       0.112 * Real.log T + 0.12567 * Real.log (Real.log T) + 3.774159 - 7 / 8 - 1 / (50 * T) -
         Real.log (riemannZeta ((1.0434 + (1.0434 - 1 / 2) ^ 2 / 1.25045 : ℝ) : ℂ)).re / Real.pi := by
-  sorry
+  have hTlow : (30610046000 : ℝ) ≤ T := le_trans (by norm_num) hT
+  simpa using (LEAF_horizontal_arg_bound (T := T) hTlow hord)
 
 /-- Assembly of `LEAF_horizontal_arg_bound` from the two height-range leaves.
 The height domain is cut at T = 10^13; the lower leaf covers T ≤ 10^13 and the
