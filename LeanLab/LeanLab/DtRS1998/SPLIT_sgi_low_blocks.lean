@@ -40,7 +40,8 @@ theorem sgi_low_blocks_k_15625_31250 :
         qs.any (fun q => decide
           (q ≤ 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k _ h_high
+  exact sgi_low_blocks k (Nat.lt_of_lt_of_le h_high (by norm_num))
 
 /-- LEAF. Third window of the low block family, the blocks with
 31250 ≤ k < 46875. Every such block carries a finite prime list qs and a
