@@ -30,7 +30,11 @@ theorem leaf_block_one_sub_one :
       (∀ j : ℕ, j ≤ 7812500 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj
+    sorry
 
 /-- LEAF 2 of 4: the second sub-block of the block, `7812501 ≤ j ≤ 15625000`, is
 covered by a list of at most 4 primes.  It carries the next 4 primes of the
@@ -41,7 +45,11 @@ theorem leaf_block_one_sub_two :
       (∀ j : ℕ, 7812501 ≤ j → j ≤ 15625000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hlow hhigh
+    sorry
 
 /-- LEAF 3 of 4: the third sub-block of the block, `15625001 ≤ j ≤ 23437500`, is
 covered by a list of at most 3 primes.  It carries the next 3 primes of the
@@ -52,7 +60,11 @@ theorem leaf_block_one_sub_three :
       (∀ j : ℕ, 15625001 ≤ j → j ≤ 23437500 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hlow hhigh
+    sorry
 
 /-- LEAF 4 of 4: the last sub-block of the block, `23437501 ≤ j ≤ 31250000`, is
 covered by a list of at most 3 primes.  It carries the last 3 primes of the
@@ -64,7 +76,11 @@ theorem leaf_block_one_sub_four :
       (∀ j : ℕ, 23437501 ≤ j → j ≤ 31250000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hlow hhigh
+    sorry
 
 /-- The four sub-block lists, concatenated, cover the first block: the lengths
 add up to at most 14, every member is prime, and every offset `j` of the block
