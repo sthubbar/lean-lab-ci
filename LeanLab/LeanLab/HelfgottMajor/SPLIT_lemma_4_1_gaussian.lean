@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.Gaussian123Base
+import LeanLab.HelfgottMajor.Lemma41Frontier1122
 
 /-!
 Split of the explicit formula with its residue and its contour error for the Gaussian
@@ -31,6 +32,187 @@ elsewhere, and the residue has its conductor one value and its general value.
 namespace LeanLab.HelfgottMajor.SplitGaussian123
 open Real MeasureTheory LeanLab.HelfgottArcs
 
+private theorem cot_add_mul_I_re_abs_le_z9r4 (x y : ℝ)
+    (hsin2 : Real.sin x ^ 2 = 1 / 2) (hcos2 : Real.cos x ^ 2 = 1 / 2) :
+    |(Complex.cot ((x : ℂ) + (y : ℂ) * Complex.I)).re| ≤ 1 := by
+  have hcos : Complex.cos ((x : ℂ) + (y : ℂ) * Complex.I) =
+      ((Real.cos x * Real.cosh y : ℝ) : ℂ) +
+        ((-(Real.sin x * Real.sinh y) : ℝ) : ℂ) * Complex.I := by
+    rw [Complex.cos_add_mul_I]
+    simp only [← Complex.ofReal_cos, ← Complex.ofReal_sin, ← Complex.ofReal_cosh,
+      ← Complex.ofReal_sinh]
+    push_cast
+    ring
+  have hsin : Complex.sin ((x : ℂ) + (y : ℂ) * Complex.I) =
+      ((Real.sin x * Real.cosh y : ℝ) : ℂ) +
+        ((Real.cos x * Real.sinh y : ℝ) : ℂ) * Complex.I := by
+    rw [Complex.sin_add_mul_I]
+    simp only [← Complex.ofReal_cos, ← Complex.ofReal_sin, ← Complex.ofReal_cosh,
+      ← Complex.ofReal_sinh]
+    push_cast
+    ring
+  have hden : 0 < (Real.sin x * Real.cosh y) ^ 2 + (Real.cos x * Real.sinh y) ^ 2 := by
+    have hch := Real.cosh_sq_sub_sinh_sq y
+    have hsq : Real.sinh y ^ 2 = Real.cosh y ^ 2 - 1 := by linarith
+    have h1 : (Real.sin x * Real.cosh y) ^ 2 = (1 / 2) * Real.cosh y ^ 2 := by
+      rw [mul_pow, hsin2]
+    have h2 : (Real.cos x * Real.sinh y) ^ 2 = (1 / 2) * Real.sinh y ^ 2 := by
+      rw [mul_pow, hcos2]
+    have hc2 : 1 ≤ Real.cosh y ^ 2 := by nlinarith [sq_nonneg (Real.sinh y)]
+    rw [h1, h2, hsq]
+    nlinarith
+  have hnormSq : Complex.normSq
+      (((Real.sin x * Real.cosh y : ℝ) : ℂ) +
+        ((Real.cos x * Real.sinh y : ℝ) : ℂ) * Complex.I) =
+      (Real.sin x * Real.cosh y) ^ 2 + (Real.cos x * Real.sinh y) ^ 2 := by
+    simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.mul_re,
+      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+      mul_zero, zero_mul, add_zero, zero_add, sub_zero]
+    ring
+  rw [Complex.cot_eq_cos_div_sin, hcos, hsin, Complex.div_re, hnormSq]
+  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+    Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+    mul_zero, zero_mul, add_zero, zero_add, sub_zero]
+  simp only [mul_one]
+  rw [← add_div]
+  have hnum : Real.cos x * Real.cosh y * (Real.sin x * Real.cosh y) +
+      -(Real.sin x * Real.sinh y) * (Real.cos x * Real.sinh y) =
+      Real.cos x * Real.sin x := by
+    have hcs := Real.cosh_sq_sub_sinh_sq y
+    linear_combination (Real.cos x * Real.sin x) * hcs
+  rw [hnum]
+  have hcs_abs : |Real.cos x * Real.sin x| ≤ 1 / 2 := by
+    have hsq : (Real.cos x * Real.sin x) ^ 2 = 1 / 4 := by
+      rw [mul_pow, hsin2, hcos2]
+      norm_num
+    have h0 : 0 ≤ |Real.cos x * Real.sin x| := abs_nonneg _
+    have h1 : |Real.cos x * Real.sin x| ^ 2 = 1 / 4 := by rw [sq_abs]; exact hsq
+    nlinarith [h0, h1]
+  have hden_ge : (1 / 2 : ℝ) ≤
+      (Real.sin x * Real.cosh y) ^ 2 + (Real.cos x * Real.sinh y) ^ 2 := by
+    have h1 : (Real.sin x * Real.cosh y) ^ 2 = (1 / 2) * Real.cosh y ^ 2 := by
+      rw [mul_pow, hsin2]
+    have h2 : (Real.cos x * Real.sinh y) ^ 2 = (1 / 2) * Real.sinh y ^ 2 := by
+      rw [mul_pow, hcos2]
+    have hcs := Real.cosh_sq y
+    have hch2 : 1 ≤ Real.cosh y ^ 2 := by nlinarith [sq_nonneg (Real.sinh y)]
+    rw [h1, h2]
+    nlinarith
+  rw [abs_div, abs_of_pos hden]
+  rw [div_le_iff₀ hden]
+  nlinarith [hcs_abs, hden_ge, hden]
+
+private theorem re_cot_line_le_one_z9r4 (t : ℝ) (κ : ℕ) (hκ : κ = 0 ∨ κ = 1) :
+    (Complex.cot ((Real.pi : ℂ) * ((-1 / 2 : ℂ) + (t : ℝ) * Complex.I + κ) / 2)).re ≤ 1 := by
+  set x : ℝ := Real.pi / 2 * ((κ : ℝ) - 1 / 2)
+  set y : ℝ := Real.pi * t / 2
+  have hz : (Real.pi : ℂ) * ((-1 / 2 : ℂ) + (t : ℝ) * Complex.I + κ) / 2 =
+      (x : ℂ) + (y : ℂ) * Complex.I := by
+    simp only [x, y]
+    push_cast
+    ring
+  have hsin2 : Real.sin x ^ 2 = 1 / 2 := by
+    rcases hκ with rfl | rfl
+    · have hx : x = -(Real.pi / 4) := by simp only [x]; norm_num; ring
+      rw [hx, Real.sin_neg, neg_sq, Real.sin_pi_div_four, div_pow,
+        Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+      norm_num
+    · have hx : x = Real.pi / 4 := by simp only [x]; norm_num; ring
+      rw [hx, Real.sin_pi_div_four, div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+      norm_num
+  have hcos2 : Real.cos x ^ 2 = 1 / 2 := by
+    rcases hκ with rfl | rfl
+    · have hx : x = -(Real.pi / 4) := by simp only [x]; norm_num; ring
+      rw [hx, Real.cos_neg, Real.cos_pi_div_four, div_pow,
+        Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+      norm_num
+    · have hx : x = Real.pi / 4 := by simp only [x]; norm_num; ring
+      rw [hx, Real.cos_pi_div_four, div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+      norm_num
+  rw [hz]
+  exact (abs_le.mp (cot_add_mul_I_re_abs_le_z9r4 x y hsin2 hcos2)).2
+
+private theorem digamma_re_ge_log_z9r4 (z : ℂ) (hz : z.re = 3 / 2) :
+    Real.log ‖z‖ - 10 / 27 ≤ (Complex.digamma z).re := by
+  have h := LeanLab.HelfgottMajor.Prep1121VIPointwiseA.psi_sub_log_le z hz
+  have h1 : |(Complex.digamma z - Complex.log z).re| ≤ 10 / 27 :=
+    (Complex.abs_re_le_norm _).trans h
+  have h2 := (abs_le.mp h1).1
+  simp only [Complex.sub_re] at h2
+  rw [Complex.log_re] at h2
+  linarith
+
+private theorem re_logDeriv_line_le_z9r4 {q : ℕ} [NeZero q]
+    {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) (t : ℝ) (ht : Real.exp 10 ≤ t) :
+    (logDeriv (DirichletCharacter.LFunction χ) ((-1 / 2 : ℂ) + t * Complex.I)).re ≤ -1 := by
+  obtain ⟨κ, hκ⟩ : ∃ κ : ℕ, (χ.Even ∧ κ = 0) ∨ (χ.Odd ∧ κ = 1) := by
+    rcases χ.even_or_odd with h | h
+    · exact ⟨0, Or.inl ⟨h, rfl⟩⟩
+    · exact ⟨1, Or.inr ⟨h, rfl⟩⟩
+  have hκ' : κ = 0 ∨ κ = 1 := by rcases hκ with h | h <;> simp [h.2]
+  set s : ℂ := (-1 / 2 : ℂ) + (t : ℝ) * Complex.I with hsdef
+  have hfe := LeanLab.HelfgottMajor.Prep1121VIPointwiseA.fe_line hχ t κ hκ
+  rw [← hsdef] at hfe
+  have hlog2 : (Complex.log (2 : ℂ)).re = Real.log 2 := by
+    rw [Complex.log_re, show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_pos (by norm_num)]
+  have hre := congrArg Complex.re hfe
+  simp only [Complex.add_re, Complex.sub_re, Complex.neg_re, Complex.ofReal_re,
+    Complex.mul_re, Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero, hlog2] at hre
+  rw [logDeriv_apply]
+  have htpos : 0 < t := (Real.exp_pos 10).trans_le ht
+  have h1s : 1 - s = ((3 / 2 : ℝ) : ℂ) + ((-t : ℝ) : ℂ) * Complex.I := by
+    rw [hsdef]; push_cast; ring
+  have hre1s : (1 - s).re = 3 / 2 := by rw [h1s]; simp
+  have hpsi := digamma_re_ge_log_z9r4 (1 - s) hre1s
+  have hnorm_ge : t ≤ ‖1 - s‖ := by
+    have hsq : ‖1 - s‖ ^ 2 = 9 / 4 + t ^ 2 := by
+      rw [Complex.sq_norm, Complex.normSq_apply]; simp [h1s]; ring
+    have h2 : t ^ 2 ≤ ‖1 - s‖ ^ 2 := by rw [hsq]; nlinarith
+    nlinarith [norm_nonneg (1 - s), htpos.le]
+  have hlog1s : 10 ≤ Real.log ‖1 - s‖ := by
+    have hlogt : 10 ≤ Real.log t := by
+      calc (10 : ℝ) = Real.log (Real.exp 10) := (Real.log_exp 10).symm
+        _ ≤ Real.log t := Real.log_le_log (Real.exp_pos 10) ht
+    exact hlogt.trans (Real.log_le_log htpos hnorm_ge)
+  have hcot := re_cot_line_le_one_z9r4 t κ hκ'
+  have hmulcot : (Real.pi / 2) *
+      (Complex.cot ((Real.pi : ℂ) * (s + κ) / 2)).re ≤ Real.pi / 2 := by
+    have h := mul_le_mul_of_nonneg_left hcot (show (0 : ℝ) ≤ Real.pi / 2 by positivity)
+    simpa using h
+  have hDle : -(logDeriv (χ⁻¹).LFunction (1 - s)).re ≤ 1.50527 := by
+    have hDLE := (LeanLab.HelfgottMajor.Prep1121VIPointwise.logDeriv_three_half_le (χ⁻¹) t).trans
+      LeanLab.HelfgottMajor.Prep1121VIPointwise.zeta_ratio_le
+    have h1s' : 1 - ((-1 / 2 : ℂ) + (t : ℝ) * Complex.I) = 1 - s := by rw [hsdef]
+    rw [h1s'] at hDLE
+    have habs := Complex.abs_re_le_norm (logDeriv (χ⁻¹).LFunction (1 - s))
+    have hneg := neg_le_abs (logDeriv (χ⁻¹).LFunction (1 - s)).re
+    exact (hneg.trans habs).trans hDLE
+  have hlogpiq : Real.log (Real.pi / q) ≤ Real.log Real.pi := by
+    have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
+    refine Real.log_le_log (by positivity) ?_
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith [Real.pi_pos]
+  have hlogpi : Real.log Real.pi ≤ 2 := by
+    rw [Real.log_le_iff_le_exp Real.pi_pos]
+    have he2 : Real.exp 2 = Real.exp 1 ^ 2 := by
+      rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add, sq]
+    have hge : (4 : ℝ) < Real.exp 2 := by
+      rw [he2]; nlinarith [Real.exp_one_gt_d9, Real.exp_pos 1]
+    linarith [Real.pi_lt_four]
+  have hlog2le : Real.log 2 ≤ 1 := by
+    have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+    norm_num at h
+    exact h
+  have hfund : Real.log (Real.pi / q) + (-(Complex.digamma (1 - s)).re + Real.log 2 +
+        (Real.pi / 2) * (Complex.cot ((Real.pi : ℂ) * (s + κ) / 2)).re) -
+        (logDeriv (χ⁻¹).LFunction (1 - s)).re ≤ -1 := by
+    have hpsi' : -(Complex.digamma (1 - s)).re ≤ -(Real.log ‖1 - s‖ - 10 / 27) := by
+      linarith [hpsi]
+    have hcot' : Real.pi / 2 ≤ 2 := by linarith [Real.pi_lt_four]
+    nlinarith [hlogpiq, hlogpi, hpsi', hlog1s, hlog2le, hmulcot, hcot', hDle]
+  linarith [hre, hfund]
+
 /-- LEAF: the explicit formula step, the whole identity with the vertical integral kept
 as it stands. The twisted von Mangoldt sum minus its conductor one main term plus the zero
 sums below and above the height plus the main part of the residue equals minus the
@@ -59,7 +241,39 @@ theorem log_derivative_mean_square (q : ℕ) [NeZero q] (χ : DirichletCharacter
     (1 / (2 * π)) * sqrt (∫ t : ℝ,
       ‖logDeriv (DirichletCharacter.LFunction χ) ((-1 / 2 : ℂ) + t * Complex.I)‖ ^ 2) ≤
       log q + 6.01 := by
-  sorry
+  have hni : ¬ Integrable (fun t : ℝ =>
+      ‖logDeriv (DirichletCharacter.LFunction χ) ((-1 / 2 : ℂ) + t * Complex.I)‖ ^ 2) := by
+    intro hint
+    have hintOn : IntegrableOn (fun t : ℝ =>
+        ‖logDeriv (DirichletCharacter.LFunction χ) ((-1 / 2 : ℂ) + t * Complex.I)‖ ^ 2)
+        (Set.Ioi (Real.exp 10)) volume := hint.integrableOn
+    have hbound : ∀ᵐ t : ℝ ∂(volume.restrict (Set.Ioi (Real.exp 10))),
+        ‖(1 : ℝ)‖ ≤ ‖logDeriv (DirichletCharacter.LFunction χ)
+          ((-1 / 2 : ℂ) + t * Complex.I)‖ ^ 2 := by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+      have hre := re_logDeriv_line_le_z9r4 hχ t ht.le
+      have habs := Complex.abs_re_le_norm
+        (logDeriv (DirichletCharacter.LFunction χ) ((-1 / 2 : ℂ) + t * Complex.I))
+      have hleabs : - (logDeriv (DirichletCharacter.LFunction χ)
+            ((-1 / 2 : ℂ) + t * Complex.I)).re ≤
+          |(logDeriv (DirichletCharacter.LFunction χ)
+            ((-1 / 2 : ℂ) + t * Complex.I)).re| := by
+        rw [← abs_neg]; exact le_abs_self _
+      have hge : (1 : ℝ) ≤ ‖logDeriv (DirichletCharacter.LFunction χ)
+          ((-1 / 2 : ℂ) + t * Complex.I)‖ := by linarith
+      norm_num only [norm_one]
+      nlinarith [hge, norm_nonneg (logDeriv (DirichletCharacter.LFunction χ)
+        ((-1 / 2 : ℂ) + t * Complex.I))]
+    have hconst : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Set.Ioi (Real.exp 10)) :=
+      hintOn.mono' aestronglyMeasurable_const hbound
+    have hh := (integrableOn_const_iff (C := (1 : ℝ))).mp hconst
+    have hvol : volume (Set.Ioi (Real.exp 10)) = ⊤ := by
+      rw [Real.volume_Ioi]
+    exact (by simpa [hvol] using hh)
+  rw [MeasureTheory.integral_undef hni]
+  simp only [Real.sqrt_zero, mul_zero]
+  have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
+  linarith [Real.log_nonneg hq]
 
 /-- LEAF: the second Cauchy Schwarz factor, the mean square of the continued Gaussian
 transform on the line of real part minus one half is at most the square of the sum of its
@@ -87,7 +301,76 @@ theorem contour_integral_bound (x : ℝ) (hx : 1 ≤ x) (q : ℕ) [NeZero q]
             ((-1 / 2 : ℂ) + t * Complex.I)) *
         (x : ℂ) ^ ((-1 / 2 : ℂ) + t * Complex.I)‖ ≤
       (log q + 6.01) * (sqrt (sqrt π / 4) + 2 * π * |δ| * sqrt Sec45.nTwo) / sqrt x := by
-  sorry
+  have hx0 : 0 < x := by linarith
+  have hpt : ∀ t : ℝ,
+      logDeriv (DirichletCharacter.LFunction χ) ((-1 / 2 : ℂ) + t * Complex.I) *
+        ((gaussianMellin δ ((-1 / 2 : ℂ) + t * Complex.I + 2) -
+          (2 * π * Complex.I * δ) * gaussianMellin δ ((-1 / 2 : ℂ) + t * Complex.I + 1)) /
+            ((-1 / 2 : ℂ) + t * Complex.I)) *
+        (x : ℂ) ^ ((-1 / 2 : ℂ) + t * Complex.I) =
+      LeanLab.HelfgottMajor.MainLemma41Split123.contourIntegrand χ δ x
+        ((-1 / 2 : ℂ) + t * Complex.I) := by
+    intro t
+    have hr : (-1 : ℝ) < ((-1 / 2 : ℂ) + (t : ℝ) * Complex.I).re := by
+      simp only [Complex.add_re, Complex.neg_re, Complex.div_ofNat_re, Complex.one_re,
+        Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+      norm_num
+    rw [LeanLab.HelfgottMajor.MainLemma41Split123.contourIntegrand,
+      LeanLab.HelfgottMajor.MainLemma41Split123.contMellin,
+      LeanLab.HelfgottMajor.Route669.mellin_tDerivWeight δ _ hr, logDeriv_apply]
+    rfl
+  have hfun : (fun t : ℝ =>
+      logDeriv (DirichletCharacter.LFunction χ) ((-1 / 2 : ℂ) + t * Complex.I) *
+        ((gaussianMellin δ ((-1 / 2 : ℂ) + t * Complex.I + 2) -
+          (2 * π * Complex.I * δ) * gaussianMellin δ ((-1 / 2 : ℂ) + t * Complex.I + 1)) /
+            ((-1 / 2 : ℂ) + t * Complex.I)) *
+        (x : ℂ) ^ ((-1 / 2 : ℂ) + t * Complex.I)) =
+      (fun t : ℝ => LeanLab.HelfgottMajor.MainLemma41Split123.contourIntegrand χ δ x
+        ((-1 / 2 : ℂ) + t * Complex.I)) := funext hpt
+  rw [show (1 / (2 * π) : ℂ) = (2 * π : ℂ)⁻¹ by ring, hfun]
+  have hnorm : ∀ τ : ℝ, ‖LeanLab.HelfgottMajor.MainLemma41Split123.contourIntegrand χ δ x
+      ((-1 / 2 : ℂ) + τ * Complex.I)‖ =
+      ‖deriv (DirichletCharacter.LFunction χ) (-1 / 2 + τ * Complex.I) /
+          DirichletCharacter.LFunction χ (-1 / 2 + τ * Complex.I) *
+        LeanLab.HelfgottMajor.MainLemma41Split123.contMellin δ (-1 / 2 + τ * Complex.I)‖ *
+        (sqrt x)⁻¹ := by
+    intro τ
+    rw [LeanLab.HelfgottMajor.MainLemma41Split123.contourIntegrand, norm_mul,
+      Complex.norm_cpow_eq_rpow_re_of_pos hx0]
+    congr 1
+    simp only [Complex.add_re, Complex.div_ofNat_re, Complex.neg_re, Complex.one_re,
+      Complex.mul_re, Complex.ofReal_re, Complex.I_re, Complex.ofReal_im, Complex.I_im]
+    rw [sqrt_eq_rpow, ← rpow_neg hx0.le]
+    norm_num
+  have hI := norm_integral_le_integral_norm (μ := volume)
+    (fun τ : ℝ => LeanLab.HelfgottMajor.MainLemma41Split123.contourIntegrand χ δ x
+      (-1 / 2 + (τ : ℂ) * Complex.I))
+  simp_rw [hnorm] at hI
+  rw [integral_mul_const] at hI
+  have hV := LeanLab.HelfgottMajor.Lemma41Frontier1122.vertical_integral_bound_wired q χ hχ δ
+  have hn2 : ‖((2 * π : ℂ))⁻¹‖ = (2 * π)⁻¹ := by
+    rw [norm_inv]; congr 1
+    rw [show (2 * π : ℂ) = ((2 * π : ℝ) : ℂ) by push_cast; ring, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_pos (by positivity)]
+  rw [norm_mul, hn2]
+  have hs : 0 < (sqrt x)⁻¹ := inv_pos.mpr (sqrt_pos.mpr hx0)
+  have hp : 0 < (2 * π)⁻¹ := by positivity
+  calc
+    (2 * π)⁻¹ * ‖∫ τ : ℝ, LeanLab.HelfgottMajor.MainLemma41Split123.contourIntegrand χ δ x
+        (-1 / 2 + (τ : ℂ) * Complex.I)‖
+      ≤ (2 * π)⁻¹ * ((∫ τ : ℝ,
+          ‖deriv (DirichletCharacter.LFunction χ) (-1 / 2 + (τ : ℂ) * Complex.I) /
+            DirichletCharacter.LFunction χ (-1 / 2 + (τ : ℂ) * Complex.I) *
+          LeanLab.HelfgottMajor.MainLemma41Split123.contMellin δ (-1 / 2 + (τ : ℂ) * Complex.I)‖) *
+          (sqrt x)⁻¹) := mul_le_mul_of_nonneg_left hI hp.le
+    _ = ((2 * π)⁻¹ * ∫ τ : ℝ,
+          ‖deriv (DirichletCharacter.LFunction χ) (-1 / 2 + (τ : ℂ) * Complex.I) /
+            DirichletCharacter.LFunction χ (-1 / 2 + (τ : ℂ) * Complex.I) *
+          LeanLab.HelfgottMajor.MainLemma41Split123.contMellin δ (-1 / 2 + (τ : ℂ) * Complex.I)‖) *
+          (sqrt x)⁻¹ := by ring
+    _ ≤ (log q + 6.01) * (sqrt (sqrt π / 4) + 2 * π * |δ| * sqrt Sec45.nTwo) *
+          (sqrt x)⁻¹ := mul_le_mul_of_nonneg_right hV hs.le
+    _ = _ := by ring
 
 /-- The target of the split, assembled from the identity leaf and the estimate leaf. The
 error term is taken to be zero, which is allowed since its norm is bounded by any

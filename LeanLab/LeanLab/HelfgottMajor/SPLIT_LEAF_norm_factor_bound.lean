@@ -24,20 +24,33 @@ using `(s.re) ^ 2 ≤ 1` and `(s.im) ^ 2 ≤ 1` to get `‖s‖ ^ 2 ≤ 2`. -/
 theorem LEAF_norm_sq_bound (s : ℂ) (hs0 : 1 / 2 ≤ s.re) (hs1 : s.re < 1)
     (ht0 : 0 < s.im) (ht1 : s.im ≤ 1) :
     ‖s‖ ^ 2 ≤ 2 := by
-  sorry
+  have hre_sq : s.re ^ 2 ≤ 1 := by
+    nlinarith only [mul_nonneg (show 0 ≤ 1 - s.re by linarith)
+      (show 0 ≤ 1 + s.re by linarith)]
+  have him_sq : s.im ^ 2 ≤ 1 := by
+    nlinarith only [mul_nonneg (show 0 ≤ 1 - s.im by linarith)
+      (show 0 ≤ 1 + s.im by linarith)]
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  nlinarith only [hre_sq, him_sq]
 
 /-- LEAF: Step bounding `‖s + 1‖ ^ 2` on the half-box by
 `2 * (s.re + 1) ^ 2`. -/
 theorem LEAF_norm_sq_add_one_bound (s : ℂ) (hs0 : 1 / 2 ≤ s.re) (hs1 : s.re < 1)
     (ht0 : 0 < s.im) (ht1 : s.im ≤ 1) :
     ‖s + 1‖ ^ 2 ≤ 2 * (s.re + 1) ^ 2 := by
-  sorry
+  have hre : 0 ≤ s.re := by linarith
+  have him_sq : s.im ^ 2 ≤ 1 := by
+    nlinarith only [mul_nonneg (show 0 ≤ 1 - s.im by linarith)
+      (show 0 ≤ 1 + s.im by linarith)]
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  simp only [Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im, add_zero]
+  nlinarith only [hre, him_sq, sq_nonneg s.re]
 
 /-- LEAF: Step showing the denominator `s.re + 1` is positive on the
 half-box, so division by `s.re + 1` is safe there. -/
 theorem LEAF_denom_pos (s : ℂ) (hs0 : 1 / 2 ≤ s.re) :
     0 < s.re + 1 := by
-  sorry
+  linarith
 
 /-- LEAF: Step instantiating the three-halves factor bound at the single
 boundary point `s = 9 / 10 + i` of the half-box. This point-level slice

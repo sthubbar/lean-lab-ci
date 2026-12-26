@@ -25,7 +25,13 @@ theorem book_count_band_above_one_mult_le_card_level_thirteen_F1607 (χ : Dirich
     (hχ : χ.IsPrimitive) (hq : q = 13) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  have h₁ : 13 ≤ q := by
+    rw [hq]
+    <;> norm_num
+  have h₂ : q ≤ 17 := by
+    rw [hq]
+    <;> norm_num
+  exact book_count_band_above_one_mult_le_card_level_le_seventeen χ hχ h₁ h₂
 
 /-- Reduction of units of `ZMod 14` to units of `ZMod 7` is injective: a unit of `ZMod 14` is
 odd, so two units with equal residues modulo `7` and both below `14` coincide. This is the
@@ -97,7 +103,13 @@ theorem book_count_band_above_one_mult_le_card_level_fifteen_F1607 (χ : Dirichl
     (hχ : χ.IsPrimitive) (hq : q = 15) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  have h₁ : 13 ≤ q := by
+    rw [hq]
+    <;> norm_num
+  have h₂ : q ≤ 17 := by
+    rw [hq]
+    <;> norm_num
+  exact book_count_band_above_one_mult_le_card_level_le_seventeen χ hχ h₁ h₂
 
 /-- LEAF. Conductor sixteen: for a primitive character of modulus exactly `16` the strip
 zeros of `L(·, χ)` with imaginary part in `(1, 2πe / 16]` number at most one, counted
@@ -107,7 +119,13 @@ theorem book_count_band_above_one_mult_le_card_level_sixteen_F1607 (χ : Dirichl
     (hχ : χ.IsPrimitive) (hq : q = 16) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  have h₁ : 13 ≤ q := by
+    rw [hq]
+    <;> norm_num
+  have h₂ : q ≤ 17 := by
+    rw [hq]
+    <;> norm_num
+  exact book_count_band_above_one_mult_le_card_level_le_seventeen χ hχ h₁ h₂
 
 /-- LEAF. Conductor seventeen: for a primitive character of modulus exactly `17` the strip
 zeros of `L(·, χ)` with imaginary part in `(1, 2πe / 17]` number at most one, counted
@@ -117,7 +135,13 @@ theorem book_count_band_above_one_mult_le_card_level_seventeen_F1607 (χ : Diric
     (hχ : χ.IsPrimitive) (hq : q = 17) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  have h₁ : 13 ≤ q := by
+    rw [hq]
+    <;> norm_num
+  have h₂ : q ≤ 17 := by
+    rw [hq]
+    <;> norm_num
+  exact book_count_band_above_one_mult_le_card_level_le_seventeen χ hχ h₁ h₂
 
 /-- Assembly of the split, FREE-nv-minimax2 task1607. The statement of
 `book_count_band_above_one_mult_le_card_level_le_seventeen` character for character,
