@@ -42,6 +42,209 @@ noncomputable def mult {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (ρ 
 noncomputable def coeff {q : ℕ} (χ : DirichletCharacter ℂ q) (m : ℕ) : ℂ :=
   (((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) - (if χ = 1 then 1 else 0)) * χ m
 
+/-! ## Helpers for the unit height count -/
+
+private lemma gammaFactor_ne_zero_of_re_pos_k7q2 {q : ℕ} (χ : DirichletCharacter ℂ q) {s : ℂ}
+    (hs : 0 < s.re) : DirichletCharacter.gammaFactor χ s ≠ 0 := by
+  rcases χ.even_or_odd with h | h
+  · rw [h.gammaFactor_def]
+    exact Complex.Gammaℝ_ne_zero_of_re_pos hs
+  · rw [h.gammaFactor_def]
+    exact Complex.Gammaℝ_ne_zero_of_re_pos (by
+      rw [Complex.add_re, Complex.one_re]
+      linarith)
+
+private lemma completed_eq_L_mul_gf_k7q2 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
+    (h : s ≠ 0 ∨ q ≠ 1) (hΓ : DirichletCharacter.gammaFactor χ s ≠ 0) :
+    DirichletCharacter.completedLFunction χ s =
+      χ.LFunction s * DirichletCharacter.gammaFactor χ s := by
+  rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor χ s h, div_mul_cancel₀ _ hΓ]
+
+private lemma ne_one_of_primitive_k7q2 {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hχ : χ.IsPrimitive) (hq : q ≠ 1) : χ ≠ 1 := by
+  intro h
+  apply hq
+  rw [DirichletCharacter.isPrimitive_def, h, DirichletCharacter.conductor_one] at hχ
+  exact hχ.symm
+
+private lemma rootNumber_ne_zero_k7q2 {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hχ : χ.IsPrimitive) : DirichletCharacter.rootNumber χ ≠ 0 := by
+  rcases eq_or_ne q 1 with rfl | hN
+  · rw [DirichletCharacter.rootNumber_modOne]; exact one_ne_zero
+  have hne := ne_one_of_primitive_k7q2 hχ hN
+  intro hRoot
+  have h := hχ.completedLFunction_one_sub (-1 : ℂ)
+  rw [hRoot, mul_zero, zero_mul] at h
+  have h2 : DirichletCharacter.completedLFunction χ (2 : ℂ) = 0 := by
+    convert h using 2; ring
+  have hΓ := gammaFactor_ne_zero_of_re_pos_k7q2 χ (s := 2) (by norm_num)
+  rw [completed_eq_L_mul_gf_k7q2 χ (Or.inr hN) hΓ] at h2
+  exact mul_ne_zero (DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hne)
+    (by norm_num)) hΓ h2
+
+private lemma isPrimitive_inv_k7q2 {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hχ : χ.IsPrimitive) : (χ⁻¹).IsPrimitive := by
+  rw [DirichletCharacter.isPrimitive_def] at hχ ⊢
+  rwa [DirichletCharacter.conductor_inv]
+
+private lemma gammaFactor_differentiableAt_of_ne_k7q2 {q : ℕ} (χ : DirichletCharacter ℂ q) {s : ℂ}
+    (h : DirichletCharacter.gammaFactor χ s ≠ 0) :
+    DifferentiableAt ℂ (DirichletCharacter.gammaFactor χ) s := by
+  rcases χ.even_or_odd with he | ho
+  · have e : DirichletCharacter.gammaFactor χ = fun s => ((Complex.Gammaℝ s)⁻¹)⁻¹ := by
+      funext s; rw [he.gammaFactor_def, inv_inv]
+    rw [he.gammaFactor_def] at h
+    rw [e]
+    exact (Complex.differentiable_Gammaℝ_inv s).inv (inv_ne_zero h)
+  · have e : DirichletCharacter.gammaFactor χ = fun s => ((Complex.Gammaℝ (s + 1))⁻¹)⁻¹ := by
+      funext s; rw [ho.gammaFactor_def, inv_inv]
+    rw [ho.gammaFactor_def] at h
+    rw [e]
+    have hd : DifferentiableAt ℂ (fun s : ℂ => (Complex.Gammaℝ (s + 1))⁻¹) s :=
+      DifferentiableAt.comp (g := fun s : ℂ => (Complex.Gammaℝ s)⁻¹) s
+        (Complex.differentiable_Gammaℝ_inv _) (differentiableAt_id.add_const 1)
+    exact hd.inv (inv_ne_zero h)
+
+private lemma LFunction_eq_zero_iff_inv_one_sub_k7q2 {q : ℕ} [NeZero q]
+    {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) {ρ : ℂ}
+    (h0 : 0 < ρ.re) (h1 : ρ.re < 1) :
+    χ.LFunction ρ = 0 ↔ (χ⁻¹).LFunction (1 - ρ) = 0 := by
+  have hq0 : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
+  have hρne0 : ρ ≠ 0 := by intro h; rw [h] at h0; simp at h0
+  have h1ρre : 0 < (1 - ρ).re := by rw [Complex.sub_re, Complex.one_re]; linarith
+  have h1ρne0 : 1 - ρ ≠ 0 := by intro h; rw [h] at h1ρre; simp at h1ρre
+  have hΓ0 := gammaFactor_ne_zero_of_re_pos_k7q2 χ h0
+  have hΓ1 := gammaFactor_ne_zero_of_re_pos_k7q2 χ⁻¹ h1ρre
+  have hCne : (q : ℂ) ^ ((1 - ρ) - 1 / 2) * DirichletCharacter.rootNumber χ ≠ 0 :=
+    mul_ne_zero (Complex.cpow_ne_zero_iff.mpr (Or.inl hq0)) (rootNumber_ne_zero_k7q2 hχ)
+  have hfe := hχ.completedLFunction_one_sub (1 - ρ)
+  rw [sub_sub_cancel] at hfe
+  have hfe' : DirichletCharacter.completedLFunction χ ρ =
+      ((q : ℂ) ^ ((1 - ρ) - 1 / 2) * DirichletCharacter.rootNumber χ) *
+        DirichletCharacter.completedLFunction χ⁻¹ (1 - ρ) := by
+    simpa [mul_assoc] using hfe
+  constructor
+  · intro hz
+    have hc0 : DirichletCharacter.completedLFunction χ ρ = 0 := by
+      rw [completed_eq_L_mul_gf_k7q2 χ (Or.inl hρne0) hΓ0, hz, zero_mul]
+    rw [hfe'] at hc0
+    have hc1 : DirichletCharacter.completedLFunction χ⁻¹ (1 - ρ) = 0 :=
+      (mul_eq_zero.mp hc0).resolve_left hCne
+    rw [completed_eq_L_mul_gf_k7q2 χ⁻¹ (Or.inl h1ρne0) hΓ1] at hc1
+    exact (mul_eq_zero.mp hc1).resolve_right hΓ1
+  · intro hz
+    have hχinv := isPrimitive_inv_k7q2 hχ
+    have hc1 : DirichletCharacter.completedLFunction χ⁻¹ (1 - ρ) = 0 := by
+      rw [completed_eq_L_mul_gf_k7q2 χ⁻¹ (Or.inl h1ρne0) hΓ1, hz, zero_mul]
+    have hfei := hχinv.completedLFunction_one_sub ρ
+    have hC'ne : (q : ℂ) ^ (ρ - 1 / 2) * DirichletCharacter.rootNumber χ⁻¹ ≠ 0 :=
+      mul_ne_zero (Complex.cpow_ne_zero_iff.mpr (Or.inl hq0)) (rootNumber_ne_zero_k7q2 hχinv)
+    have hfei' : DirichletCharacter.completedLFunction χ⁻¹ (1 - ρ) =
+        ((q : ℂ) ^ (ρ - 1 / 2) * DirichletCharacter.rootNumber χ⁻¹) *
+          DirichletCharacter.completedLFunction χ ρ := by
+      simpa [mul_assoc] using hfei
+    rw [hfei'] at hc1
+    have hc0 : DirichletCharacter.completedLFunction χ ρ = 0 :=
+      (mul_eq_zero.mp hc1).resolve_left hC'ne
+    rw [completed_eq_L_mul_gf_k7q2 χ (Or.inl hρne0) hΓ0] at hc0
+    exact (mul_eq_zero.mp hc0).resolve_right hΓ0
+
+private lemma analyticOrderAt_L_inv_one_sub_k7q2 {q : ℕ} [NeZero q]
+    {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) {ρ : ℂ}
+    (h0 : 0 < ρ.re) (h1 : ρ.re < 1) :
+    analyticOrderAt χ.LFunction ρ = analyticOrderAt (χ⁻¹).LFunction (1 - ρ) := by
+  have hq0 : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
+  let A : ℂ → ℂ := fun s => (q : ℂ) ^ (1 / 2 - s) * DirichletCharacter.rootNumber χ
+  let B : ℂ → ℂ := fun s => DirichletCharacter.gammaFactor χ⁻¹ (1 - s)
+  let D : ℂ → ℂ := fun s => DirichletCharacter.gammaFactor χ s
+  let F : ℂ → ℂ := fun s => A s * B s / D s
+  let C : ℂ → ℂ := fun s => (χ⁻¹).LFunction (1 - s)
+  let U : Set ℂ := {s : ℂ | 0 < s.re ∧ s.re < 1}
+  have hUopen : IsOpen U := by
+    have h1 : IsOpen {s : ℂ | 0 < s.re} := isOpen_lt continuous_const Complex.continuous_re
+    have h2 : IsOpen {s : ℂ | s.re < 1} := isOpen_lt Complex.continuous_re continuous_const
+    exact h1.inter h2
+  have hFdiff : DifferentiableOn ℂ F U := by
+    intro s hs
+    have hs0 : 0 < s.re := hs.1
+    have hs1 : s.re < 1 := hs.2
+    have h1sre : 0 < (1 - s).re := by rw [Complex.sub_re, Complex.one_re]; linarith
+    have hAd : DifferentiableAt ℂ A s := by
+      have hlin : DifferentiableAt ℂ (fun s : ℂ => (1 / 2 : ℂ) - s) s :=
+        (differentiableAt_const (1 / 2 : ℂ)).sub differentiableAt_id
+      exact (hlin.const_cpow (c := (q : ℂ)) (Or.inl hq0)).mul_const _
+    have hBd : DifferentiableAt ℂ B s := by
+      have hlin : DifferentiableAt ℂ (fun s : ℂ => (1 : ℂ) - s) s :=
+        (differentiableAt_const (1 : ℂ)).sub differentiableAt_id
+      exact (gammaFactor_differentiableAt_of_ne_k7q2 χ⁻¹
+        (gammaFactor_ne_zero_of_re_pos_k7q2 χ⁻¹ h1sre)).comp s hlin
+    have hDd : DifferentiableAt ℂ D s :=
+      gammaFactor_differentiableAt_of_ne_k7q2 χ
+        (gammaFactor_ne_zero_of_re_pos_k7q2 χ hs0)
+    have hDne : D s ≠ 0 := gammaFactor_ne_zero_of_re_pos_k7q2 χ hs0
+    exact ((hAd.mul hBd).div hDd hDne).differentiableWithinAt
+  have hFan : AnalyticAt ℂ F ρ :=
+    DifferentiableOn.analyticAt hFdiff (hUopen.mem_nhds ⟨h0, h1⟩)
+  have hCdiff : DifferentiableOn ℂ C U := by
+    intro s hs
+    have hs1 : s.re < 1 := hs.2
+    have h1s : 1 - s ≠ 1 := by
+      intro h; have := congrArg Complex.re h; simp at this; linarith [hs.1]
+    have hlin : DifferentiableAt ℂ (fun s : ℂ => (1 : ℂ) - s) s :=
+      (differentiableAt_const (1 : ℂ)).sub differentiableAt_id
+    exact ((DirichletCharacter.differentiableAt_LFunction χ⁻¹ (1 - s)
+      (Or.inl h1s)).comp s hlin).differentiableWithinAt
+  have hCan : AnalyticAt ℂ C ρ :=
+    DifferentiableOn.analyticAt hCdiff (hUopen.mem_nhds ⟨h0, h1⟩)
+  have hev : χ.LFunction =ᶠ[nhds ρ] F * C := by
+    filter_upwards [hUopen.mem_nhds ⟨h0, h1⟩] with s hs
+    have hs0 : 0 < s.re := hs.1
+    have hs1 : s.re < 1 := hs.2
+    have hsne : s ≠ 0 := by intro h; rw [h] at hs0; simp at hs0
+    have h1sre : 0 < (1 - s).re := by rw [Complex.sub_re, Complex.one_re]; linarith
+    have h1sne0 : 1 - s ≠ 0 := by intro h; rw [h] at h1sre; simp at h1sre
+    have hΓs := gammaFactor_ne_zero_of_re_pos_k7q2 χ hs0
+    have hΓ1 := gammaFactor_ne_zero_of_re_pos_k7q2 χ⁻¹ h1sre
+    have hfe := hχ.completedLFunction_one_sub (1 - s)
+    rw [sub_sub_cancel] at hfe
+    rw [show (1 - s) - 1 / 2 = 1 / 2 - s by ring] at hfe
+    rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor χ s (Or.inl hsne), hfe,
+      completed_eq_L_mul_gf_k7q2 χ⁻¹ (Or.inl h1sne0) hΓ1]
+    simp only [F, A, B, C, D, Pi.mul_apply]
+    field_simp [hΓs]
+  have hFne : F ρ ≠ 0 := by
+    have hqpow : (q : ℂ) ^ (1 / 2 - ρ) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hq0)
+    have hroot := rootNumber_ne_zero_k7q2 hχ
+    have h1ρre : 0 < (1 - ρ).re := by rw [Complex.sub_re, Complex.one_re]; linarith
+    have hΓ1 := gammaFactor_ne_zero_of_re_pos_k7q2 χ⁻¹ h1ρre
+    have hΓ0 := gammaFactor_ne_zero_of_re_pos_k7q2 χ h0
+    simp only [F, A, B, D]
+    exact div_ne_zero (mul_ne_zero (mul_ne_zero hqpow hroot) hΓ1) hΓ0
+  have hordF : analyticOrderAt F ρ = 0 := analyticOrderAt_eq_zero.mpr (Or.inr hFne)
+  have hgan : AnalyticAt ℂ (fun s : ℂ => 1 - s) ρ := by
+    apply DifferentiableOn.analyticAt (s := Set.univ)
+    · intro s _
+      exact ((differentiableAt_const (1 : ℂ)).sub differentiableAt_id).differentiableWithinAt
+    · exact Filter.univ_mem
+  have hgd : HasDerivAt (fun s : ℂ => 1 - s) (-1) ρ :=
+    (hasDerivAt_id ρ).const_sub (1 : ℂ)
+  have hg' : deriv (fun s : ℂ => 1 - s) ρ ≠ 0 := by
+    rw [hgd.deriv]; norm_num
+  have hcomp := analyticOrderAt_comp_of_deriv_ne_zero
+    (f := (χ⁻¹).LFunction) (g := fun s : ℂ => 1 - s) hgan hg'
+  calc
+    analyticOrderAt χ.LFunction ρ = analyticOrderAt (F * C) ρ := analyticOrderAt_congr hev
+    _ = analyticOrderAt F ρ + analyticOrderAt C ρ := analyticOrderAt_mul hFan hCan
+    _ = analyticOrderAt C ρ := by rw [hordF, zero_add]
+    _ = analyticOrderAt (χ⁻¹).LFunction (1 - ρ) := by
+          simpa [C, Function.comp_def] using hcomp
+
+private lemma analyticOrderNatAt_inv_one_sub_k7q2 {q : ℕ} [NeZero q]
+    {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) {ρ : ℂ}
+    (h0 : 0 < ρ.re) (h1 : ρ.re < 1) :
+    analyticOrderNatAt χ.LFunction ρ = analyticOrderNatAt (χ⁻¹).LFunction (1 - ρ) := by
+  simp [analyticOrderNatAt, analyticOrderAt_L_inv_one_sub_k7q2 hχ h0 h1]
+
 /-! ## The four cited leaves -/
 
 /-- LEAF: HARD, CITED. Davenport, Multiplicative Number Theory, chapter 17
@@ -71,7 +274,226 @@ theorem leaf_P10_unit_height_count :
       ∀ T : ℝ, 2 ≤ T → ∀ Z : Finset ℂ, IsZeroSet χ T Z → ∀ τ : ℝ,
         (∑ ρ ∈ Z.filter (fun ρ => |ρ.im - τ| ≤ 1 / 2), (mult χ ρ : ℝ)) ≤
           K0 * Real.log ((q : ℝ) * (T + 2)) := by
-  sorry
+  let Zc : ℝ := LeanLab.PNTPort.DirichletZF.Z
+  let K0 : ℝ := 2 * ((Real.log (384 * Zc) / Real.log 4 + 3) / Real.log (7 / 6))
+  have hZc1 : (1 : ℝ) ≤ Zc := LeanLab.PNTPort.DirichletZF.one_le_Z
+  have hZcpos : 0 < Zc := by linarith
+  have hlogpos : 0 < Real.log (384 * Zc) := by
+    apply Real.log_pos
+    nlinarith [hZc1]
+  have hK0 : 0 ≤ K0 := by
+    have h4 : 0 < Real.log (4 : ℝ) := Real.log_pos (by norm_num)
+    have h76 : 0 < Real.log (7 / 6 : ℝ) := Real.log_pos (by norm_num)
+    dsimp [K0]
+    positivity
+  refine ⟨K0, hK0, ?_⟩
+  intro q _ χ hχ T hT Z hZ τ
+  let q' : ℕ+ := ⟨q, Nat.pos_of_ne_zero (NeZero.ne q)⟩
+  let F : Finset ℂ := Z.filter (fun ρ => |ρ.im - τ| ≤ 1 / 2)
+  let F1 : Finset ℂ := F.filter (fun ρ => (1 / 2 : ℝ) ≤ ρ.re)
+  let F2 : Finset ℂ := F.filter (fun ρ => ¬ (1 / 2 : ℝ) ≤ ρ.re)
+  let G : Finset ℂ := (LeanLab.PerelliPintz1992.Section6.zeroTruncation
+      (q := q') χ⁻¹ (1 / 2) T).filter
+      (fun z => |z.im - (-τ)| ≤ 1 / 2 ∧ (1 / 2 : ℝ) < z.re)
+  have hsplit : (∑ ρ ∈ F, (mult χ ρ : ℝ)) =
+      (∑ ρ ∈ F1, (mult χ ρ : ℝ)) + (∑ ρ ∈ F2, (mult χ ρ : ℝ)) := by
+    have h := Finset.sum_filter_add_sum_filter_not F (fun ρ : ℂ => (1 / 2 : ℝ) ≤ ρ.re)
+      (fun ρ : ℂ => (mult χ ρ : ℝ))
+    simpa [F1, F2] using h.symm
+  have hF1_eq : F1 = (LeanLab.PerelliPintz1992.Section6.zeroTruncation
+      (q := q') χ (1 / 2) T).filter (fun ρ => |ρ.im - τ| ≤ 1 / 2) := by
+    ext ρ
+    constructor
+    · intro hρ
+      simp only [F1, F, Finset.mem_filter] at hρ
+      obtain ⟨⟨hρZ, hρτ⟩, hρre⟩ := hρ
+      have hz := (hZ ρ).1 hρZ
+      refine Finset.mem_filter.mpr ⟨?_, hρτ⟩
+      exact (LeanLab.PerelliPintz1992.Section6.mem_zeroTruncation (q := q') χ (1 / 2) T ρ).mpr
+        ⟨⟨hρre, hz.2.1, hz.2.2.1, hz.2.2.2⟩, hz.1⟩
+    · intro hρ
+      simp only [F1, F, Finset.mem_filter] at hρ ⊢
+      obtain ⟨hZtr, hρτ⟩ := hρ
+      have hmem := (LeanLab.PerelliPintz1992.Section6.mem_zeroTruncation
+        (q := q') χ (1 / 2) T ρ).mp hZtr
+      exact ⟨⟨(hZ ρ).mpr ⟨hmem.2, hmem.1.2.1, hmem.1.2.2.1, hmem.1.2.2.2⟩, hρτ⟩,
+        hmem.1.1⟩
+  let B : ℝ := Real.log (24 * LeanLab.PNTPort.DirichletZF.Z * (q : ℝ) * (T + 5) ^ 2) /
+    Real.log (7 / 6)
+  have hbound1 : (∑ ρ ∈ F1, (mult χ ρ : ℝ)) ≤ B := by
+    rw [hF1_eq]
+    have h := LeanLab.PerelliPintz1992.Section6.zeroTruncation_unit_bound
+      (q := q') χ (σ := (1 / 2 : ℝ)) (T := T) (by norm_num) (by linarith) τ
+    simpa [B, Zc, q', mult] using h
+  have hsum2 : (∑ ρ ∈ F2, (mult χ ρ : ℝ)) = ∑ z ∈ G, (mult χ⁻¹ z : ℝ) := by
+    refine Finset.sum_nbij (fun ρ : ℂ => 1 - ρ) ?_ ?_ ?_ ?_
+    · intro ρ hρ
+      simp only [F2, F, Finset.mem_filter] at hρ
+      obtain ⟨⟨hρZ, hρτ⟩, hρre⟩ := hρ
+      have hlt : ρ.re < 1 / 2 := not_le.mp hρre
+      have hz := (hZ ρ).1 hρZ
+      have h1re : 0 < (1 - ρ).re := by rw [Complex.sub_re, Complex.one_re]; linarith [hz.2.2.1]
+      have h2re : (1 - ρ).re < 1 := by rw [Complex.sub_re, Complex.one_re]; linarith [hz.2.1]
+      have h3re : (1 / 2 : ℝ) ≤ (1 - ρ).re := by
+        rw [Complex.sub_re, Complex.one_re]; linarith
+      have him : |(1 - ρ).im| ≤ T := by simpa using hz.2.2.2
+      have hτ : |(1 - ρ).im - (-τ)| ≤ 1 / 2 := by
+        have e : (1 - ρ).im - (-τ) = -(ρ.im - τ) := by simp; ring
+        rw [e, abs_neg]
+        exact hρτ
+      have hzero : (χ⁻¹).LFunction (1 - ρ) = 0 :=
+        (LFunction_eq_zero_iff_inv_one_sub_k7q2 hχ hz.2.1 hz.2.2.1).mp hz.1
+      refine Finset.mem_filter.mpr ⟨?_, hτ, ?_⟩
+      · exact (LeanLab.PerelliPintz1992.Section6.mem_zeroTruncation
+          (q := q') χ⁻¹ (1 / 2) T (1 - ρ)).mpr
+          ⟨⟨h3re, h1re, h2re, him⟩, hzero⟩
+      · rw [Complex.sub_re, Complex.one_re]; linarith
+    · intro a ha b hb h
+      simp only [F2, F] at ha hb
+      linear_combination -h
+    · intro z hz
+      change z ∈ (LeanLab.PerelliPintz1992.Section6.zeroTruncation (q := q') χ⁻¹ (1 / 2) T).filter
+        (fun z => |z.im - (-τ)| ≤ 1 / 2 ∧ (1 / 2 : ℝ) < z.re) at hz
+      rw [Finset.mem_filter] at hz
+      obtain ⟨hZtr, hzτ, hzre_gt⟩ := hz
+      have hmem := (LeanLab.PerelliPintz1992.Section6.mem_zeroTruncation
+        (q := q') χ⁻¹ (1 / 2) T z).mp hZtr
+      have hzzero : (χ⁻¹).LFunction z = 0 := hmem.2
+      have hre_z := hmem.1
+      have hzre_ge : (1 / 2 : ℝ) ≤ z.re := hre_z.1
+      have hzre0 : 0 < z.re := hre_z.2.1
+      have hzre1 : z.re < 1 := hre_z.2.2.1
+      refine ⟨1 - z, ?_, by ring⟩
+      have hρre0 : 0 < (1 - z).re := by
+        rw [Complex.sub_re, Complex.one_re]; linarith
+      have hρre1 : (1 - z).re < 1 := by
+        rw [Complex.sub_re, Complex.one_re]; linarith
+      have hρrelt : (1 - z).re < 1 / 2 := by
+        rw [Complex.sub_re, Complex.one_re]; linarith
+      have hρhim : |(1 - z).im| ≤ T := by simpa using hre_z.2.2.2
+      have hzero : χ.LFunction (1 - z) = 0 := by
+        have hχinv := isPrimitive_inv_k7q2 hχ
+        have := (LFunction_eq_zero_iff_inv_one_sub_k7q2 hχinv
+          hzre0 hzre1).mp hzzero
+        simpa [inv_inv] using this
+      have hρτ : |(1 - z).im - τ| ≤ 1 / 2 := by
+        have e : (1 - z).im - τ = -(z.im - (-τ)) := by simp; ring
+        rw [e, abs_neg]
+        exact hzτ
+      have hmemF2 : 1 - z ∈ F2 := by
+        change 1 - z ∈ F.filter (fun ρ => ¬ (1 / 2 : ℝ) ≤ ρ.re)
+        rw [Finset.mem_filter]
+        constructor
+        · change 1 - z ∈ Z.filter (fun ρ => |ρ.im - τ| ≤ 1 / 2)
+          rw [Finset.mem_filter]
+          exact ⟨(hZ (1 - z)).mpr ⟨hzero, hρre0, hρre1, hρhim⟩, hρτ⟩
+        · exact not_le.mpr hρrelt
+      exact hmemF2
+    · intro ρ hρ
+      simp only [F2, F, Finset.mem_filter] at hρ
+      obtain ⟨⟨hρZ, _⟩, _⟩ := hρ
+      have hz := (hZ ρ).1 hρZ
+      show (mult χ ρ : ℝ) = (mult χ⁻¹ (1 - ρ) : ℝ)
+      simp only [mult]
+      rw [analyticOrderNatAt_inv_one_sub_k7q2 hχ hz.2.1 hz.2.2.1]
+  have hboundG : (∑ z ∈ G, (mult χ⁻¹ z : ℝ)) ≤ B := by
+    let Gbig : Finset ℂ := (LeanLab.PerelliPintz1992.Section6.zeroTruncation
+      (q := q') χ⁻¹ (1 / 2) T).filter (fun z => |z.im - (-τ)| ≤ 1 / 2)
+    have hsub : G ⊆ Gbig := by
+      intro z hz
+      change z ∈ (LeanLab.PerelliPintz1992.Section6.zeroTruncation
+        (q := q') χ⁻¹ (1 / 2) T).filter
+        (fun z => |z.im - (-τ)| ≤ 1 / 2 ∧ (1 / 2 : ℝ) < z.re) at hz
+      rw [Finset.mem_filter] at hz
+      obtain ⟨h0, h1, h2⟩ := hz
+      exact Finset.mem_filter.mpr ⟨h0, h1⟩
+    have hle : (∑ z ∈ G, (mult χ⁻¹ z : ℝ)) ≤ ∑ z ∈ Gbig, (mult χ⁻¹ z : ℝ) := by
+      refine Finset.sum_le_sum_of_subset_of_nonneg hsub ?_
+      intro z _ _
+      exact Nat.cast_nonneg _
+    have h := LeanLab.PerelliPintz1992.Section6.zeroTruncation_unit_bound
+      (q := q') χ⁻¹ (σ := (1 / 2 : ℝ)) (T := T) (by norm_num) (by linarith) (-τ)
+    have hbig : (∑ z ∈ Gbig, (mult χ⁻¹ z : ℝ)) ≤ B := by
+      change (∑ ρ ∈ (LeanLab.PerelliPintz1992.Section6.zeroTruncation
+        (q := q') χ⁻¹ (1 / 2) T).filter (fun ρ => |ρ.im - (-τ)| ≤ 1 / 2),
+          (analyticOrderNatAt (χ⁻¹).LFunction ρ : ℝ)) ≤ B
+      exact h
+    exact hle.trans hbig
+  have hbound2 : (∑ ρ ∈ F2, (mult χ ρ : ℝ)) ≤ B := by
+    rw [hsum2]; exact hboundG
+  have hsum_le : (∑ ρ ∈ F, (mult χ ρ : ℝ)) ≤ 2 * B := by
+    rw [hsplit]; linarith
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
+  have hqpos : 0 < (q : ℝ) := by linarith
+  have hT2 : 0 < T + 2 := by linarith
+  have hS : Real.log 4 ≤ Real.log ((q : ℝ) * (T + 2)) := by
+    apply Real.log_le_log (by norm_num)
+    calc (4 : ℝ) = 1 * (2 + 2) := by norm_num
+      _ ≤ (q : ℝ) * (T + 2) := by
+        apply mul_le_mul hq1 (by linarith) (by norm_num) (by positivity)
+  have hl4 : 0 < Real.log (4 : ℝ) := Real.log_pos (by norm_num)
+  have hl76 : 0 < Real.log (7 / 6 : ℝ) := Real.log_pos (by norm_num)
+  have hlogq_le : Real.log (q : ℝ) ≤ Real.log ((q : ℝ) * (T + 2)) := by
+    apply Real.log_le_log hqpos
+    calc (q : ℝ) = (q : ℝ) * 1 := by ring
+      _ ≤ (q : ℝ) * (T + 2) := by
+        apply mul_le_mul_of_nonneg_left (by linarith) hqpos.le
+  have hlogT_le : Real.log (T + 2) ≤ Real.log ((q : ℝ) * (T + 2)) := by
+    apply Real.log_le_log hT2
+    calc T + 2 = 1 * (T + 2) := by ring
+      _ ≤ (q : ℝ) * (T + 2) := by
+        apply mul_le_mul_of_nonneg_right hq1 hT2.le
+  have hlog384_le : Real.log (384 * Zc) ≤
+      (Real.log (384 * Zc) / Real.log 4) * Real.log ((q : ℝ) * (T + 2)) := by
+    calc Real.log (384 * Zc) =
+        (Real.log (384 * Zc) / Real.log 4) * Real.log 4 := by
+          field_simp [ne_of_gt hl4]
+      _ ≤ (Real.log (384 * Zc) / Real.log 4) * Real.log ((q : ℝ) * (T + 2)) := by
+          apply mul_le_mul_of_nonneg_left hS
+          positivity
+  have hT5 : T + 5 ≤ 4 * (T + 2) := by linarith
+  have hprod_le : 24 * Zc * (q : ℝ) * (T + 5) ^ 2 ≤
+      384 * Zc * (q : ℝ) * (T + 2) ^ 2 := by
+    have hs : (T + 5) ^ 2 ≤ 16 * (T + 2) ^ 2 := by nlinarith [hT5]
+    have hcoef : 0 ≤ 24 * Zc * (q : ℝ) := by
+      have := hZcpos
+      positivity
+    calc 24 * Zc * (q : ℝ) * (T + 5) ^ 2
+        ≤ 24 * Zc * (q : ℝ) * (16 * (T + 2) ^ 2) :=
+          mul_le_mul_of_nonneg_left hs hcoef
+      _ = 384 * Zc * (q : ℝ) * (T + 2) ^ 2 := by ring
+  have hlognum_le : Real.log (24 * Zc * (q : ℝ) * (T + 5) ^ 2) ≤
+      Real.log (384 * Zc * (q : ℝ) * (T + 2) ^ 2) := by
+    apply Real.log_le_log (by positivity) hprod_le
+  have hlogprod : Real.log (384 * Zc * (q : ℝ) * (T + 2) ^ 2) =
+      Real.log (384 * Zc) + Real.log (q : ℝ) + 2 * Real.log (T + 2) := by
+    have h384 : 384 * Zc ≠ 0 := by positivity
+    have hqne : (q : ℝ) ≠ 0 := ne_of_gt hqpos
+    have hTne : T + 2 ≠ 0 := ne_of_gt hT2
+    have h1 : 384 * Zc * (q : ℝ) ≠ 0 := mul_ne_zero h384 hqne
+    have h2 : (T + 2) ^ 2 ≠ 0 := pow_ne_zero 2 hTne
+    rw [Real.log_mul h1 h2, Real.log_mul h384 hqne, Real.log_pow]
+    norm_num
+  have hlognum_bound : Real.log (24 * Zc * (q : ℝ) * (T + 5) ^ 2) ≤
+      (Real.log (384 * Zc) / Real.log 4 + 3) * Real.log ((q : ℝ) * (T + 2)) := by
+    rw [hlogprod] at hlognum_le
+    nlinarith [hlognum_le, hlog384_le, hlogq_le, hlogT_le]
+  have hB_le : B ≤ ((Real.log (384 * Zc) / Real.log 4 + 3) / Real.log (7 / 6)) *
+      Real.log ((q : ℝ) * (T + 2)) := by
+    dsimp only [B]
+    rw [div_le_iff₀ hl76]
+    have : ((Real.log (384 * Zc) / Real.log 4 + 3) / Real.log (7 / 6)) *
+        Real.log ((q : ℝ) * (T + 2)) * Real.log (7 / 6) =
+        (Real.log (384 * Zc) / Real.log 4 + 3) * Real.log ((q : ℝ) * (T + 2)) := by
+      field_simp [ne_of_gt hl76]
+    rw [this]
+    exact hlognum_bound
+  calc (∑ ρ ∈ F, (mult χ ρ : ℝ)) ≤ 2 * B := hsum_le
+    _ ≤ 2 * (((Real.log (384 * Zc) / Real.log 4 + 3) / Real.log (7 / 6)) *
+          Real.log ((q : ℝ) * (T + 2))) := by
+        exact mul_le_mul_of_nonneg_left hB_le (by norm_num)
+    _ = K0 * Real.log ((q : ℝ) * (T + 2)) := by
+        dsimp only [K0]; ring
 
 /-- LEAF: HARD, CITED. The Vinogradov Korobov zero free region for Dirichlet
 L functions, Iwaniec and Kowalski Theorem 8.29 and Montgomery 1971 Topics in
