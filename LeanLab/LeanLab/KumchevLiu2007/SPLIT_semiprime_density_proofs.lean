@@ -1,13 +1,13 @@
 /-
 Proofs of the two density leaves of `SPLIT_semiprime_density_parts.lean`, P0088 page 15, and so
 of `S7Semiprime.leaf_semiprime_density_integral`. The weighted prime number theorem step uses the
-lab's proved `BHP1997.LowerShortC165.pnt_weighted`, P0069 page 51 display 5.17; the Riemann sum
+lab strong PNT and weighted Abel estimate from P0069 page 51 display 5.17. The Riemann sum
 step compares the decreasing integrand 1 / (t log t log(m / t)) on z0 to sqrt m with its sum.
 burst-20261210 S7, proved by workflow subagents and checked by the session.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_block_square_relative_model
-import LeanLab.BHP1997.PrimeWeighted517
+import LeanLab.KumchevLiu2007.SemiprimeMellinPNT913
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.S7Density
 
@@ -237,17 +237,22 @@ lemma eventually_big (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε) :
   rw [← Real.rpow_mul hX0', ← Real.rpow_mul_natCast hlog0]
   exact_mod_cast hA
 
-theorem density_riemann_sum_proved (B ε : ℝ)
-    (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
+/-- P0088 page 15. The mesh error in the density integral saves any fixed power of log X. -/
+theorem density_riemann_sum_log_saving (A B ε : ℝ)
+    (hA : 0 < A) (hB : 0 < B) (hε : 0 < ε) :
     ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
       ∀ m ∈ squareWindow (windowY X ε),
         |(∑ n ∈ Finset.Ioc (⌈Task506b.z0 X B ε⌉₊ - 1) (Nat.sqrt m),
             1 / Real.log (n : ℝ) * (1 / ((n : ℝ) * Real.log ((m : ℝ) / n)))) -
           (f2Weight (Task506b.z0 X B ε) (m : ℝ) - 1 / Real.log (m : ℝ))| ≤
-          C * (Real.log X ^ B) ^ (-2 : ℤ) := by
+          C * Real.log X ^ (-A) := by
   obtain ⟨X0, hX0⟩ := eventually_big B ε hB hε
-  refine ⟨2, X0, two_pos, fun X hX m hm => ?_⟩
-  obtain ⟨hX1, hL3, hL4⟩ := hX0 X hX
+  have hθ : (0 : ℝ) < (7 / 12 + ε / 2) * (1 / 4) := by positivity
+  have hGrow := (isLittleO_log_rpow_rpow_atTop (A + 2 * B) hθ).bound one_pos
+  obtain ⟨X1, hX1'⟩ := Filter.eventually_atTop.mp hGrow
+  refine ⟨2, max X0 X1, two_pos, fun X hX m hm => ?_⟩
+  obtain ⟨hX1, hL3, hL4⟩ := hX0 X ((le_max_left _ _).trans hX)
+  have hGrowX := hX1' X ((le_max_right _ _).trans hX)
   set L := Real.log X ^ B with hLdef
   set Y := windowY X ε with hYdef
   set P := Y ^ (1 / 4 : ℝ) with hPdef
@@ -259,7 +264,7 @@ theorem density_riemann_sum_proved (B ε : ℝ)
   have hfw : f2Weight (Task506b.z0 X B ε) (m : ℝ) - 1 / Real.log (m : ℝ) =
       ∫ t in Task506b.z0 X B ε..Real.sqrt (m : ℝ), Gw (m : ℝ) t := by
     unfold f2Weight; dsimp only; ring
-  rw [hfw, zpow_neg, zpow_ofNat]
+  rw [hfw]
   have hL2 : 9 ≤ L ^ 2 := by nlinarith
   have hP : L ^ 2 * L ^ 2 ≤ P := by nlinarith
   have hLpos : 0 < L ^ 2 := by positivity
@@ -277,12 +282,42 @@ theorem density_riemann_sum_proved (B ε : ℝ)
   have hsqm : P / 2 ≤ Real.sqrt (m : ℝ) := by
     refine le_trans (le_abs_self _) (Real.abs_le_sqrt ?_); nlinarith
   have hcore := core_riemann (P * (L ^ 2)⁻¹) m hz3 (by nlinarith)
-  rw [hz0]
+  rw [← hz0] at hcore
   refine hcore.trans ?_
-  rw [div_le_iff₀ (by linarith)]
-  have hu : (L ^ 2 * L ^ 2) * ((L ^ 2)⁻¹ * (L ^ 2)⁻¹) = 1 := by field_simp
-  have hu0 : 0 ≤ (L ^ 2)⁻¹ * (L ^ 2)⁻¹ := by positivity
-  nlinarith [mul_le_mul_of_nonneg_right hP hu0]
+  have hX0 : 0 < X := by linarith
+  have hlogX := Real.log_pos hX1
+  rw [Real.norm_of_nonneg (Real.rpow_nonneg hlogX.le _),
+    Real.norm_of_nonneg (Real.rpow_nonneg hX0.le _), one_mul] at hGrowX
+  have hGP : Real.log X ^ (A + 2 * B) ≤ P := by
+    dsimp [P, Y, windowY]
+    rw [← Real.rpow_mul hX0.le]
+    exact hGrowX
+  have hpowL : L ^ 2 * Real.log X ^ A = Real.log X ^ (A + 2 * B) := by
+    rw [hLdef, ← Real.rpow_mul_natCast hlogX.le, ← Real.rpow_add hlogX]
+    congr 1
+    push_cast
+    ring
+  have hLA : 0 < Real.log X ^ A := Real.rpow_pos_of_pos hlogX _
+  rw [hz0, Real.rpow_neg hlogX.le, ← div_eq_mul_inv (2 : ℝ) (Real.log X ^ A)]
+  have hle : Real.log X ^ A ≤ P * (L ^ 2)⁻¹ := by
+    rw [le_mul_inv_iff₀ hLpos, mul_comm, hpowL]
+    exact hGP
+  exact div_le_div_of_nonneg_left (by norm_num) hLA hle
+
+theorem density_riemann_sum_proved (B ε : ℝ)
+    (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
+    ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
+      ∀ m ∈ squareWindow (windowY X ε),
+        |(∑ n ∈ Finset.Ioc (⌈Task506b.z0 X B ε⌉₊ - 1) (Nat.sqrt m),
+            1 / Real.log (n : ℝ) * (1 / ((n : ℝ) * Real.log ((m : ℝ) / n)))) -
+          (f2Weight (Task506b.z0 X B ε) (m : ℝ) - 1 / Real.log (m : ℝ))| ≤
+          C * (Real.log X ^ B) ^ (-2 : ℤ) := by
+  obtain ⟨C, X0, hC, h⟩ := density_riemann_sum_log_saving (2 * B) B ε (by positivity) hB hε
+  refine ⟨C, max 2 X0, hC, fun X hX m hm => ?_⟩
+  have hlog : 0 ≤ Real.log X := Real.log_nonneg (by linarith [(le_max_left 2 X0).trans hX])
+  rw [← Real.rpow_intCast, ← Real.rpow_mul hlog]
+  rw [show B * ((-2 : ℤ) : ℝ) = -(2 * B) by push_cast; ring]
+  exact h X ((le_max_right _ _).trans hX) m hm
 
 
 theorem pntw_mono {a b m : ℝ} (ha : 0 < a) (hab : a ≤ b) (hm' : 0 < m)
@@ -346,22 +381,23 @@ theorem pntw_F_anti {n m : ℝ} (hn : 0 < n) (hnm : (n + 1) * (n + 1) ≤ m) (hm
   exact pntw_mono hn (by linarith) (by linarith) hl
 
 
-theorem density_pnt_weighted_proved (B ε : ℝ)
-    (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
+/-- P0088 page 15. Weighted prime counting for the outer factor saves any fixed power of log X. -/
+theorem density_pnt_weighted_log_saving (A B ε : ℝ)
+    (hA : 0 < A) (hB : 0 < B) (hε : 0 < ε) :
     ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
       ∀ m ∈ squareWindow (windowY X ε),
         |∑ n ∈ Finset.Ioc (⌈Task506b.z0 X B ε⌉₊ - 1) (Nat.sqrt m),
             (LeanLab.BHP1997.Decomp132.primeWeight n - 1 / Real.log (n : ℝ)) *
               (1 / ((n : ℝ) * Real.log ((m : ℝ) / n)))| ≤
-          C * (Real.log X ^ B) ^ (-2 : ℤ) := by
-  obtain ⟨Cp, hCp⟩ := LeanLab.BHP1997.LowerShortC165.pnt_weighted (4 * B) (by positivity)
+          C * Real.log X ^ (-A) := by
+  obtain ⟨Cp, hCp⟩ := LeanLab.KumchevLiu2007.Task913.primeDensity_weighted_log_saving (A + 2 * B) (by positivity)
   set K : ℝ := max Cp 5 with hKdef
   have hK5 : 5 ≤ K := le_max_right _ _
   have hKC : Cp ≤ K := le_max_left _ _
   set D : ℝ := max Cp 1 with hDdef
   have hD1 : 1 ≤ D := le_max_right _ _
   have hDC : Cp ≤ D := le_max_left _ _
-  refine ⟨2 * D * (7 / 48 : ℝ) ^ (-(4 * B)), max 2 (K ^ ((48 : ℝ) / 7)), by positivity, ?_⟩
+  refine ⟨2 * D * (7 / 48 : ℝ) ^ (-(A + 2 * B)), max 2 (K ^ ((48 : ℝ) / 7)), by positivity, ?_⟩
   intro X hX m hm
   have hX2 : 2 ≤ X := (le_max_left _ _).trans hX
   have hX0 : 0 < X := by linarith
@@ -418,7 +454,7 @@ theorem density_pnt_weighted_proved (B ε : ℝ)
     refine ⟨Nat.ceil_le.mp (by omega), ?_⟩
     have : n * n ≤ m := Nat.le_sqrt.mp hn.2
     exact_mod_cast this
-  have hRHS0 : 0 ≤ 2 * D * (7 / 48 : ℝ) ^ (-(4 * B)) * P ^ (-2 : ℤ) := by positivity
+  have hRHS0 : 0 ≤ 2 * D * (7 / 48 : ℝ) ^ (-(A + 2 * B)) * Real.log X ^ (-A) := by positivity
   by_cases hLU : L ≤ U
   swap
   · rw [Finset.Ioc_eq_empty (by omega), Finset.sum_empty, abs_zero]
@@ -456,46 +492,60 @@ theorem density_pnt_weighted_proved (B ε : ℝ)
   refine hmain.trans ?_
   -- arithmetic
   have hlw0 : 0 < (7 / 48 : ℝ) * Real.log X := by positivity
-  have hpow : Real.log W ^ (-(4 * B)) ≤ ((7 / 48 : ℝ) * Real.log X) ^ (-(4 * B)) :=
+  have hpow : Real.log W ^ (-(A + 2 * B)) ≤ ((7 / 48 : ℝ) * Real.log X) ^ (-(A + 2 * B)) :=
     Real.rpow_le_rpow_of_nonpos hlw0 hlogW (by linarith)
   rw [Real.mul_rpow (by norm_num) hLx.le] at hpow
-  have hP4 : Real.log X ^ (-(4 * B)) = (P ^ 2) ^ (-2 : ℤ) := by
-    rw [hPdef, ← Real.rpow_natCast, ← Real.rpow_mul hLx.le, ← Real.rpow_intCast,
-      ← Real.rpow_mul hLx.le]
-    congr 1
-    push_cast
-    ring
   have hWz : (1 / z0 + 1 / z0) * W = 2 * P ^ 2 := by
     rw [hz0, zpow_neg, zpow_two]
     field_simp
     ring
-  have hlogW0 : 0 ≤ Real.log W ^ (-(4 * B)) := Real.rpow_nonneg (Real.log_nonneg (by linarith)) _
-  calc Cp * (1 / z0 + 1 / z0) * W * Real.log W ^ (-(4 * B))
-      ≤ D * (1 / z0 + 1 / z0) * W * Real.log W ^ (-(4 * B)) := by
+  have hlogW0 : 0 ≤ Real.log W ^ (-(A + 2 * B)) := Real.rpow_nonneg (Real.log_nonneg (by linarith)) _
+  calc Cp * (1 / z0 + 1 / z0) * W * Real.log W ^ (-(A + 2 * B))
+      ≤ D * (1 / z0 + 1 / z0) * W * Real.log W ^ (-(A + 2 * B)) := by
         gcongr
-    _ = D * (2 * P ^ 2) * Real.log W ^ (-(4 * B)) := by rw [mul_assoc D, hWz]
-    _ ≤ D * (2 * P ^ 2) * ((7 / 48 : ℝ) ^ (-(4 * B)) * Real.log X ^ (-(4 * B))) := by
+    _ = D * (2 * P ^ 2) * Real.log W ^ (-(A + 2 * B)) := by rw [mul_assoc D, hWz]
+    _ ≤ D * (2 * P ^ 2) * ((7 / 48 : ℝ) ^ (-(A + 2 * B)) * Real.log X ^ (-(A + 2 * B))) := by
         gcongr
-    _ = 2 * D * (7 / 48 : ℝ) ^ (-(4 * B)) * P ^ (-2 : ℤ) := by
-        rw [hP4]
-        have hP2 : (0 : ℝ) < P ^ 2 := by positivity
-        rw [zpow_neg, zpow_neg, zpow_two, zpow_two]
-        field_simp
+    _ = 2 * D * (7 / 48 : ℝ) ^ (-(A + 2 * B)) * Real.log X ^ (-A) := by
+        rw [hPdef, ← Real.rpow_mul_natCast hLx.le]
+        calc
+          _ = 2 * D * (7 / 48 : ℝ) ^ (-(A + 2 * B)) *
+              (Real.log X ^ (B * (2 : ℕ)) * Real.log X ^ (-(A + 2 * B))) := by ring
+          _ = _ := by
+            rw [← Real.rpow_add hLx]
+            congr 1
+            push_cast
+            ring
 
-/-- P0088 page 15, the exact statement of `S7Semiprime.leaf_semiprime_density_integral`,
-PROVED from `S7Density.density_eq_interval_sum`, `density_pnt_weighted_proved` and
-`density_riemann_sum_proved` by the triangle inequality. -/
-theorem semiprime_density_integral_proved (B ε : ℝ)
+theorem density_pnt_weighted_proved (B ε : ℝ)
     (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
+    ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
+      ∀ m ∈ squareWindow (windowY X ε),
+        |∑ n ∈ Finset.Ioc (⌈Task506b.z0 X B ε⌉₊ - 1) (Nat.sqrt m),
+            (LeanLab.BHP1997.Decomp132.primeWeight n - 1 / Real.log (n : ℝ)) *
+              (1 / ((n : ℝ) * Real.log ((m : ℝ) / n)))| ≤
+          C * (Real.log X ^ B) ^ (-2 : ℤ) := by
+  obtain ⟨C, X0, hC, h⟩ := density_pnt_weighted_log_saving (2 * B) B ε (by positivity) hB hε
+  refine ⟨C, max 2 X0, hC, fun X hX m hm => ?_⟩
+  have hlog : 0 ≤ Real.log X := Real.log_nonneg (by linarith [(le_max_left 2 X0).trans hX])
+  rw [← Real.rpow_intCast, ← Real.rpow_mul hlog]
+  rw [show B * ((-2 : ℤ) : ℝ) = -(2 * B) by push_cast; ring]
+  exact h X ((le_max_right _ _).trans hX) m hm
+
+
+/-- P0088 page 15. The discrete density approximates the integral term
+with any prescribed fixed power of log X in the error denominator. -/
+theorem semiprime_density_integral_log_saving (A B ε : ℝ)
+    (hA : 0 < A) (hB : 0 < B) (hε : 0 < ε) :
     ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
       ∀ m ∈ squareWindow (windowY X ε),
         |(∑ p ∈ (Finset.range (m + 1)).filter
             (fun p : ℕ => p.Prime ∧ Task506b.z0 X B ε ≤ (p : ℝ) ∧ p * p ≤ m),
             1 / ((p : ℝ) * Real.log ((m : ℝ) / p))) -
           (f2Weight (Task506b.z0 X B ε) (m : ℝ) - 1 / Real.log (m : ℝ))| ≤
-          C * (Real.log X ^ B) ^ (-2 : ℤ) := by
-  obtain ⟨C1, X1, hC1, h1⟩ := density_pnt_weighted_proved B ε hB hε hε'
-  obtain ⟨C2, X2, hC2, h2⟩ := density_riemann_sum_proved B ε hB hε hε'
+          C * Real.log X ^ (-A) := by
+  obtain ⟨C1, X1, hC1, h1⟩ := density_pnt_weighted_log_saving A B ε hA hB hε
+  obtain ⟨C2, X2, hC2, h2⟩ := density_riemann_sum_log_saving A B ε hA hB hε
   refine ⟨C1 + C2, max X1 X2, by positivity, ?_⟩
   intro X hX m hm
   have ha := h1 X ((le_max_left _ _).trans hX) m hm
@@ -510,10 +560,28 @@ theorem semiprime_density_integral_proved (B ε : ℝ)
     exact Finset.sum_congr rfl (fun n _ => by ring)
   rw [hsplit, add_sub_assoc]
   refine (abs_add_le _ _).trans ?_
-  have : (C1 + C2) * (Real.log X ^ B) ^ (-2 : ℤ) =
-      C1 * (Real.log X ^ B) ^ (-2 : ℤ) + C2 * (Real.log X ^ B) ^ (-2 : ℤ) := by ring
+  have : (C1 + C2) * Real.log X ^ (-A) =
+      C1 * Real.log X ^ (-A) + C2 * Real.log X ^ (-A) := by ring
   rw [this]
   exact add_le_add ha hb
+
+/-- P0088 page 15. The original density estimate with saving two powers of P. -/
+theorem semiprime_density_integral_proved (B ε : ℝ)
+    (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
+    ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
+      ∀ m ∈ squareWindow (windowY X ε),
+        |(∑ p ∈ (Finset.range (m + 1)).filter
+            (fun p : ℕ => p.Prime ∧ Task506b.z0 X B ε ≤ (p : ℝ) ∧ p * p ≤ m),
+            1 / ((p : ℝ) * Real.log ((m : ℝ) / p))) -
+          (f2Weight (Task506b.z0 X B ε) (m : ℝ) - 1 / Real.log (m : ℝ))| ≤
+          C * (Real.log X ^ B) ^ (-2 : ℤ) := by
+  obtain ⟨C, X0, hC, h⟩ := semiprime_density_integral_log_saving (2 * B) B ε (by positivity) hB hε
+  refine ⟨C, max 2 X0, hC, fun X hX m hm => ?_⟩
+  have hlog : 0 ≤ Real.log X := Real.log_nonneg (by linarith [(le_max_left 2 X0).trans hX])
+  rw [← Real.rpow_intCast, ← Real.rpow_mul hlog]
+  rw [show B * ((-2 : ℤ) : ℝ) = -(2 * B) by push_cast; ring]
+  exact h X ((le_max_right _ _).trans hX) m hm
+
 
 end LeanLab.KumchevLiu2007.BlockSplit628.S7DensityProof
 
