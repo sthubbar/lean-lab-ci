@@ -7,9 +7,9 @@ They live in their own file because `Eq14FromCor42` and `D4Final`, which hold `R
 AI-written Lean code, Antigravity. Binary Goldbach is OPEN.
 -/
 import LeanLab.LPZ2007.SPLIT_Eq25_major_to_R3
+import LeanLab.LPZ2007.SPLIT_AIWA_IwaniecFaithful
 import LeanLab.LPZ2007.Elementary
 import LeanLab.LPZ2007.R3AsympClean
-import LeanLab.LPZ2007.IwaniecFaithful
 
 open Finset Real Filter
 
@@ -19,15 +19,12 @@ namespace LeanLab.LPZ2007
 arcs `R''_𝔐(N)` is `R^(3)_k(N) = Σ_{ν ∈ [1, L']^k} n_ν 𝔖(n_ν)`, `n_ν = N − 2^{ν_1} − … − 2^{ν_k}`,
 up to `O(η N L^k)`, uniformly in even `N ∈ J(X)`. The analytic part: it follows from
 Corollary 4.2 on `[X/2, X]`, `Eq14FromCor42.Cor42W`, by the proof of
-`Eq14FromCor42.eq25_twoC0_of_cor42_r3`, which `Repaired` cannot import.
-COORD1 S3, 2026-12-25: the zero free region now comes from the faithful Iwaniec 1974
-Theorem 2, `IwaniecFaithful.correctedRegion`, not from the sealed stronger `iwaniec`. -/
+`Eq14FromCor42.eq25_twoC0_of_cor42_r3`, which `Repaired` cannot import. -/
 theorem eq25_major_to_R3 : ∀ k : ℕ, 1 ≤ k → ∃ B η0 : ℝ, 0 < η0 ∧ ∀ η : ℝ, 0 < η → η < η0 →
     ∃ X0 : ℝ, ∀ X : ℝ, X0 ≤ X → ∃ P : ℝ, PRange X P ∧ ∀ N : ℕ, Even N → InJ X N →
       ‖RMpp k X P N - ((∑ ν ∈ tuples k ⌊Lp X⌋₊,
           ((N - pow2sum ν : ℕ) : ℝ) * sing (N - pow2sum ν) : ℝ) : ℂ)‖ ≤ B * η * N * Lg X ^ k := by
-  exact eq25_major_of_integrated_modes jutila IwaniecFaithful.correctedRegion
-    eq25_integer_mode_expansion
+  exact IwaniecFaithful.eq25_major_to_R3_faithful IwaniecFaithful.iwaniecTheorem2
 
 /-- LEAF. ROUTE SPLIT, AGY task123, part 2 of 2: displays (15) to (24) p.7 to 8 with the factor
 `2c0` of F-0038, `R^(3)_k(N) = 2c0 C(k, N) N L^k + o(N L^k)` uniformly in even `N ∈ J(X)`. This
