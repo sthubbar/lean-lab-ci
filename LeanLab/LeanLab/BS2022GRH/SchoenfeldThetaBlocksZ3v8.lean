@@ -57,3 +57,12 @@ import LeanLab.BS2022GRH.Block42Z3v8
 import LeanLab.BS2022GRH.Block43Z3v8
 import LeanLab.BS2022GRH.Block44Z3v8
 import LeanLab.BS2022GRH.Block45Z3v8
+import LeanLab.BS2022GRH.Block46Z3v8
+import LeanLab.BS2022GRH.Block47Z3v8
+import LeanLab.BS2022GRH.Block48Z3v8
+import LeanLab.BS2022GRH.Block49Z3v8
+import LeanLab.BS2022GRH.Block50Z3v8
+import LeanLab.BS2022GRH.Block51Z3v8
+import LeanLab.BS2022GRH.Block52Z3v8
+import LeanLab.BS2022GRH.Block53Z3v8
+import LeanLab.BS2022GRH.Block54Z3v8
