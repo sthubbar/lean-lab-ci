@@ -35,7 +35,10 @@ theorem leaf_quarter_two_block_two_low :
       (∀ j : ℕ, 156250001 ≤ j → j ≤ 171875000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; sorry
 
 /-- LEAF 2 of 2: the upper half of the block, the offsets `171875001 ≤ j ≤
 187500000`, is covered by a list of at most 7 primes.  It carries the remaining
@@ -47,7 +50,10 @@ theorem leaf_quarter_two_block_two_high :
       (∀ j : ℕ, 171875001 ≤ j → j ≤ 187500000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; sorry
 
 /-- The two half lists, concatenated, cover the whole block: the lengths add up
 to at most 14, every member is prime, and every offset of the block lies in
