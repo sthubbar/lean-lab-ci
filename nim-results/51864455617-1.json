@@ -1,0 +1,223 @@
+{
+ "run_id": "51864455617",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "70f760d5c8e5a656e16bd8a41afca606f2c0db93",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Pintz2021",
+   "file": "LeanLab/LeanLab/Pintz2021/DecompJ803.lean",
+   "declaration": "leaf_P_exists_2",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 1253,
+   "old": "  \u2203 P : \u211d, P0 * X ^ (-\u03b5) \u2264 P \u2227 P \u2264 P0 \u2227 (excSet H (Real.sqrt X) P X).Finite := by sorry",
+   "new": "  \u2203 P : \u211d, P0 * X ^ (-\u03b5) \u2264 P \u2227 P \u2264 P0 \u2227 (excSet H (Real.sqrt X) P X).Finite := by exact LeanLab.Pintz2021.DecompJ665.leaf_P_exists hHyp",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp553b.lean",
+   "declaration": "leaf_inner_high_j0",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 35,
+   "old": "  sorry",
+   "new": "  classical\n  have hsubinterval : \u2200 (f : \u2115 \u2192 \u2102) (N L : \u2115) (\u03b5 : \u211d),\n      0 \u2264 \u03b5 \u2192 (\u2200 n, \u2016f n\u2016 \u2264 1) \u2192\n      (\u2200 m : \u2115, L < m \u2192 m \u2264 N \u2192 \u2016\u2211 n \u2208 Ioc (m / 2) m, f n\u2016 \u2264 (m : \u211d) * \u03b5) \u2192\n      \u2200 a b : \u2115, a \u2264 b \u2192 b \u2264 N \u2192\n        \u2016\u2211 n \u2208 Ioc a b, f n\u2016 \u2264 2 * (a + b : \u211d) * \u03b5 + 2 * L := by\n    intro f N L \u03b5 h\u03b5 hunit hhalf a b hab hb\n    have hprefix (m : \u2115) (hm : m \u2264 N) :\n        \u2016\u2211 n \u2208 Ioc 0 m, f n\u2016 \u2264 2 * (m : \u211d) * \u03b5 + L := by\n      induction m using Nat.strong_induction_on with\n      | h m ih =>\n        by_cases hLm : L < m\n        \u00b7 have hmid : m / 2 \u2264 m := Nat.div_le_self _ _\n          have hmidlt : m / 2 < m := Nat.div_lt_self (by omega) (by decide)\n          have hmidCast : (2 : \u211d) * (m / 2 : \u2115) \u2264 m := by\n            exact_mod_cast (show 2 * (m / 2) \u2264 m by omega)\n          rw [\u2190 Finset.sum_Ioc_consecutive f (Nat.zero_le (m / 2)) hmid]\n          calc\n            _ \u2264 \u2016\u2211 n \u2208 Ioc 0 (m / 2), f n\u2016 + \u2016\u2211 n \u2208 Ioc (m / 2) m, f n\u2016 :=\n              norm_add_le _ _\n            _ \u2264 (2 * (m / 2 : \u2115) * \u03b5 + L) + (m : \u211d) * \u03b5 :=\n              add_le_add (ih _ hmidlt (hmid.trans hm)) (hhalf m hLm hm)\n            _ \u2264 2 * (m : \u211d) * \u03b5 + L := by\n              linarith [mul_le_mul_of_nonneg_right hmidCast h\u03b5]\n        \u00b7 have hmL : (m : \u211d) \u2264 L := by exact_mod_cast (le_of_not_gt hLm)\n          calc\n            _ \u2264 \u2211 n \u2208 Ioc 0 m, \u2016f n\u2016 := norm_sum_le _ _\n            _ \u2264 \u2211 _n \u2208 Ioc 0 m, (1 : \u211d) := sum_le_sum fun n _ => hunit n\n            _ = (m : \u211d) := by simp [Nat.card_Ioc]\n            _ \u2264 2 * (m : \u211d) * \u03b5 + L := by\n              linarith [mul_nonneg (show 0 \u2264 2 * (m : \u211d) by positivity) h\u03b5]\n    have hsplit : (\u2211 n \u2208 Ioc a b, f n) =\n        (\u2211 n \u2208 Ioc 0 b, f n) - \u2211 n \u2208 Ioc 0 a, f n := by\n      rw [\u2190 Finset.sum_Ioc_consecutive f (Nat.zero_le a) hab]\n      abel\n    rw [hsplit]\n    calc\n      _ \u2264 \u2016\u2211 n \u2208 Ioc 0 b, f n\u2016 + \u2016\u2211 n \u2208 Ioc 0 a, f n\u2016 := norm_sub_le _ _\n      _ \u2264 (2 * (b : \u211d) * \u03b5 + L) + (2 * (a : \u211d) * \u03b5 + L) :=\n        add_le_add (hprefix b hb) (hprefix a (hab.trans hb))\n      _ = _ := by ring\n  have hlog_power : \u2200 (N m p q : \u211d), 1 \u2264 N \u2192 0 \u2264 p \u2192 0 \u2264 q \u2192\n      N ^ p \u2264 m \u2192 p ^ q * Real.log N ^ q \u2264 Real.log m ^ q := by\n    intro N m p q hN hp hq hm\n    have hNpos : 0 < N := zero_lt_one.trans_le hN\n    have hlog : p * Real.log N \u2264 Real.log m := by\n      have h := Real.log_le_log (Real.rpow_pos_of_pos hNpos p) hm\n      rwa [Real.log_rpow hNpos] at h\n    have hlogN : 0 \u2264 Real.log N := Real.log_nonneg hN\n    rw [\u2190 Real.mul_rpow hp hlogN]\n    exact Real.rpow_le_rpow (mul_nonneg hp hlogN) hlog hq\n  have hcutoff : \u2200 (\u03b3 \u03b4 \u03ba \u03c1 : \u211d), 1 < \u03b3 \u2192 \u03b3 < 3 / 2 \u2192 0 < \u03b4 \u2192 0 < \u03ba \u2192 0 < \u03c1 \u2192\n      \u2203 N\u2080 : \u2115, \u2200 N : \u2115, N\u2080 \u2264 N \u2192\n        2 * (\u230a(N : \u211d) ^ (1 - \u03b4 / 8)\u230b\u208a : \u211d) \u2264 (N : \u211d) * calE \u03b3 \u03ba N ^ (-\u03c1) / 2 := by\n    intro \u03b3 \u03b4 \u03ba \u03c1 h1 h2 h\u03b4 h\u03ba h\u03c1\n    let p : \u211d := 1 - \u03b4 / 8\n    let u : \u211d := \u03b4 / 16\n    have hu : 0 < u := by dsimp [u]; positivity\n    obtain \u27e8N\u2084, hN\u2084\u27e9 := LeanLab.ExceptionalSet.UpJ200.Decomp450c.exp_log_pow_le \u03b3\n      (\u03ba * \u03c1 / u) h1 h2 (by positivity)\n    obtain \u27e8N\u2085, hN\u2085\u27e9 := Filter.eventually_atTop.mp\n      (((tendsto_rpow_atTop hu).comp tendsto_natCast_atTop_atTop).eventually_ge_atTop 4)\n    refine \u27e8max 1 (max N\u2084 N\u2085), fun N hN => ?_\u27e9\n    have hNpos : (0 : \u211d) < N := by exact_mod_cast (show 0 < N by omega)\n    have hE : 0 < calE \u03b3 \u03ba N := Real.exp_pos _\n    let w : \u211d := calE \u03b3 \u03ba N ^ (-\u03c1)\n    have hw : 0 \u2264 w := Real.rpow_nonneg hE.le _\n    let L : \u2115 := \u230a(N : \u211d) ^ p\u230b\u208a\n    change 2 * (L : \u211d) \u2264 (N : \u211d) * w / 2\n    have hEu : calE \u03b3 \u03ba N ^ \u03c1 \u2264 (N : \u211d) ^ u := by\n      have h := Real.rpow_le_rpow (Real.exp_pos _).le (hN\u2084 N (by omega)) hu.le\n      rw [\u2190 Real.exp_mul] at h\n      rw [calE, \u2190 Real.exp_mul]\n      have heq : \u03ba * \u03c1 / u * Real.log (N : \u211d) ^ (3 - 2 * \u03b3) * u =\n          \u03ba * Real.log (N : \u211d) ^ (3 - 2 * \u03b3) * \u03c1 := by\n        calc\n          _ = (\u03ba * \u03c1 / u * u) * Real.log (N : \u211d) ^ (3 - 2 * \u03b3) := by ring\n          _ = _ := by rw [div_mul_cancel\u2080 _ hu.ne']; ring\n      simpa only [heq] using h\n    have h4 := hN\u2085 N (by omega)\n    change (4 : \u211d) \u2264 (N : \u211d) ^ u at h4\n    have hEs : 4 * calE \u03b3 \u03ba N ^ \u03c1 \u2264 (N : \u211d) ^ (2 * u) := by\n      calc\n        _ \u2264 (N : \u211d) ^ u * (N : \u211d) ^ u :=\n          mul_le_mul h4 hEu (Real.rpow_nonneg hE.le _) (by positivity)\n        _ = _ := by rw [\u2190 Real.rpow_add hNpos]; congr 1; ring\n    have hcancel : calE \u03b3 \u03ba N ^ \u03c1 * w = 1 := by\n      dsimp [w]\n      rw [\u2190 Real.rpow_add hE]\n      norm_num\n    have hpow : (N : \u211d) ^ p * (N : \u211d) ^ (2 * u) = N := by\n      rw [\u2190 Real.rpow_add hNpos, show p + 2 * u = 1 by dsimp [p, u]; ring, Real.rpow_one]\n    have hmul := mul_le_mul_of_nonneg_right hEs\n      (mul_nonneg (Real.rpow_nonneg hNpos.le p) hw)\n    have hL : (L : \u211d) \u2264 (N : \u211d) ^ p := Nat.floor_le (Real.rpow_nonneg hNpos.le p)\n    calc\n      2 * (L : \u211d) \u2264 2 * (N : \u211d) ^ p := by linarith\n      _ \u2264 (N : \u211d) * w / 2 := by\n        have hmul' : 4 * (N : \u211d) ^ p * (calE \u03b3 \u03ba N ^ \u03c1 * w) \u2264\n            ((N : \u211d) ^ p * (N : \u211d) ^ (2 * u)) * w := by\n          convert hmul using 1 <;> ring\n        rw [hcancel, hpow, mul_one] at hmul'\n        linarith\n  have hparity_interval :\n      \u2203 \u03b4\u2080 : \u211d, 0 < \u03b4\u2080 \u2227 \u2200 \u03b4 : \u211d, 0 < \u03b4 \u2192 \u03b4 < \u03b4\u2080 \u2192\n        \u2203 \u03ba\u2080 : \u211d, 0 < \u03ba\u2080 \u2227 \u2200 \u03ba : \u211d, 0 < \u03ba \u2192 \u03ba \u2264 \u03ba\u2080 \u2192\n          \u2203 N\u2080 : \u2115, \u2200 N : \u2115, N\u2080 \u2264 N \u2192\n            \u2200 j : \u2124, (j = 0 \u2228 j = 1) \u2192 \u2200 lo hi : \u2115, lo \u2264 hi \u2192 hi \u2264 N \u2192\n              \u2200 t : \u211d, |t| \u2264 2 * calE \u03b3 \u03ba N ^ (2 / 3 : \u211d) \u2192\n                (N : \u211d) * calE \u03b3 \u03ba N ^ (-(5 / 6 : \u211d)) <\n                  \u2016\u2211 n \u2208 (Finset.Ioc lo hi).filter (fun n => Even (nu \u03b3 n + j)),\n                      U1539.eC (t * (F \u03b3 n - j))\u2016 \u2192\n                  \u2203 h : \u2124, |t - (h : \u211d) / 2| \u2264 F \u03b3 N ^ (\u03b4 - 1) := by\n    obtain \u27e8d, hd, hgap\u27e9 := leaf_parity_gap \u03b3 h1 h2\n    refine \u27e8min d 1, lt_min hd one_pos, fun \u03b4 h\u03b4 h\u03b4cap => ?_\u27e9\n    have h\u03b41 : \u03b4 \u2264 1 := (h\u03b4cap.trans_le (min_le_right _ _)).le\n    obtain \u27e8k, hk, hgap\u27e9 := hgap (\u03b4 / 2) (by positivity)\n      (by have := h\u03b4cap.trans_le (min_le_left _ _); linarith)\n    refine \u27e8k / 4, by positivity, fun \u03ba h\u03ba h\u03bacap => ?_\u27e9\n    obtain \u27e8M\u2080, hgap\u27e9 := hgap (4 * \u03ba) (by positivity) (by linarith)\n    let p : \u211d := 1 - \u03b4 / 8\n    have hp : 0 < p := by dsimp [p]; linarith\n    have hpHalf : 1 / 2 \u2264 p := by dsimp [p]; linarith\n    have hpOne : p \u2264 1 := by dsimp [p]; linarith\n    have hq : 0 < 3 - 2 * \u03b3 := by linarith\n    have hqOne : 3 - 2 * \u03b3 \u2264 1 := by linarith\n    have hlogLim : Filter.Tendsto (fun N : \u2115 => Real.log (N : \u211d)) Filter.atTop Filter.atTop :=\n      Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop\n    have hELim : Filter.Tendsto (fun N : \u2115 => calE \u03b3 \u03ba N) Filter.atTop Filter.atTop :=\n      Real.tendsto_exp_atTop.comp (((tendsto_rpow_atTop hq).comp hlogLim).const_mul_atTop h\u03ba)\n    obtain \u27e8N\u2081, hN\u2081\u27e9 := phase_window_parameters \u03b3 (\u03b4 / 4) \u03ba h1 h2\n      (by positivity) (by linarith) h\u03ba\n    obtain \u27e8N\u2082, hN\u2082\u27e9 := Filter.eventually_atTop.mp\n      (((tendsto_rpow_atTop hp).comp tendsto_natCast_atTop_atTop).eventually_ge_atTop (M\u2080 : \u211d))\n    obtain \u27e8N\u2083, hN\u2083\u27e9 := Filter.eventually_atTop.mp\n      (((tendsto_rpow_atTop (by norm_num : (0 : \u211d) < 5 / 6)).comp hELim).eventually_ge_atTop 8)\n    obtain \u27e8N\u2084, hN\u2084\u27e9 := hcutoff \u03b3 \u03b4 \u03ba (5 / 6) h1 h2 h\u03b4 h\u03ba (by norm_num)\n    refine \u27e8max 2 (max N\u2081 (max N\u2082 (max N\u2083 N\u2084))), fun N hN j hj lo hi hlo hhi t ht hlarge => ?_\u27e9\n    have hNpos : (0 : \u211d) < N := by exact_mod_cast (show 0 < N by omega)\n    have hN1R : (1 : \u211d) \u2264 N := by exact_mod_cast (show 1 \u2264 N by omega)\n    have hlogN : 0 \u2264 Real.log (N : \u211d) := Real.log_nonneg hN1R\n    have hE : 0 < calE \u03b3 \u03ba N := Real.exp_pos _\n    let w : \u211d := calE \u03b3 \u03ba N ^ (-(5 / 6 : \u211d))\n    have hw : 0 \u2264 w := Real.rpow_nonneg hE.le _\n    have hwSmall : w \u2264 1 / 8 := by\n      dsimp [w]\n      rw [Real.rpow_neg hE.le, inv_eq_one_div, div_le_iff\u2080 (Real.rpow_pos_of_pos hE _)]\n      have h8 := hN\u2083 N (by omega)\n      change (8 : \u211d) \u2264 calE \u03b3 \u03ba N ^ (5 / 6 : \u211d) at h8\n      linarith\n    let L : \u2115 := \u230a(N : \u211d) ^ p\u230b\u208a\n    have htail : 2 * (L : \u211d) \u2264 (N : \u211d) * w / 2 := by\n      simpa only [L, p, w] using hN\u2084 N (by omega)\n    obtain \u27e8-, -, -, -, -, -, hW, -, -\u27e9 := hN\u2081 N (by omega)\n    have ht' : |t| \u2264 F \u03b3 N ^ (\u03b4 / 4) := ht.trans hW\n    let f : \u2115 \u2192 \u2102 := fun n =>\n      if Even (nu \u03b3 n + j) then U1539.eC (t * (F \u03b3 n - j)) else 0\n    have hunit (n : \u2115) : \u2016f n\u2016 \u2264 1 := by\n      simp only [f]\n      split_ifs\n      \u00b7 rw [U1539.norm_eC]\n      \u00b7 simp\n    by_contra hoff\n    have hhalf (m : \u2115) (hm : L < m) (_hmN : m \u2264 N) :\n        \u2016\u2211 n \u2208 Ioc (m / 2) m, f n\u2016 \u2264 (m : \u211d) * (w / 8) := by\n      have hmp : (N : \u211d) ^ p \u2264 m := (Nat.lt_of_floor_lt hm).le\n      have hmPos : (0 : \u211d) < m := (Real.rpow_pos_of_pos hNpos p).trans_le hmp\n      have hm\u2080 : M\u2080 \u2264 m := by exact_mod_cast (hN\u2082 N (by omega)).trans hmp\n      have hp\u03b3 : 1 - \u03b4 / 4 \u2264 p ^ \u03b3 := by\n        have h := Real.rpow_le_rpow_of_exponent_ge hp hpOne (by linarith : \u03b3 \u2264 2)\n        rw [Real.rpow_two] at h\n        dsimp [p] at h\n        nlinarith only [h, sq_nonneg (\u03b4 / 8)]\n      have hpower : (1 - \u03b4 / 4) * Real.log (N : \u211d) ^ \u03b3 \u2264 Real.log (m : \u211d) ^ \u03b3 :=\n        (mul_le_mul_of_nonneg_right hp\u03b3 (Real.rpow_nonneg hlogN _)).trans\n          (hlog_power N m p \u03b3 hN1R hp.le (by linarith) hmp)\n      have hrad : F \u03b3 m ^ (\u03b4 / 2 - 1) \u2264 F \u03b3 N ^ (\u03b4 - 1) := by\n        simp only [F, \u2190 Real.exp_mul]\n        apply Real.exp_le_exp.mpr\n        have h := mul_le_mul_of_nonpos_right hpower (by linarith : \u03b4 / 2 - 1 \u2264 0)\n        have hd : 0 \u2264 (\u03b4 / 4 + \u03b4 ^ 2 / 8) * Real.log (N : \u211d) ^ \u03b3 :=\n          mul_nonneg (by positivity) (Real.rpow_nonneg hlogN _)\n        nlinarith only [h, hd]\n      have hfreq : |t| \u2264 F \u03b3 m ^ (\u03b4 / 2) := by\n        refine ht'.trans ?_\n        simp only [F, \u2190 Real.exp_mul]\n        apply Real.exp_le_exp.mpr\n        have hl := mul_le_mul_of_nonneg_right hpower (by positivity : 0 \u2264 \u03b4 / 2)\n        have hd : 0 \u2264 (1 / 2 - \u03b4 / 4) * (\u03b4 / 2) * Real.log (N : \u211d) ^ \u03b3 :=\n          mul_nonneg (mul_nonneg (by linarith) (by positivity)) (Real.rpow_nonneg hlogN _)\n        nlinarith only [hl, hd]\n      have hdq : (1 / 2) * Real.log (N : \u211d) ^ (3 - 2 * \u03b3) \u2264\n          Real.log (m : \u211d) ^ (3 - 2 * \u03b3) := by\n        have hqscale : (1 / 2 : \u211d) \u2264 (1 / 2 : \u211d) ^ (3 - 2 * \u03b3) := by\n          simpa only [Real.rpow_one] using\n            (Real.rpow_le_rpow_of_exponent_ge (by norm_num : (0 : \u211d) < 1 / 2)\n              (by norm_num : (1 / 2 : \u211d) \u2264 1) hqOne)\n        have hmhalf : (N : \u211d) ^ (1 / 2 : \u211d) \u2264 m :=\n          (rpow_le_rpow_of_exponent_le hN1R hpHalf).trans hmp\n        exact (mul_le_mul_of_nonneg_right hqscale (Real.rpow_nonneg hlogN _)).trans\n          (hlog_power N m (1 / 2) (3 - 2 * \u03b3) hN1R (by norm_num) hq.le hmhalf)\n      have hdecay : calE \u03b3 (4 * \u03ba) m ^ (-(5 / 6 : \u211d)) \u2264 w * w := by\n        dsimp [w]\n        rw [\u2190 Real.rpow_add hE]\n        simp only [calE, \u2190 Real.exp_mul]\n        apply Real.exp_le_exp.mpr\n        have h := mul_le_mul_of_nonneg_left hdq h\u03ba.le\n        nlinarith only [h]\n      have hphase : \u2016parityPhase \u03b3 m j t\u2016 \u2264\n          (m : \u211d) * calE \u03b3 (4 * \u03ba) m ^ (-(5 / 6 : \u211d)) := by\n        apply le_of_not_gt\n        intro hz\n        obtain \u27e8v, hv\u27e9 := hgap m hm\u2080 j hj t hfreq hz\n        exact hoff \u27e8v, hv.trans hrad\u27e9\n      have hsum : (\u2211 n \u2208 Ioc (m / 2) m, f n) = parityPhase \u03b3 m j t := by\n        simp only [parityPhase, Finset.sum_filter, f]\n      rw [hsum]\n      refine hphase.trans (mul_le_mul_of_nonneg_left (hdecay.trans ?_) hmPos.le)\n      exact (mul_le_mul_of_nonneg_left hwSmall hw).trans_eq (by ring)\n    rw [Finset.sum_filter] at hlarge\n    change (N : \u211d) * w < \u2016\u2211 n \u2208 Ioc lo hi, f n\u2016 at hlarge\n    have hlen : (lo + hi : \u211d) \u2264 2 * (N : \u211d) := by\n      exact_mod_cast (show lo + hi \u2264 2 * N by omega)\n    have hbnd := hsubinterval f N L (w / 8)\n      (by positivity) hunit hhalf lo hi hlo hhi\n    have hcoef := mul_le_mul_of_nonneg_right hlen hw\n    nlinarith only [hbnd, htail, hcoef, hlarge]\n  obtain \u27e8d, hd, hloc\u27e9 := hparity_interval\n  obtain \u27e8dm, hdm, hminor\u27e9 :=\n    LeanLab.ExceptionalSet.UpJ200.MinorSup446.leaf_minor_sup_supplied \u03b3 h1 h2\n  refine \u27e8min (min d dm) 1, lt_min (lt_min hd hdm) one_pos, fun \u03b4 h\u03b4 h\u03b4cap => ?_\u27e9\n  have h\u03b4d : \u03b4 < d := h\u03b4cap.trans_le ((min_le_left _ _).trans (min_le_left _ _))\n  have h\u03b4dm : \u03b4 < dm := h\u03b4cap.trans_le ((min_le_left _ _).trans (min_le_right _ _))\n  have h\u03b41 : \u03b4 \u2264 1 := (h\u03b4cap.trans_le (min_le_right _ _)).le\n  obtain \u27e8k, hk, hloc\u27e9 := hloc \u03b4 h\u03b4 h\u03b4d\n  obtain \u27e8C, hC, Nm, hminor\u27e9 := hminor \u03b4 h\u03b4 h\u03b4dm\n  refine \u27e8k, hk, fun \u03ba h\u03ba h\u03bacap => ?_\u27e9\n  obtain \u27e8Nl, hloc\u27e9 := hloc \u03ba h\u03ba h\u03bacap\n  obtain \u27e8Np, hp\u27e9 := phase_window_parameters \u03b3 \u03b4 \u03ba h1 h2 h\u03b4 h\u03b41 h\u03ba\n  refine \u27e8C, hC, max Nl (max Nm Np), fun N hN a ha => ?_\u27e9\n  obtain \u27e8-, hE, -, hlog, hscale, hTX, -, -, -\u27e9 := hp N (by omega)\n  have hXpos : 0 < F \u03b3 N := Real.exp_pos _\n  have h\u0394 : calE \u03b3 \u03ba N ^ (-(5 / 12 : \u211d)) < 1 :=\n    Real.rpow_lt_one_of_one_lt_of_neg hE (by norm_num)\n  have hindices : indices_high_j0 \u03b3 N =\n      (Finset.Ioc (3 * N / 4) N).filter (fun n => Even (nu \u03b3 n + (0 : \u2124))) := by\n    ext n\n    simp only [indices_high_j0, Finset.mem_filter, Finset.mem_Ioc]\n    constructor\n    \u00b7 rintro \u27e8\u27e8hinterval, hparity\u27e9, hcut\u27e9\n      exact \u27e8\u27e8by omega, hinterval.2\u27e9, hparity\u27e9\n    \u00b7 rintro \u27e8hinterval, hparity\u27e9\n      exact \u27e8\u27e8\u27e8by omega, hinterval.2\u27e9, hparity\u27e9, by omega\u27e9\n  apply prime_strip_inner (calE \u03b3 \u03ba N) (F \u03b3 N) C \u03b4 hE.le hXpos hC.le h\u0394 hTX hlog hscale\n    (hminor N (by omega)) a _\n  \u00b7 exact Set.inter_subset_left\n  \u00b7 intro b hb\n    have hb_odd : b \u2208 oddDomain (F \u03b3 N ^ (6 * \u03b4)) (F \u03b3 N) (calE \u03b3 \u03ba N) := hb.1\n    have hb_large : (N : \u211d) * calE \u03b3 \u03ba N ^ (-(5 / 6 : \u211d)) <\n        \u2016blockPhase (indices_high_j0 \u03b3 N) (fun n => F \u03b3 n - (0 : \u2124)) (b - a)\u2016 := hb.2\n    have hbt : |b - a| \u2264 2 * calE \u03b3 \u03ba N ^ (2 / 3 : \u211d) := by\n      rw [abs_le]\n      constructor <;> linarith [ha.2.1, ha.2.2, hb_odd.2.1, hb_odd.2.2]\n    have hlarge_interval :\n        (N : \u211d) * calE \u03b3 \u03ba N ^ (-(5 / 6 : \u211d)) <\n          \u2016\u2211 n \u2208 (Finset.Ioc (3 * N / 4) N).filter\n              (fun n => Even (nu \u03b3 n + (0 : \u2124))),\n              U1539.eC ((b - a) * (F \u03b3 n - (0 : \u2124)))\u2016 := by\n      simpa only [blockPhase, hindices] using hb_large\n    obtain \u27e8h, hgap\u27e9 := hloc N (by omega) 0 (Or.inl rfl) (3 * N / 4) N\n      (by omega) (by omega) (b - a) hbt hlarge_interval\n    have hh : (|h| : \u211d) \u2264 calE \u03b3 \u03ba N ^ (3 / 4 : \u211d) := by\n      have hheight := (hp N (by omega)).2.2.2.2.2.2.2.1\n      exact half_integer_height (calE \u03b3 \u03ba N) (b - a) (F \u03b3 N ^ (\u03b4 - 1)) h\n        (hp N (by omega)).2.2.2.2.2.2.2.2 hbt hgap hheight\n    refine Set.mem_iUnion\u2082.mpr \u27e8h, mem_stripIndices (calE \u03b3 \u03ba N) h hh, ?_\u27e9\n    obtain \u27e8hlo, hhi\u27e9 := abs_le.mp hgap\n    exact \u27e8by linarith, by linarith\u27e9",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "KumchevLiu2007",
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_semiprime_fixed_window_parts.lean",
+   "declaration": "leaf_semiprime_fixed_energy_discrete",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 42,
+   "old": "  sorry",
+   "new": "  obtain \u27e8C1, X1, hC1, hI\u27e9 :=\n    S5Semiprime.leaf_block_square_semiprime_fixed_energy B \u03b5 hB h\u03b5 h\u03b5'\n  obtain \u27e8C2, X2, hC2, hD\u27e9 :=\n    S7DensityProof.semiprime_density_integral_proved B \u03b5 hB h\u03b5 h\u03b5'\n  have hInt : \u2200 (Y u : \u211d) (c : \u2115 \u2192 \u2102),\n      IntervalIntegrable (fun t : \u211d => \u2016\u2211 m \u2208 (squareWindow Y).filter\n        (fun m : \u2115 => t < (m : \u211d) ^ 2 \u2227 (m : \u211d) ^ 2 \u2264 t + u), c m\u2016 ^ 2)\n        MeasureTheory.volume (Y / 4) Y := by\n    intro Y u c\n    have hmeas : Measurable (fun t : \u211d => \u2016\u2211 m \u2208 (squareWindow Y).filter\n        (fun m : \u2115 => t < (m : \u211d) ^ 2 \u2227 (m : \u211d) ^ 2 \u2264 t + u), c m\u2016 ^ 2) := by\n      simp_rw [Finset.sum_filter]\n      refine (Measurable.norm (Finset.measurable_sum _ fun m _ => ?_)).pow_const 2\n      refine Measurable.ite ?_ measurable_const measurable_const\n      exact (measurableSet_lt measurable_id measurable_const).inter\n        (measurableSet_le measurable_const (measurable_id.add measurable_const))\n    refine (intervalIntegrable_const (c := (\u2211 m \u2208 squareWindow Y, \u2016c m\u2016) ^ 2)).mono_fun'\n      hmeas.aestronglyMeasurable (Filter.Eventually.of_forall fun t => ?_)\n    dsimp only\n    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]\n    apply pow_le_pow_left\u2080 (norm_nonneg _)\n    exact (norm_sum_le _ _).trans (Finset.sum_le_sum_of_subset_of_nonneg\n      (Finset.filter_subset _ _) (fun _ _ _ => norm_nonneg _))\n  have hAdd : \u2200 (Y u : \u211d), 0 \u2264 Y \u2192 \u2200 (a b : \u2115 \u2192 \u2102),\n      additiveSquareEnergy Y u (fun m => a m + b m) \u2264\n        2 * additiveSquareEnergy Y u a + 2 * additiveSquareEnergy Y u b := by\n    intro Y u hY a b\n    unfold additiveSquareEnergy\n    have ha := (hInt Y u a).const_mul (2 : \u211d)\n    have hb := (hInt Y u b).const_mul (2 : \u211d)\n    rw [\u2190 intervalIntegral.integral_const_mul, \u2190 intervalIntegral.integral_const_mul,\n      \u2190 intervalIntegral.integral_add ha hb]\n    refine intervalIntegral.integral_mono_on (by linarith)\n      (hInt Y u _) (ha.add hb) (fun t _ => ?_)\n    rw [Finset.sum_add_distrib]\n    set x := \u2211 m \u2208 (squareWindow Y).filter\n      (fun m : \u2115 => t < (m : \u211d) ^ 2 \u2227 (m : \u211d) ^ 2 \u2264 t + u), a m\n    set y := \u2211 m \u2208 (squareWindow Y).filter\n      (fun m : \u2115 => t < (m : \u211d) ^ 2 \u2227 (m : \u211d) ^ 2 \u2264 t + u), b m\n    refine (pow_le_pow_left\u2080 (norm_nonneg _) (norm_add_le x y) 2).trans ?_\n    nlinarith [sq_nonneg (\u2016x\u2016 - \u2016y\u2016)]\n  have hCard : \u2200 {Y u t : \u211d}, 0 < Y \u2192 0 \u2264 u \u2192 Y / 4 \u2264 t \u2192\n      (((squareWindow Y).filter\n        (fun m : \u2115 => t < (m : \u211d) ^ 2 \u2227 (m : \u211d) ^ 2 \u2264 t + u)).card : \u211d) \u2264\n        2 * u / Real.sqrt Y + 1 := by\n    intro Y u t hY hu ht\n    have ht0 : 0 < t := by linarith\n    have hst : 0 < Real.sqrt t := Real.sqrt_pos.mpr ht0\n    have hsY : 0 < Real.sqrt Y := Real.sqrt_pos.mpr hY\n    have hsYt : Real.sqrt Y / 2 \u2264 Real.sqrt t := by\n      have h4 : Real.sqrt (Y / 4) = Real.sqrt Y / 2 := by\n        rw [Real.sqrt_div' _ (by norm_num : (0 : \u211d) \u2264 4),\n          show (4 : \u211d) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]\n      rw [\u2190 h4]\n      exact Real.sqrt_le_sqrt ht\n    set a := \u230aReal.sqrt t\u230b\u208a\n    set b := \u230aReal.sqrt (t + u)\u230b\u208a\n    have hsub : (squareWindow Y).filter\n        (fun m : \u2115 => t < (m : \u211d) ^ 2 \u2227 (m : \u211d) ^ 2 \u2264 t + u) \u2286 Finset.Ioc a b := by\n      intro m hm\n      have hm2 := (Finset.mem_filter.mp hm).2\n      have hm0 : (0 : \u211d) \u2264 m := Nat.cast_nonneg m\n      rw [Finset.mem_Ioc]\n      constructor\n      \u00b7 have h1 : Real.sqrt t < m := by\n          have hmw := (Finset.mem_filter.mp (Finset.mem_filter.mp hm).1).2.1\n          have hmpos : (0 : \u211d) < m := lt_of_lt_of_le (by positivity) hmw\n          rw [Real.sqrt_lt' hmpos]\n          exact hm2.1\n        have h2 : (a : \u211d) < m := (Nat.floor_le hst.le).trans_lt h1\n        exact_mod_cast h2\n      \u00b7 apply Nat.le_floor\n        rw [Real.le_sqrt hm0 (by linarith)]\n        exact hm2.2\n    have hcard := Finset.card_le_card hsub\n    rw [Nat.card_Ioc] at hcard\n    have hb : (b : \u211d) \u2264 Real.sqrt (t + u) := Nat.floor_le (Real.sqrt_nonneg _)\n    have ha : Real.sqrt t < a + 1 := Nat.lt_floor_add_one _\n    have hroot : Real.sqrt (t + u) \u2264 Real.sqrt t + u / Real.sqrt t := by\n      rw [Real.sqrt_le_left (by positivity)]\n      have hsq : Real.sqrt t ^ 2 = t := Real.sq_sqrt ht0.le\n      have hdiv : Real.sqrt t * (u / Real.sqrt t) = u := by field_simp\n      nlinarith [sq_nonneg (u / Real.sqrt t), div_nonneg hu hst.le]\n    have hut : u / Real.sqrt t \u2264 2 * u / Real.sqrt Y := by\n      rw [div_le_div_iff\u2080 hst hsY]\n      nlinarith\n    have hdiff : ((b - a : \u2115) : \u211d) \u2264 2 * u / Real.sqrt Y + 1 := by\n      rcases le_total a b with hab | hab\n      \u00b7 rw [Nat.cast_sub hab]\n        linarith\n      \u00b7 rw [Nat.sub_eq_zero_of_le hab, Nat.cast_zero]\n        have : 0 \u2264 2 * u / Real.sqrt Y := by positivity\n        linarith\n    exact (Nat.cast_le.mpr hcard).trans hdiff\n  have hLe : \u2200 (Y u \u03b7 : \u211d), 0 < Y \u2192 0 \u2264 u \u2192 0 \u2264 \u03b7 \u2192\n      \u2200 (c : \u2115 \u2192 \u2102), (\u2200 m \u2208 squareWindow Y, \u2016c m\u2016 \u2264 \u03b7) \u2192\n      additiveSquareEnergy Y u c \u2264 (Y - Y / 4) * (\u03b7 * (2 * u / Real.sqrt Y + 1)) ^ 2 := by\n    intro Y u \u03b7 hY hu h\u03b7 c hc\n    unfold additiveSquareEnergy\n    have hle := intervalIntegral.integral_mono_on (by linarith)\n      (hInt Y u c)\n      (intervalIntegrable_const (c := (\u03b7 * (2 * u / Real.sqrt Y + 1)) ^ 2)) (fun t ht => ?_)\n    \u00b7 simpa only [intervalIntegral.integral_const, smul_eq_mul] using hle\n    apply pow_le_pow_left\u2080 (norm_nonneg _)\n    set S := (squareWindow Y).filter (fun m : \u2115 => t < (m : \u211d) ^ 2 \u2227 (m : \u211d) ^ 2 \u2264 t + u)\n    have h1 : \u2016\u2211 m \u2208 S, c m\u2016 \u2264 S.card * \u03b7 := by\n      refine (norm_sum_le _ _).trans ?_\n      have := Finset.sum_le_sum (s := S) (fun m hm => hc m (Finset.mem_filter.mp hm).1)\n      simpa using this\n    have h2 := hCard hY hu ht.1\n    calc \u2016\u2211 m \u2208 S, c m\u2016 \u2264 S.card * \u03b7 := h1\n      _ \u2264 (2 * u / Real.sqrt Y + 1) * \u03b7 := mul_le_mul_of_nonneg_right h2 h\u03b7\n      _ = \u03b7 * (2 * u / Real.sqrt Y + 1) := by ring\n  refine \u27e82 * C1 + 2 * (147 / 4 * C2 ^ 2), max (max X1 X2) 1, by positivity, ?_\u27e9\n  intro X hX W hW1 hW2 q hq1 hq2 \u03c7 h\u03c7 u hu1 hu2\n  have hx1 : X1 \u2264 X := (le_max_left _ _).trans ((le_max_left _ _).trans hX)\n  have hx2 : X2 \u2264 X := (le_max_right _ _).trans ((le_max_left _ _).trans hX)\n  have hX1 : 1 \u2264 X := (le_max_right _ _).trans hX\n  set Y := windowY X \u03b5 with hYdef\n  set z := Task506b.z0 X B \u03b5\n  set P := (Real.log X ^ B) ^ (-2 : \u2124) with hPdef\n  have hY1 : 1 \u2264 Y := Real.one_le_rpow hX1 (by positivity)\n  have hY0 : 0 < Y := by linarith\n  have hsY : 0 < Real.sqrt Y := Real.sqrt_pos.mpr hY0\n  have hP0 : 0 \u2264 P := zpow_nonneg (Real.rpow_nonneg (Real.log_nonneg hX1) _) _\n  have hPP : P ^ 2 = (Real.log X ^ B) ^ (-4 : \u2124) := by\n    rw [hPdef, \u2190 zpow_natCast, \u2190 zpow_mul]\n    norm_num\n  have hu0 : 0 \u2264 u := (Real.rpow_nonneg hY0.le _).trans hu1\n  have hsqW : Real.sqrt Y \u2264 W := by\n    rw [Real.sqrt_eq_rpow]\n    exact (Real.rpow_le_rpow_of_exponent_le hY1 (by norm_num)).trans hW1\n  have hW0 : 0 < W := hsY.trans_le hsqW\n  set D : \u2115 \u2192 \u211d := fun m => \u2211 p \u2208 (Finset.range (m + 1)).filter\n      (fun p : \u2115 => p.Prime \u2227 z \u2264 (p : \u211d) \u2227 p * p \u2264 m), 1 / ((p : \u211d) * Real.log ((m : \u211d) / p))\n  set I : \u2115 \u2192 \u211d := fun m => f2Weight z (m : \u211d) - 1 / Real.log (m : \u211d)\n  set a := squareCharacterCoefficient \u03c7 (blockSquareSemiprimeWeight X B \u03b5)\n    (fun m => ((I m : \u211d) : \u2102))\n  set e : \u2115 \u2192 \u2102 := fun m => if \u03c7 = 1 then ((I m - D m : \u211d) : \u2102) else 0\n  have hsplit : squareCharacterCoefficient \u03c7 (blockSquareSemiprimeWeight X B \u03b5)\n      (fun m => ((D m : \u211d) : \u2102)) = fun m => a m + e m := by\n    funext m\n    simp only [a, e, squareCharacterCoefficient]\n    split_ifs <;> push_cast <;> ring\n  have hA := hI X hx1 W hW1 hW2 q hq1 hq2 \u03c7 h\u03c7 u hu1 hu2\n  have he : \u2200 m \u2208 squareWindow Y, \u2016e m\u2016 \u2264 C2 * P := by\n    intro m hm\n    have hb := hD X hx2 m hm\n    simp only [e]\n    split_ifs\n    \u00b7 rw [Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]\n      exact hb\n    \u00b7 rw [norm_zero]\n      exact mul_nonneg hC2.le hP0\n  have hE := hLe Y u (C2 * P) hY0 hu0 (mul_nonneg hC2.le hP0) e he\n  have hfac : 2 * u / Real.sqrt Y + 1 \u2264 7 * W / Real.sqrt Y := by\n    rw [div_add_one hsY.ne', div_le_div_iff_of_pos_right hsY]\n    linarith\n  have hfac0 : 0 \u2264 2 * u / Real.sqrt Y + 1 := by positivity\n  have hE' : additiveSquareEnergy Y u e \u2264 147 / 4 * C2 ^ 2 * W ^ 2 * (Real.log X ^ B) ^ (-4 : \u2124) := by\n    refine hE.trans ?_\n    have hsq : Real.sqrt Y ^ 2 = Y := Real.sq_sqrt hY0.le\n    have hstep : (C2 * P * (2 * u / Real.sqrt Y + 1)) ^ 2 \u2264 (C2 * P * (7 * W / Real.sqrt Y)) ^ 2 :=\n      pow_le_pow_left\u2080 (by positivity) (mul_le_mul_of_nonneg_left hfac (by positivity)) 2\n    calc (Y - Y / 4) * (C2 * P * (2 * u / Real.sqrt Y + 1)) ^ 2\n        \u2264 (Y - Y / 4) * (C2 * P * (7 * W / Real.sqrt Y)) ^ 2 :=\n          mul_le_mul_of_nonneg_left hstep (by linarith)\n      _ = 147 / 4 * C2 ^ 2 * W ^ 2 * P ^ 2 := by\n          rw [mul_pow, div_pow, hsq]\n          field_simp\n          ring\n      _ = 147 / 4 * C2 ^ 2 * W ^ 2 * (Real.log X ^ B) ^ (-4 : \u2124) := by rw [hPP]\n  change additiveSquareEnergy Y u (squareCharacterCoefficient \u03c7 (blockSquareSemiprimeWeight X B \u03b5)\n      (fun m => ((D m : \u211d) : \u2102))) \u2264 _\n  rw [hsplit]\n  refine (hAdd Y u hY0.le a e).trans ?_\n  nlinarith [hA, hE']",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF7577.lean",
+   "result": "0 sites closed",
+   "seconds": 707
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/T131DiscardedSplit1208.lean",
+   "result": "0 sites closed",
+   "seconds": 797
+  },
+  {
+   "file": "LeanLab/LeanLab/Pintz2021/DecompJ803.lean",
+   "result": "1 sites closed",
+   "seconds": 174
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_vonMangoldt_tsum_eleven_tenths_le.lean",
+   "result": "0 sites closed",
+   "seconds": 193
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF1604.lean",
+   "result": "0 sites closed",
+   "seconds": 685
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp553b.lean",
+   "result": "1 sites closed",
+   "seconds": 649
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/DecompF6598.lean",
+   "result": "0 sites closed",
+   "seconds": 143
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_F9091_core.lean",
+   "result": "SKIP imports failed: error: LeanLab/Perelli1996/Decomp582a.lean:1024:9: Tactic `rcases` failed: `x\u271d : \u2200 (\u03b4 : \u211d), info: LeanLab/PNTPort/ExplicitPsi1/CharPerronHalf1122.lean:255:0: 'LeanLab.PNTPort.ExplicitPsi1.CharPerronHalf1122.half_kernel_error1122' depends on axioms: [propext,"
+  },
+  {
+   "file": "LeanLab/LeanLab/Hathi2021/Decomp577b.lean",
+   "result": "0 sites closed",
+   "seconds": 756
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wuHux_density_high_band.lean",
+   "result": "SKIP imports failed: info: LeanLab/ChenPrimeExceptional/Task101MertensBlocks.lean:222:0: 'LeanLab.ChenPrimeExceptional.Task101.C_log_error' depends on axioms: [propext, Classical.choice, Quot.sound] info: LeanLab/ChenPrimeExceptional/Task101MertensBlocks.lean:223:0: 'LeanLab.ChenPrimeExceptional.Task101.C_div_log_error'"
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_prime_class_split442.lean",
+   "result": "0 sites closed",
+   "seconds": 72
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Recut888_SPLIT_Decomp312a_lower_mean_value_supply.lean",
+   "result": "0 sites closed",
+   "seconds": 1422
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_semiprime_fixed_window_parts.lean",
+   "result": "1 sites closed",
+   "seconds": 355
+  },
+  {
+   "file": "LeanLab/LeanLab/Song2020/DecompF1601.lean",
+   "result": "0 sites closed",
+   "seconds": 377
+  }
+ ],
+ "summary": {
+  "requests": 22,
+  "http429": 0,
+  "http_other": 5,
+  "empty": 3,
+  "tried": 15,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 14,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 2,
+  "seconds": 8344
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 10,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 652.9674072265625,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 4,
+   "compiled": 3,
+   "closed": 3,
+   "requests": 5,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 2,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 4,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 29516
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
