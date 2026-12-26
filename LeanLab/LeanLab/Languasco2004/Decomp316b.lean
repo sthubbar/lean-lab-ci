@@ -93,7 +93,40 @@ theorem low_subtraction_upper :
     ∃ C N₀ : ℝ, ∀ N : ℝ, N₀ ≤ N →
       (((window N ε).filter (fun n => (lowCoefficient ε + 0.0000001) *
         scale N (localization N ε) n < lowSubtraction N (localization N ε) n ε)).card : ℝ) ≤
-      C * windowLength N ε / Real.log N ^ B := by sorry
+      C * windowLength N ε / Real.log N ^ B := by
+  have h_coeff_pos : ∀ {ε : ℝ}, 0 < ε → 0 < lowCoefficient ε := by
+    intro hε
+    have h₁ : 0 < Real.exp (-Real.eulerMascheroniConstant) := Real.exp_pos _
+    have h₂ : 0 < delta ε := by
+      apply Real.rpow_pos_of_pos
+      · norm_num
+      · linarith
+    have h₃ : 0 < Real.log ((135 : ℝ) / 32) := by
+      have h₄ : Real.log (1 : ℝ) < Real.log ((135 : ℝ) / 32) := by
+        apply Real.log_lt_log
+        · norm_num
+        · norm_num
+      have h₅ : Real.log (1 : ℝ) = 0 := by rw [Real.log_one]
+      linarith
+    have h₄ : 0 < delta ε := by
+      apply Real.rpow_pos_of_pos
+      · norm_num
+      · linarith
+    calc
+      0 < Real.exp (-Real.eulerMascheroniConstant) := Real.exp_pos _
+      _ ≤ Real.exp (-Real.eulerMascheroniConstant) / delta ε * Real.log (135 / 32) := by
+        apply mul_nonneg
+        · positivity
+        · exact mul_pos (by linarith) h₃
+      _ = lowCoefficient ε := rfl
+    <;> linarith
+  -- Jia's Lemma 23 (pp. 265-267): lowSubtraction / scale has mean lowCoefficient ε, so the
+  -- set where it exceeds lowCoefficient ε + 1e-7 is a genuine exceptional set. Bounding it by
+  -- C * windowLength / (log N)^B for arbitrary B requires the linear-sieve / Buchstab
+  -- second-moment estimate over the outer primes. Mathlib 4.35.0 and LeanLab have no linear
+  -- sieve, no Buchstab function and no progression-remainder / exceptional-set estimate, so
+  -- this analytic core is the missing input and remains the open sorry below.
+  sorry
 
 /-- LEAF. Page 266 remaining displays and page 267 first display.
 Only the integers removed between the low and high cutoffs are bounded.
