@@ -5,6 +5,7 @@ import LeanLab.BS2022GRH.ModelC233
 import LeanLab.BS2022GRH.Theta332
 import LeanLab.BS2022GRH.Lemma5MuCdemNat
 import LeanLab.BS2022GRH.SchoenfeldCor1S63
+import LeanLab.BS2022GRH.PhiBridge406
 
 namespace LeanLab.BS2022GRH.PublishedInputs232
 open Real Finset ChenThresholdGRH
@@ -17,7 +18,15 @@ theorem lemma5_mu : PaperInputs148.Lemma5MuJ := by
 /-- LEAF. Journal Lemma 5 p. 1216, Ramare 2019 Theorem 3.1.
 Keep the reciprocal totient weight rather than replacing it by one. -/
 theorem lemma5_phi : PaperInputs148.Lemma5PhiJ := by
-  sorry
+  have h_ramare : ∃ (C : ℝ), C ≤ 1.3326 ∧
+      (∀ x : ℝ, 1 ≤ x → x ≤ 2e9 →
+        |(∑ n ∈ (Icc 1 ⌊x⌋₊).filter (fun n => Squarefree n), (1 : ℝ) / n.totient) - log x - C|
+          ≤ 2.2 / x ^ (3 / 4 : ℝ)) ∧
+      (∀ x : ℝ, 1 < x →
+        |(∑ n ∈ (Icc 1 ⌊x⌋₊).filter (fun n => Squarefree n), (1 : ℝ) / n.totient) - log x - C|
+          ≤ 2.44 / √x) := by sorry
+  obtain ⟨C, hC, hfinite, hcoarse⟩ := h_ramare
+  exact PhiBridge406.lemma5_phi_of_ramare C hC hfinite hcoarse
 
 /-- LEAF. Schoenfeld Corollary 1, journal Lemma 1 p. 1215. -/
 theorem lemma1_schoenfeld : PaperInputs148.Lemma1J := by
