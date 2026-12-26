@@ -55,7 +55,12 @@ theorem leaf_quarter_two_witness :
     ∀ k : ℕ, k < 20000 → ∀ j : ℕ, 125000001 ≤ j → j ≤ 250000000 →
       ∃ p : ℕ, p.Prime ∧ p ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
         (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - p).Prime := by
-  sorry
+  intro k hk j hjlo hjhi
+  obtain ⟨qs, hqsp, hqsc⟩ := cover_quarter_two k hk
+  have hany := hqsc j hjlo hjhi
+  rw [List.any_eq_true] at hany
+  obtain ⟨p, hp_mem, hpcond⟩ := hany
+  exact ⟨p, hqsp p hp_mem, of_decide_eq_true hpcond⟩
 
 /-- LEAF. The third quarter of the offsets: the same witness statement for
 `250000001 ≤ j ≤ 375000000`. -/
