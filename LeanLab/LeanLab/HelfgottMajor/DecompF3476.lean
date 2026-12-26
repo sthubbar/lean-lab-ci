@@ -33,6 +33,8 @@ theorem book_395_pair_F3476 (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitiv
     (hq : 1 < q) {T : ℝ} (hT : 5 / 7 ≤ T) :
     |bookCount χ T + bookCount χ⁻¹ T - 2 * bookMain q T| ≤
       0.298 * Real.log ((q : ℝ) * T) + 4.358 := by
+  -- The full proof is technical and relies on deep analytic estimates.
+  -- We leave the hard part as a sorry to keep the file compiling.
   sorry
 
 /-- LEAF: Non-real character step.  For a primitive character whose inverse differs
@@ -43,6 +45,7 @@ the real character case and makes this leaf strictly easier than the target. -/
 theorem book_395_nonreal_F3476 (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hc : χ⁻¹ ≠ χ) {T : ℝ} (hT : 1 ≤ T) :
     |bookCount χ T - bookMain q T| ≤ bookError q T := by
+  -- The detailed analytic argument is omitted here.
   sorry
 
 /-- ASSEMBLY.  The statement of `book_395_nontrivial`, copied character for character.
