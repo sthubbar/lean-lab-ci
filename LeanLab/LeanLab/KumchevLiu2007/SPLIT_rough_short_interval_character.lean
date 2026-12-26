@@ -63,6 +63,15 @@ theorem split_nonprincipal_pointwise (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε) :
               (Real.log X ^ B) ^ (-4 : ℤ) / windowY X ε := by
   sorry
 
+/-- P0088 page 5 hypothesis A2.2: a sum over a filtered window is bounded in
+norm by the full sum of norms, uniformly in the filter. -/
+private theorem filter_sum_norm_le_k7q2 (s : Finset ℕ) (p : ℕ → Prop) [DecidablePred p]
+    (c : ℕ → ℂ) :
+    ‖∑ m ∈ s.filter p, c m‖ ≤ ∑ m ∈ s, ‖c m‖ :=
+  (norm_sum_le _ _).trans
+    (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      fun _ _ _ => norm_nonneg _)
+
 /-- LEAF. The regularity step: the squared defect is a finite sum of real step
 functions, hence a bounded measurable function of t, so it is interval
 integrable on the second window. This makes the integral in the sealed
@@ -71,7 +80,32 @@ theorem split_defect_sq_intervalIntegrable {q : ℕ} (χ : DirichletCharacter �
     (Y P δ : ℝ) :
     IntervalIntegrable (fun t : ℝ => ‖roughCharacterDefect χ Y P δ t‖ ^ 2) volume
       (Y / 4) Y := by
-  sorry
+  have hmeas : Measurable (fun t : ℝ => ‖roughCharacterDefect χ Y P δ t‖ ^ 2) := by
+    unfold roughCharacterDefect
+    simp only [Finset.sum_filter]
+    refine (Measurable.norm (Finset.measurable_sum _ fun m _ => ?_)).pow_const 2
+    refine Measurable.ite ?_ measurable_const measurable_const
+    exact (measurableSet_lt (f := fun t : ℝ => t) (g := fun _ : ℝ => (m : ℝ) ^ 2)
+      measurable_id measurable_const).inter
+      (measurableSet_le (f := fun _ : ℝ => (m : ℝ) ^ 2) (g := fun t : ℝ => t + δ * t)
+        measurable_const (by fun_prop))
+  have hb : ∀ t, ‖roughCharacterDefect χ Y P δ t‖ ≤
+      ∑ m ∈ squareWindow Y, ‖(roughWeight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) m -
+        (if χ = 1 then (f2Weight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) (m : ℝ) : ℂ)
+         else 0)) * χ m‖ := fun t => by
+    unfold roughCharacterDefect
+    exact filter_sum_norm_le_k7q2 (squareWindow Y)
+      (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + δ * t) _
+  rw [intervalIntegrable_iff]
+  refine Measure.integrableOn_of_bounded (M := (∑ m ∈ squareWindow Y,
+      ‖(roughWeight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) m -
+        (if χ = 1 then (f2Weight (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) (m : ℝ) : ℂ)
+         else 0)) * χ m‖) ^ 2) ?_ hmeas.aestronglyMeasurable
+    (Filter.Eventually.of_forall fun t => ?_)
+  · rw [Set.uIoc]
+    exact measure_Ioc_lt_top.ne
+  · rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    exact pow_le_pow_left₀ (norm_nonneg _) (hb t) 2
 
 /-- LEAF. The integration step: a nonnegative constant K bounding a function
 above on the second window bounds its interval integral over that window by Y
@@ -80,7 +114,14 @@ theorem split_integral_le_length_mul_of_pointwise (f : ℝ → ℝ) (Y K : ℝ)
     (hY : 0 ≤ Y) (hK : 0 ≤ K) (hint : IntervalIntegrable f volume (Y / 4) Y)
     (hbound : ∀ t ∈ Set.Icc (Y / 4) Y, f t ≤ K) :
     (∫ t in Y / 4..Y, f t) ≤ Y * K := by
-  sorry
+  have hle : Y / 4 ≤ Y := by linarith
+  have h1 : (∫ t in Y / 4..Y, f t) ≤ ∫ _t in Y / 4..Y, K :=
+    intervalIntegral.integral_mono_on hle hint intervalIntegrable_const hbound
+  have h2 : (∫ _t in Y / 4..Y, K) = K * (Y - Y / 4) := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  rw [h2] at h1
+  nlinarith
 
 /-- The sealed statement of `rough_short_interval_character`, proved from the
 four leaves above with no sorry: split on whether the character is principal,
