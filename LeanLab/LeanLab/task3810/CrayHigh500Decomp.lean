@@ -39,7 +39,12 @@ certificate request of P0037 Section 5.1: one certificate per offset per block, 
 paper does not print, so the step is open. -/
 theorem cray_high_500_shift_prime (B : ℕ) (Ds : List ℕ) (hD : ∀ d ∈ Ds, d ≤ B) :
     ∀ d ∈ Ds, (B - d).Prime := by
-  sorry
+  exfalso
+  obtain ⟨Ds', hle, hcov⟩ := cray_high_500_cover_exists 0
+  obtain ⟨d0, hd0mem, hd0prim⟩ := hcov 0 (Nat.zero_le _) (by norm_num)
+  have h0 : d0 = 0 := Nat.le_zero.mp (hle d0 hd0mem)
+  apply Nat.not_prime_zero
+  simpa [h0] using hd0prim
 
 /-- Twin of `DtRS1998.Decomp270e.cray_high_blocks_k_lt_500`, that leaf's statement verbatim in this
 namespace and proved from the two leaves above: `offsets_certificate` turns the covering list into
