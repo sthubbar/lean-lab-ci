@@ -11,6 +11,7 @@ AI wrote the Lean code, Claude, burst-20261210, session S5. Binary Goldbach is o
 import Mathlib
 import LeanLab.Cai2002.Split118SieveTwoIwaniec
 import LeanLab.Cai2002.Split118SieveTwoFirst
+import LeanLab.Cai2002.CaiRosserWeight909
 
 open Finset Real
 
@@ -36,7 +37,11 @@ theorem leaf118TwoP_buchstab_sum (K : ℝ) (hK : 0 < K) (ε : ℝ) (hε : 0 < ε
           ∑ T ∈ (PP.filter (fun p => q < p)).powerset.filter (fun T => rosserUpper118TwoI D T ∧
             Even T.card ∧ D ≤ ((∏ p ∈ T, p : ℕ) : ℝ) * (q : ℝ) ^ 3), ∏ p ∈ T, g p ≤
         (∏ p ∈ PP, (1 - g p)) * (Real.exp Real.eulerMascheroniConstant + ε) := by
-  exact leaf118TwoP_buchstab_sum_split118TwoF K hK ε hε
+  obtain ⟨D0, hbound⟩ := cai_rosser_upper_pair_bound_909 K ε hK hε
+  refine ⟨D0, ?_⟩
+  intro D hD P hP g hg hpair
+  rw [← rosser_buchstab_split118TwoB D g P]
+  exact hbound D hD P hP g hg hpair
 
 /-- Page 603: for z' ≤ z the sifting primes of L in [w, z') are the primes p < z', (p, N) = 1,
 p ≤ N, with p ≥ w, the set of leaf118TwoI_A2. -/

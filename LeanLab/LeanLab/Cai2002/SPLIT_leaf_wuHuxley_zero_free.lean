@@ -4,7 +4,7 @@ bounded height, the zero free bound at large height, and the elementary
 positivity and monotonicity of the logarithmic denominator. No new
 definition; AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Cai2002.Split118WuHuxleyZeros
+import Mathlib
 
 open Filter Finset Real
 noncomputable section
@@ -17,7 +17,27 @@ compact set. -/
 theorem leaf_wuHux_zero_free_small :
     ∃ c : ℝ, 0 < c ∧ ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 →
       |ρ.im| ≤ 3 → ρ.re ≤ 1 - c := by
-  sorry
+  classical
+  have hfinite :
+      {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ 3}.Finite := by
+    have hrectangle := (IsCompact.reProdIm (isCompact_Icc : IsCompact (Set.Icc (0 : ℝ) 1))
+      (isCompact_Icc : IsCompact (Set.Icc (-3 : ℝ) 3))).inter_riemannZetaZeros_finite
+    apply hrectangle.subset
+    intro ρ hρ
+    exact ⟨⟨⟨hρ.2.1.le, hρ.2.2.1.le⟩, abs_le.mp hρ.2.2.2⟩, hρ.1⟩
+  let S := hfinite.toFinset
+  have hmem (ρ : ℂ) :
+      ρ ∈ S ↔ riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ 3 := by
+    simp [S]
+  by_cases hS : S.Nonempty
+  · obtain ⟨ρ, hρ, hmax⟩ := S.exists_max_image Complex.re hS
+    refine ⟨1 - ρ.re, sub_pos.mpr ((hmem ρ).1 hρ).2.2.1, ?_⟩
+    intro w hw hw0 hw1 hw3
+    have hwmax := hmax w ((hmem w).2 ⟨hw, hw0, hw1, hw3⟩)
+    linarith
+  · refine ⟨1, zero_lt_one, ?_⟩
+    intro ρ hρ hρ0 hρ1 hρ3
+    exact (hS ⟨ρ, (hmem ρ).2 ⟨hρ, hρ0, hρ1, hρ3⟩⟩).elim
 
 /-- LEAF: large heights. The Vinogradov Korobov zero free region in the shape
 needed here: above height three every nontrivial zero of zeta satisfies the
@@ -40,7 +60,23 @@ theorem leaf_wuHux_zero_free_denom :
           Real.log (Real.log ((0 : ℝ) + 3)) ^ ((1 : ℝ) / 3) ≤
         Real.log (t + 3) ^ ((2 : ℝ) / 3) *
           Real.log (Real.log (t + 3)) ^ ((1 : ℝ) / 3) := by
-  sorry
+  have hlog₃ : 1 < log 3 :=
+    (Real.lt_log_iff_exp_lt (by norm_num)).2 Real.exp_one_lt_three
+  have hlog₃_pos : 0 < log 3 := zero_lt_one.trans hlog₃
+  have hloglog₃_pos : 0 < log (log 3) := Real.log_pos hlog₃
+  constructor
+  · simpa only [zero_add] using
+      mul_pos (Real.rpow_pos_of_pos hlog₃_pos (2 / 3))
+        (Real.rpow_pos_of_pos hloglog₃_pos (1 / 3))
+  · intro t ht
+    simp only [zero_add]
+    have hlog : log 3 ≤ log (t + 3) :=
+      Real.log_le_log (by norm_num) (by linarith)
+    have hloglog : log (log 3) ≤ log (log (t + 3)) :=
+      Real.log_le_log hlog₃_pos hlog
+    exact mul_le_mul (Real.rpow_le_rpow hlog₃_pos.le hlog (by norm_num))
+      (Real.rpow_le_rpow hloglog₃_pos.le hloglog (by norm_num))
+      (Real.rpow_nonneg hloglog₃_pos.le _) (Real.rpow_nonneg (hlog₃_pos.le.trans hlog) _)
 
 /-- Assembly of the zero free region from the bounded-height leaf, the
 large-height leaf and the denominator control leaf. -/
