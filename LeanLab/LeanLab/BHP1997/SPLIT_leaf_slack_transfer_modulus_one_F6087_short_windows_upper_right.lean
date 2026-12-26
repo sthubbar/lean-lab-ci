@@ -79,7 +79,10 @@ theorem leaf_slack_transfer_modulus_one_F6087_short_windows_upper_right_upper
                   Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 *
             x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨C, hC⟩ := leaf_slack_transfer_modulus_one_F6087_short_windows_upper_right hδ lam hdist hA
+  use C
+  intro x hx q hq1 hq2 z hz1 hz2 hz3 hz4 hz5 hz6
+  exact hC x hx q hq1 hq2 z hz1 hz2 hz3 hz4 hz5
 
 /-- Assemble the two halves through the midpoint case split, using the larger leaf constant
 and one so that the final constant comparison respects every nonnegative factor. -/
