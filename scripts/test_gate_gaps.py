@@ -102,6 +102,8 @@ class Row4FalseHypothesis(Gate):
     def test_an_open_conjecture_main_already_takes_is_held(self): self.named(True, "RiemannHypothesis"); self.stopped("HYP CLOSED .*n2")
     def test_and_passes_when_labelled(self): self.new("/-- CONDITIONAL on the bound h. -/\ntheorem n2 (c : Nat) (h : ∀ n : Nat, lim ≤ n + c) : lim ≤ 5 + c := h 5"); self.passes()
     def test_and_a_side_condition_of_plain_arithmetic_passes(self): self.new("theorem n2 (c : Nat) (h : ∀ n : Nat, c ≤ n) : c ≤ 5 := h 5"); self.passes()
+    def test_the_label_in_small_letters_passes(self): self.new("/-- Conditional refutation from its own hypothesis h. -/\ntheorem n2 (h : ∀ n : Nat, n < 10) : lim < 10 := h lim"); self.passes()
+    def test_unconditional_is_no_label(self): self.new("/-- An unconditional bound. -/\ntheorem n2 (h : ∀ n : Nat, n < 10) : lim < 10 := h lim"); self.stopped("HYP CLOSED .*n2")
     def test_a_side_condition_on_a_function_passes(self): self.new("theorem n2 (f : Nat → Nat) (c : Nat) (h : ∀ n, f n ≤ c) (k : 0 < c) : f 5 ≤ c := h 5"); self.passes()
     def test_a_false_bound_is_refuted_at_a_value(self): self.new("/-- CONDITIONAL on h. -/\ntheorem n2 (c : Nat) (h : ∀ n : Nat, n ≤ c) : 5 ≤ c := h 5"); self.stopped("HYP CONTRADICTORY .*n2 by .* after filling in values")
 

@@ -7,6 +7,7 @@ contribution is bounded above in norm by the same power saving error, and the tw
 estimates are combined through the real part of the additive decomposition.
 -/
 import LeanLab.ExceptionalSet.DecompF10158
+import LeanLab.ExceptionalSet.SPLIT_LEAF_major84_d5_upper_bound
 
 namespace LeanLab.ExceptionalSet.SplitS5LuZeros
 open LeanLab.ExceptionalSet
@@ -43,7 +44,7 @@ theorem LEAF_major84_d3_modulus_split (N k : ℕ) :
                 (∑ m ∈ Finset.Ioc ⌊(N : ℝ) - t * dd N - dd N⌋₊ ⌊(N : ℝ) - t * dd N⌋₊,
                   Lu2010Orth.ee (m * z)) *
                 Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))) := by
-  sorry
+  exact LEAF_major84_d5_d3_modulus_split N k
 
 /-- LEAF: principal modulus lower bound step. For large N and even k in the window
 Win N, the principal modulus q = 1 part of majorD3 has real part at least

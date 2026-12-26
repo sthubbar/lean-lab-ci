@@ -167,7 +167,7 @@ if names:
     # SORRY CHAIN, job D4 20261225: a new or newly closed declaration with no sorry of its own that still rests on one must say CONDITIONAL.
     now = {x[1]: x for f in leans for x in scan(read(f))}
     chain = [n for n in (re.match(r"'([^']*(?:'[^' ]*)*)' depends", l) for l in bad if "sorryAx" in l) if n]
-    chain = [n for n in (c.group(1).split(".")[-1] for c in chain) if n in now and not is_open(now[n]) and (n not in was or n in was_open) and not re.search(r"\bCONDITIONAL\b", now[n][2])]
+    chain = [n for n in (c.group(1).split(".")[-1] for c in chain) if n in now and not is_open(now[n]) and (n not in was or n in was_open) and not re.search(r"(?i)\bconditional\b", now[n][2])]
     # A WARN, not a FAIL: 108 of 109 merged December splits had a parent without the word, and the lane prompts kept on the PC do not ask for it
     # yet. Set CHECK_LABEL_FROM to a UTC day, 20270115 for example, once they do.
     late = time.strftime("%Y%m%d", time.gmtime()) >= os.environ.get("CHECK_LABEL_FROM", "99999999")

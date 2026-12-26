@@ -153,7 +153,7 @@ def main():
         except (subprocess.TimeoutExpired, OSError) as e: out = f"no answer, {type(e).__name__}"
         lines = re.findall(r"HYPLINE (\w+) (\S+) ?(.*)", out); total += len(d); bad = set()
         for w, n, detail in lines:
-            if w == "DONE" or w in ("CLOSED", "ASSUMES") and re.search(r"\bCONDITIONAL\b", docs.get(n.split(".")[-1], "")): continue
+            if w == "DONE" or w in ("CLOSED", "ASSUMES") and re.search(r"(?i)\bconditional\b", docs.get(n.split(".")[-1], "")): continue
             if w == "CLOSED" and carried(base, detail): print(f"KNOWN INPUT {mod} {n} {detail[:200]}"); continue
             print(f"HYP {w} {mod} {n} {detail[:200]}"); bad.add(n)
         held += len(bad)

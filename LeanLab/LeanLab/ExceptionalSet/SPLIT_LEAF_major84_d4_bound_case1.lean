@@ -7,6 +7,7 @@ bounds add to the stated case one estimate.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.DecompF10158
+import LeanLab.ExceptionalSet.SPLIT_LEAF_major84_d5_upper_bound
 
 namespace LeanLab.ExceptionalSet.SplitS5LuZeros
 open LeanLab.ExceptionalSet
@@ -39,7 +40,7 @@ theorem LEAF_major84_d4_case1_modulus_split (N k : ℕ) :
                majorJ N q h (t * dd N + dd N) (t * dd N) z *
                  majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                  Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))) := by
-  sorry
+  exact LEAF_major84_d5_d4_modulus_split N k
 
 /-- LEAF: bound for the principal modulus q = 1. For large N, under ¬ SmallExc N and
 even k in Win N, the q = 1 piece of the double zero term is strictly below majorScale

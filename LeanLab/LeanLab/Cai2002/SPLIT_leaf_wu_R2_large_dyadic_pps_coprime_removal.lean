@@ -1,3 +1,4 @@
+import LeanLab.Cai2002.SPLIT_leaf_wu_R2_case1_general_coprime_removal
 import LeanLab.Cai2002.SPLIT_leaf_wu_R2_large_dyadic_pps
 
 open Filter Finset Real
@@ -21,7 +22,7 @@ theorem leaf_wu_R2_large_dyadic_pps_coprime_removal_pointwise
               z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h)).filter
               (fun n => ¬ n.Coprime m),
             ArithmeticFunction.vonMangoldt n := by
-  sorry
+  exact _root_.LeanLab.Cai2002.leaf_wu_R2_case1_general_removal_pointwise g hg L m χ z h
 
 open Classical in
 /-- LEAF: the character-free count for the removal error. For x at least 2, m and L
@@ -35,7 +36,7 @@ theorem leaf_wu_R2_large_dyadic_pps_coprime_removal_count :
               z < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ z + h)).filter
               (fun n => ¬ n.Coprime m),
             ArithmeticFunction.vonMangoldt n ≤ C * Real.log x ^ 3 * (h * L / x + 1) := by
-  sorry
+  exact _root_.LeanLab.Cai2002.leaf_wu_R2_case1_general_removal_count
 
 open Classical in
 /-- LEAF: the block cardinality bound. The sum over f in (Q', 2 Q'] of the number of
@@ -45,7 +46,7 @@ theorem leaf_wu_R2_large_dyadic_pps_coprime_removal_block_card :
       ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
         (((univ : Finset (DirichletCharacter ℂ f)).filter
           (fun χ => χ.IsPrimitive)).card : ℝ) ≤ 4 * Q' ^ 2 := by
-  sorry
+  exact _root_.LeanLab.Cai2002.leaf_wu_R2_case1_general_block_card
 
 /-- LEAF: the scalar bookkeeping that turns the block cardinality bound and the removal
 count into the logarithmic saving. The product of the block error and the explicit
