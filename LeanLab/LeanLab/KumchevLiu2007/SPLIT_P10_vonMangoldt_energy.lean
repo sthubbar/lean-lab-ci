@@ -14,7 +14,7 @@ analytic inputs, each a textbook or journal theorem, and an assembly that is
 proved. The assembly follows Saffari and Vaughan 1977 as quoted by Liu and Zhan:
 a truncated explicit formula at the two real square roots, the Gallagher type
 L2 bound on the zero increments already in SquareZeroWeighted870, a unit height
-zero count, a Vinogradov Korobov zero free region with Siegel's theorem, for the
+zero count, a Vinogradov Korobov zero free region with Siegel's bound for the
 real zero, and Huxley's zero density bound at twelve fifths.
 
 The four leaves carry sorry. Every other declaration is proved. AI wrote the
