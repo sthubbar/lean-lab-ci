@@ -163,7 +163,51 @@ theorem leaf_prime_sample_principal_neg_high_first
             (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
               χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (-t)‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, X₁, hCX⟩ := leaf_prime_sample_principal_pos_high_first h4 hε hεη A hA
+  refine ⟨C, X₁, ?_⟩
+  intro x hx q hq hqx χ hχ S hS hsep
+  have hnorm : ∀ t : ℝ,
+      ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊x⌋₊,
+        (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
+          χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (-t)‖ =
+      ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊x⌋₊,
+        (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
+          χ (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖ := by
+    intro t
+    rw [← Complex.norm_conj]
+    congr 1
+    rw [map_sum]
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hkarg : ((k : ℂ)).arg ≠ Real.pi := by
+      rw [show (k : ℂ) = ((k : ℝ) : ℂ) by norm_cast,
+        Complex.arg_ofReal_of_nonneg (Nat.cast_nonneg k)]
+      exact Real.pi_pos.ne
+    have hcpow : (starRingEnd ℂ) ((k : ℂ) ^ Thm4.half (-t)) =
+        (k : ℂ) ^ Thm4.half t := by
+      have h1 := Complex.conj_cpow (k : ℂ) (Thm4.half t) hkarg
+      rw [map_natCast] at h1
+      have h2 : (starRingEnd ℂ) (Thm4.half t) = Thm4.half (-t) := by
+        simp [Thm4.half, map_ofNat]
+      rw [h2] at h1
+      exact h1.symm
+    rw [map_div₀, map_mul, Complex.conj_ofReal, hcpow]
+    congr 2
+    rw [hχ]
+    by_cases hu : IsUnit (k : ZMod q)
+    · rw [MulChar.one_apply hu, map_one]
+    · rw [MulChar.map_nonunit _ hu, map_zero]
+  have hcongr : (∑ t ∈ S,
+      ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊x⌋₊,
+        (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
+          χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (-t)‖) =
+      (∑ t ∈ S, ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊x⌋₊,
+        (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
+          χ (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖) :=
+    Finset.sum_congr rfl (fun t _ => hnorm t)
+  rw [hcongr]
+  exact hCX x hx q hq hqx χ hχ S hS hsep
 
 /-- LEAF: Step 8 of 8, the negative height sign on the upper height band for
 the upper half of the dyadic index window. For heights between `x^(1/4)` and
