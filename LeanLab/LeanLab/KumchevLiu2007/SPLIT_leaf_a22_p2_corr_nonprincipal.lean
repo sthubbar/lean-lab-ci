@@ -75,6 +75,42 @@ private theorem square_energy_diag_offdiag_kl (S : Finset ℕ) (c : ℕ → ℂ)
   · rw [intervalIntegral.integral_symm b a, forward b a hba, neg_add]
     simp only [← Finset.sum_neg_distrib, ← mul_neg, ← intervalIntegral.integral_symm b a]
 
+/-- The integral of one moving-square indicator is at most the increment. -/
+private theorem short_window_indicator_integral_le_q81mz (m : ℕ) (u a b : ℝ)
+    (hu : 0 ≤ u) (hab : a ≤ b) :
+    (∫ t in a..b, if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) ≤ u := by
+  let f : ℝ → ℝ := fun t =>
+    if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0
+  change (∫ t in a..b, f t) ≤ u
+  have hf_eq : f = (Set.Ico ((m : ℝ) ^ 2 - u) ((m : ℝ) ^ 2)).indicator
+      (fun _ => (1 : ℝ)) := by
+    funext t
+    by_cases h : t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u
+    · have ht : t ∈ Set.Ico ((m : ℝ) ^ 2 - u) ((m : ℝ) ^ 2) :=
+        ⟨by linarith [h.2], h.1⟩
+      simp [f, h, ht]
+    · have ht : t ∉ Set.Ico ((m : ℝ) ^ 2 - u) ((m : ℝ) ^ 2) := by
+        intro ht
+        exact h ⟨ht.2, by linarith [ht.1]⟩
+      simp [f, h, ht]
+  have hf_int : MeasureTheory.Integrable f := by
+    rw [hf_eq]
+    apply (MeasureTheory.integrable_indicator_iff measurableSet_Ico).mpr
+    exact MeasureTheory.integrableOn_const (C := (1 : ℝ)) (by
+      rw [Real.volume_Ico]
+      exact ENNReal.ofReal_ne_top)
+  have hf0 (t : ℝ) : 0 ≤ f t := by
+    simp only [f]
+    split_ifs <;> norm_num
+  rw [intervalIntegral.integral_of_le hab]
+  calc
+    _ ≤ ∫ t : ℝ, f t := MeasureTheory.setIntegral_le_integral hf_int
+      (Filter.Eventually.of_forall hf0)
+    _ = u := by
+      rw [hf_eq, MeasureTheory.integral_indicator_const _ measurableSet_Ico,
+        Real.volume_real_Ico_of_le (by linarith), smul_eq_mul, mul_one]
+      ring
+
 /-- LEAF: Bound the diagonal contribution to the fixed-increment square energy of the
 semiprime character sum for a nonprincipal character, uniformly over increments between
 delta times the window and three times that quantity. -/
@@ -94,7 +130,92 @@ theorem leaf_a22_p2_corr_nonprincipal_diagonal :
               (∫ t in windowY X ε / 4..windowY X ε,
                 if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0))
             ≤ C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  intro B hB ε hε hε'
+  obtain ⟨X0, hX0⟩ := Filter.eventually_atTop.mp
+    (LeanLab.KumchevLiu2007.BlockSplit628.blockSquareWidth_eventually B ε hB hε)
+  refine ⟨6, X0, by norm_num, ?_⟩
+  intro X H hX hHl hHu q hq hqP χ hχ δ hδ hδu u hu1 hu2
+  obtain ⟨hX3, hP4, hWidth⟩ := hX0 X hX
+  obtain ⟨hWlo, hWhi⟩ := hWidth H hHl hHu q hq hqP
+  set Y := windowY X ε with hYdef
+  set P := Real.log X ^ B with hPdef
+  set W := (q : ℝ) * (H / P) with hWdef
+  have hX1 : 1 ≤ X := by linarith
+  have hXpos : 0 < X := by linarith
+  have hP0 : 0 < P := by
+    rw [hPdef]
+    exact Real.rpow_pos_of_pos (Real.log_pos (by linarith)) _
+  have hY1 : 1 ≤ Y := by
+    rw [hYdef]
+    exact Real.one_le_rpow hX1 (by positivity)
+  have hY0 : 0 < Y := by linarith
+  have hW0 : 0 ≤ W := (Real.rpow_nonneg hY0.le (5 / 8 : ℝ)).trans hWlo
+  have hu0 : 0 ≤ u := (mul_nonneg hδ.le hY0.le).trans hu1
+  have hδW : δ * Y ≤ W := (le_div_iff₀ hY0).mp hδu
+  have huW : u ≤ 3 * W := hu2.trans (mul_le_mul_of_nonneg_left hδW (by norm_num))
+  have hab : Y / 4 ≤ Y := by linarith
+  have hcard : ((squareWindow Y).card : ℝ) ≤ 2 * Real.sqrt Y := by
+    have hcard' := LeanLab.KumchevLiu2007.BlockSplit628.squareWindow_card_le Y
+    have hs1 : 1 ≤ Real.sqrt Y := Real.one_le_sqrt.mpr hY1
+    linarith
+  have hterm (m : ℕ) (hm : m ∈ squareWindow Y) :
+      ‖(if ∃ p1 p2 : ℕ, p1.Prime ∧ p2.Prime ∧
+            Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) ≤ (p1 : ℝ) ∧
+            p1 ≤ p2 ∧ m = p1 * p2 then χ m else 0)‖ ^ 2 *
+        (∫ t in Y / 4..Y,
+          if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) ≤ u := by
+    have hcoefSq : ‖(if ∃ p1 p2 : ℕ, p1.Prime ∧ p2.Prime ∧
+          Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) ≤ (p1 : ℝ) ∧
+          p1 ≤ p2 ∧ m = p1 * p2 then χ m else 0)‖ ^ 2 ≤ 1 := by
+      have hnorm : ‖(if ∃ p1 p2 : ℕ, p1.Prime ∧ p2.Prime ∧
+            Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) ≤ (p1 : ℝ) ∧
+            p1 ≤ p2 ∧ m = p1 * p2 then χ m else 0)‖ ≤ 1 := by
+        split_ifs
+        · exact DirichletCharacter.norm_le_one _ _
+        · simp
+      nlinarith [norm_nonneg (if ∃ p1 p2 : ℕ, p1.Prime ∧ p2.Prime ∧
+          Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) ≤ (p1 : ℝ) ∧
+          p1 ≤ p2 ∧ m = p1 * p2 then χ m else 0)]
+    have hJ0 : 0 ≤ ∫ t in Y / 4..Y,
+        if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0 := by
+      apply intervalIntegral.integral_nonneg hab
+      intro t ht
+      by_cases h : t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u <;> simp [h]
+    calc
+      _ ≤ 1 * (∫ t in Y / 4..Y,
+          if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) :=
+        mul_le_mul_of_nonneg_right hcoefSq hJ0
+      _ = ∫ t in Y / 4..Y,
+          if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0 := one_mul _
+      _ ≤ u := short_window_indicator_integral_le_q81mz m u (Y / 4) Y hu0 hab
+  have hmain : Real.sqrt Y * P ^ (4 : ℕ) ≤ W := by
+    calc
+      _ ≤ Real.sqrt Y * Y ^ (1 / 20 : ℝ) :=
+        mul_le_mul_of_nonneg_left hP4 (Real.sqrt_nonneg _)
+      _ = Y ^ (11 / 20 : ℝ) := by
+        rw [Real.sqrt_eq_rpow, ← Real.rpow_add hY0]
+        norm_num
+      _ ≤ Y ^ (5 / 8 : ℝ) := Real.rpow_le_rpow_of_exponent_le hY1 (by norm_num)
+      _ ≤ W := hWlo
+  have hLneg4 : P ^ (-4 : ℤ) = 1 / P ^ (4 : ℕ) := by
+    rw [zpow_neg, one_div]
+    norm_cast
+  have hfinal : 6 * Real.sqrt Y * W ≤ 6 * W ^ 2 * P ^ (-4 : ℤ) := by
+    rw [hLneg4, show 6 * W ^ 2 * (1 / P ^ (4 : ℕ)) =
+      (6 * W ^ 2) / P ^ (4 : ℕ) by ring]
+    apply (le_div_iff₀ (by positivity)).mpr
+    calc
+      6 * Real.sqrt Y * W * P ^ (4 : ℕ) =
+          (6 * W) * (Real.sqrt Y * P ^ (4 : ℕ)) := by ring
+      _ ≤ (6 * W) * W := mul_le_mul_of_nonneg_left hmain (by positivity)
+      _ = 6 * W ^ 2 := by ring
+  calc
+    _ ≤ ∑ m ∈ squareWindow Y, u := Finset.sum_le_sum hterm
+    _ = ((squareWindow Y).card : ℝ) * u := by simp [nsmul_eq_mul]
+    _ ≤ (2 * Real.sqrt Y) * u := mul_le_mul_of_nonneg_right hcard hu0
+    _ ≤ (2 * Real.sqrt Y) * (3 * W) := mul_le_mul_of_nonneg_left huW (by positivity)
+    _ = 6 * Real.sqrt Y * W := by ring
+    _ ≤ 6 * W ^ 2 * P ^ (-4 : ℤ) := hfinal
 
 /-- LEAF: Bound the strictly off-diagonal correlation contribution to the fixed-increment
 square energy of the semiprime character sum for a nonprincipal character, uniformly over

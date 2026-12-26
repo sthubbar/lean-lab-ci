@@ -441,6 +441,838 @@ theorem leaf_major_truncated :
           K * Y ^ 2 * Real.log Y ^ (-A) := by
   sorry
 
+
+private lemma eA_zero_z6p3v : eA 0 = 1 := by simp [eA]
+
+private lemma eA_add_z6p3v (x y : ℝ) : eA (x + y) = eA x * eA y := by
+  unfold eA
+  rw [← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+private lemma eA_nat_mul_z6p3v (x : ℝ) (n : ℕ) : eA ((n : ℝ) * x) = eA x ^ n := by
+  unfold eA
+  rw [show ((2 : ℂ) * Real.pi * Complex.I * (((n : ℝ) * x : ℝ) : ℂ)) =
+    (n : ℂ) * (2 * Real.pi * Complex.I * (x : ℂ)) by push_cast; ring]
+  rw [Complex.exp_nat_mul]
+
+private lemma eA_int_z6p3v (n : ℤ) : eA (n : ℝ) = 1 := by
+  unfold eA
+  rw [show ((2 : ℂ) * Real.pi * Complex.I * ((n : ℝ) : ℂ)) =
+    (n : ℂ) * (2 * Real.pi * Complex.I) by push_cast; ring]
+  exact Complex.exp_int_mul_two_pi_mul_I n
+
+private lemma eA_eq_one_iff_z6p3v {x : ℝ} : eA x = 1 ↔ ∃ n : ℤ, x = n := by
+  unfold eA
+  rw [Complex.exp_eq_one_iff]
+  constructor
+  · rintro ⟨n, hn⟩
+    refine ⟨n, ?_⟩
+    have hne : ((2 : ℂ) * Real.pi * Complex.I) ≠ 0 := by
+      simp [Complex.ext_iff, Real.pi_ne_zero]
+    have h2 : ((2 : ℂ) * Real.pi * Complex.I) * (x : ℂ) =
+        ((2 : ℂ) * Real.pi * Complex.I) * (n : ℂ) := by
+      rw [hn]
+      push_cast
+      ring
+    have := mul_left_cancel₀ hne h2
+    push_cast at this ⊢
+    exact_mod_cast this
+  · rintro ⟨n, rfl⟩
+    refine ⟨n, ?_⟩
+    push_cast
+    ring
+
+private lemma eA_div_eq_one_iff_dvd_z6p3v (k : ℤ) {q : ℕ} (hq : 0 < q) :
+    eA ((k : ℝ) / q) = 1 ↔ (q : ℤ) ∣ k := by
+  rw [eA_eq_one_iff_z6p3v]
+  constructor
+  · rintro ⟨n, hn⟩
+    have hq' : ((q : ℝ)) ≠ 0 := by exact_mod_cast hq.ne'
+    rw [div_eq_iff hq'] at hn
+    refine ⟨n, ?_⟩
+    have h2 : (k : ℝ) = (q : ℝ) * (n : ℝ) := by rw [mul_comm]; exact hn
+    exact_mod_cast h2
+  · rintro ⟨t, rfl⟩
+    refine ⟨t, ?_⟩
+    push_cast
+    field_simp
+
+private lemma sum_eA_mul_div_z6p3v (k : ℤ) {q : ℕ} (hq : 0 < q) :
+    ∑ c ∈ Finset.range q, eA ((k : ℝ) * (c : ℝ) / q) =
+      if (q : ℤ) ∣ k then (q : ℂ) else 0 := by
+  split_ifs with hdvd
+  · obtain ⟨t, rfl⟩ := hdvd
+    have h1 : ∀ c ∈ Finset.range q, eA ((((q : ℤ) * t : ℤ) : ℝ) * (c : ℝ) / q) = 1 := by
+      intro c _
+      have : (((q : ℤ) * t : ℤ) : ℝ) * (c : ℝ) / q = ((t * c : ℤ) : ℝ) := by
+        have hq' : ((q : ℝ)) ≠ 0 := by exact_mod_cast hq.ne'
+        push_cast
+        field_simp
+      rw [this]
+      exact eA_int_z6p3v _
+    rw [Finset.sum_congr rfl h1, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
+  · have hne : eA ((k : ℝ) / q) ≠ 1 := fun h => hdvd ((eA_div_eq_one_iff_dvd_z6p3v k hq).mp h)
+    have hpow : ∀ c ∈ Finset.range q, eA ((k : ℝ) * (c : ℝ) / q) = eA ((k : ℝ) / q) ^ c := by
+      intro c _
+      rw [← eA_nat_mul_z6p3v]
+      congr 1
+      have hq' : ((q : ℝ)) ≠ 0 := by exact_mod_cast hq.ne'
+      push_cast
+      field_simp
+    rw [Finset.sum_congr rfl hpow]
+    have hqpow : eA ((k : ℝ) / q) ^ q = 1 := by
+      rw [← eA_nat_mul_z6p3v]
+      have : ((q : ℝ)) * ((k : ℝ) / q) = ((k : ℝ)) := by
+        have hq' : ((q : ℝ)) ≠ 0 := by exact_mod_cast hq.ne'
+        field_simp
+      rw [this]
+      exact eA_int_z6p3v k
+    have hg := geom_sum_eq hne q
+    rw [hqpow, sub_self, zero_div] at hg
+    exact hg
+
+private lemma sum_moebius_divisors_z6p3v (n : ℕ) :
+    ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℂ) = if n = 1 then 1 else 0 := by
+  have h := congrArg (fun f : ArithmeticFunction ℂ => f n)
+    (ArithmeticFunction.coe_moebius_mul_coe_zeta (R := ℂ))
+  simp only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply] at h
+  rw [← h]
+  simp [ArithmeticFunction.intCoe_apply]
+
+private lemma ramanujan_range_eq_divisor_sum_z6p3v {q : ℕ} (hq : 1 ≤ q) (n : ℤ) :
+    ∑ a ∈ (Finset.range q).filter (fun a => Nat.Coprime a q),
+        eA ((a : ℝ) * (n : ℝ) / (q : ℝ)) = ∑ d ∈ (Nat.gcd q n.natAbs).divisors,
+      (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) := by
+  rw [Nat.gcd_comm q n.natAbs]
+  rw [Finset.sum_filter]
+  have step1 : ∀ r ∈ Finset.range q,
+      (if Nat.Coprime r q then eA ((r : ℝ) * (n : ℝ) / q) else 0) =
+      ∑ d ∈ (Nat.gcd r q).divisors, (((ArithmeticFunction.moebius d : ℤ) : ℂ) * eA ((r : ℝ) * (n : ℝ) / q)) := by
+    intro r _
+    rw [← Finset.sum_mul, sum_moebius_divisors_z6p3v]
+    simp only [Nat.Coprime]
+    split_ifs <;> simp
+  rw [Finset.sum_congr rfl step1]
+  rw [Finset.sum_comm' (t' := q.divisors)
+    (s' := fun d => (Finset.range q).filter (fun r => d ∣ r))]
+  · have step2 : ∀ d ∈ q.divisors, ∑ r ∈ (Finset.range q).filter (fun r => d ∣ r),
+        (((ArithmeticFunction.moebius d : ℤ) : ℂ) * eA ((r : ℝ) * (n : ℝ) / q)) =
+        ((ArithmeticFunction.moebius d : ℤ) : ℂ) * (if (((q / d : ℕ) : ℤ)) ∣ n then ((q / d : ℕ) : ℂ) else 0) := by
+      intro d hd
+      have hdq : d ∣ q := Nat.dvd_of_mem_divisors hd
+      have hd0 : 0 < d := Nat.pos_of_mem_divisors hd
+      have hqd : 0 < q / d := Nat.div_pos (Nat.le_of_dvd (by omega) hdq) hd0
+      rw [← Finset.mul_sum, ← sum_eA_mul_div_z6p3v n hqd]
+      congr 1
+      refine Finset.sum_nbij' (fun r => r / d) (fun s => d * s) ?_ ?_ ?_ ?_ ?_
+      · intro r hr
+        rw [Finset.mem_filter, Finset.mem_range] at hr
+        rw [Finset.mem_range]
+        exact Nat.div_lt_div_of_lt_of_dvd hdq hr.1
+      · intro s hs
+        rw [Finset.mem_range] at hs
+        rw [Finset.mem_filter, Finset.mem_range]
+        refine ⟨?_, dvd_mul_right d s⟩
+        have := Nat.mul_lt_mul_of_pos_left hs hd0
+        rwa [Nat.mul_div_cancel' hdq] at this
+      · intro r hr
+        rw [Finset.mem_filter] at hr
+        exact Nat.mul_div_cancel' hr.2
+      · intro s _; exact Nat.mul_div_cancel_left s hd0
+      · intro r hr
+        rw [Finset.mem_filter] at hr
+        obtain ⟨s, rfl⟩ := hr.2
+        rw [Nat.mul_div_cancel_left s hd0, Nat.cast_div hdq (by exact_mod_cast hd0.ne')]
+        congr 1
+        push_cast
+        field_simp
+    rw [Finset.sum_congr rfl step2]
+    rw [← Finset.sum_filter_add_sum_filter_not q.divisors (fun d => (((q / d : ℕ) : ℤ)) ∣ n)]
+    rw [Finset.sum_eq_zero (s := q.divisors.filter (fun d => ¬ (((q / d : ℕ) : ℤ)) ∣ n))
+      (fun d hd => by rw [Finset.mem_filter] at hd; rw [if_neg hd.2, mul_zero]), add_zero]
+    refine Finset.sum_nbij' (fun d => q / d) (fun e => q / e) ?_ ?_ ?_ ?_ ?_
+    · intro d hd
+      rw [Finset.mem_filter, Nat.mem_divisors] at hd
+      rw [Nat.mem_divisors]
+      refine ⟨Nat.dvd_gcd (Int.natCast_dvd.mp hd.2) (Nat.div_dvd_of_dvd hd.1.1), ?_⟩
+      exact (Nat.gcd_pos_of_pos_right n.natAbs (by omega)).ne'
+    · intro e he
+      rw [Nat.mem_divisors] at he
+      have heq : e ∣ q := (Nat.dvd_gcd_iff.1 he.1).2
+      have hen : e ∣ n.natAbs := (Nat.dvd_gcd_iff.1 he.1).1
+      have he0 : 0 < e := Nat.pos_of_dvd_of_pos heq (by omega)
+      rw [Finset.mem_filter, Nat.mem_divisors]
+      refine ⟨⟨Nat.div_dvd_of_dvd heq, by omega⟩, ?_⟩
+      rw [Nat.div_div_self heq (by omega)]; exact Int.natCast_dvd.mpr hen
+    · intro d hd
+      rw [Finset.mem_filter, Nat.mem_divisors] at hd
+      exact Nat.div_div_self hd.1.1 (by omega)
+    · intro e he
+      rw [Nat.mem_divisors] at he
+      exact Nat.div_div_self (Nat.dvd_gcd_iff.1 he.1).2 (by omega)
+    · intro d hd
+      rw [Finset.mem_filter, Nat.mem_divisors] at hd
+      rw [if_pos hd.2, Nat.div_div_self hd.1.1 (by omega)]
+      ring
+  · intro r d
+    simp only [Finset.mem_range, Nat.mem_divisors, Finset.mem_filter, Nat.dvd_gcd_iff, ne_eq,
+      Nat.gcd_eq_zero_iff]
+    constructor
+    · rintro ⟨h1, ⟨h2, h3⟩, h4⟩; exact ⟨⟨h1, h2⟩, h3, by omega⟩
+    · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨h1, ⟨h2, h3⟩, by omega⟩
+
+private lemma ramanujan_Icc_eq_range_z6p3v (q : ℕ) (m : ℤ) :
+    ∑ h ∈ (Icc 1 q).filter (fun h => Nat.Coprime h q),
+        eA ((h : ℝ) * (m : ℝ) / (q : ℝ)) =
+      ∑ a ∈ (Finset.range q).filter (fun a => Nat.Coprime a q),
+        eA ((a : ℝ) * (m : ℝ) / (q : ℝ)) := by
+  rw [Finset.sum_filter, Finset.sum_filter]
+  rcases Nat.eq_zero_or_pos q with rfl | hq
+  · simp
+  have hI : Icc 1 q = Finset.Ico 1 (q + 1) := by
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_Ico]
+    omega
+  rw [hI, Finset.sum_Ico_succ_top hq, Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot hq,
+    add_comm]
+  congr 1
+  by_cases h1 : q = 1
+  · subst h1
+    have e1 : ((0 : ℕ) : ℝ) * (m : ℝ) / ((1 : ℕ) : ℝ) = ((0 : ℤ) : ℝ) := by simp
+    have e2 : ((1 : ℕ) : ℝ) * (m : ℝ) / ((1 : ℕ) : ℝ) = ((m : ℤ) : ℝ) := by simp
+    rw [e1, e2, eA_int_z6p3v, eA_int_z6p3v]
+    simp
+  · rw [if_neg (fun h => h1 ((Nat.coprime_self q).mp h)),
+      if_neg (fun h => h1 ((Nat.coprime_zero_left q).mp h))]
+
+private lemma ramC_eq_divisor_sum_z6p3v {q : ℕ} (hq : 1 ≤ q) (m : ℤ) :
+    ramC q m = ∑ d ∈ (Nat.gcd q m.natAbs).divisors,
+      (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) := by
+  unfold ramC
+  have h := ramanujan_Icc_eq_range_z6p3v q m
+  rw [← ramanujan_range_eq_divisor_sum_z6p3v hq m, ← h]
+  apply sum_congr rfl
+  intro a _
+  congr 1
+  ring
+
+
+
+private theorem kluyver_prime_val_z6p3v {p : ℕ} (hp : p.Prime) (n : ℕ) :
+    ∑ d ∈ (Nat.gcd p n).divisors, (d : ℂ) * ((ArithmeticFunction.moebius (p / d) : ℤ) : ℂ) =
+      if p ∣ n then (p : ℂ) - 1 else -1 := by
+  by_cases h : p ∣ n
+  · rw [if_pos h, Nat.gcd_eq_left h, hp.divisors, Finset.sum_pair hp.one_lt.ne,
+      Nat.div_one, Nat.div_self hp.pos, ArithmeticFunction.moebius_apply_prime hp,
+      ArithmeticFunction.moebius_apply_one]
+    push_cast
+    ring
+  · have hc : Nat.Coprime p n := hp.coprime_iff_not_dvd.mpr h
+    rw [if_neg h, Nat.coprime_iff_gcd_eq_one.mp hc, Nat.divisors_one, Finset.sum_singleton,
+      Nat.div_one, ArithmeticFunction.moebius_apply_prime hp]
+    push_cast
+    ring
+
+private lemma divisors_filter_dvd_gcd_z6p3v {q N : ℕ} (hq : 1 ≤ q) :
+    q.divisors.filter (fun d => d ∣ N) = (Nat.gcd q N).divisors := by
+  ext d
+  simp only [Finset.mem_filter, Nat.mem_divisors, Nat.dvd_gcd_iff]
+  constructor
+  · rintro ⟨⟨h1, h2⟩, h3⟩
+    exact ⟨⟨h1, h3⟩, (Nat.pos_of_dvd_of_pos (Nat.gcd_dvd_left q N) (by omega)).ne'⟩
+  · rintro ⟨⟨h1, h2⟩, _⟩
+    exact ⟨⟨h1, by omega⟩, h2⟩
+
+private theorem kluyver_mul_z6p3v {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hab : Nat.Coprime a b) (n : ℕ) :
+    ∑ d ∈ (Nat.gcd (a * b) n).divisors,
+        (d : ℂ) * ((ArithmeticFunction.moebius (a * b / d) : ℤ) : ℂ) =
+      (∑ d ∈ (Nat.gcd a n).divisors, (d : ℂ) * ((ArithmeticFunction.moebius (a / d) : ℤ) : ℂ)) *
+        ∑ d ∈ (Nat.gcd b n).divisors, (d : ℂ) * ((ArithmeticFunction.moebius (b / d) : ℤ) : ℂ) := by
+  obtain ⟨h, hh⟩ : ∃ h : ArithmeticFunction ℂ, ∀ d, h d = if d ∣ n then (d : ℂ) else 0 :=
+    ⟨⟨fun d => if d ∣ n then (d : ℂ) else 0, by simp⟩, fun d => rfl⟩
+  have hmul : h.IsMultiplicative := by
+    refine ⟨by rw [hh]; simp, ?_⟩
+    intro x y hxy
+    rw [hh, hh, hh]
+    by_cases hx : x ∣ n
+    · by_cases hy : y ∣ n
+      · rw [if_pos hx, if_pos hy, if_pos (hxy.mul_dvd_of_dvd_of_dvd hx hy)]
+        push_cast
+        ring
+      · rw [if_neg hy, if_neg (fun hd => hy (dvd_trans (dvd_mul_left y x) hd)), mul_zero]
+    · rw [if_neg hx, if_neg (fun hd => hx (dvd_trans (dvd_mul_right x y) hd)), zero_mul]
+  have key : ∀ q : ℕ, 1 ≤ q →
+      ∑ d ∈ (Nat.gcd q n).divisors, (d : ℂ) * ((ArithmeticFunction.moebius (q / d) : ℤ) : ℂ) =
+        (h * (ArithmeticFunction.moebius : ArithmeticFunction ℂ)) q := by
+    intro q hq
+    rw [ArithmeticFunction.mul_apply,
+      Nat.sum_divisorsAntidiagonal
+        (fun i j => h i * (ArithmeticFunction.moebius : ArithmeticFunction ℂ) j),
+      ← divisors_filter_dvd_gcd_z6p3v hq, Finset.sum_filter]
+    refine Finset.sum_congr rfl (fun d _ => ?_)
+    rw [hh]
+    split_ifs <;> simp [ArithmeticFunction.intCoe_apply]
+  have hab1 : 1 ≤ a * b := Nat.mul_pos ha hb
+  rw [key _ hab1, key a ha, key b hb]
+  exact (hmul.mul ArithmeticFunction.isMultiplicative_moebius.intCast).map_mul_of_coprime hab
+
+private theorem pintz_pole_term_one_z6p3v (n : ℕ) :
+    ((ArithmeticFunction.moebius 1 : ℤ) : ℂ) ^ 2 * ((Nat.totient 1 : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd 1 n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (1 / d) : ℤ) : ℂ) = 1 := by
+  simp
+
+private theorem pintz_pole_term_mul_z6p3v {a b : ℕ} (hab : Nat.Coprime a b) (n : ℕ) :
+    ((ArithmeticFunction.moebius (a * b) : ℤ) : ℂ) ^ 2 * ((Nat.totient (a * b) : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd (a * b) n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (a * b / d) : ℤ) : ℂ) =
+      (((ArithmeticFunction.moebius a : ℤ) : ℂ) ^ 2 * ((Nat.totient a : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd a n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (a / d) : ℤ) : ℂ)) *
+      (((ArithmeticFunction.moebius b : ℤ) : ℂ) ^ 2 * ((Nat.totient b : ℂ) ^ 2)⁻¹ *
+        ∑ d ∈ (Nat.gcd b n).divisors,
+          (d : ℂ) * ((ArithmeticFunction.moebius (b / d) : ℤ) : ℂ)) := by
+  rcases Nat.eq_zero_or_pos a with rfl | ha
+  · simp
+  rcases Nat.eq_zero_or_pos b with rfl | hb
+  · simp
+  rw [kluyver_mul_z6p3v ha hb hab n, ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hab,
+    Nat.totient_mul hab]
+  push_cast
+  ring
+
+private lemma ramC_divisor_z6p3v {q : ℕ} (hq : 0 < q) (m : ℤ) :
+    ramC q m = ∑ d ∈ (q.gcd m.natAbs).divisors, (d : ℂ) * (ArithmeticFunction.moebius (q / d) : ℂ) := by
+  exact ramC_eq_divisor_sum_z6p3v (by omega) m
+
+private lemma ramC_neg_z6p3v {q : ℕ} (hq : 0 < q) (m : ℤ) : ramC q (-m) = ramC q m := by
+  rw [ramC_divisor_z6p3v hq, ramC_divisor_z6p3v hq]
+  simp only [Int.natAbs_neg]
+
+private lemma ramC_mul_z6p3v {q r : ℕ} (hq : 0 < q) (hr : 0 < r)
+    (hcop : q.Coprime r) (m : ℤ) : ramC (q * r) m = ramC q m * ramC r m := by
+  rw [ramC_divisor_z6p3v (Nat.mul_pos hq hr), ramC_divisor_z6p3v hq, ramC_divisor_z6p3v hr]
+  exact kluyver_mul_z6p3v (by omega) (by omega) hcop m.natAbs
+
+private lemma ramC_congr_z6p3v {q : ℕ} (hq : 0 < q) {a b : ℤ}
+    (h : a ≡ b [ZMOD q]) : ramC q a = ramC q b := by
+  rw [ramC_divisor_z6p3v hq, ramC_divisor_z6p3v hq]
+  have hg {d : ℕ} (hd : d ∣ q) : d ∣ a.natAbs ↔ d ∣ b.natAbs := by
+    rw [← Int.natCast_dvd, ← Int.natCast_dvd]
+    exact (h.of_dvd (by exact_mod_cast hd)).dvd_iff
+  have hi : q.gcd a.natAbs = q.gcd b.natAbs := by
+    apply Nat.dvd_antisymm
+    · exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((hg (Nat.gcd_dvd_left _ _)).mp (Nat.gcd_dvd_right _ _))
+    · exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((hg (Nat.gcd_dvd_left _ _)).mpr (Nat.gcd_dvd_right _ _))
+  rw [hi]
+
+private lemma card_redRes_z6p3v {q : ℕ} :
+    ((Icc 1 q).filter (fun a : ℕ => Nat.Coprime a q)).card = Nat.totient q := by
+  rw [← Nat.filter_coprime_Ico_eq_totient q 1]
+  congr 1
+  ext a
+  simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_Ico, Nat.coprime_comm]
+  omega
+
+theorem rankin_weight_mul_z6p3v (σ : ℝ) {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) :
+    Hs σ (m * n) ≤ Hs σ m * Hs σ n := by
+  let g : ℕ → ℝ := fun p => 1 + (p : ℝ) ^ σ / ((p : ℝ) - 1)
+  have hg {p : ℕ} (hp : p.Prime) : 1 ≤ g p := by
+    dsimp [g]
+    refine le_add_of_nonneg_right (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) ?_)
+    have h2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
+    linarith
+  change (∏ p ∈ (m * n).primeFactors, g p) ≤ _
+  rw [Nat.primeFactors_mul hm hn]
+  have hprod := Finset.prod_union_inter (s₁ := m.primeFactors) (s₂ := n.primeFactors) (f := g)
+  refine (le_mul_of_one_le_right ?_ ?_).trans_eq hprod
+  · refine prod_nonneg fun p hp => (zero_le_one : (0 : ℝ) ≤ 1).trans (hg ?_)
+    rcases mem_union.mp hp with h | h
+    · exact Nat.prime_of_mem_primeFactors h
+    · exact Nat.prime_of_mem_primeFactors h
+  · exact one_le_prod₀ fun p hp => hg (Nat.prime_of_mem_primeFactors (mem_inter.mp hp).1)
+
+/-- LEAF. Kawada pages 49 and 56 displays 3.13 and 6.5. Class MEDIUM.
+The Rankin weight at one quarter has a bounded first moment on the adapted argument window.
+The error from the reflected interval is bounded by the square root of its upper scale. -/
+theorem rankin_even_window_z6p3v (X Y : ℝ) (hX : 0 ≤ X) (hY : 0 ≤ Y) :
+    (∑ k ∈ kRange X Y, Hs (1 / 4) (2 * k)) ≤
+      Hs (1 / 4) 2 * Kc (1 / 4) * (Y + 1 + Real.sqrt (X + Y + 1)) := by
+  let N : ℕ := ⌊X + Y⌋₊ + 1
+  let W := kRange X Y
+  let V := W.image (fun k => N - k)
+  have hK (k : ℕ) (hk : k ∈ W) : 0 < k ∧ k < N := by
+    obtain ⟨hlo, hhi⟩ := (Fourier398.window_mem _ _ _).mp hk
+    exact ⟨by exact_mod_cast hX.trans_lt hlo, Nat.lt_succ_of_le (Nat.le_floor hhi)⟩
+  have hV (v : ℕ) (hv : v ∈ V) : (N : ℝ) - X - Y - 1 < (v : ℝ) ∧
+      (v : ℝ) ≤ (N : ℝ) - X - Y - 1 + (Y + 1) ∧ v < N := by
+    obtain ⟨k, hk, rfl⟩ := mem_image.mp hv
+    have ⟨hk0, hkN⟩ := hK k hk
+    obtain ⟨hlo, hhi⟩ := (Fourier398.window_mem _ _ _).mp hk
+    rw [Nat.cast_sub hkN.le]
+    exact ⟨by linarith, by linarith, by omega⟩
+  have hab := sum_Hs_sq_le (σ := (1 / 4 : ℝ)) (by norm_num) (by norm_num)
+    (show 0 ≤ Y + 1 by linarith) hV
+  have hsum : (∑ k ∈ W, Hs (1 / 4) k ^ 2) = ∑ v ∈ V, Hs (1 / 4) (N - v) ^ 2 := by
+    unfold V
+    rw [sum_image]
+    · exact sum_congr rfl fun k hk => by rw [Nat.sub_sub_self (hK k hk).2.le]
+    · intro k hk j hj he
+      have := (hK k hk).2
+      have := (hK j hj).2
+      change N - k = N - j at he
+      omega
+  have h1 (k : ℕ) : 1 ≤ Hs (1 / 4) k := by
+    unfold Hs
+    apply one_le_prod₀
+    intro p hp
+    have h2 : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+    exact le_add_of_nonneg_right (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (by linarith))
+  have hN : (N : ℝ) ≤ X + Y + 1 := by
+    dsimp [N]
+    rw [Nat.cast_add, Nat.cast_one]
+    linarith [Nat.floor_le (show 0 ≤ X + Y by linarith)]
+  calc
+    _ ≤ ∑ k ∈ W, Hs (1 / 4) 2 * Hs (1 / 4) k ^ 2 := by
+      apply sum_le_sum
+      intro k hk
+      refine (rankin_weight_mul_z6p3v (1 / 4) (m := 2) (by decide) (Nat.ne_of_gt (hK k hk).1)).trans ?_
+      exact mul_le_mul_of_nonneg_left (le_self_pow₀ (h1 k) (by norm_num)) (Hs_nonneg _ _)
+    _ = Hs (1 / 4) 2 * ∑ v ∈ V, Hs (1 / 4) (N - v) ^ 2 := by rw [← mul_sum, hsum]
+    _ ≤ Hs (1 / 4) 2 * (Kc (1 / 4) * (Y + 1 + Real.sqrt (X + Y + 1))) := by
+      apply mul_le_mul_of_nonneg_left _ (Hs_nonneg _ _)
+      refine hab.trans ?_
+      rw [show (2 * (1 / 4) : ℝ) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow]
+      have hc : 0 ≤ Kc (1 / 4) := by unfold Kc; positivity
+      gcongr
+    _ = _ := by ring
+
+/-- LEAF. Kawada page 49 display 3.13 and page 56 display 6.5. Class MEDIUM.
+The progression dependent Rankin bound sums over arguments and moduli with one
+logarithm in the modulus range. -/
+theorem tail_sum_of_rankin_z6p3v (X Y z : ℝ) (hX : 0 ≤ X) (hY : 0 ≤ Y)
+    (hz : 0 < z) (Q : ℕ) (a : ℤ) (D : ℕ → ℕ → ℝ)
+    (hD : ∀ q ∈ Icc 1 Q, ∀ k ∈ (kRange X Y).filter (fun k => Sqa (2 * k) q a ≠ 0),
+      D q k ≤ z ^ (-(1 / 4 : ℝ)) * Kc (1 / 4) *
+        (Hs (1 / 4) (2 * k * q) / q.totient)) :
+    (∑ q ∈ Icc 1 Q, ∑ k ∈ (kRange X Y).filter (fun k => Sqa (2 * k) q a ≠ 0), D q k) ≤
+      Hs (1 / 4) 2 * Kc (1 / 4) ^ 3 * z ^ (-(1 / 4 : ℝ)) *
+        (Y + 1 + Real.sqrt (X + Y + 1)) * (1 + Real.log Q) := by
+  let C := z ^ (-(1 / 4 : ℝ)) * Kc (1 / 4)
+  have hC : 0 ≤ C := mul_nonneg (Real.rpow_nonneg hz.le _) (Kc_pos _).le
+  have hprod (q : ℕ) (hq : q ∈ Icc 1 Q) (k : ℕ) (hk : k ∈ kRange X Y) :
+      Hs (1 / 4) (2 * k * q) ≤ Hs (1 / 4) (2 * k) * Hs (1 / 4) q := by
+    have hkpos := hX.trans_lt ((Fourier398.window_mem _ _ _).mp hk).1
+    have hk0 : 0 < k := by exact_mod_cast hkpos
+    have hq1 := (mem_Icc.mp hq).1
+    exact rankin_weight_mul_z6p3v _ (by omega) (by omega)
+  calc
+    _ ≤ ∑ q ∈ Icc 1 Q, ∑ k ∈ (kRange X Y).filter (fun k => Sqa (2 * k) q a ≠ 0),
+        (C * (Hs (1 / 4) q / q.totient)) * Hs (1 / 4) (2 * k) := by
+      apply sum_le_sum
+      intro q hq
+      apply sum_le_sum
+      intro k hk
+      refine (hD q hq k hk).trans ?_
+      change C * (Hs (1 / 4) (2 * k * q) / q.totient) ≤ _
+      refine (mul_le_mul_of_nonneg_left
+        (div_le_div_of_nonneg_right (hprod q hq k (mem_filter.mp hk).1) (Nat.cast_nonneg _)) hC).trans_eq ?_
+      ring
+    _ ≤ ∑ q ∈ Icc 1 Q, ∑ k ∈ kRange X Y,
+        (C * (Hs (1 / 4) q / q.totient)) * Hs (1 / 4) (2 * k) := by
+      apply sum_le_sum
+      intro q hq
+      exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun k _ _ => by
+        exact mul_nonneg (mul_nonneg hC (div_nonneg (Hs_nonneg _ _) (Nat.cast_nonneg _))) (Hs_nonneg _ _)
+    _ = C * (∑ q ∈ Icc 1 Q, Hs (1 / 4) q / q.totient) * ∑ k ∈ kRange X Y, Hs (1 / 4) (2 * k) := by
+      simp_rw [← mul_sum, mul_assoc C]
+      rw [← mul_sum, ← sum_mul, mul_assoc]
+    _ ≤ C * (Kc (1 / 4) * (1 + Real.log Q)) *
+        (Hs (1 / 4) 2 * Kc (1 / 4) * (Y + 1 + Real.sqrt (X + Y + 1))) := by
+      have hq := sum_Hs_div_totient_le (σ := (1 / 4 : ℝ)) (by norm_num) (by norm_num) Q
+      have hk := rankin_even_window_z6p3v X Y hX hY
+      have h1 : 0 ≤ C * (Kc (1 / 4) * (1 + Real.log Q)) :=
+        mul_nonneg hC (mul_nonneg (Kc_pos _).le (by linarith [Real.log_natCast_nonneg Q]))
+      apply mul_le_mul (mul_le_mul_of_nonneg_left hq hC) hk
+      · exact sum_nonneg fun _ _ => Hs_nonneg _ _
+      · exact h1
+    _ = _ := by dsimp [C]; ring
+
+/-- LEAF. Kawada pages 49 and 56 displays 3.12, 3.13 and 6.5. Class MEDIUM.
+The Rankin bound for each progression dependent coefficient gives the singular series
+truncation estimate on the adapted argument window. -/
+theorem singular_truncation_core_z6p3v
+    (hpoint : ∀ C Y : ℝ, 0 < Y → 1 ≤ Real.log Y → ∀ r q : ℕ, 0 < r → 0 < q →
+      ∀ a : ℤ, Sqa r q a ≠ 0 →
+      ‖kTruncS C Y r q a - (Sqa r q a : ℂ)‖ ≤
+        (Real.log Y ^ C) ^ (-(1 / 4 : ℝ)) * Kc (1 / 4) * (Hs (1 / 4) (r * q) / q.totient)) :
+    ∀ A ε : ℝ, 0 < A → 0 < ε → ∃ C0 : ℝ, ∀ C : ℝ, C0 ≤ C → ∃ B : ℝ, 0 < B ∧
+    ∀ c1 c3 : ℝ, 0 < c1 → 0 < c3 → ∀ a2 : ℤ, ∃ K Y0 : ℝ,
+    ∀ X1 X2 Y Q2 : ℝ, Y0 ≤ Y → c1 * X1 ^ (2 / 3 + ε) ≤ Y →
+      Y ≤ X1 → Y ≤ X2 → X2 ≤ 2 * X1 - Y →
+      1 ≤ Q2 → Q2 ≤ c3 * Y * X2 ^ (-(1 / 2) : ℝ) * Real.log Y ^ (-B) →
+      ∑ q2 ∈ Icc 1 ⌊Q2⌋₊, ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
+        ‖kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)‖ * Y ≤
+          K * Y ^ 2 * Real.log Y ^ (-A) := by
+  intro A ε hA hε
+  refine ⟨4 * (A + 1), fun C hC => ⟨1, by norm_num, ?_⟩⟩
+  intro c1 c3 hc1 hc3 a
+  let K := Hs (1 / 4) 2 * Kc (1 / 4) ^ 3
+  refine ⟨K * (2 + 2 / c1) * 2, max (Real.exp 1) (c3 ^ 2), ?_⟩
+  intro X1 X2 Y Q hY hlen hY1 hY2 _hX2 hQ1 hQ2
+  have hYe : Real.exp 1 ≤ Y := (le_max_left _ _).trans hY
+  have hYp : 0 < Y := (Real.exp_pos _).trans_le hYe
+  have hYone : 1 ≤ Y := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have hX1one : 1 ≤ X1 := hYone.trans hY1
+  let L := Real.log Y
+  have hL1 : 1 ≤ L := (Real.le_log_iff_exp_le hYp).mpr hYe
+  have hLp : 0 < L := by linarith
+  have hQY : Q ≤ Y := by
+    have hcY : c3 ≤ Real.sqrt Y := (Real.le_sqrt hc3.le hYp.le).mpr ((le_max_right _ _).trans hY)
+    have hx : Y ^ (-(1 / 2 : ℝ)) ≥ X2 ^ (-(1 / 2 : ℝ)) :=
+      Real.rpow_le_rpow_of_nonpos hYp hY2 (by norm_num)
+    have hx0 : 0 ≤ X2 ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg (hYp.le.trans hY2) _
+    have hl : L ^ (-(1 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hL1 (by norm_num)
+    change Q ≤ c3 * Y * X2 ^ (-(1 / 2 : ℝ)) * L ^ (-(1 : ℝ)) at hQ2
+    calc
+      _ ≤ _ := hQ2
+      _ ≤ Real.sqrt Y * Y * Y ^ (-(1 / 2 : ℝ)) * 1 := by gcongr
+      _ = _ := by
+        rw [Real.rpow_neg hYp.le, ← Real.sqrt_eq_rpow]
+        field_simp [(Real.sqrt_pos.2 hYp).ne']
+  have hQlog : 1 + Real.log ⌊Q⌋₊ ≤ 2 * L := by
+    have hq : 0 < (⌊Q⌋₊ : ℝ) := by exact_mod_cast (Nat.le_floor (by simpa using hQ1) : 1 ≤ ⌊Q⌋₊)
+    have hl := Real.log_le_log hq ((Nat.floor_le (by linarith)).trans hQY)
+    dsimp [L] at *
+    linarith
+  have hsize : Y + 1 + Real.sqrt (X1 + Y + 1) ≤ (2 + 2 / c1) * Y := by
+    have hsq : c1 * Real.sqrt X1 ≤ Y := by
+      rw [Real.sqrt_eq_rpow]
+      exact (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hX1one (by linarith)) hc1.le).trans hlen
+    have hroot : Real.sqrt (X1 + Y + 1) ≤ 2 * Real.sqrt X1 := by
+      refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+      rw [mul_pow, Real.sq_sqrt (by linarith : 0 ≤ X1)]
+      nlinarith
+    have hh : Real.sqrt X1 ≤ Y / c1 := (le_div_iff₀ hc1).mpr (by linarith)
+    linarith [hroot, hh, show (2 + 2 / c1) * Y = 2 * Y + 2 * (Y / c1) by ring]
+  have hcut : (L ^ C) ^ (-(1 / 4 : ℝ)) * L ≤ L ^ (-A) := by
+    rw [← Real.rpow_mul hLp.le]
+    conv_lhs => congr; rfl; rw [← Real.rpow_one L]
+    rw [← Real.rpow_add hLp]
+    apply Real.rpow_le_rpow_of_exponent_le hL1
+    linarith
+  let D := fun q k => ‖kTruncS C Y (2 * k) q a - (Sqa (2 * k) q a : ℂ)‖
+  have hD q (hq : q ∈ Icc 1 ⌊Q⌋₊) k
+      (hk : k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q a ≠ 0)) := by
+    have hkp : (0 : ℝ) < k := (by linarith : 0 ≤ X1).trans_lt
+      ((Fourier398.window_mem _ _ _).mp (mem_filter.mp hk).1).1
+    have hkn : 0 < k := by exact_mod_cast hkp
+    have hq1 := (mem_Icc.mp hq).1
+    exact hpoint C Y hYp hL1 (2 * k) q (by omega) (by omega) a (mem_filter.mp hk).2
+  have hs := tail_sum_of_rankin_z6p3v X1 Y (L ^ C) (by linarith) hYp.le
+    (Real.rpow_pos_of_pos hLp _) ⌊Q⌋₊ a D hD
+  simp_rw [← sum_mul]
+  change (∑ q ∈ Icc 1 ⌊Q⌋₊, ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q a ≠ 0), D q k) * Y ≤ _
+  calc
+    _ ≤ K * (L ^ C) ^ (-(1 / 4 : ℝ)) * (Y + 1 + Real.sqrt (X1 + Y + 1)) *
+        (1 + Real.log ⌊Q⌋₊) * Y := mul_le_mul_of_nonneg_right hs hYp.le
+    _ ≤ K * (L ^ C) ^ (-(1 / 4 : ℝ)) * ((2 + 2 / c1) * Y) * (2 * L) * Y := by
+      have hK : 0 ≤ K := mul_nonneg (Hs_nonneg _ _) (pow_nonneg (Kc_pos _).le _)
+      have hlog : 0 ≤ 1 + Real.log ⌊Q⌋₊ := by linarith [Real.log_natCast_nonneg ⌊Q⌋₊]
+      have hpow := Real.rpow_nonneg (Real.rpow_nonneg hLp.le C) (-(1 / 4 : ℝ))
+      gcongr
+    _ = K * (2 + 2 / c1) * 2 * Y ^ 2 * ((L ^ C) ^ (-(1 / 4 : ℝ)) * L) := by ring
+    _ ≤ _ := by
+      exact mul_le_mul_of_nonneg_left hcut (by dsimp [K]; positivity [Hs_nonneg (1 / 4) 2, Kc_pos (1 / 4)])
+
+theorem ramC_squarefree_product_z6p3v (r q : ℕ) :
+    ((ArithmeticFunction.moebius q : ℂ) ^ 2 / (q.totient : ℂ) ^ 2) * ramC q (-(r : ℤ)) =
+      if Squarefree q then (gS r q 0 : ℂ) else 0 := by
+  by_cases hq : Squarefree q
+  · rw [ite_eq_left hq]
+    let f : ℕ → ℂ := fun n => (ArithmeticFunction.moebius n : ℂ) ^ 2 * ((n.totient : ℂ) ^ 2)⁻¹ *
+      ∑ d ∈ (n.gcd r).divisors, (d : ℂ) * (ArithmeticFunction.moebius (n / d) : ℂ)
+    have hf (n : ℕ) (hn : 0 < n) : ((ArithmeticFunction.moebius n : ℂ) ^ 2 / (n.totient : ℂ) ^ 2) * ramC n (-(r : ℤ)) = f n := by
+      dsimp [f]
+      rw [ramC_divisor_z6p3v hn]
+      simp only [Int.natAbs_neg, Int.natAbs_natCast, div_eq_mul_inv]
+    rw [hf q (Nat.pos_of_ne_zero hq.ne_zero)]
+    rw [Nat.multiplicative_factorization f (fun _ _ hc => pintz_pole_term_mul_z6p3v hc r)
+      (pintz_pole_term_one_z6p3v r) hq.ne_zero]
+    unfold Finsupp.prod gS gW
+    rw [Complex.ofReal_prod]
+    apply prod_congr rfl
+    intro p hp
+    change p ∈ q.primeFactors at hp
+    have hpp := Nat.prime_of_mem_primeFactors hp
+    simp only [Nat.factorization_eq_one_of_squarefree hq hpp (Nat.dvd_of_mem_primeFactors hp), pow_one]
+    have hv := kluyver_prime_val_z6p3v hpp r
+    have hne : (p : ℂ) - 1 ≠ 0 := sub_ne_zero.mpr (Nat.cast_ne_one.mpr hpp.ne_one)
+    dsimp [f]
+    rw [hv, ArithmeticFunction.moebius_apply_prime hpp, Nat.totient_prime hpp, Nat.cast_pred hpp.pos]
+    simp only [sub_zero, cPZ, Int.natCast_dvd_natCast]
+    split_ifs <;> push_cast <;> field_simp
+  · simp [hq, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hq]
+
+/-- LEAF. Kawada page 56 display 6.5 in the unprogressed binary case. Class EASY.
+The usual positive-argument Ramanujan series truncated by the modulus has a Rankin tail
+bounded by a negative power of the cutoff times the Rankin weight of the argument. -/
+theorem ramanujan_rankin_tail_z6p3v {σ z : ℝ} (hσ : 0 < σ) (hσ2 : σ ≤ 1 / 2) (hz : 0 < z)
+    {r : ℕ} (hr : 0 < r) :
+    ‖(∑ q ∈ Icc 1 ⌊z⌋₊, ((ArithmeticFunction.moebius q : ℂ) ^ 2 / (q.totient : ℂ) ^ 2) * ramC q (-(r : ℤ))) - (S r : ℂ)‖ ≤
+      z ^ (-σ) * (Kc σ * Hs σ r) := by
+  have hZ : Zsq z z = (Icc 1 ⌊z⌋₊).filter Squarefree := by
+    ext q
+    simp only [Zsq, mem_filter]
+    exact ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2,
+      (Nat.le_floor_iff hz.le).mp (mem_Icc.mp h.1).2⟩⟩
+  simp_rw [ramC_squarefree_product_z6p3v]
+  rw [← sum_filter, ← hZ, ← Complex.ofReal_sum, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]
+  simpa using tail_pointwise (σ := σ) hσ hσ2 (m := 0) (n := r) hr hz le_rfl
+
+
+theorem ramC_unrestricted_z6p3v {q : ℕ} (hq : 0 < q) (m : ℤ) :
+    (∑ d ∈ (Icc 1 q).filter (fun d : ℕ => d.Coprime q), ramC q (m - d)) =
+      (ArithmeticFunction.moebius q : ℂ) * ramC q m := by
+  let W := (Icc 1 q).filter (fun d : ℕ => d.Coprime q)
+  have hp (b : ℕ) (hb : b ∈ W) : ramC q (-(b : ℤ)) = (ArithmeticFunction.moebius q : ℂ) := by
+    have hc : q.gcd b = 1 := ((mem_filter.mp hb).2.symm).gcd_eq_one
+    rw [ramC_divisor_z6p3v hq, Int.natAbs_neg, Int.natAbs_natCast, hc, Nat.divisors_one, sum_singleton, Nat.div_one]
+    norm_num
+  have he (u v : ℝ) : eA (u + v) = eA u * eA v := by
+    unfold eA
+    push_cast
+    rw [mul_add, Complex.exp_add]
+  change ∑ d ∈ W, ramC q (m - (d : ℤ)) = (ArithmeticFunction.moebius q : ℂ) * ramC q m
+  unfold ramC
+  rw [sum_comm, mul_sum]
+  apply sum_congr rfl
+  intro b hb
+  have hs (d : ℕ) : eA ((b : ℝ) / q * ((m - (d : ℤ) : ℤ) : ℝ)) =
+      eA ((b : ℝ) / q * m) * eA ((d : ℝ) / q * ((-(b : ℤ) : ℤ) : ℝ)) := by
+    rw [← he]
+    push_cast
+    congr 1
+    ring
+  simp_rw [hs, ← mul_sum]
+  have hPb := hp b hb
+  unfold ramC at hPb
+  rw [hPb, mul_comm]
+
+private theorem residue_sum_swap_z6p3v {M : Type*} [AddCommMonoid M] {q : ℕ}
+    (hq : 0 < q) (f : ℕ → M) (h : f q = f 0) :
+    (∑ n ∈ Icc 1 q, f n) = ∑ n ∈ range q, f n := by
+  have e : Icc 1 q = Ico 1 (q + 1) := by
+    ext n
+    simp only [mem_Icc, mem_Ico]
+    omega
+  rw [e, sum_Ico_succ_top (by omega), range_eq_Ico, sum_eq_sum_Ico_succ_bot hq, h, add_comm]
+
+private theorem gcd_modEq_z6p3v {q : ℕ} {a b : ℤ}
+    (h : a ≡ b [ZMOD q]) : Int.gcd a q = Int.gcd b q := by
+  have hg {d : ℕ} (hd : d ∣ q) : d ∣ a.natAbs ↔ d ∣ b.natAbs := by
+    rw [← Int.natCast_dvd, ← Int.natCast_dvd]
+    exact (h.of_dvd (by exact_mod_cast hd)).dvd_iff
+  change a.natAbs.gcd q = b.natAbs.gcd q
+  apply Nat.dvd_antisymm
+  · exact Nat.dvd_gcd ((hg (Nat.gcd_dvd_right _ _)).mp (Nat.gcd_dvd_left _ _)) (Nat.gcd_dvd_right _ _)
+  · exact Nat.dvd_gcd ((hg (Nat.gcd_dvd_right _ _)).mpr (Nat.gcd_dvd_left _ _)) (Nat.gcd_dvd_right _ _)
+
+theorem ramC_residue_split_z6p3v {g d : ℕ} (hg : 0 < g) (hd : 0 < d) (hgd : g.Coprime d)
+    (m a : ℤ) (ha : Int.gcd a g = 1) :
+    (∑ b ∈ (Icc 1 (g * d)).filter (fun b : ℕ => (b : ℤ) ≡ a [ZMOD g] ∧ b.Coprime (g * d)),
+      ramC (g * d) (m - b)) =
+      ramC g (m - a) * ∑ b ∈ (Icc 1 d).filter (fun b : ℕ => b.Coprime d), ramC d (m - b) := by
+  let n := g * d
+  have hn : 0 < n := Nat.mul_pos hg hd
+  have hgI : (0 : ℤ) < g := by exact_mod_cast hg
+  have hm {t u : ℕ} (h : t ≡ u [MOD d]) : (m - (t : ℤ)) ≡ (m - (u : ℤ)) [ZMOD d] :=
+    (Int.ModEq.refl m).sub (Int.natCast_modEq_iff.mpr h)
+  have hng : n ≡ 0 [MOD g] := Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right _ _)
+  have hnn : n ≡ 0 [MOD n] := Nat.modEq_zero_iff_dvd.mpr dvd_rfl
+  have hdd : d ≡ 0 [MOD d] := Nat.modEq_zero_iff_dvd.mpr dvd_rfl
+  have hn0 : (n : ℤ) ≡ 0 [ZMOD n] := Int.natCast_modEq_iff.mpr hnn
+  have ha0 : ((n : ℤ) ≡ a [ZMOD g]) ↔ (0 : ℤ) ≡ a [ZMOD g] :=
+    ⟨fun h => (Int.natCast_modEq_iff.mpr hng).symm.trans h,
+      fun h => (Int.natCast_modEq_iff.mpr hng).trans h⟩
+  have hc0 : n.Coprime n ↔ (0 : ℕ).Coprime n := by
+    change Int.gcd (n : ℤ) n = 1 ↔ Int.gcd (0 : ℤ) n = 1
+    rw [gcd_modEq_z6p3v hn0]
+  have hleft (b : ℕ) : b.Coprime n ↔ b.Coprime g ∧ b.Coprime d := Nat.coprime_mul_iff_right
+  let f : ℕ → ℂ := fun b => if (b : ℤ) ≡ a [ZMOD g] ∧ b.Coprime n then ramC n (m - b) else 0
+  let j : ℕ → ℂ := fun b => if b.Coprime d then ramC d (m - b) else 0
+  have hf0 : f n = f 0 := by
+    dsimp [f]
+    simp only [ha0, hc0, ramC_congr_z6p3v hn ((Int.ModEq.refl m).sub hn0)]
+  have hj0 : j d = j 0 := by
+    have hcc : d.Coprime d ↔ (0 : ℕ).Coprime d := by
+      change Int.gcd (d : ℤ) d = 1 ↔ Int.gcd (0 : ℤ) d = 1
+      have hdd' : (d : ℤ) ≡ 0 [ZMOD d] := by simpa only [Nat.cast_zero] using Int.natCast_modEq_iff.mpr hdd
+      rw [gcd_modEq_z6p3v hdd']
+    dsimp [j]
+    simp only [hcc, ramC_congr_z6p3v hd (hm hdd), Nat.cast_zero]
+  change (∑ b ∈ (Icc 1 n).filter (fun b : ℕ => (b : ℤ) ≡ a [ZMOD g] ∧ b.Coprime n), ramC n (m - b)) = _
+  rw [sum_filter, residue_sum_swap_z6p3v hn f hf0, sum_filter, residue_sum_swap_z6p3v hd j hj0]
+  dsimp [f, j]
+  rw [← sum_filter, ← sum_filter, mul_sum]
+  let R := (range n).filter (fun b : ℕ => (b : ℤ) ≡ a [ZMOD g] ∧ b.Coprime n)
+  let T := (range d).filter (fun b : ℕ => b.Coprime d)
+  change ∑ b ∈ R, ramC n (m - b) = ∑ b ∈ T, ramC g (m - a) * ramC d (m - b)
+  have hmod {b : ℕ} : b % d ≡ b [MOD d] := Nat.mod_modEq _ _
+  have hcd {b t : ℕ} (hbt : b ≡ t [MOD d]) : b.Coprime d ↔ t.Coprime d := by
+    change Int.gcd (b : ℤ) d = 1 ↔ Int.gcd (t : ℤ) d = 1
+    rw [gcd_modEq_z6p3v (Int.natCast_modEq_iff.mpr hbt)]
+  apply sum_bij (fun b _ => b % d)
+  · intro b hb
+    obtain ⟨_, _, hc⟩ := mem_filter.mp hb
+    exact mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt _ hd), (hcd hmod).mpr ((hleft b).mp hc).2⟩
+  · intro b hb c hc hbc
+    obtain ⟨hb₀, hb₁, _⟩ := mem_filter.mp hb
+    obtain ⟨hc₀, hc₁, _⟩ := mem_filter.mp hc
+    have h₁ := Int.natCast_modEq_iff.mp (hb₁.trans hc₁.symm)
+    have h₂ : b ≡ c [MOD d] := hbc
+    exact ((Nat.modEq_and_modEq_iff_modEq_mul hgd).mp ⟨h₁, h₂⟩).eq_of_lt_of_lt (mem_range.mp hb₀) (mem_range.mp hc₀)
+  · intro t ht
+    let b0 := (a % (g : ℤ)).toNat
+    let b : ℕ := Nat.chineseRemainder hgd b0 t
+    have hmodg : (b : ℤ) ≡ a [ZMOD g] := by
+      have hb : b ≡ b0 [MOD g] := (Nat.chineseRemainder hgd b0 t).2.1
+      have h0 : (b0 : ℤ) = a % (g : ℤ) := Int.toNat_of_nonneg (Int.emod_nonneg _ hgI.ne')
+      exact (Int.natCast_modEq_iff.mpr hb).trans (by rw [h0]; exact Int.mod_modEq a (g : ℤ))
+    have hmodd : b ≡ t [MOD d] := (Nat.chineseRemainder hgd b0 t).2.2
+    have hcopg : b.Coprime g := by
+      change Int.gcd (b : ℤ) g = 1
+      rw [gcd_modEq_z6p3v hmodg, ha]
+    refine ⟨b, mem_filter.mpr ⟨mem_range.mpr (Nat.chineseRemainder_lt_mul hgd b0 t hg.ne' hd.ne'), hmodg,
+      (hleft b).mpr ⟨hcopg, (hcd hmodd).mpr (mem_filter.mp ht).2⟩⟩, ?_⟩
+    exact (show b % d = t % d from hmodd).trans (Nat.mod_eq_of_lt (mem_range.mp (mem_filter.mp ht).1))
+  · intro b hb
+    rw [ramC_mul_z6p3v hg hd hgd]
+    congr 1
+    · exact ramC_congr_z6p3v hg ((Int.ModEq.refl m).sub (mem_filter.mp hb).2.1)
+    · exact ramC_congr_z6p3v hd (hm hmod.symm)
+
+/-- LEAF. Kawada page 55 display 6.2 for two primes. Class MEDIUM.
+On the admissible residue classes, each term of the progression dependent truncation
+is the ordinary binary Ramanujan term at r times q divided by the totient of q. -/
+theorem ramC_progression_coefficient_z6p3v {r q n : ℕ} (hq : 0 < q) (hn : 0 < n) (a : ℤ)
+    (ha : Int.gcd a q = 1) (har : Int.gcd ((r : ℤ) - a) q = 1) :
+    (((ArithmeticFunction.moebius n : ℝ) / ((Nat.totient (Nat.lcm q n) : ℝ) * (n.totient : ℝ)) : ℝ) : ℂ) *
+      (∑ b ∈ (Icc 1 n).filter (fun b : ℕ => (b : ℤ) ≡ a [ZMOD (Nat.gcd q n : ℤ)] ∧ b.Coprime n),
+        ramC n ((r : ℤ) - b)) =
+    ((ArithmeticFunction.moebius n : ℂ) ^ 2 / (n.totient : ℂ) ^ 2) * ramC n ((r * q : ℕ) : ℤ) / (q.totient : ℂ) := by
+  by_cases hsf : Squarefree n
+  · let g := n.gcd q
+    let d := n / g
+    have hg : 0 < g := Nat.gcd_pos_of_pos_left _ hn
+    have hgn : g ∣ n := Nat.gcd_dvd_left _ _
+    have hgq : g ∣ q := Nat.gcd_dvd_right _ _
+    have hnd : g * d = n := Nat.mul_div_cancel' hgn
+    have hd : 0 < d := by
+      apply Nat.pos_of_ne_zero
+      intro he
+      exact hn.ne' (by simpa [he] using hnd.symm)
+    have hgd : g.Coprime d := Nat.coprime_of_squarefree_mul (hnd ▸ hsf)
+    have hdq : d.Coprime q := Nat.coprime_div_gcd_of_squarefree hsf hq.ne'
+    have hga : Int.gcd a g = 1 := by
+      change a.natAbs.gcd g = 1
+      apply Nat.dvd_one.mp
+      rw [← ha]
+      exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((Nat.gcd_dvd_right _ _).trans hgq)
+    have hgr : g.gcd ((r : ℤ) - a).natAbs = 1 := by
+      apply Nat.dvd_one.mp
+      rw [← har]
+      change _ ∣ ((r : ℤ) - a).natAbs.gcd q
+      exact Nat.dvd_gcd (Nat.gcd_dvd_right _ _) ((Nat.gcd_dvd_left _ _).trans hgq)
+    have h1 : ramC g ((r : ℤ) - a) = (ArithmeticFunction.moebius g : ℂ) := by
+      rw [ramC_divisor_z6p3v hg, hgr, Nat.divisors_one, sum_singleton, Nat.div_one]
+      norm_num
+    have hdg : d.gcd (r * q) = d.gcd r := by
+      apply Nat.dvd_antisymm
+      · have hv := Nat.gcd_dvd_left d (r * q)
+        exact Nat.dvd_gcd hv ((hdq.of_dvd_left hv).dvd_mul_right.mp (Nat.gcd_dvd_right _ _))
+      · exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _))
+    have h2 : ramC d ((r * q : ℕ) : ℤ) = ramC d (r : ℤ) := by
+      rw [ramC_divisor_z6p3v hd, ramC_divisor_z6p3v hd, Int.natAbs_natCast,
+        Int.natAbs_natCast, hdg]
+    have h3 : ramC g ((r * q : ℕ) : ℤ) = (g.totient : ℂ) := by
+      obtain ⟨s, hs⟩ := hgq.trans (dvd_mul_left q r)
+      have hphase (t : ℤ) : eA (t : ℝ) = 1 := by
+        unfold eA
+        rw [show (2 : ℂ) * Real.pi * Complex.I * ((t : ℝ) : ℂ) =
+          (t : ℂ) * (2 * Real.pi * Complex.I) by push_cast; ring]
+        exact Complex.exp_int_mul_two_pi_mul_I t
+      have hap (b : ℕ) : eA ((b : ℝ) / g * (((r * q : ℕ) : ℤ) : ℝ)) = 1 := by
+        have hgR : (g : ℝ) ≠ 0 := by exact_mod_cast hg.ne'
+        rw [show (b : ℝ) / g * (((r * q : ℕ) : ℤ) : ℝ) = (((b * s : ℕ) : ℤ) : ℝ) by
+          rw [hs]
+          push_cast
+          field_simp]
+        exact hphase _
+      simp only [ramC, hap, sum_const, nsmul_eq_mul, mul_one]
+      rw [← card_redRes_z6p3v (q := g)]
+    have hsum : (∑ b ∈ (Icc 1 n).filter (fun b : ℕ => (b : ℤ) ≡ a [ZMOD (Nat.gcd q n : ℤ)] ∧ b.Coprime n),
+        ramC n ((r : ℤ) - b)) = (ArithmeticFunction.moebius n : ℂ) * ramC d (r : ℤ) := by
+      have hh := ramC_residue_split_z6p3v hg hd hgd (r : ℤ) a hga
+      rw [← Nat.gcd_comm n q, ← show g = n.gcd q by rfl, ← hnd]
+      rw [hh, h1, ramC_unrestricted_z6p3v hd]
+      simp only [ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hgd, Int.cast_mul, mul_assoc]
+    have hL : Nat.lcm q n = q * d := by
+      apply Nat.eq_of_mul_eq_mul_left hg
+      calc
+        g * Nat.lcm q n = n * q := by rw [Nat.lcm_comm]; exact Nat.gcd_mul_lcm _ _
+        _ = g * (q * d) := by rw [← hnd]; ring
+    have hφn : n.totient = g.totient * d.totient := by rw [← hnd, Nat.totient_mul hgd]
+    have hφL : (Nat.lcm q n).totient = q.totient * d.totient := by rw [hL, Nat.totient_mul hdq.symm]
+    have hrC : ramC n ((r * q : ℕ) : ℤ) = (g.totient : ℂ) * ramC d (r : ℤ) := by
+      rw [← hnd, ramC_mul_z6p3v hg hd hgd, h2, h3]
+    rw [hsum, hrC, hφn, hφL]
+    have hgφ : (g.totient : ℂ) ≠ 0 := by exact_mod_cast (Nat.totient_pos.mpr hg).ne'
+    have hdφ : (d.totient : ℂ) ≠ 0 := by exact_mod_cast (Nat.totient_pos.mpr hd).ne'
+    have hqφ : (q.totient : ℂ) ≠ 0 := by exact_mod_cast (Nat.totient_pos.mpr hq).ne'
+    push_cast
+    field_simp
+  · simp [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hsf]
+
+theorem kTruncS_progression_truncation_eq_z6p3v (C Y : ℝ) (r q : ℕ) (hq : 0 < q)
+    (a : ℤ) (h : Sqa r q a ≠ 0) :
+    kTruncS C Y r q a =
+      (∑ n ∈ Icc 1 ⌊Real.log Y ^ C⌋₊,
+        ((ArithmeticFunction.moebius n : ℂ) ^ 2 / (n.totient : ℂ) ^ 2) * ramC n (-((r * q : ℕ) : ℤ))) / (q.totient : ℂ) := by
+  have h0 : Even r ∧ Int.gcd a q = 1 ∧ Int.gcd (a - (r : ℤ)) q = 1 := by
+    by_contra h0
+    simp [Sqa, h0] at h
+  have h1 : Int.gcd ((r : ℤ) - a) q = 1 := by
+    have e : (r : ℤ) - a = -(a - (r : ℤ)) := by ring
+    rw [e]
+    change (-(a - (r : ℤ))).natAbs.gcd q = 1
+    rw [Int.natAbs_neg]
+    exact h0.2.2
+  rw [kTruncS, sum_div]
+  apply sum_congr rfl
+  intro n hn
+  have hn1 := (mem_Icc.mp hn).1
+  have hcoef := ramC_progression_coefficient_z6p3v hq hn1 a h0.2.1 h1
+  push_cast at hcoef ⊢
+  rw [hcoef]
+  rw [ramC_neg_z6p3v (by omega : 0 < n) ((r : ℤ) * (q : ℤ))]
+
+theorem pointwise_tail_z6p3v (C Y : ℝ) (_hY : 0 < Y) (hL : 1 ≤ Real.log Y)
+    (r q : ℕ) (hr : 0 < r) (hq : 0 < q) (a : ℤ) (h : Sqa r q a ≠ 0) :
+    ‖kTruncS C Y r q a - (Sqa r q a : ℂ)‖ ≤
+      (Real.log Y ^ C) ^ (-(1 / 4 : ℝ)) * Kc (1 / 4) * (Hs (1 / 4) (r * q) / q.totient) := by
+  have h0 : Even r ∧ Int.gcd a q = 1 ∧ Int.gcd (a - (r : ℤ)) q = 1 := by
+    by_contra h0
+    simp [Sqa, h0] at h
+  rw [kTruncS_progression_truncation_eq_z6p3v C Y r q hq a h]
+  rw [Sqa, ite_eq_left h0, Complex.ofReal_div, Complex.ofReal_natCast, ← sub_div, norm_div, Complex.norm_natCast]
+  have hb := ramanujan_rankin_tail_z6p3v (σ := (1 / 4 : ℝ)) (by norm_num) (by norm_num)
+    (Real.rpow_pos_of_pos (by linarith : 0 < Real.log Y) C) (Nat.mul_pos hr hq)
+  refine (div_le_div_of_nonneg_right hb (Nat.cast_nonneg _)).trans_eq ?_
+  ring
+
 /-- LEAF: Kawada 1993 display 3.12, proved in section 6, and display 3.13, for k = 2:
 `S(b;a,q) = σ(b;a,q) + O(q^{-1} τ_K(q) τ_K(R(b)) L^{-C+1})` under 3.1 to 3.3, here
 `Sqa ≠ 0`, summed with `∑ τ_K(q)/q ≪ L^K` and `∑_b τ_K(R(b)) ≪ y L^{K1}`. Class HARD. -/
@@ -452,91 +1284,8 @@ theorem leaf_singular_truncation :
       1 ≤ Q2 → Q2 ≤ c3 * Y * X2 ^ (-(1 / 2) : ℝ) * Real.log Y ^ (-B) →
       ∑ q2 ∈ Icc 1 ⌊Q2⌋₊, ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
         ‖kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)‖ * Y ≤
-          K * Y ^ 2 * Real.log Y ^ (-A) := by
-  intro A ε hA hε
-  obtain ⟨C0', h0⟩ := leaf_major_truncated A ε hA hε
-  obtain ⟨Cm, hm⟩ := leaf_major_arcs A ε hA hε
-  refine ⟨max C0' Cm, fun C hC => ?_⟩
-  obtain ⟨B1, hB1, h1⟩ := h0 C (le_trans (le_max_left _ _) hC)
-  obtain ⟨B2, hB2, h2⟩ := hm C (le_trans (le_max_right _ _) hC)
-  refine ⟨max B1 B2, lt_max_of_lt_left hB1, fun c1 c3 hc1 hc3 a2 => ?_⟩
-  obtain ⟨K1, Y1, h1⟩ := h1 c1 c3 hc1 hc3 a2
-  obtain ⟨K2, Y2, h2⟩ := h2 c1 c3 hc1 hc3 a2
-  refine ⟨K1 + K2, max (max Y1 Y2) (Real.exp 1), ?_⟩
-  intro X1 X2 Y Q2 hY0 e1 e2 e3 e4 hQ1 hQ2
-  have hYmax : max Y1 Y2 ≤ Y := le_trans (le_max_left _ _) hY0
-  have hYe : Real.exp 1 ≤ Y := le_trans (le_max_right _ _) hY0
-  have hYpos : 0 < Y := lt_of_lt_of_le (Real.exp_pos 1) hYe
-  have hL : 1 ≤ Real.log Y := by
-    rw [← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos 1) hYe
-  have hX2pos : 0 < X2 := lt_of_lt_of_le hYpos e3
-  have hbase : 0 ≤ c3 * Y * X2 ^ (-(1 / 2) : ℝ) := by
-    have := Real.rpow_pos_of_pos hX2pos (-(1 / 2) : ℝ)
-    positivity
-  have hQ : ∀ Bi, Bi ≤ max B1 B2 →
-      Q2 ≤ c3 * Y * X2 ^ (-(1 / 2) : ℝ) * Real.log Y ^ (-Bi) := fun Bi hBi =>
-    hQ2.trans (mul_le_mul_of_nonneg_left
-      (Real.rpow_le_rpow_of_exponent_le hL (neg_le_neg hBi)) hbase)
-  have btr := h1 X1 X2 Y Q2 (le_trans (le_max_left _ _) hYmax) e1 e2 e3 e4 hQ1
-    (hQ B1 (le_max_left _ _))
-  have bma := h2 X1 X2 Y Q2 (le_trans (le_max_right _ _) hYmax) e1 e2 e3 e4 hQ1
-    (hQ B2 (le_max_right _ _))
-  set I : ℕ → ℕ → ℂ := fun q2 k => ∫ α in unitDom X1 ∩ kMajor A C Y,
-    circF X1 X2 Y q2 a2 (2 * k) α with hI
-  have hpt : ∀ q2 ∈ Icc 1 ⌊Q2⌋₊,
-      ∀ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
-      ‖kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)‖ * Y ≤
-        ‖I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)‖ +
-        ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖ := by
-    intro q2 _ k _
-    calc
-      ‖kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)‖ * Y
-          = ‖(kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)) *
-              (Y : ℂ)‖ := by
-              rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hYpos.le]
-      _ = ‖(kTruncS C Y (2 * k) q2 a2 * (Y : ℂ) - I q2 k) +
-            (I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ))‖ := by
-              congr 1
-              push_cast
-              ring
-      _ ≤ ‖kTruncS C Y (2 * k) q2 a2 * (Y : ℂ) - I q2 k‖ +
-            ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖ := norm_add_le _ _
-      _ = ‖I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)‖ +
-            ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖ := by
-              rw [norm_sub_rev (kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)) (I q2 k)]
-  have btr' : ∑ q2 ∈ Icc 1 ⌊Q2⌋₊,
-      ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
-        ‖I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)‖ ≤
-      K1 * Y ^ 2 * Real.log Y ^ (-A) := by
-    simpa only [I] using btr
-  have bma' : ∑ q2 ∈ Icc 1 ⌊Q2⌋₊, ∑ k ∈ kRange X1 Y,
-        ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖ ≤
-      K2 * Y ^ 2 * Real.log Y ^ (-A) := by
-    simpa only [I] using bma
-  calc
-    ∑ q2 ∈ Icc 1 ⌊Q2⌋₊,
-        ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
-          ‖kTruncS C Y (2 * k) q2 a2 - (Sqa (2 * k) q2 a2 : ℂ)‖ * Y
-        ≤ ∑ q2 ∈ Icc 1 ⌊Q2⌋₊,
-          ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
-            (‖I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)‖ +
-             ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖) :=
-          sum_le_sum fun q2 hq => sum_le_sum fun k hk => hpt q2 hq k hk
-    _ = (∑ q2 ∈ Icc 1 ⌊Q2⌋₊,
-          ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
-            ‖I q2 k - kTruncS C Y (2 * k) q2 a2 * (Y : ℂ)‖) +
-        (∑ q2 ∈ Icc 1 ⌊Q2⌋₊,
-          ∑ k ∈ (kRange X1 Y).filter (fun k => Sqa (2 * k) q2 a2 ≠ 0),
-            ‖I q2 k - ((Sqa (2 * k) q2 a2 * Y : ℝ) : ℂ)‖) := by
-          simp_rw [sum_add_distrib]
-    _ ≤ K1 * Y ^ 2 * Real.log Y ^ (-A) +
-          K2 * Y ^ 2 * Real.log Y ^ (-A) := by
-          refine add_le_add btr' ?_
-          exact (sum_le_sum fun q2 _ =>
-            sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
-              (fun _ _ _ => norm_nonneg _)).trans bma'
-    _ = (K1 + K2) * Y ^ 2 * Real.log Y ^ (-A) := by ring
+          K * Y ^ 2 * Real.log Y ^ (-A) :=
+  singular_truncation_core_z6p3v pointwise_tail_z6p3v
 
 /-- Assembly: `leaf_major_arcs` from the three leaves. Statement identical to
 `Decomp598Theorem6LeavesKawada.leaf_major_arcs`. -/

@@ -2851,6 +2851,90 @@ theorem short_scale_count_by_character_support {c1 c2 K x F T V : ℝ}
     dsimp [B]
     positivity
 
+/-- P0069 pages 11 and 12, display 3.4, unit subdivision.
+The cubic term controls the count when the number of sampled characters
+is at most the linear energy term. -/
+theorem small_character_support_count_t12509 {c1 c2 K x F T V : ℝ} {q : ℕ}
+    (hF : 0 ≤ F) (hT : 1 ≤ T) (hV : 0 < V)
+    (a : ℕ → ℂ) (S : Finset (ℝ × DirichletCharacter ℂ q))
+    (hs : Thm4.WellSpaced S) (ht : ∀ p ∈ S, |p.1| ≤ T)
+    (hM : ((S.image Prod.snd).card : ℝ) ≤ energy a c1 c2 F * F / V ^ 2)
+    (hshort : V ^ 4 ≤ 8 * K ^ 2 * energy a c1 c2 F ^ 2 * (q : ℝ) * Real.log x ^ 2) :
+    (S.card : ℝ) ≤ 24 * K ^ 2 * Real.log x ^ 2 *
+      (energy a c1 c2 F ^ 3 * F * (q : ℝ) * T / V ^ 6) := by
+  classical
+  let M := ((S.image Prod.snd).card : ℝ)
+  have hM0 : 0 ≤ M := Nat.cast_nonneg _
+  have hlocal (u : ℝ) :
+      ((S.filter (fun p : ℝ × DirichletCharacter ℂ q =>
+          u ≤ p.1 ∧ p.1 < u + 1)).card : ℝ) ≤ M := by
+    let U := S.filter (fun p : ℝ × DirichletCharacter ℂ q => u ≤ p.1 ∧ p.1 < u + 1)
+    have hinj : Set.InjOn Prod.snd (U : Set (ℝ × DirichletCharacter ℂ q)) := by
+      intro p hp r hr he
+      obtain ⟨hpS, hpU⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hrS, hrU⟩ := Finset.mem_filter.mp hr
+      by_contra hne
+      have hgap : |p.1 - r.1| < 1 :=
+        abs_lt.mpr ⟨by linarith [hpU.1, hrU.2], by linarith [hpU.2, hrU.1]⟩
+      exact (not_lt_of_ge (hs p hpS r hrS hne he)) hgap
+    have hsub : U.image Prod.snd ⊆ S.image Prod.snd :=
+      Finset.image_subset_image (Finset.filter_subset _ _)
+    change (U.card : ℝ) ≤ ((S.image Prod.snd).card : ℝ)
+    exact_mod_cast (Finset.card_image_of_injOn hinj).symm.trans_le (Finset.card_le_card hsub)
+  have hT0 : 0 ≤ T := (zero_le_one : (0 : ℝ) ≤ 1).trans hT
+  have hcount : (S.card : ℝ) ≤ (2 * T + 1) * M := by
+    simpa only [div_one] using
+      Decomp492b.card_le_of_local_intervals S Prod.fst hT0 (H := 1) one_pos hM0 ht hlocal
+  let G := energy a c1 c2 F
+  have hG : 0 ≤ G :=
+    Finset.sum_nonneg fun n _ => div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)
+  have hscale : (G * F / V ^ 2) * T ≤ 8 * K ^ 2 * Real.log x ^ 2 *
+      (G ^ 3 * F * (q : ℝ) * T / V ^ 6) := by
+    have hh := mul_le_mul_of_nonneg_right hshort
+      (show 0 ≤ G * F * T / V ^ 6 by positivity)
+    dsimp [G] at hh ⊢
+    convert hh using 1 <;> field_simp
+  calc
+    _ ≤ (2 * T + 1) * M := hcount
+    _ ≤ (3 * T) * M := mul_le_mul_of_nonneg_right (by linarith) hM0
+    _ ≤ (3 * T) * (G * F / V ^ 2) := mul_le_mul_of_nonneg_left hM (by positivity)
+    _ = 3 * ((G * F / V ^ 2) * T) := by ring
+    _ ≤ _ := (mul_le_mul_of_nonneg_left hscale (by norm_num : (0 : ℝ) ≤ 3)).trans_eq (by ring)
+
+/-- P0069 page 12, the preliminary hybrid square mean after a large gap.
+When the threshold dominates the off-diagonal Halasz factor, the count
+is absorbed by the linear term of display 3.4. -/
+theorem card_of_preliminary_gap_t12509 {x F T V C G : ℝ} {q : ℕ}
+    {c1 c2 : ℝ} (S : Finset (ℝ × DirichletCharacter ℂ q)) (a : ℕ → ℂ)
+    (hC : 0 ≤ C) (hG : 0 ≤ G) (hL : 0 ≤ Real.log x) (hF : 0 ≤ F) (hV : 0 < V)
+    (hv : ∀ p ∈ S, V ≤ ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖)
+    (hmoment : (∑ p ∈ S, ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖ ^ 2) ≤
+      C * Real.log x * (F + Real.sqrt ((q : ℝ) * T) * (S.card : ℝ)) * G)
+    (hgap : 2 * C * Real.log x * Real.sqrt ((q : ℝ) * T) * G ≤ V ^ 2) :
+    (S.card : ℝ) ≤ 2 * C * Real.log x * (G * F / V ^ 2) := by
+  let R := (S.card : ℝ)
+  have hR : 0 ≤ R := Nat.cast_nonneg _
+  have hsq := MeanSquareC165.cardinal_of_square_sum S
+    (fun p => Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)) hV hv hmoment
+  have hRV : R * V ^ 2 ≤ C * Real.log x * (F + Real.sqrt ((q : ℝ) * T) * R) * G :=
+    (le_div_iff₀ (sq_pos_of_pos hV)).mp hsq
+  have hmain : R * V ^ 2 ≤ C * Real.log x * F * G +
+      (C * Real.log x * Real.sqrt ((q : ℝ) * T) * G) * R := by
+    convert hRV using 1
+    ring
+  have hoff : (C * Real.log x * Real.sqrt ((q : ℝ) * T) * G) * R ≤ (V ^ 2 / 2) * R :=
+    mul_le_mul_of_nonneg_right (by linarith) hR
+  have hhalf : R * (V ^ 2 / 2) ≤ C * Real.log x * F * G := by
+    have hsub : R * V ^ 2 - (V ^ 2 / 2) * R ≤ C * Real.log x * F * G := by
+      linarith
+    convert hsub using 1
+    ring
+  have hVhalf : 0 < V ^ 2 / 2 := by positivity
+  have hRle : R ≤ (C * Real.log x * F * G) / (V ^ 2 / 2) :=
+    (le_div_iff₀ hVhalf).mpr hhalf
+  refine hRle.trans_eq ?_
+  field_simp
+
 /-- Huxley page 166 display 2.9 above the Halasz threshold. In a unit window
 the tapered kernel row bound of Montgomery page 68 display 8.17 closes the
 count once V squared is at least a constant times G times the square root of q
