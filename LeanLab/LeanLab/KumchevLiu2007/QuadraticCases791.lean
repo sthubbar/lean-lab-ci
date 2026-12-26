@@ -35,11 +35,11 @@ theorem cofactor_typeI_abs_finite_bound (x H α R : ℝ) (hx : 0 < x) (hH : 0 �
   let g (n : ℕ) := G (H / n) (α * (2 * n))
   let F (r n : ℕ) : ℂ := quadraticOverlap H x (2 * x) (n + r) n •
     (cofactorTypeIWeight R c (n + r) * (starRingEnd ℂ) (cofactorTypeIWeight R c n) *
-      e (α * (((n + r : ℕ) : ℝ) ^ 2 - (n : ℝ) ^ 2)))
+      LeanLab.PNTPort.LargeSieve.e (α * (((n + r : ℕ) : ℝ) ^ 2 - (n : ℝ) ^ 2)))
   let W (r a b : ℕ) : ℂ :=
     ∑ n ∈ (Finset.range (N - r)).filter (fun n => a ∣ n + r ∧ b ∣ n),
       quadraticOverlap H x (2 * x) (n + r) n •
-        e (α * (((n + r : ℕ) : ℝ) ^ 2 - (n : ℝ) ^ 2))
+        LeanLab.PNTPort.LargeSieve.e (α * (((n + r : ℕ) : ℝ) ^ 2 - (n : ℝ) ^ 2))
   have hs := Real.sqrt_pos.2 hx
   have hM (a : ℕ) (ha : a ∈ M) : R ≤ (a : ℝ) ∧ (a : ℝ) < 2 * R := (Finset.mem_filter.mp ha).2
   have hM0 (a : ℕ) (ha : a ∈ M) : 0 < a := by
