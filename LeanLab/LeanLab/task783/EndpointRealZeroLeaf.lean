@@ -10,13 +10,13 @@ zeros of a primitive character below the endpoint height `2 * π / q`, but it wr
 sorry.
 
 The two statements are moved here as leaves, and the step the branch was actually proving is
-re-proved below from them, sorry free.  The containing file is restored to its state on main,
+re‑proved below from them, sorry free.  The containing file is restored to its state on main,
 where the step is still open, so nothing that exists on main changes here.
 
 The leaves ask that the real zeros below the endpoint height, which is at most one on the
 range `2 * π ≤ q`, carry at most one unit of multiplicity: once in the shape of a cardinality
 bound and once in the shape of a per zero multiplicity bound.  What supplies them is an
-explicit verification of the zeros of the primitive characters `L`-functions below height one,
+explicit verification of the zeros of the primitive characters `L`‑functions below height one,
 which is not in Mathlib and not in the fifteen module closure of the target file.
 -/
 
@@ -28,7 +28,7 @@ variable {q : ℕ} [NeZero q]
 
 /-- LEAF: the real zeros below the endpoint height number at most one.  On the range
 `2 * π ≤ q` the height `2 * π / q` is at most one, and the nontrivial zeros of a primitive
-character `L`-function on the real axis below height one are the possible exceptional zero.
+character `L`‑function on the real axis below height one are the possible exceptional zero.
 This is the bookkeeping half of the piece; it says nothing about multiplicity. -/
 theorem endpoint_real_zero_card_le_one (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : 2 * π ≤ (q : ℝ)) :
