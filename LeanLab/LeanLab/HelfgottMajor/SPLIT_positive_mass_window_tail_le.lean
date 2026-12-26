@@ -29,6 +29,29 @@ open Real LeanLab.HelfgottArcs Decomp269a Decomp269b Decomp389b
 
 /-! ### The four leaves -/
 
+/-- Pointwise additivity of the tail indicator at the cuts six and eight. -/
+private lemma tail_indicator_add_k7q2 (c x : ℝ) :
+    (if (4 : ℝ) < x then c else 0) =
+      ((if (4 : ℝ) < x ∧ x ≤ 6 then c else 0) +
+        (if (6 : ℝ) < x ∧ x ≤ 8 then c else 0)) +
+        (if (8 : ℝ) < x then c else 0) := by
+  by_cases h4 : (4 : ℝ) < x
+  · by_cases h6 : x ≤ 6
+    · have h6' : ¬ (6 : ℝ) < x := not_lt.mpr h6
+      have h8 : ¬ (8 : ℝ) < x := by linarith
+      simp [h4, h6, h6', h8]
+    · have h6m : (6 : ℝ) < x := not_le.mp h6
+      by_cases h8 : x ≤ 8
+      · have h8' : ¬ (8 : ℝ) < x := not_lt.mpr h8
+        simp [h4, h6, h6m, h8, h8']
+      · have h8m : (8 : ℝ) < x := not_le.mp h8
+        simp [h4, h6, h6m, h8, h8m]
+  · have hx4 : x ≤ 4 := not_lt.mp h4
+    have h6 : ¬ ((4 : ℝ) < x ∧ x ≤ 6) := fun h => h4 h.1
+    have h8 : ¬ ((6 : ℝ) < x ∧ x ≤ 8) := fun h => h4 (by linarith [h.1])
+    have h8b : ¬ (8 : ℝ) < x := by linarith
+    simp [h4, h6, h8, h8b]
+
 /-- LEAF 1 of 4, the window decomposition. The sum over the whole tail is the sum over the window from four to six, plus the sum over the window from six to eight, plus the sum over the window above eight. As a statement this is the additivity of the zero sum over a disjoint decomposition of the ordinate range, and it is where the convergence of the tail family is recorded, since each of the three sums is a sum of a family of nonnegative terms supported on its own window. -/
 theorem positive_mass_tail_window_split (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
     (δ T : ℝ) (hT : 1 ≤ T) :
@@ -48,7 +71,63 @@ theorem positive_mass_tail_window_split (q : ℕ) [NeZero q] (χ : DirichletChar
         0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
         Set.indicator {ρ | 8 < ρ.val.im}
           (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := by
-  sorry
+  classical
+  have hs : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} => ‖mellinMassTerm χ δ ρ.val‖) :=
+    ZeroCount1623.summable_zeroIdx χ T (fun ρ => ‖mellinMassTerm χ δ ρ.val‖)
+  have h1 : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+      Set.indicator {ρ | 4 < ρ.val.im ∧ ρ.val.im ≤ 6}
+        (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := hs.indicator _
+  have h2 : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+      Set.indicator {ρ | 6 < ρ.val.im ∧ ρ.val.im ≤ 8}
+        (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := hs.indicator _
+  have h3 : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+      Set.indicator {ρ | 8 < ρ.val.im}
+        (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := hs.indicator _
+  calc
+    (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        Set.indicator {ρ | 4 < ρ.val.im}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) =
+      ∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+        ((Set.indicator {ρ | 4 < ρ.val.im ∧ ρ.val.im ≤ 6}
+            (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ +
+          Set.indicator {ρ | 6 < ρ.val.im ∧ ρ.val.im ≤ 8}
+            (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) +
+          Set.indicator {ρ | 8 < ρ.val.im}
+            (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := by
+      refine tsum_congr ?_
+      intro ρ
+      simpa only [Set.indicator_apply, Set.mem_ofPred_eq, Pi.add_apply] using
+        tail_indicator_add_k7q2 ‖mellinMassTerm χ δ ρ.val‖ ρ.val.im
+    _ = (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+          (Set.indicator {ρ | 4 < ρ.val.im ∧ ρ.val.im ≤ 6}
+              (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ +
+            Set.indicator {ρ | 6 < ρ.val.im ∧ ρ.val.im ≤ 8}
+              (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ)) +
+        (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+          Set.indicator {ρ | 8 < ρ.val.im}
+            (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) :=
+      (h1.add h2).tsum_add h3
+    _ = ((∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+            0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+            Set.indicator {ρ | 4 < ρ.val.im ∧ ρ.val.im ≤ 6}
+              (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) +
+          (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+            0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+            Set.indicator {ρ | 6 < ρ.val.im ∧ ρ.val.im ≤ 8}
+              (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ)) +
+        (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+          0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+          Set.indicator {ρ | 8 < ρ.val.im}
+            (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := by
+      rw [h1.tsum_add h2]
 
 /-- LEAF 2 of 4, the low window. The multiplicity weighted sum of the Gaussian Mellin norms over the zeros whose ordinate lies above four and at most six is at most one eighth of the derivative norm integral against the shifted log weight over the height interval. This is the shortest window of the three, so it is charged the smallest share of the budget. -/
 theorem positive_mass_tail_low_window_le (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
