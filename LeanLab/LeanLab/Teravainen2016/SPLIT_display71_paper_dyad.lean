@@ -91,7 +91,21 @@ theorem leaf_display71_paper_dyad_right_nonnegative
     0 ≤ Real.log ((N : ℝ) / (3 * Q)) ^ ((3 : ℝ) / 2) *
       ∑ n ∈ ((dyad N).filter (fun n : ℕ => Good (W * (n : ℤ) + b))).filter
         (fun n => n % Q = c₀), χ (t - n) := by
-  sorry
+  have h3Q : (3 : ℝ) * (Q : ℝ) ≤ (N : ℝ) := by exact_mod_cast hQN
+  have hQpos : (0 : ℝ) < (3 : ℝ) * (Q : ℝ) := by
+    have hQ1 : (1 : ℝ) ≤ (Q : ℝ) := by exact_mod_cast hQ
+    positivity
+  have hratio : (1 : ℝ) ≤ (N : ℝ) / (3 * (Q : ℝ)) := by
+    rw [le_div_iff₀ hQpos]
+    linarith
+  have hlog : 0 ≤ Real.log ((N : ℝ) / (3 * Q)) :=
+    Real.log_nonneg (by simpa using hratio)
+  have hpow : 0 ≤ Real.log ((N : ℝ) / (3 * Q)) ^ ((3 : ℝ) / 2) :=
+    Real.rpow_nonneg hlog _
+  have hsum : 0 ≤ ∑ n ∈ ((dyad N).filter (fun n : ℕ => Good (W * (n : ℤ) + b))).filter
+      (fun n => n % Q = c₀), χ (t - n) :=
+    Finset.sum_nonneg (fun n _ => hχ (t - n))
+  exact mul_nonneg hpow hsum
 
 private theorem display71_paper_dyad_B_nonnegative (J w Q : ℕ) (b : ℤ) :
     0 ≤ (((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2)) *
