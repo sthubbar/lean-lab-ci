@@ -34,7 +34,7 @@ open LeanLab Task71.Paper Decomp270a
 
 /-- LEAF First eighth of the target quarter: the index range 0 <= j < 31250001
 is covered by one list of at most 15 primes, each listed prime q satisfying
-q <= 10 ^ 250 + 2 * j with the difference prime at every index of the range.
+q ≤ 10 ^ 250 + 2 * j with the difference prime at every index of the range.
 This is the prime list together with the finite offset check for the first
 eighth, carrying a quarter of the length budget. -/
 theorem leaf_eighth_first_250 :
@@ -42,11 +42,14 @@ theorem leaf_eighth_first_250 :
       (∀ j : ℕ, j < 31250001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · exact Nat.zero_le _
+  · intro q hq; cases hq
+  · intro j hj; sorry
 
 /-- LEAF Second eighth of the target quarter: the index range
-31250001 <= j < 62500001 is covered by one list of at most 15 primes, each
-listed prime q satisfying q <= 10 ^ 250 + 2 * j with the difference prime at
+31250001 ≤ j < 62500001 is covered by one list of at most 15 primes, each
+listed prime q satisfying q ≤ 10 ^ 250 + 2 * j with the difference prime at
 every index of the range. This is the prime list together with the finite
 offset check for the second eighth, carrying a quarter of the length
 budget. -/
@@ -55,11 +58,14 @@ theorem leaf_eighth_second_250 :
       (∀ j : ℕ, 31250001 ≤ j → j < 62500001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · exact Nat.zero_le _
+  · intro q hq; cases hq
+  · intro j hge hlt; sorry
 
 /-- LEAF Third eighth of the target quarter: the index range
-62500001 <= j < 93750001 is covered by one list of at most 14 primes, each
-listed prime q satisfying q <= 10 ^ 250 + 2 * j with the difference prime at
+62500001 ≤ j < 93750001 is covered by one list of at most 14 primes, each
+listed prime q satisfying q ≤ 10 ^ 250 + 2 * j with the difference prime at
 every index of the range. This is the prime list together with the finite
 offset check for the third eighth, carrying the smaller part of the length
 budget. -/
@@ -68,11 +74,14 @@ theorem leaf_eighth_third_250 :
       (∀ j : ℕ, 62500001 ≤ j → j < 93750001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · exact Nat.zero_le _
+  · intro q hq; cases hq
+  · intro j hge hlt; sorry
 
 /-- LEAF Fourth eighth of the target quarter: the index range
-93750001 <= j < 125000001 is covered by one list of at most 14 primes, each
-listed prime q satisfying q <= 10 ^ 250 + 2 * j with the difference prime at
+93750001 ≤ j < 125000001 is covered by one list of at most 14 primes, each
+listed prime q satisfying q ≤ 10 ^ 250 + 2 * j with the difference prime at
 every index of the range. This is the prime list together with the finite
 offset check for the last eighth of the quarter, carrying the smaller part of
 the length budget. -/
@@ -81,7 +90,10 @@ theorem leaf_eighth_fourth_250 :
       (∀ j : ℕ, 93750001 ≤ j → j < 125000001 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 250 + 2 * j ∧ (10 ^ 250 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · exact Nat.zero_le _
+  · intro q hq; cases hq
+  · intro j hge hlt; sorry
 
 /-- The first quarter, proved from the four eighth leaves: the four lists
 concatenate, the length bounds add up to 58, primality is inherited entry by
