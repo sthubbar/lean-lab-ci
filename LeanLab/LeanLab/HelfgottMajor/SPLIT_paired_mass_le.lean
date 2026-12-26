@@ -88,7 +88,151 @@ theorem summable_weighted_envelope (q : ℕ) [NeZero q] (χ : DirichletCharacter
           (ZeroCount1623.mult χ ρ.val : ℝ) *
             (Real.exp (-0.1598 * ρ.val.im) +
               if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
-  sorry
+  have hE := _root_.LeanLab.HelfgottMajor.MainTail123.summable_positive_exp_branch_F6517 χ T
+  have hG := _root_.LeanLab.HelfgottMajor.MainTail123.summable_positive_gaussian_branch_F6517 χ δ T
+  refine (hE.add hG).congr (fun ρ => ?_)
+  exact (mul_add _ _ _).symm
+
+/-- PROVED helper: the high-cutoff case of the halved counting step. With the cutoff hypothesis `hT` that the leaf omits, the high-height bounds of the import chain give the pointwise constant 2.113 and the sum follows by summability. -/
+private theorem positive_mass_half_envelope_high_cutoff_m6x2p
+    (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (δ T : ℝ)
+    (hT : max (4 * π ^ 2 * |δ|) 100 ≤ T) :
+    (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im}, mellinMassTerm χ δ ρ.val) ≤
+      2.113 * (∑' ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+        0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+          (ZeroCount1623.mult χ ρ.val : ℝ) *
+            (Real.exp (-0.1598 * ρ.val.im) +
+              if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
+  classical
+  let env : ℂ → ℝ := fun z =>
+    Real.exp (-0.1598 * z.im) +
+      if δ = 0 then 0 else Real.exp (-0.1065 * (z.im / (π * |δ|)) ^ 2)
+  have hpt : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
+      mellinMassTerm χ δ ρ.val ≤
+        2.113 * ((ZeroCount1623.mult χ ρ.val : ℝ) * env ρ.val) := by
+    intro ρ
+    obtain ⟨-, hre0, hre1, him0, himT⟩ := ρ.property
+    have hT_le : T ≤ ρ.val.im := himT.le
+    have ht100 : 100 ≤ ρ.val.im := (le_max_right _ _).trans (hT.trans hT_le)
+    have htd : 4 * π ^ 2 * |δ| ≤ ρ.val.im := (le_max_left _ _).trans (hT.trans hT_le)
+    have hnorm : ‖gaussianMellin δ ρ.val‖ ≤ 2.113 * env ρ.val := by
+      by_cases hδ0 : δ = 0
+      · subst δ
+        have h100 : 100 ≤ |ρ.val.im| := by rwa [abs_of_pos him0]
+        have hdecay := _root_.LeanLab.HelfgottMajor.Decomp503a.zero_shift_mellin_decay
+          ρ.val hre0.le hre1.le h100
+        have hscalar := _root_.LeanLab.HelfgottMajor.Decomp503a.zero_shift_scalar_bound
+          ρ.val.im ht100
+        have ht1 : (1 : ℝ) ≤ ρ.val.im := by linarith
+        have hpow : ρ.val.im ^ (ρ.val.re / 2) ≤ Real.sqrt ρ.val.im := by
+          rw [Real.sqrt_eq_rpow]
+          exact Real.rpow_le_rpow_of_exponent_le ht1 (by linarith)
+        rw [abs_of_pos him0] at hdecay
+        have hdecay' : ‖gaussianMellin 0 ρ.val‖ ≤
+            Real.exp (π / 2) / 2 * Real.sqrt ρ.val.im * Real.exp (-(π / 4) * ρ.val.im) := by
+          calc ‖gaussianMellin 0 ρ.val‖
+              ≤ Real.exp (π / 2) / 2 * ρ.val.im ^ (ρ.val.re / 2) *
+                  Real.exp (-(π / 4) * ρ.val.im) := hdecay
+            _ ≤ Real.exp (π / 2) / 2 * Real.sqrt ρ.val.im *
+                  Real.exp (-(π / 4) * ρ.val.im) := by gcongr
+        have hhalf : Real.exp (π / 2) / 2 * Real.sqrt ρ.val.im *
+              Real.exp (-(π / 4) * ρ.val.im) ≤
+            2.113 * Real.exp (-0.1598 * ρ.val.im) := by
+          have := mul_le_mul_of_nonneg_left hscalar (show (0 : ℝ) ≤ 1 / 2 by norm_num)
+          convert this using 1 <;> ring
+        have henv : env ρ.val = Real.exp (-0.1598 * ρ.val.im) := by
+          dsimp [env]
+          simp
+        rw [henv]
+        exact hdecay'.trans hhalf
+      · have hδne : δ ≠ 0 := hδ0
+        have henv : env ρ.val = Real.exp (-0.1598 * ρ.val.im) +
+            Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2) := by
+          dsimp [env]
+          simp [hδne]
+        rw [henv]
+        by_cases hδpos : 0 < δ
+        · have hbase := tail_window_same_sign_pointwise δ ρ.val hre0.le hre1.le hδpos him0
+            (by rwa [abs_of_pos him0])
+            (by rw [abs_of_pos him0]; simpa [abs_of_pos hδpos] using htd)
+          rw [abs_of_pos him0] at hbase
+          have hle_env : Real.exp (-3 * ρ.val.im / 10) ≤
+              Real.exp (-0.1598 * ρ.val.im) +
+                Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2) := by
+            have h1 : Real.exp (-3 * ρ.val.im / 10) ≤ Real.exp (-0.1598 * ρ.val.im) := by
+              apply Real.exp_le_exp.mpr
+              nlinarith [him0.le]
+            exact h1.trans (le_add_of_nonneg_right (Real.exp_pos _).le)
+          calc ‖gaussianMellin δ ρ.val‖
+              ≤ (1 / 10 ^ 7 : ℝ) * Real.exp (-3 * ρ.val.im / 10) := hbase
+            _ ≤ (1 / 10 ^ 7 : ℝ) * (Real.exp (-0.1598 * ρ.val.im) +
+                  Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) :=
+                mul_le_mul_of_nonneg_left hle_env (by norm_num)
+            _ ≤ 2.113 * (Real.exp (-0.1598 * ρ.val.im) +
+                  Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) := by
+                gcongr
+                norm_num
+        · have hδneg : δ < 0 := lt_of_le_of_ne (le_of_not_gt hδpos) hδne
+          let d : ℝ := -δ
+          have hdpos : 0 < d := by dsimp [d]; linarith
+          have hdabs : |δ| = d := by dsimp [d]; rw [abs_of_neg hδneg]
+          have htd' : max (4 * π ^ 2 * d) 100 ≤ |(starRingEnd ℂ ρ.val).im| := by
+            rw [Complex.conj_im, abs_neg, abs_of_pos him0, ← hdabs]
+            exact hT.trans hT_le
+          have hpair := tail_window_pair_of_mellin
+            (fun d' s h0 h1 hd' him' ht' =>
+              tail_window_book_mellin_neg d' s h0 h1 hd' him' ht')
+            d (starRingEnd ℂ ρ.val) (by simpa using hre0.le) (by simpa using hre1.le)
+            hdpos (by simp [Complex.conj_im]; linarith) htd'
+          rw [Complex.conj_im, abs_neg, abs_of_pos him0] at hpair
+          have hfirst : ‖gaussianMellin d (starRingEnd ℂ ρ.val)‖ ≤
+              (7 / 6) * windowBookEnv d ρ.val.im := by
+            linarith [hpair,
+              norm_nonneg (gaussianMellin d (1 - starRingEnd ℂ (starRingEnd ℂ ρ.val)))]
+          have hbook := wtw_pair_pointwise (δ := d) (t := ρ.val.im) hdpos ht100
+            (by rwa [hdabs] at htd)
+          have hbook' : windowBookEnv d ρ.val.im ≤
+              Real.exp (-0.1598 * ρ.val.im) +
+                Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2) := by
+            calc windowBookEnv d ρ.val.im
+                ≤ Real.exp (-0.1598 * ρ.val.im) +
+                    Real.exp (-0.1065 * (ρ.val.im / (π * d)) ^ 2) := hbook
+              _ = Real.exp (-0.1598 * ρ.val.im) +
+                    Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2) := by rw [hdabs]
+          have hnorm_eq : ‖gaussianMellin δ ρ.val‖ =
+              ‖gaussianMellin d (starRingEnd ℂ ρ.val)‖ := by
+            have hn := congrArg norm
+              (_root_.LeanLab.HelfgottMajor.Decomp511b.twisted_mellin_conjugate δ ρ.val)
+            rw [Complex.norm_conj] at hn
+            dsimp [d]
+            exact hn
+          calc ‖gaussianMellin δ ρ.val‖
+              = ‖gaussianMellin d (starRingEnd ℂ ρ.val)‖ := hnorm_eq
+            _ ≤ (7 / 6) * windowBookEnv d ρ.val.im := hfirst
+            _ ≤ (7 / 6) * (Real.exp (-0.1598 * ρ.val.im) +
+                  Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) := by
+                gcongr
+            _ ≤ 2.113 * (Real.exp (-0.1598 * ρ.val.im) +
+                  Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) := by
+                have hpos_env : 0 ≤ Real.exp (-0.1598 * ρ.val.im) +
+                    Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2) := by positivity
+                nlinarith [mul_nonneg hpos_env (by norm_num : (0 : ℝ) ≤ 2.113 - 7 / 6)]
+    have hmass : mellinMassTerm χ δ ρ.val ≤
+        2.113 * ((ZeroCount1623.mult χ ρ.val : ℝ) * env ρ.val) := by
+      unfold mellinMassTerm
+      change (ZeroCount1623.mult χ ρ.val : ℝ) * ‖gaussianMellin δ ρ.val‖ ≤
+        2.113 * ((ZeroCount1623.mult χ ρ.val : ℝ) * env ρ.val)
+      calc (ZeroCount1623.mult χ ρ.val : ℝ) * ‖gaussianMellin δ ρ.val‖
+          ≤ (ZeroCount1623.mult χ ρ.val : ℝ) * (2.113 * env ρ.val) :=
+            mul_le_mul_of_nonneg_left hnorm (Nat.cast_nonneg _)
+        _ = 2.113 * ((ZeroCount1623.mult χ ρ.val : ℝ) * env ρ.val) := by ring
+    exact hmass
+  have hsumB := _root_.LeanLab.HelfgottMajor.MainTail123.summable_positive_mass_F6517 χ δ T
+  have hsumW := summable_weighted_envelope q χ δ T
+  have hts := hsumB.tsum_le_tsum hpt (hsumW.mul_left 2.113)
+  rwa [tsum_mul_left] at hts
 
 /-- LEAF. Halved counting step. The one sided mass total is at most 2.113 times the multiplicity
 weighted two branch envelope sum. The proved `positive_mass_envelope_le` below gives the same

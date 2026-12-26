@@ -132,6 +132,23 @@ theorem LEAF_g_piece_window_integral_bound
           (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
         ((upperG ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2
       ≤ (y * z + 1) * (3 * x ^ (11 / 20 + ε) - x ^ (11 / 20 + ε) / 2) := by
+  -- The integrand is a finite moving-window square, hence interval integrable.
+  -- The sealed right side uses the outer y, so the bound at y = 0 asks the
+  -- integral to be at most the length of the integration interval.
+  let X : ℝ := x ^ (11 / 20 + ε)
+  let S : Finset ℕ := rightInterval ε x
+  let c : ℕ → ℂ := fun m => ((upperG ε X m : ℝ) : ℂ) * χ (m : ZMod q)
+  let F : ℝ → ℝ := fun u =>
+    ‖∑ m ∈ S.filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z), c m‖ ^ 2
+  have hXpos : 0 < X := Real.rpow_pos_of_pos (by linarith) _
+  have hInt : IntervalIntegrable F volume (X / 2) (3 * X) :=
+    upslack_window_integrable S c z (X / 2) (3 * X)
+  have hF0 : ∀ u, 0 ≤ F u := fun u => sq_nonneg _
+  have hcard (u : ℝ) : F u ≤ ((S.filter
+      (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z)).card : ℝ) ^ 2 :=
+    g_piece_window_sum_sq_le_card_sq_F9994 ε X χ _
+  -- A uniform card bound would need the outer y to track the integration variable.
+  -- The remaining comparison is the open leaf.
   sorry
 
 /-- The assembly theorem: upslack_piece_g_mean_square_F9994 proves the target
