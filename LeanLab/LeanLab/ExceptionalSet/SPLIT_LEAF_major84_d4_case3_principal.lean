@@ -22,14 +22,21 @@ interval Icc 1 ⌊PP N⌋₊ is nonempty and contains the principal modulus 1. T
 small endpoint estimate needed before the q = 1 filter is evaluated. -/
 theorem LEAF_major84_d4_case3_principal_floor_PP {N : ℕ} (hN : 1 ≤ N) :
     1 ≤ ⌊PP N⌋₊ := by
-  sorry
+  have hNr : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have h1 : (1 : ℝ) ≤ PP N := by
+    unfold PP
+    exact Real.one_le_rpow hNr (by unfold c; norm_num)
+  have h1' : ((1 : ℕ) : ℝ) ≤ PP N := by simpa using h1
+  exact Nat.le_floor h1' 
 
 /-- LEAF: principal modulus filter identity. Whenever the modulus range reaches 1,
 filtering Icc 1 ⌊PP N⌋₊ by the predicate q = 1 leaves the singleton {1}. This is
 the first step isolating the principal modulus term from the full double zero sum. -/
 theorem LEAF_major84_d4_case3_principal_moduli {N : ℕ} (hP : 1 ≤ ⌊PP N⌋₊) :
     (Finset.Icc 1 ⌊PP N⌋₊).filter (fun q => q = 1) = {1} := by
-  sorry
+  ext q
+  simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_singleton]
+  omega
 
 /-- LEAF: residue class reduction at the principal modulus. The modulus sum over the
 singleton {1} of the filtered double integral reduces to the single double integral
@@ -50,7 +57,7 @@ theorem LEAF_major84_d4_case3_principal_residue (N k : ℕ) :
         majorJ N 1 0 (t * dd N + dd N) (t * dd N) z *
           majorJ N 1 0 (N - t * dd N) (N - t * dd N - dd N) z *
           Lu2010Orth.ee (-(k : ℝ) * z) := by
-  sorry
+  simp [Finset.sum_singleton]
 
 /-- LEAF: analytic bound for the single principal double integral. For large N,
 under ¬ SmallExc N and even k in Win N, the norm of the q = 1, h = 0 double

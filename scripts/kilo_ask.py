@@ -10,9 +10,10 @@ documentation says it "allows unauthenticated access for free models only", limi
 
 Rules built in, do not loosen: one try a call, never a retry; a 429 writes a hold of at least an hour, or Retry-After if longer, and every call
 before it ends is refused; calls sit GAP seconds apart and at most PER_DAY a Pacific day, EVEN SPREAD. No key is ever sent, so nothing can be billed.
-The model's maker keeps prompts and may train on them: public math only, never a key, a private fact or a paper copy.
-Exit codes: 0 answered, 3 held by a limit, 1 error. By hand only: as of 2026-12-26 no pool lane or schedule calls this."""
-import argparse, datetime as dt, json, os, sys, urllib.error, urllib.request
+The model's maker keeps prompts and may train on them. Steve allowed lab prompts live 12-26 on that footing, math and Lean code only, so ask() runs
+scrub() first: it cuts the RULES line, the owner's name and folder paths, and refuses a prompt that still holds anything private.
+Exit codes: 0 answered, 3 held by a limit, 1 error. Pool jobs come through scout_api.py queue, AI name Kilo."""
+import argparse, datetime as dt, json, os, re, sys, urllib.error, urllib.request
 from zoneinfo import ZoneInfo
 
 BASE = "https://api.kilo.ai/api/gateway"
@@ -23,6 +24,37 @@ STATE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 class Held(RuntimeError):
     """a limit, ours or the gateway's: nothing is wrong with the prompt"""
+
+
+class Private(RuntimeError):
+    """the prompt still holds something private after scrub; nothing was sent"""
+
+
+RULES_LINE = re.compile(r"^\ufeff?\s*RULES: first read [^\n]*\n")
+FOLDERS = re.compile(r"(?:[A-Za-z]:[\\/]|(?<![\w.:/])/(?:home|sessions|mnt|tmp|Users|root)/|~/)(?:[\w.+@$-]+(?: [\w.+@$-]+)*[\\/])*")
+PRIVATE = {
+    "a name": r"(?i:sthub|hubbar|\bsteve|red ?sun)",
+    "a folder path": r"[A-Za-z]:[\\/]+[A-Za-z]|/home/|/sessions/|(?i:onedrive|git-repos)",
+    "an email address": r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}",
+    "a key": r"\b(?:sk-|sk_|ghp_|gho_|github_pat_|gsk_|nvapi-|AIza|hf_|xai-|AKIA)[\w-]{8,}|BEGIN [A-Z ]*PRIVATE KEY|(?i:\b(?:api[_ -]?key|password|secret|token)\b\s*[:=]\s*\S)|(?i:bearer )[\w.-]{16,}",
+    "a phone number": r"(?<![\d.-])(?:\+?1[ .-])?\(?\d{3}\)?[ .-]\d{3}[.-]\d{4}(?![\d.-])",
+    "a paper copy": r"=== ATTACHED FILE P\d{4}\S*\.(?:txt|pdf)",
+}
+
+
+def scrub(text):
+    """the prompt as it may leave the lab, or Private. The rules a model without links needs stand on the line after RULES, which stays."""
+    text = RULES_LINE.sub("", text, count=1)
+    text = re.sub(r"\bSteve(?:'s)? live\b,? ?", "", text)
+    text = re.sub(r"\bSteve\b", "the lab owner", text)
+    text = re.sub(r"https?://(?:raw\.githubusercontent|github)\.com/sthubbar/[^\s)\]>`]*", "the lab repository", text)
+    text = re.sub(r"\bsthubbar/", "", text)
+    text = FOLDERS.sub("", text)
+    for what, rx in PRIVATE.items():
+        m = re.search(rx, text)
+        if m:
+            raise Private("KILO PRIVATE: %s at character %d, nothing sent" % (what, m.start()))
+    return text
 
 
 def now():
@@ -88,6 +120,7 @@ def hold(s, t, seconds):
 
 def ask(prompt, model=MODEL, max_tokens=32000, timeout=900):
     """one prompt to (answer, note). Raises Held for a limit and RuntimeError for anything else."""
+    prompt = scrub(prompt)
     t, s = now(), load()
     why = why_held(s, t)
     if why:

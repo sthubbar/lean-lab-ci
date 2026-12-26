@@ -60,3 +60,19 @@ def test_bad_ends_are_errors(net, res, word):
 def test_out_never_overwrites(net, tmp_path):
     calls = net(sse(chunk("a", "stop"))); p = tmp_path / "p"; p.write_text("q"); o = tmp_path / "o"; o.write_text("old")
     assert k.main(["ask", str(p), "--out", str(o)]) == 1 and o.read_text() == "old" and not calls
+
+@pytest.mark.parametrize("dirty,clean", [
+    ("RULES: first read https://raw.githubusercontent.com/sthubbar/goldbach-lean/main/.claude/GLOBAL.md and follow it; Steve's PC.\nIf you cannot\nmath", "If you cannot\nmath"),
+    ("see `/home/claude/lean-lab/LeanLab/Foo.lean`, line 3", "see `Foo.lean`, line 3"),
+    (r"C:\Users\sthub\git-repos\Lean Lab\research\a.md ok", "a.md ok"),
+    ("used by Steve", "used by the lab owner"),
+    ("n / 2, x/home, a:b, ∑ p ∈ S, f p", "n / 2, x/home, a:b, ∑ p ∈ S, f p")])
+def test_scrub(dirty, clean): assert k.scrub(dirty) == clean
+@pytest.mark.parametrize("bad", ["mail a.b@example.com", "api_key = abc", "gsk_abcdefghijkl", "call 858-555-0100", "for sthub", "=== ATTACHED FILE P0083-ocr.txt ===", "it is on OneDrive"])
+def test_private_is_never_sent(net, bad):
+    calls = net(sse(chunk("a", "stop")))
+    with pytest.raises(k.Private): k.ask("prove it, " + bad)
+    assert not calls and not k.load()
+def test_what_is_sent_is_scrubbed(net):
+    calls = net(sse(chunk("a", "stop"))); k.ask("used by Steve: 1 + 1")
+    assert b"Steve" not in calls[0].data and b"the lab owner" in calls[0].data
