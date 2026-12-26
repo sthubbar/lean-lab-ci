@@ -36,7 +36,12 @@ theorem short_interval_small_modulus_small_range_low_F9289 :
         (q : ℝ) ≤ Real.log N ^ c2 →
         Real.log N ^ (B + 1) / A ≤ |lam| →
         ‖Sexp α N A‖ ≤ K * A * Real.log N ^ (-B) := by
-  sorry
+  intro c1 c2 B hc1 hc2 hB
+  obtain ⟨c3, hc3, K, N₀, hmain⟩ :=
+    short_interval_small_modulus_small_range_F9289 c1 c2 B hc1 hc2 hB
+  refine ⟨c3, hc3, K, N₀, ?_⟩
+  intro N A α lam a q hN hA1 hA2 hA3 hCond hq hlam
+  exact hmain N A α lam a q hN hA1 hA3 hCond hq hlam
 
 /-- LEAF: Middle part of the small subrange.  This is the second case-split step
 of the small-range estimate: the short interval length satisfies
