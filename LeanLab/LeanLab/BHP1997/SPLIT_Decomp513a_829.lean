@@ -2850,6 +2850,90 @@ theorem short_scale_count_by_character_support {c1 c2 K x F T V : ℝ}
     dsimp [B]
     positivity
 
+/-- P0069 pages 11 and 12, display 3.4, unit subdivision.
+The cubic term controls the count when the number of sampled characters
+is at most the linear energy term. -/
+theorem small_character_support_count_t12509 {c1 c2 K x F T V : ℝ} {q : ℕ}
+    (hF : 0 ≤ F) (hT : 1 ≤ T) (hV : 0 < V)
+    (a : ℕ → ℂ) (S : Finset (ℝ × DirichletCharacter ℂ q))
+    (hs : Thm4.WellSpaced S) (ht : ∀ p ∈ S, |p.1| ≤ T)
+    (hM : ((S.image Prod.snd).card : ℝ) ≤ energy a c1 c2 F * F / V ^ 2)
+    (hshort : V ^ 4 ≤ 8 * K ^ 2 * energy a c1 c2 F ^ 2 * (q : ℝ) * Real.log x ^ 2) :
+    (S.card : ℝ) ≤ 24 * K ^ 2 * Real.log x ^ 2 *
+      (energy a c1 c2 F ^ 3 * F * (q : ℝ) * T / V ^ 6) := by
+  classical
+  let M := ((S.image Prod.snd).card : ℝ)
+  have hM0 : 0 ≤ M := Nat.cast_nonneg _
+  have hlocal (u : ℝ) :
+      ((S.filter (fun p : ℝ × DirichletCharacter ℂ q =>
+          u ≤ p.1 ∧ p.1 < u + 1)).card : ℝ) ≤ M := by
+    let U := S.filter (fun p : ℝ × DirichletCharacter ℂ q => u ≤ p.1 ∧ p.1 < u + 1)
+    have hinj : Set.InjOn Prod.snd (U : Set (ℝ × DirichletCharacter ℂ q)) := by
+      intro p hp r hr he
+      obtain ⟨hpS, hpU⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hrS, hrU⟩ := Finset.mem_filter.mp hr
+      by_contra hne
+      have hgap : |p.1 - r.1| < 1 :=
+        abs_lt.mpr ⟨by linarith [hpU.1, hrU.2], by linarith [hpU.2, hrU.1]⟩
+      exact (not_lt_of_ge (hs p hpS r hrS hne he)) hgap
+    have hsub : U.image Prod.snd ⊆ S.image Prod.snd :=
+      Finset.image_subset_image (Finset.filter_subset _ _)
+    change (U.card : ℝ) ≤ ((S.image Prod.snd).card : ℝ)
+    exact_mod_cast (Finset.card_image_of_injOn hinj).symm.trans_le (Finset.card_le_card hsub)
+  have hT0 : 0 ≤ T := (zero_le_one : (0 : ℝ) ≤ 1).trans hT
+  have hcount : (S.card : ℝ) ≤ (2 * T + 1) * M := by
+    simpa only [div_one] using
+      Decomp492b.card_le_of_local_intervals S Prod.fst hT0 (H := 1) one_pos hM0 ht hlocal
+  let G := energy a c1 c2 F
+  have hG : 0 ≤ G :=
+    Finset.sum_nonneg fun n _ => div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)
+  have hscale : (G * F / V ^ 2) * T ≤ 8 * K ^ 2 * Real.log x ^ 2 *
+      (G ^ 3 * F * (q : ℝ) * T / V ^ 6) := by
+    have hh := mul_le_mul_of_nonneg_right hshort
+      (show 0 ≤ G * F * T / V ^ 6 by positivity)
+    dsimp [G] at hh ⊢
+    convert hh using 1 <;> field_simp
+  calc
+    _ ≤ (2 * T + 1) * M := hcount
+    _ ≤ (3 * T) * M := mul_le_mul_of_nonneg_right (by linarith) hM0
+    _ ≤ (3 * T) * (G * F / V ^ 2) := mul_le_mul_of_nonneg_left hM (by positivity)
+    _ = 3 * ((G * F / V ^ 2) * T) := by ring
+    _ ≤ _ := (mul_le_mul_of_nonneg_left hscale (by norm_num : (0 : ℝ) ≤ 3)).trans_eq (by ring)
+
+/-- P0069 page 12, the preliminary hybrid square mean after a large gap.
+When the threshold dominates the off-diagonal Halasz factor, the count
+is absorbed by the linear term of display 3.4. -/
+theorem card_of_preliminary_gap_t12509 {x F T V C G : ℝ} {q : ℕ}
+    {c1 c2 : ℝ} (S : Finset (ℝ × DirichletCharacter ℂ q)) (a : ℕ → ℂ)
+    (hC : 0 ≤ C) (hG : 0 ≤ G) (hL : 0 ≤ Real.log x) (hF : 0 ≤ F) (hV : 0 < V)
+    (hv : ∀ p ∈ S, V ≤ ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖)
+    (hmoment : (∑ p ∈ S, ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖ ^ 2) ≤
+      C * Real.log x * (F + Real.sqrt ((q : ℝ) * T) * (S.card : ℝ)) * G)
+    (hgap : 2 * C * Real.log x * Real.sqrt ((q : ℝ) * T) * G ≤ V ^ 2) :
+    (S.card : ℝ) ≤ 2 * C * Real.log x * (G * F / V ^ 2) := by
+  let R := (S.card : ℝ)
+  have hR : 0 ≤ R := Nat.cast_nonneg _
+  have hsq := MeanSquareC165.cardinal_of_square_sum S
+    (fun p => Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)) hV hv hmoment
+  have hRV : R * V ^ 2 ≤ C * Real.log x * (F + Real.sqrt ((q : ℝ) * T) * R) * G :=
+    (le_div_iff₀ (sq_pos_of_pos hV)).mp hsq
+  have hmain : R * V ^ 2 ≤ C * Real.log x * F * G +
+      (C * Real.log x * Real.sqrt ((q : ℝ) * T) * G) * R := by
+    convert hRV using 1
+    ring
+  have hoff : (C * Real.log x * Real.sqrt ((q : ℝ) * T) * G) * R ≤ (V ^ 2 / 2) * R :=
+    mul_le_mul_of_nonneg_right (by linarith) hR
+  have hhalf : R * (V ^ 2 / 2) ≤ C * Real.log x * F * G := by
+    have hsub : R * V ^ 2 - (V ^ 2 / 2) * R ≤ C * Real.log x * F * G := by
+      linarith
+    convert hsub using 1
+    ring
+  have hVhalf : 0 < V ^ 2 / 2 := by positivity
+  have hRle : R ≤ (C * Real.log x * F * G) / (V ^ 2 / 2) :=
+    (le_div_iff₀ hVhalf).mpr hhalf
+  refine hRle.trans_eq ?_
+  field_simp
+
 /-- LEAF. Class MEDIUM. P0069 page 11 display 3.4 and page 12.
 The residual estimate below the minimum length in Huxley subdivision.
 The centered square mean handles the complementary ranges of the modulus,
@@ -2872,7 +2956,118 @@ theorem leaf_hybrid_short_scale_core :
         (S.card : ℝ) ≤ C * Real.log x ^ 2 *
           (MeanSquareC165.energy a c1 c2 F * F / V ^ 2 +
             MeanSquareC165.energy a c1 c2 F ^ 3 * F * (q : ℝ) * T / V ^ 6) := by
-  sorry
+  intro B c1 c2 K hc1 hc2 hK
+  have hc2pos : 0 < c2 := hc1.trans hc2
+  obtain ⟨Cwin, hCwin, hlong⟩ :=
+    long_window_square_mean_of_taper leaf_montgomery_tapered_kernel hc1 hc2pos
+  obtain ⟨Cpre, hCpre, hpre⟩ := preliminary_hybrid_square_mean hc1 hc2pos
+  let C := 2 * Cwin + 16 * Cwin ^ 3 + 2 * Cpre + 24 * K ^ 2 + 1
+  have hCpos : 0 < C := by dsimp [C]; positivity
+  refine ⟨C, hCpos, ?_⟩
+  intro x F T V q S a _ha hx hF hFx hT hTx hq hqx hV hs ht hv _hclose _hqF _hsc _hpow _hlo hhi
+  let G := energy a c1 c2 F
+  let L := Real.log x
+  let A := G * F / V ^ 2
+  let P := G ^ 3 * F * (q : ℝ) * T / V ^ 6
+  have hF0 : 0 < F := by linarith
+  have hq0 : 0 < (q : ℝ) := by exact_mod_cast (show 0 < q by omega)
+  have hT0 : 0 < T := by linarith
+  have hx8 : 8 < x := by linarith
+  have hL1 : 1 ≤ L := by
+    have hxe : Real.exp 1 ≤ x := by linarith [Real.exp_one_lt_three]
+    simpa only [L, Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hxe
+  have hL : 0 < L := zero_lt_one.trans_le hL1
+  have hLsq : 1 ≤ L ^ 2 := by
+    simpa using pow_le_pow_left₀ (show (0 : ℝ) ≤ 1 by norm_num) hL1 2
+  have hG : 0 ≤ G :=
+    Finset.sum_nonneg fun n _ => div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  have hP : 0 ≤ P := by dsimp [P]; positivity
+  have hAP : 0 ≤ A + P := add_nonneg hA hP
+  have hscale (u : ℝ) (hu : u ≤ C) : u * L ^ 2 * (A + P) ≤ C * L ^ 2 * (A + P) :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hu (sq_nonneg L)) hAP
+  change (S.card : ℝ) ≤ C * L ^ 2 * (A + P)
+  rcases eq_or_lt_of_le hG with hGz | hGp
+  · have hzero := Decomp492a.large_values_empty_of_zero_energy (mul_pos hc1 hF0)
+      hGz.symm hV S hv
+    rw [hzero, Finset.card_empty, Nat.cast_zero]
+    exact mul_nonneg (mul_nonneg hCpos.le (sq_nonneg L)) hAP
+  · by_cases hhu : 8 * Cwin ^ 2 * G ^ 2 * (q : ℝ) * L ^ 2 ≤ V ^ 4
+    · have hlocal (H : ℝ) (hH : 2 ≤ H) (u : ℝ) :
+          let U := S.filter fun p => u ≤ p.1 ∧ p.1 < u + H
+          let R := (U.card : ℝ)
+          R ^ 2 * V ^ 2 ≤ Cwin * G * (R * F + R ^ 2 * (Real.sqrt H * (Real.sqrt q * L))) := by
+        classical
+        intro U R
+        have hsub : U ⊆ S := Finset.filter_subset _ _
+        have hdiam (p : ℝ × DirichletCharacter ℂ q) (hp : p ∈ U) (r) (hr : r ∈ U) :
+            |r.1 - p.1| ≤ H := by
+          have hpu := (Finset.mem_filter.mp hp).2
+          have hru := (Finset.mem_filter.mp hr).2
+          exact abs_le.mpr ⟨by linarith [hpu.2, hru.1], by linarith [hpu.1, hru.2]⟩
+        have hW : Thm4.WellSpaced U := fun p hp r hr => hs p (hsub hp) r (hsub hr)
+        have hm := hlong (x := x) (F := F) (T := T) (H := H) U a (by linarith) hT hTx hq hqx hH hW
+          (fun p hp => ht p (hsub hp)) hdiam
+        have hb := MeanSquareC165.cardinal_of_square_sum U
+          (fun p => Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)) hV (fun p hp => hv p (hsub hp)) hm
+        have h := (le_div_iff₀ (sq_pos_of_pos hV)).mp hb
+        have hm' := mul_le_mul_of_nonneg_left h (show 0 ≤ R by positivity)
+        change R * (R * V ^ 2) ≤ _ at hm'
+        exact le_trans (by ring_nf; rfl) (hm'.trans_eq (by ring))
+      have hcut := huxley_long_cut S Prod.fst hCwin hGp hF0.le hq0 hT0.le hL hV ht hhu hlocal
+      have hbound : (S.card : ℝ) ≤ (2 * Cwin + 16 * Cwin ^ 3) * L ^ 2 * (A + P) := by
+        have h1 : 2 * Cwin * A ≤ (2 * Cwin) * L ^ 2 * A := by
+          have : 2 * Cwin ≤ (2 * Cwin) * L ^ 2 :=
+            le_mul_of_one_le_right (by positivity) hLsq
+          exact mul_le_mul_of_nonneg_right this hA
+        have h2 : (16 * Cwin ^ 3) * (G ^ 3 * F * (q : ℝ) * T * L ^ 2 / V ^ 6) =
+            (16 * Cwin ^ 3) * L ^ 2 * P := by
+          dsimp [P]; ring
+        calc
+          _ ≤ 2 * Cwin * A + (16 * Cwin ^ 3) * (G ^ 3 * F * (q : ℝ) * T * L ^ 2 / V ^ 6) :=
+            hcut
+          _ ≤ (2 * Cwin) * L ^ 2 * A + (16 * Cwin ^ 3) * L ^ 2 * P :=
+            add_le_add h1 (le_of_eq h2)
+          _ ≤ (2 * Cwin + 16 * Cwin ^ 3) * L ^ 2 * A +
+              (2 * Cwin + 16 * Cwin ^ 3) * L ^ 2 * P :=
+            add_le_add
+              (mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_right (by linarith [show 0 ≤ 16 * Cwin ^ 3 by positivity])
+                  (sq_nonneg L)) hA)
+              (mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_right (by linarith [hCwin.le]) (sq_nonneg L)) hP)
+          _ = _ := by ring
+      exact hbound.trans (hscale _ (by
+        have : 0 ≤ 2 * Cpre + 24 * K ^ 2 + 1 := by positivity
+        dsimp [C]; linarith))
+    · by_cases hgap : 2 * Cpre * L * Real.sqrt ((q : ℝ) * T) * G ≤ V ^ 2
+      · have hm := hpre (x := x) (F := F) (T := T) S a (by linarith) hT hTx hq hqx hs ht
+        have hcard := card_of_preliminary_gap_t12509 (c1 := c1) (c2 := c2) S a hCpre.le hG hL.le
+          hF0.le hV hv hm hgap
+        have hbound : (S.card : ℝ) ≤ (2 * Cpre) * L ^ 2 * (A + P) := by
+          have hLA : 2 * Cpre * L * A ≤ (2 * Cpre) * L ^ 2 * A := by
+            have : L ≤ L ^ 2 := by nlinarith [hL1]
+            exact mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left this (by positivity)) hA
+          calc
+            _ ≤ 2 * Cpre * L * A := by simpa only [A, mul_assoc] using hcard
+            _ ≤ (2 * Cpre) * L ^ 2 * A := hLA
+            _ ≤ (2 * Cpre) * L ^ 2 * (A + P) :=
+              mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hP) (by positivity)
+        exact hbound.trans (hscale _ (by
+          have : 0 ≤ 2 * Cwin + 16 * Cwin ^ 3 + 24 * K ^ 2 + 1 := by positivity
+          dsimp [C]; linarith))
+      · by_cases hM : ((S.image Prod.snd).card : ℝ) ≤ G * F / V ^ 2
+        · have hcard := small_character_support_count_t12509 (c1 := c1) (c2 := c2) (K := K)
+            (x := x) hF0.le (by linarith : 1 ≤ T) hV a S hs ht hM hhi.le
+          have hbound : (S.card : ℝ) ≤ (24 * K ^ 2) * L ^ 2 * (A + P) := by
+            have hB : (S.card : ℝ) ≤ 24 * K ^ 2 * L ^ 2 * P := by
+              simpa only [L, P, mul_assoc] using hcard
+            exact hB.trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hA) (by positivity))
+          exact hbound.trans (hscale _ (by
+            have : 0 ≤ 2 * Cwin + 16 * Cwin ^ 3 + 2 * Cpre + 1 := by positivity
+            dsimp [C]; linarith))
+        · sorry
 
 /-- P0069 pages 11 and 12. Centered sampling removes the low thresholds
 from the short-scale branch and handles the case where the modulus is within
