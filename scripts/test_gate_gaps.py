@@ -93,6 +93,11 @@ class Row1Sorry(Gate):
 
 class Row4FalseHypothesis(Gate):
     def test_a_claim_taken_as_a_hypothesis_is_held(self): self.new("theorem n2 (h : ∀ n : Nat, n < 10) : lim < 10 := h lim"); self.stopped("HYP CLOSED .*n2"); self.assertNotIn("GATE CI: PASS", self.last)  # gate_tick.py reads that text as a pass
+    def test_the_same_with_a_number_of_the_theorem_is_held(self): self.new("theorem n2 (c : Nat) (h : ∀ n : Nat, lim ≤ n + c) : lim ≤ 5 + c := h 5"); self.stopped("HYP ASSUMES .*n2")
+    def test_and_passes_when_labelled(self): self.new("/-- CONDITIONAL on the bound h. -/\ntheorem n2 (c : Nat) (h : ∀ n : Nat, lim ≤ n + c) : lim ≤ 5 + c := h 5"); self.passes()
+    def test_and_a_side_condition_of_plain_arithmetic_passes(self): self.new("theorem n2 (c : Nat) (h : ∀ n : Nat, c ≤ n) : c ≤ 5 := h 5"); self.passes()
+    def test_a_side_condition_on_a_function_passes(self): self.new("theorem n2 (f : Nat → Nat) (c : Nat) (h : ∀ n, f n ≤ c) (k : 0 < c) : f 5 ≤ c := h 5"); self.passes()
+    def test_a_false_bound_is_refuted_at_a_value(self): self.new("/-- CONDITIONAL on h. -/\ntheorem n2 (c : Nat) (h : ∀ n : Nat, n ≤ c) : 5 ≤ c := h 5"); self.stopped("HYP CONTRADICTORY .*n2 by .* after filling in values")
 
 
 class Row10CitedLeaf(Gate):

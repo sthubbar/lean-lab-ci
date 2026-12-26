@@ -1,6 +1,6 @@
 import LeanLab.HelfgottMajor.P2M_upper_window_low_inner
 import LeanLab.HelfgottMajor.P2M_upper_window_low_middle
-import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_sup_le
 namespace Reopen
 open LeanLab LeanLab.HelfgottMajor LeanLab.HelfgottMajor.Decomp431a
 

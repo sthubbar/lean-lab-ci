@@ -278,6 +278,15 @@ def test_perplexity_answer_that_mentions_restricted_access_is_kept(tmp_path):
     assert not (tmp_path / "RUNS/perplexity_play.STOP").exists()
 
 
+def test_perplexity_says_why_an_answer_is_not_taken(tmp_path):
+    ask = "Please prove the bound on the window for every real number above the start, and name each source used. " * 6
+    sc = """{ locator: () => none, role: (p, r) => r === 'textbox' ? box : none, evaluate: (p, f) => f.includes('PROMPT') ? { text: %s, links: [], all: [], used: '.prose x3', url: p.url() } : f.includes('a[role=link]') ? [] : f.includes('controls') ? { href: '', title: '', text: '', controls: [] } : f.includes('body.innerText') ? '' : null }""" % json.dumps(ask)
+    lab = Lab(tmp_path, "perplexity_play.js", sc); put(tmp_path, "RUNS/p.txt", ask)
+    put(tmp_path, "RUNS/web_drip.json", json.dumps({"perplexity": {"per_day": 0, "inflight": {"job": "J1", "type": "DESIGN", "pf": "RUNS/p.txt", "url": "https://www.perplexity.ai/session/abc", "out": "research/out/J1.md", "sent_utc": ago(30), "ptail": ""}}}))
+    r = lab.run("tick")
+    assert "not taken: .prose x3, the reply repeats the prompt" in r.stdout, r.stdout[-1500:] + r.stderr[-800:]
+
+
 def test_webdrip_answer_is_saved_before_a_notice_stops_the_lane(tmp_path):
     sc = """{ locator: (p, s) => /textarea|submit/.test(s) ? box : none,
       evaluate: (p, f) => f.includes('iframe') ? { title: 'Challenges in the sieve bound', box: '', body: '' } : f.includes('message-content') ? [%s] : f.includes('innerText') ? 'Gab AI' : undefined }""" % json.dumps(LONG)

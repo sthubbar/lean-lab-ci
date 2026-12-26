@@ -21,8 +21,8 @@ Structure:
 
 AI-written Lean code, Claude, 2026-11-23. Binary Goldbach is OPEN.
 -/
-import LeanLab.DensityGoldbach.Decomp408b
-import LeanLab.DensityGoldbach.U1494Spec
+import LeanLab.DensityGoldbach.Decomp408a
+import LeanLab.DensityGoldbach.Profiles408
 import LeanLab.DensityGoldbach.U1502Final
 
 open Finset

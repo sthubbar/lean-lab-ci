@@ -1,3 +1,5 @@
+import LeanLab.reopen.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window_low
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window_high
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_sup_le
 
 /-!
@@ -43,7 +45,7 @@ theorem negative_bottom_gaussian_upper_window_high (δ : ℝ) {t : ℝ} (hlo : -
     (hhi : t ≤ -1) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact _root_.LeanLab.HelfgottMajor.Decomp431a.negative_bottom_gaussian_upper_window_high_split δ hlo hhi
 
 /-- LEAF 2 of 3. The middle piece of the window, from minus nine eighths to minus seventeen
 sixteenths. On that piece the modulus is at most three halves of its modulus at ordinate minus
@@ -64,7 +66,7 @@ theorem negative_bottom_gaussian_upper_window_low (δ : ℝ) {t : ℝ} (hlo : -(
     (hhi : t ≤ -(9 / 8)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact _root_.Reopen.LeanLab.HelfgottMajor.Decomp431a.negative_bottom_gaussian_upper_window_low_split δ hlo hhi
 
 /-- The statement of `negative_bottom_gaussian_upper_window`, assembled from the three leaves by
 the case distinction at minus seventeen sixteenths and at minus nine eighths. Nothing is

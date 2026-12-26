@@ -2,7 +2,7 @@ import LeanLab.HelfgottMajor.P2M_upper_window_high_low
 import LeanLab.HelfgottMajor.P2M_upper_window_high_top
 import LeanLab.HelfgottMajor.P2M_upper_window_high_near
 import LeanLab.HelfgottMajor.P2M_upper_window_high_mid
-import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_sup_le
 
 /-!
 Split of `negative_bottom_gaussian_upper_window_high` in

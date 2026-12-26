@@ -1,3 +1,4 @@
+import LeanLab.HardyLittlewood1923.Decomp448a
 import LeanLab.HardyLittlewood1923.Blocks415
 import LeanLab.HardyLittlewood1923.Fourier415
 
@@ -22,7 +23,7 @@ theorem farey_integral_dissection {N : ℕ} (hN : 1 ≤ N) (f : ℝ → ℂ)
     (∑ q ∈ Icc 1 N, ∑ p ∈ (range q).filter (fun p => p.Coprime q),
       ∫ θ in arcLeft N p q..arcRight N p q, f (2 * π * (p : ℝ) / q + θ)) =
         ∫ θ in (0 : ℝ)..(2 * π), f θ := by
-  sorry
+  exact _root_.LeanLab.HardyLittlewood1923.Decomp448a.farey_integral_dissection hN f hf hp
 
 /-- P0004 page 24 section 3.14, first equality before equation 3.141.
 Specialize the geometric partition to the continuous periodic prime square.

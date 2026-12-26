@@ -1,6 +1,5 @@
-import LeanLab.HardyLittlewood1923.Decomp415a
-import LeanLab.HardyLittlewood1923.Decomp296Farey
-import LeanLab.HardyLittlewood1923.Geometry448
+import LeanLab.HardyLittlewood1923.Blocks415
+import LeanLab.HardyLittlewood1923.Fourier415
 import LeanLab.HardyLittlewood1923.Cover448
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 

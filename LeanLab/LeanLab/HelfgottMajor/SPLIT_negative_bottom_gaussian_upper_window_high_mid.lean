@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window_high_mid_series_compare
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window_high_low
 
 /-!
@@ -37,7 +38,7 @@ theorem negative_bottom_gaussian_upper_window_high_mid_series_compare (δ : ℝ)
       (3 / 2) * ‖∑' n : ℕ, (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
           ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
             Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ := by
-  sorry
+  exact _root_.LeanLab.HelfgottMajor.Decomp431a.negative_bottom_gaussian_upper_window_high_mid_series_compare_split δ hδ hlo hhi
 
 /-- Assembly of `negative_bottom_gaussian_upper_window_high_mid`, exactly its statement: the series route for `|δ| ≤ 3/4` through the LEAF
 above, and the main term route for `|δ| > 3/4` through `s2g8_upper_window_high_large_delta`. -/

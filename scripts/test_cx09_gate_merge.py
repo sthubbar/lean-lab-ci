@@ -101,10 +101,13 @@ class Gate(unittest.TestCase):
         dupnames.folder_imports = lambda text, p: []
         dupnames.decls = lambda text: []
         dupnames.clash = lambda a, b: []
+        notes_guard = types.ModuleType("notes_guard")  # COORD1 2026-12-25: the PC-only helpers, stubbed as present and silent
+        notes_guard.named = lambda p: False; notes_guard.cut = lambda p, m, b: ""
+        import_health = types.ModuleType("import_health"); import_health.gate_problems = lambda out, M, bt: ([], "")
         g = {"__name__": "gate_merge", "__file__": os.path.join(self.tmp, "gate_merge.py")}
         out = io.StringIO(); code = None; cwd = os.getcwd(); os.chdir(self.tmp)
         try:
-            with mock.patch.dict(sys.modules, {"repo_sync": repo_sync, "dupnames": dupnames}), \
+            with mock.patch.dict(sys.modules, {"repo_sync": repo_sync, "dupnames": dupnames, "notes_guard": notes_guard, "import_health": import_health}), \
                  mock.patch.object(sys, "argv", ["gate_merge.py", *(args or ("work", "GATE line"))]), \
                  mock.patch("time.sleep"), contextlib.redirect_stdout(out):
                 try: exec(CODE, g)

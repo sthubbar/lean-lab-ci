@@ -3,6 +3,7 @@ Shao Theorem 1.3 with an explicit residue profile and a reusable lifting step.
 Source: https://arxiv.org/abs/1206.6139v2 pages 15 to 17.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
+import LeanLab.DensityGoldbach.SPLIT_feed1122_restriction_five_halves
 import LeanLab.DensityGoldbach.Decomp408a
 import LeanLab.DensityGoldbach.Profiles408
 import LeanLab.DensityGoldbach.U1488Window
@@ -1078,7 +1079,7 @@ end LocalProfileHelpers
 math/0302311 Lemma 6.6. The lab's Green66p uses expectation normalization;
 scaling by 1/N gives Shao's probability weight normalization. -/
 theorem restriction_five_halves : U1488.Green66p (5 / 2) := by
-  sorry
+  exact _root_.LeanLab.DensityGoldbach.Decomp408b.restriction_five_halves_split
 
 /-- LEAF. Shao pages 15 to 16, equation 29 and the sentence defining alpha_i.
 The prime number theorem in progressions turns the mod 3 density inequalities
