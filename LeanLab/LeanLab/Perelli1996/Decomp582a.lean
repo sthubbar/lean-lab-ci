@@ -11,7 +11,6 @@ import LeanLab.PNTPort.LargeSieve.Multiplicative
 import LeanLab.PNTPort.BV.Helpers
 import LeanLab.Perelli1996.Ramanujan103
 import LeanLab.Perelli1996.Decomp582b
-import LeanLab.Perelli1996.ZeroDensityAllModuli1225
 
 namespace LeanLab.Perelli1996.Decomp582a
 open Finset Real Polynomial MeasureTheory
@@ -1010,6 +1009,7 @@ theorem sum_moduli_bound (P x : ℝ) (hP : 0 ≤ P) (hx : 0 ≤ x)
     _ = (⌊P⌋₊ : ℝ) * x := by simp
     _ ≤ P * x := mul_le_mul_of_nonneg_right (Nat.floor_le hP) hx
 
+set_option maxHeartbeats 1600000 in
 /-- Page 487 equation 32. The exact remainder leaf follows from the
 single modulus character comparison, the shorter character mean and
 trivial summation over moduli. CONDITIONAL ON the two analytic LEAF inputs.
@@ -1020,96 +1020,293 @@ theorem remainder_mean (F : ℤ[X]) (hF : Admissible F)
       N ^ (1 / (6 * (F.natDegree : ℝ)) + ε) ≤ H →
       H ≤ N ^ (1 / (F.natDegree : ℝ) - ε) →
       remainderMass F c N H B ≤ C * N * Real.log N ^ (-2 * A - 1) := by
-  let D := 2 * A + 1 + B
-  have hD : 0 < D := by dsimp [D]; positivity
-  obtain ⟨CD, d, hCD, hd, hDensity⟩ := leaf_zero_density_all_moduli
-  obtain ⟨CW, NW, hCW, hNW, hw⟩ :=
-    leaf_short_character_mean F hF CD d hCD hd hDensity c B D ε hc hB hD hε
-  obtain ⟨CO, NO, hCO, hNO, ho⟩ := leaf_arc_orthogonality c B hc hB
-  let δ := 1 / (12 * (F.natDegree : ℝ)) + ε / 2
-  have hk : 0 < (F.natDegree : ℝ) := by
+  let k : ℝ := (F.natDegree : ℝ)
+  have hk : 0 < k := by
+    dsimp [k]
     exact_mod_cast (show 0 < F.natDegree by have := hF.1; omega)
-  have hδ : 0 < δ := by dsimp [δ]; positivity
-  obtain ⟨NQ, hNQ, hq⟩ := Section3.power_error_log_saving δ B hδ
-  have ht := (isLittleO_log_rpow_rpow_atTop (D + 4) (by norm_num : (0 : ℝ) < 1)).bound
-    (by norm_num : (0 : ℝ) < 1)
-  obtain ⟨NL, hl⟩ := Filter.eventually_atTop.mp ht
-  let N₀ := max (max NW NO) (max NQ (max NL (Real.exp 1)))
-  refine ⟨CO * (CW + 1), N₀, by positivity,
-    hNW.trans ((le_max_left _ _).trans (le_max_left _ _)), ?_⟩
-  intro N H hN hH hHu
-  have hNW' : NW ≤ N := ((le_max_left _ _).trans (le_max_left _ _)).trans hN
-  have hNO' : NO ≤ N := ((le_max_right _ _).trans (le_max_left _ _)).trans hN
-  have hNQ' : NQ ≤ N := ((le_max_left _ _).trans (le_max_right _ _)).trans hN
-  have hNL' : NL ≤ N := ((le_max_left _ _).trans
-    ((le_max_right _ _).trans (le_max_right _ _))).trans hN
-  have hNE : Real.exp 1 ≤ N := ((le_max_right _ _).trans
-    ((le_max_right _ _).trans (le_max_right _ _))).trans hN
-  have hN3 : 3 ≤ N := hNW.trans hNW'
+  let ε' : ℝ := min (ε / 2) (1 / (6 * k))
+  have hε' : 0 < ε' := by dsimp [ε']; positivity
+  have hε'le_eps : ε' ≤ ε / 2 := by dsimp [ε']; exact min_le_left _ _
+  have hε'le_six : ε' ≤ 1 / (6 * k) := by dsimp [ε']; exact min_le_right _ _
+  let B₁ : ℝ := 2 * B + 2 * A + 2
+  have hB₁ : 0 < B₁ := by dsimp [B₁]; positivity
+  obtain ⟨CL, NL, hCL, hNL, hL⟩ := Decomp88.leaf_character F hF c hc ε' B₁ hε' hB₁
+  let m : ℝ := k * ε - k * ε' / 2
+  have hm : 0 < m := by
+    have hmul : k * ε' / 2 ≤ k * ε / 4 := by
+      have h0 := mul_le_mul_of_nonneg_left hε'le_eps hk.le
+      linarith
+    have hkε : 0 < k * ε := mul_pos hk hε
+    dsimp [m]
+    nlinarith [hmul, hkε]
+  have ht1 := (isLittleO_log_rpow_rpow_atTop B hm).bound (by norm_num : (0 : ℝ) < 1)
+  obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp ht1
+  let p₂ : ℝ := B + B₁ / 8
+  have hp₂ : 0 < p₂ := by dsimp [p₂]; positivity
+  have ht2 := (isLittleO_log_rpow_rpow_atTop p₂
+    (by norm_num : (0 : ℝ) < 1 / 12)).bound (by norm_num : (0 : ℝ) < 1 / 2)
+  obtain ⟨N₂, hN₂⟩ := Filter.eventually_atTop.mp ht2
+  let N₀ : ℝ := max (max NL (max N₁ N₂)) (max 3 (Real.exp 1))
+  refine ⟨CL, N₀, hCL,
+    (le_max_left (3 : ℝ) (Real.exp 1)).trans (le_max_right _ _), ?_⟩
+  intro N H hN hHlo hHhi
+  have hN_A : max NL (max N₁ N₂) ≤ N := (le_max_left _ _).trans hN
+  have hNL' : NL ≤ N := (le_max_left _ _).trans hN_A
+  have hN_sub : max N₁ N₂ ≤ N := (le_max_right _ _).trans hN_A
+  have hN₁' : N₁ ≤ N := (le_max_left _ _).trans hN_sub
+  have hN₂' : N₂ ≤ N := (le_max_right _ _).trans hN_sub
+  have hN_B : max (3 : ℝ) (Real.exp 1) ≤ N := (le_max_right _ _).trans hN
+  have hN3 : 3 ≤ N := (le_max_left _ _).trans hN_B
+  have hNE : Real.exp 1 ≤ N := (le_max_right _ _).trans hN_B
+  have hN1 : 1 ≤ N := by linarith
   have hN0 : 0 < N := by linarith
   have hL1 : 1 ≤ Real.log N := by
     simpa using Real.log_le_log (Real.exp_pos 1) hNE
-  have hL : 0 < Real.log N := by linarith
-  have hN1 : 1 ≤ N := by linarith
-  have hH1 : 1 ≤ H := (Real.one_le_rpow hN1 (by positivity)).trans hH
-  have hQ1 : 1 ≤ meanOrder F N H B := by
-    have hh : N ^ (2 * δ) ≤ H := by
-      convert hH using 1
-      dsimp [δ]
+  have hL0 : 0 < Real.log N := by linarith
+  have hlog1 := hN₁ N hN₁'
+  simp only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hL0.le _),
+    abs_of_pos (Real.rpow_pos_of_pos hN0 m), one_mul] at hlog1
+  have hlogB_le_Nm : Real.log N ^ B ≤ N ^ m := hlog1
+  have hlog2 := hN₂ N hN₂'
+  simp only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hL0.le _),
+    abs_of_pos (Real.rpow_pos_of_pos hN0 (1 / 12 : ℝ))] at hlog2
+  have hlogPow2 : Real.log N ^ p₂ ≤ (1 / 2) * N ^ ((1 / 12 : ℝ)) := hlog2
+  let H' : ℝ := N ^ (1 / (3 * k) + ε')
+  have hexp_le : 1 / (3 * k) + ε' ≤ 1 / k := by
+    have hab : 1 / (3 * k) + ε' ≤ 1 / (3 * k) + 1 / (6 * k) := by linarith [hε'le_six]
+    have heq : 1 / (3 * k) + 1 / (6 * k) = 1 / (2 * k) := by field_simp [hk.ne']; ring
+    have hposk : 0 < 1 / k := by positivity
+    have hhalf : 1 / (2 * k) = (1 / 2) * (1 / k) := by field_simp [hk.ne']
+    calc 1 / (3 * k) + ε' ≤ 1 / (3 * k) + 1 / (6 * k) := hab
+      _ = 1 / (2 * k) := heq
+      _ = (1 / 2) * (1 / k) := hhalf
+      _ ≤ 1 / k := by nlinarith [hposk]
+  have hH'upper : H' ≤ N ^ (1 / k) := by
+    dsimp [H']
+    exact Real.rpow_le_rpow_of_exponent_le hN1 hexp_le
+  have hHk : N ^ (1 / 6 + k * ε) ≤ H ^ F.natDegree := by
+    have hpow : N ^ ((1 / (6 * k) + ε) * k) ≤ H ^ F.natDegree := by
+      have h := pow_le_pow_left₀ (Real.rpow_nonneg hN0.le (1 / (6 * k) + ε)) hHlo F.natDegree
+      rw [← Real.rpow_mul_natCast hN0.le] at h
+      simpa [k] using h
+    have hexp : (1 / (6 * k) + ε) * k = 1 / 6 + k * ε := by
+      field_simp [hk.ne']
+    rwa [hexp] at hpow
+  have hmeanLower : N ^ (1 / 6 + k * ε) * Real.log N ^ (-B) ≤ meanOrder F N H B := by
+    dsimp [meanOrder]
+    exact mul_le_mul_of_nonneg_right hHk (Real.rpow_nonneg hL0.le _)
+  have hH'k : (H') ^ F.natDegree = N ^ (1 / 3 + k * ε') := by
+    dsimp [H']
+    rw [← Real.rpow_mul_natCast hN0.le]
+    congr 1
+    change (1 / (3 * k) + ε') * k = 1 / 3 + k * ε'
+    field_simp [hk.ne']
+  have hlogPowLe : Real.log N ^ (-B₁ / 4) ≤ 1 :=
+    Real.rpow_le_one_of_one_le_of_nonpos hL1 (by nlinarith [hB₁])
+  have hsqrt1 : Real.sqrt (N ^ (1 / 3 + k * ε')) = N ^ (1 / 6 + k * ε' / 2) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hN0.le]
+    congr 1
+    ring
+  have hsqrt2 : Real.sqrt (Real.log N ^ (-B₁ / 4)) = Real.log N ^ (-B₁ / 8) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hL0.le]
+    congr 1
+    ring
+  have hQleafEq : fareyOrder F N H' B₁ =
+      (1 / 2) * N ^ (1 / 6 + k * ε' / 2) * Real.log N ^ (-B₁ / 8) := by
+    dsimp [fareyOrder]
+    rw [hH'k, Real.sqrt_mul (Real.rpow_nonneg hN0.le _), hsqrt1, hsqrt2]
+    ring
+  have hN12le : N ^ ((1 / 12 : ℝ)) ≤ N ^ (1 / 6 + k * ε' / 2) := by
+    apply Real.rpow_le_rpow_of_exponent_le hN1
+    have hpos : 0 < k * ε' / 2 := by positivity
+    linarith
+  have hlogPow2' : Real.log N ^ p₂ ≤ (1 / 2) * N ^ (1 / 6 + k * ε' / 2) :=
+    hlogPow2.trans (mul_le_mul_of_nonneg_left hN12le (by norm_num))
+  have hQleafLower : Real.log N ^ B ≤ fareyOrder F N H' B₁ := by
+    rw [hQleafEq]
+    have hlogB : Real.log N ^ B =
+        Real.log N ^ p₂ * Real.log N ^ (-B₁ / 8) := by
+      dsimp [p₂]
+      rw [← Real.rpow_add hL0]
       congr 1
       ring
-    calc
-      1 ≤ N ^ δ := Real.one_le_rpow hN1 hδ.le
-      _ ≤ H * Real.log N ^ (-B) := hq N H hNQ' hh
-      _ ≤ meanOrder F N H B := by
-        unfold meanOrder
-        exact mul_le_mul_of_nonneg_right
-          (le_self_pow₀ hH1 (by have := hF.1; omega)) (by positivity)
-  have hQ : 0 < meanOrder F N H B := by linarith
-  have hlog := hl N hNL'
-  simp only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hL.le _),
-    Real.rpow_one, abs_of_pos hN0, one_mul] at hlog
-  have herror : Real.log N ^ (4 : ℕ) / meanOrder F N H B ≤
-      N * Real.log N ^ (-D) := by
-    have hp : Real.log N ^ (4 : ℕ) * Real.log N ^ D ≤ N := by
-      calc
-        _ = Real.log N ^ (D + 4) := by
-          rw [← Real.rpow_natCast (Real.log N) 4, ← Real.rpow_add hL]
-          congr 1
-          ring
-        _ ≤ N := hlog
-    have hsmall : Real.log N ^ (4 : ℕ) ≤ N * Real.log N ^ (-D) := by
-      rw [Real.rpow_neg hL.le, ← div_eq_mul_inv]
-      exact (le_div_iff₀ (Real.rpow_pos_of_pos hL D)).mpr hp
-    exact (div_le_self (by positivity) hQ1).trans hsmall
-  have hlocal (q : ℕ) (hqmem : q ∈ Icc 1 ⌊Real.log N ^ B⌋₊) :
-      (∑ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+    rw [hlogB]
+    calc Real.log N ^ p₂ * Real.log N ^ (-B₁ / 8)
+        ≤ ((1 / 2) * N ^ (1 / 6 + k * ε' / 2)) * Real.log N ^ (-B₁ / 8) :=
+          mul_le_mul_of_nonneg_right hlogPow2' (Real.rpow_nonneg hL0.le _)
+      _ = _ := by ring
+  have hfareyUpper : fareyOrder F N H' B₁ ≤ N ^ (1 / 6 + k * ε' / 2) := by
+    rw [hQleafEq]
+    calc (1 / 2) * N ^ (1 / 6 + k * ε' / 2) * Real.log N ^ (-B₁ / 8)
+        = N ^ (1 / 6 + k * ε' / 2) * ((1 / 2) * Real.log N ^ (-B₁ / 8)) := by ring
+      _ ≤ N ^ (1 / 6 + k * ε' / 2) * 1 := by
+          apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg hN0.le _)
+          have h1 : Real.log N ^ (-B₁ / 8) ≤ 1 :=
+            Real.rpow_le_one_of_one_le_of_nonpos hL1 (by nlinarith [hB₁])
+          have h0 : 0 ≤ Real.log N ^ (-B₁ / 8) := Real.rpow_nonneg hL0.le _
+          linarith
+      _ = N ^ (1 / 6 + k * ε' / 2) := mul_one _
+  have hscale : N ^ (1 / 6 + k * ε' / 2) ≤
+      N ^ (1 / 6 + k * ε) * Real.log N ^ (-B) := by
+    rw [Real.rpow_neg hL0.le, ← div_eq_mul_inv]
+    apply (le_div_iff₀ (Real.rpow_pos_of_pos hL0 B)).mpr
+    calc N ^ (1 / 6 + k * ε' / 2) * Real.log N ^ B
+        ≤ N ^ (1 / 6 + k * ε' / 2) * N ^ m :=
+          mul_le_mul_of_nonneg_left hlogB_le_Nm (Real.rpow_nonneg hN0.le _)
+      _ = N ^ ((1 / 6 + k * ε' / 2) + m) := by rw [← Real.rpow_add hN0]
+      _ = N ^ (1 / 6 + k * ε) := by congr 1; dsimp [m]; ring
+  have hfareyLeMean : fareyOrder F N H' B₁ ≤ meanOrder F N H B :=
+    (hfareyUpper.trans hscale).trans hmeanLower
+  have hQleafPos : 0 < fareyOrder F N H' B₁ :=
+    lt_of_lt_of_le (Real.rpow_pos_of_pos hL0 B) hQleafLower
+  have hmeanQpos : 0 < meanOrder F N H B := lt_of_lt_of_le hQleafPos hfareyLeMean
+  let M : ℕ := ⌊c * N⌋₊
+  let P : ℝ := Real.log N ^ B
+  have hP1 : 1 ≤ P := by
+    dsimp [P]
+    exact Real.one_le_rpow hL1 hB.le
+  have hPpos : 0 < P := lt_of_lt_of_le zero_lt_one hP1
+  have hcont (q : ℕ) (a : ℤ) :
+      Continuous (fun η : ℝ => ‖characterRemainder M q a η‖ ^ 2) := by
+    have hr : Continuous (characterRemainder M q a) := by
+      unfold characterRemainder primeSum Kernel.T Kernel.e
+      fun_prop
+    exact (hr.norm).pow 2
+  have hterm (q : ℕ) (hqmem : q ∈ Finset.Icc 1 ⌊P⌋₊)
+      (a : ℕ) (hamem : a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q)) :
+      (∫ η in Set.Icc (-(1 / ((q : ℝ) * meanOrder F N H B)))
+          (1 / ((q : ℝ) * meanOrder F N H B)),
+        ‖characterRemainder M q (a : ℤ) η‖ ^ 2) ≤
+      CL * N * Real.log N ^ (-B₁) := by
+    have hq1 : 1 ≤ q := (Finset.mem_Icc.mp hqmem).1
+    have hqpos : 0 < q := lt_of_lt_of_le Nat.zero_lt_one hq1
+    have hqRpos : (0 : ℝ) < q := by exact_mod_cast hqpos
+    have hqle : (q : ℝ) ≤ P := by
+      have hfloor : (q : ℝ) ≤ (⌊P⌋₊ : ℝ) := by
+        exact_mod_cast (Finset.mem_Icc.mp hqmem).2
+      exact hfloor.trans (Nat.floor_le (by positivity : 0 ≤ P))
+    have hcop : Nat.Coprime a q := (Finset.mem_filter.mp hamem).2
+    have hcopI : Nat.Coprime ((a : ℤ).natAbs) q := by simpa using hcop
+    have hqQleaf : (q : ℝ) ≤ fareyOrder F N H' B₁ := hqle.trans hQleafLower
+    have hleaf := hL N H' hNL' le_rfl hH'upper q hqpos hqQleaf (a : ℤ) hcopI
+    have hdLpos : 0 < 1 / ((q : ℝ) * fareyOrder F N H' B₁) :=
+      one_div_pos.mpr (mul_pos hqRpos hQleafPos)
+    have hdOpos : 0 < 1 / ((q : ℝ) * meanOrder F N H B) :=
+      one_div_pos.mpr (mul_pos hqRpos hmeanQpos)
+    have hden : (q : ℝ) * fareyOrder F N H' B₁ ≤ (q : ℝ) * meanOrder F N H B :=
+      mul_le_mul_of_nonneg_left hfareyLeMean hqRpos.le
+    have hdOle : 1 / ((q : ℝ) * meanOrder F N H B) ≤
+        1 / ((q : ℝ) * fareyOrder F N H' B₁) :=
+      one_div_le_one_div_of_le (mul_pos hqRpos hQleafPos) hden
+    have hleafIcc : (∫ η in Set.Icc (-(1 / ((q : ℝ) * fareyOrder F N H' B₁)))
+        (1 / ((q : ℝ) * fareyOrder F N H' B₁)),
+        ‖characterRemainder M q (a : ℤ) η‖ ^ 2) ≤
+        CL * N * Real.log N ^ (-B₁) := by
+      have := hleaf
+      rw [intervalIntegral.integral_of_le (by linarith [hdLpos]),
+        ← integral_Icc_eq_integral_Ioc] at this
+      exact this
+    have hmono : (∫ η in (-(1 / ((q : ℝ) * meanOrder F N H B)))..(1 / ((q : ℝ) * meanOrder F N H B)),
+        ‖characterRemainder M q (a : ℤ) η‖ ^ 2) ≤
+        ∫ η in (-(1 / ((q : ℝ) * fareyOrder F N H' B₁)))..(1 / ((q : ℝ) * fareyOrder F N H' B₁)),
+        ‖characterRemainder M q (a : ℤ) η‖ ^ 2 := by
+      apply intervalIntegral.integral_mono_interval
+      · linarith [hdOle]
+      · linarith [hdOpos]
+      · linarith [hdOle]
+      · exact Filter.Eventually.of_forall (fun η => by positivity)
+      · exact (hcont q (a : ℤ)).intervalIntegrable _ _
+    calc (∫ η in Set.Icc (-(1 / ((q : ℝ) * meanOrder F N H B)))
+          (1 / ((q : ℝ) * meanOrder F N H B)),
+          ‖characterRemainder M q (a : ℤ) η‖ ^ 2)
+        = ∫ η in (-(1 / ((q : ℝ) * meanOrder F N H B)))..(1 / ((q : ℝ) * meanOrder F N H B)),
+            ‖characterRemainder M q (a : ℤ) η‖ ^ 2 := by
+            rw [integral_Icc_eq_integral_Ioc,
+              ← intervalIntegral.integral_of_le (by linarith [hdOpos])]
+      _ ≤ ∫ η in (-(1 / ((q : ℝ) * fareyOrder F N H' B₁)))..(1 / ((q : ℝ) * fareyOrder F N H' B₁)),
+            ‖characterRemainder M q (a : ℤ) η‖ ^ 2 := hmono
+      _ = ∫ η in Set.Icc (-(1 / ((q : ℝ) * fareyOrder F N H' B₁)))
+          (1 / ((q : ℝ) * fareyOrder F N H' B₁)),
+          ‖characterRemainder M q (a : ℤ) η‖ ^ 2 := by
+            rw [intervalIntegral.integral_of_le (by linarith [hdLpos]),
+              ← integral_Icc_eq_integral_Ioc]
+      _ ≤ CL * N * Real.log N ^ (-B₁) := hleafIcc
+  have hinner (q : ℕ) (hqmem : q ∈ Finset.Icc 1 ⌊P⌋₊) :
+      (∑ a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),
         ∫ η in Set.Icc (-(1 / ((q : ℝ) * meanOrder F N H B)))
           (1 / ((q : ℝ) * meanOrder F N H B)),
-          ‖characterRemainder ⌊c * N⌋₊ q (a : ℤ) η‖ ^ 2) ≤
-        CO * (CW + 1) * N * Real.log N ^ (-D) := by
-    have hq1 := (Finset.mem_Icc.mp hqmem).1
-    have hqP : (q : ℝ) ≤ Real.log N ^ B :=
-      (show (q : ℝ) ≤ (⌊Real.log N ^ B⌋₊ : ℝ) by
-        exact_mod_cast (Finset.mem_Icc.mp hqmem).2).trans
-        (Nat.floor_le (Real.rpow_nonneg hL.le _))
-    have hh := ho N hNO' q hq1 hqP (meanOrder F N H B) hQ
-    have hw' := hw N H hNW' hH hHu q hq1 hqP
-    calc
-      _ ≤ CO * (characterEnergy ⌊c * N⌋₊ q (meanOrder F N H B) +
-          Real.log N ^ (4 : ℕ) / meanOrder F N H B) := hh
-      _ ≤ CO * (CW * N * Real.log N ^ (-D) + N * Real.log N ^ (-D)) := by
-        gcongr
-      _ = _ := by ring
-  calc
-    remainderMass F c N H B ≤ Real.log N ^ B *
-        (CO * (CW + 1) * N * Real.log N ^ (-D)) :=
-      sum_moduli_bound _ _ (by positivity) (by positivity) _ hlocal
-    _ = CO * (CW + 1) * N * Real.log N ^ (-2 * A - 1) := by
-      have he : B + -D = -2 * A - 1 := by dsimp [D]; ring
-      rw [show Real.log N ^ B * (CO * (CW + 1) * N * Real.log N ^ (-D)) =
-        CO * (CW + 1) * N * (Real.log N ^ B * Real.log N ^ (-D)) by ring,
-        ← Real.rpow_add hL, he]
+          ‖characterRemainder M q (a : ℤ) η‖ ^ 2)
+      ≤ P * (CL * N * Real.log N ^ (-B₁)) := by
+    have hsum : (∑ a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),
+        ∫ η in Set.Icc (-(1 / ((q : ℝ) * meanOrder F N H B)))
+          (1 / ((q : ℝ) * meanOrder F N H B)),
+          ‖characterRemainder M q (a : ℤ) η‖ ^ 2)
+        ≤ ∑ _a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),
+            (CL * N * Real.log N ^ (-B₁)) :=
+      Finset.sum_le_sum (fun a ha => hterm q hqmem a ha)
+    have hqle : (q : ℝ) ≤ P := by
+      have hfloor : (q : ℝ) ≤ (⌊P⌋₊ : ℝ) := by
+        exact_mod_cast (Finset.mem_Icc.mp hqmem).2
+      exact hfloor.trans (Nat.floor_le (by positivity : 0 ≤ P))
+    have hcard : (((Finset.Icc 1 q).filter (fun a => Nat.Coprime a q)).card : ℝ) ≤ (q : ℝ) := by
+      have hnat : ((Finset.Icc 1 q).filter (fun a => Nat.Coprime a q)).card ≤ q := by
+        calc ((Finset.Icc 1 q).filter (fun a => Nat.Coprime a q)).card
+            ≤ (Finset.Icc 1 q).card := Finset.card_le_card (Finset.filter_subset _ _)
+          _ = q := by simp
+      exact_mod_cast hnat
+    calc (∑ a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),
+        ∫ η in Set.Icc (-(1 / ((q : ℝ) * meanOrder F N H B)))
+          (1 / ((q : ℝ) * meanOrder F N H B)),
+          ‖characterRemainder M q (a : ℤ) η‖ ^ 2)
+        ≤ ∑ _a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),
+            (CL * N * Real.log N ^ (-B₁)) := hsum
+      _ = (((Finset.Icc 1 q).filter (fun a => Nat.Coprime a q)).card : ℝ) *
+            (CL * N * Real.log N ^ (-B₁)) := by
+            rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (q : ℝ) * (CL * N * Real.log N ^ (-B₁)) := by
+            apply mul_le_mul_of_nonneg_right hcard
+            positivity
+      _ ≤ P * (CL * N * Real.log N ^ (-B₁)) := by
+            apply mul_le_mul_of_nonneg_right hqle
+            positivity
+  have hcardP : ((Finset.Icc 1 ⌊P⌋₊).card : ℝ) ≤ P := by
+    have hnat : (Finset.Icc 1 ⌊P⌋₊).card ≤ ⌊P⌋₊ := by simp
+    have hcardReal : ((Finset.Icc 1 ⌊P⌋₊).card : ℝ) ≤ (⌊P⌋₊ : ℝ) := by
+      exact_mod_cast hnat
+    have hcast : ((⌊P⌋₊ : ℕ) : ℝ) ≤ P := by
+      exact_mod_cast Nat.floor_le (by positivity : 0 ≤ P)
+    exact hcardReal.trans hcast
+  have hP2 : P ^ 2 = Real.log N ^ (2 * B) := by
+    dsimp [P]
+    rw [pow_two, ← Real.rpow_add hL0]
+    congr 1
+    ring
+  calc remainderMass F c N H B
+      = ∑ q ∈ Finset.Icc 1 ⌊P⌋₊,
+          ∑ a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),
+            ∫ η in Set.Icc (-(1 / ((q : ℝ) * meanOrder F N H B)))
+              (1 / ((q : ℝ) * meanOrder F N H B)),
+              ‖characterRemainder M q (a : ℤ) η‖ ^ 2 := by
+          unfold remainderMass
+          rfl
+    _ ≤ ∑ _q ∈ Finset.Icc 1 ⌊P⌋₊, P * (CL * N * Real.log N ^ (-B₁)) :=
+          Finset.sum_le_sum hinner
+    _ = ((Finset.Icc 1 ⌊P⌋₊).card : ℝ) * (P * (CL * N * Real.log N ^ (-B₁))) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ P * (P * (CL * N * Real.log N ^ (-B₁))) := by
+          apply mul_le_mul_of_nonneg_right hcardP
+          positivity
+    _ = CL * N * (P ^ 2 * Real.log N ^ (-B₁)) := by ring
+    _ = CL * N * (Real.log N ^ (2 * B) * Real.log N ^ (-B₁)) := by
+          rw [hP2]
+    _ = CL * N * Real.log N ^ (2 * B - B₁) := by
+          rw [← Real.rpow_add hL0]
+          congr 1
+    _ ≤ CL * N * Real.log N ^ (-2 * A - 1) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          apply Real.rpow_le_rpow_of_exponent_le hL1
+          dsimp [B₁]
+          linarith
 
 end
 end LeanLab.Perelli1996.Decomp582a
