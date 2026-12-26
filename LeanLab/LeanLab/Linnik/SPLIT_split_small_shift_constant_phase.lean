@@ -39,6 +39,7 @@ AI-written Lean code, DeepSeek V4.1 Flash Low, 2026-11-12. Checked only by the L
 Binary Goldbach is OPEN.
 -/
 import LeanLab.Linnik.SPLIT_split_small_shift_bound
+import LeanLab.Linnik.ConstantPhaseBudget12618
 
 namespace LeanLab.Linnik.Decomp1532c
 
@@ -72,7 +73,30 @@ theorem split_small_shift_constant_phase_eighth :
               LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *
                 (LeanLab.Linnik.Decomp1532b.singSeries (LeanLab.Linnik.Decomp1532a.dif x)).re)| ≤
           (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * (δ / 24) := by
-  sorry
+  classical
+  intro θ hθ hθ4 k hk δ hδ
+  have hsmall : ∃ Nk : ℕ, ∀ N : ℕ, Nk ≤ N →
+      |∑ x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) with
+          LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+            |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ (θ / 8),
+          (∫ α in majorArcs N ((N : ℝ) ^ θ),
+            ‖Sg N α‖ ^ 2 *
+              (LeanLab.PNTPort.LargeSieve.e
+                ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re) -
+            LeanLab.Linnik.Decomp1532b.Jn N (LeanLab.Linnik.Decomp1532a.dif x) *
+              (LeanLab.Linnik.Decomp1532b.singSeries
+                (LeanLab.Linnik.Decomp1532a.dif x)).re| ≤
+        (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * (δ / 24) := by
+    -- The missing estimate is the averaged signed remainder at fixed theta,
+    -- not the variation of the phase inside an individual rational arc.
+    sorry
+  obtain ⟨Nk, hNk⟩ := hsmall
+  refine ⟨max Nk 1, ?_⟩
+  intro N hN
+  have hN1 : 1 ≤ N := (le_max_right Nk 1).trans hN
+  simp_rw [ConstantPhaseBudget12618.eighth_cut_iff_t12618 N hN1 θ hθ.le]
+  rw [← Finset.sum_sub_distrib]
+  exact hNk N ((le_max_left Nk 1).trans hN)
 
 /-- LEAF, OPEN. Second of the four consecutive pieces of the constant phase range: the tuples with
 `N ^ (θ / 8) < |dif x| ≤ N ^ (θ / 4)`. The phase `dif x * α` travels across at most about
