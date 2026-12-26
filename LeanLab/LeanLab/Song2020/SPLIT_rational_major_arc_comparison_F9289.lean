@@ -37,6 +37,9 @@ theorem principal_twisted_prime_estimate_F9289 :
               ‖(∑ p ∈ (windowPrimes n y).filter (fun p => Nat.Coprime p q),
                 χ (p : ZMod q) * eC (β * p)) - vSum n y β‖ ≤
                 K * (y / Real.log (n : ℝ) ^ A) := by
+  intro d A hd hA
+  have hprincipal (q : ℕ) [NeZero q] (n : ℕ) (y β : ℝ) :=
+    principal_window_character648 q n y β
   sorry
 
 /-- LEAF: The nonprincipal character twisted prime sum estimate.  For every
@@ -55,6 +58,14 @@ theorem nonprincipal_twisted_prime_estimate_F9289 :
               ‖(∑ p ∈ (windowPrimes n y).filter (fun p => Nat.Coprime p q),
                 χ (p : ZMod q) * eC (β * p))‖ ≤
                 K * (y / Real.log (n : ℝ) ^ A) := by
+  intro d A hd hA
+  have hnorm (q : ℕ) [NeZero q] (n : ℕ) (y β : ℝ)
+      (χ : DirichletCharacter ℂ q) :
+      ‖∑ p ∈ (windowPrimes n y).filter (fun p => Nat.Coprime p q),
+        χ (p : ZMod q) * eC (β * p)‖ ≤
+        ∑ p ∈ (windowPrimes n y).filter (fun p => Nat.Coprime p q),
+          ‖χ (p : ZMod q) * eC (β * p)‖ :=
+    norm_sum_le _ _
   sorry
 
 /-- Assembly of the exact target from the two leaves.  The statement after the

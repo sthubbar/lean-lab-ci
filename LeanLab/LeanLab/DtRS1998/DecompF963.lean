@@ -44,7 +44,7 @@ theorem leaf_block4_a30063 : (10 ^ 300 - 30063).Prime := by
 /-- LEAF. Step 6 of 9: the integer 10^300 - 30831 is prime. This is the
 primality of one member of the block, strictly weaker than the target. -/
 theorem leaf_block4_a30831 : (10 ^ 300 - 30831).Prime := by
-  sorry
+  exact prime_batch0 30831 (by decide +kernel)
 
 /-- LEAF. Step 7 of 9: the integer 10^300 - 30959 is prime. This is the
 primality of one member of the block, strictly weaker than the target. -/

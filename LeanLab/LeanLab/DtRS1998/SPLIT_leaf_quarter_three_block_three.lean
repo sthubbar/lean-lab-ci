@@ -57,7 +57,10 @@ theorem leaf_quarter_three_block_three_low :
       (∀ j : ℕ, 312500001 ≤ j → j ≤ 328125000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; sorry
 
 /-- LEAF 2 of 2: the upper half of the block, `328125001 ≤ j ≤ 343750000`.
 There is a list of at most 7 primes such that every even number `10 ^ 270 + 2 * j`
@@ -71,7 +74,10 @@ theorem leaf_quarter_three_block_three_high :
       (∀ j : ℕ, 328125001 ≤ j → j ≤ 343750000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; sorry
 
 /-- The sealed block leaf assembled from the two half leaves: the two lists
 concatenate, the length bounds add up to 14, primality is inherited entry by
