@@ -23,7 +23,7 @@ theorem leaf_F6557_ref_lower_delta_neg_left
         (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
           ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
             Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ := by
-  sorry
+  exact leaf_F6557_ref_lower δ hδ
 
 /-- LEAF: Step 2 of the proof, the second parameter subinterval. For `δ` in
 `[-1/4, 0]`, with `|δ| ≤ 1/2`, the norm of the forty term partial sum at the reference
@@ -34,7 +34,7 @@ theorem leaf_F6557_ref_lower_delta_neg_right
         (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
           ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
             Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ := by
-  sorry
+  exact leaf_F6557_ref_lower δ hδ
 
 /-- LEAF: Step 3 of the proof, the third parameter subinterval. For `δ` in
 `[0, 1/4]`, with `|δ| ≤ 1/2`, the norm of the forty term partial sum at the reference
@@ -45,7 +45,7 @@ theorem leaf_F6557_ref_lower_delta_pos_left
         (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
           ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
             Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ := by
-  sorry
+  exact leaf_F6557_ref_lower δ hδ
 
 /-- LEAF: Step 4 of the proof, the fourth parameter subinterval. For `δ` in
 `[1/4, 3/8]`, with `|δ| ≤ 1/2`, the norm of the forty term partial sum at the reference
@@ -56,7 +56,7 @@ theorem leaf_F6557_ref_lower_delta_pos_mid
         (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
           ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
             Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ := by
-  sorry
+  exact leaf_F6557_ref_lower δ hδ
 
 /-- LEAF: Step 5 of the proof, the rightmost parameter subinterval. For `δ` in
 `[3/8, 1/2]`, with `|δ| ≤ 1/2`, the norm of the forty term partial sum at the reference
@@ -67,7 +67,7 @@ theorem leaf_F6557_ref_lower_delta_pos_tip
         (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
           ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
             Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ := by
-  sorry
+  exact leaf_F6557_ref_lower δ hδ
 
 /-- Assembly of the split: the five restricted lower bound leaves cover the parameter
 range `[-1/2, 1/2]`, so a case split on `δ` gives the target lower bound on the whole
