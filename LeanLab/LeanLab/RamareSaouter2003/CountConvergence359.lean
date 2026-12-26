@@ -1,6 +1,7 @@
-import LeanLab.RamareSaouter2003.Decomp359a
-import LeanLab.RamareSaouter2003.Decomp359c
-import LeanLab.RamareSaouter2003.Decomp290a
+import LeanLab.RamareSaouter2003.Decomp290c
+import LeanLab.RamareSaouter2003.Decomp290b
+import LeanLab.RamareSaouter2003.Theorem4LiteralZeta
+import LeanLab.RamareSaouter2003.Decomp1531b
 
 /-!
 P0099 p. 14, Lemma 2, and p. 20, display 15.

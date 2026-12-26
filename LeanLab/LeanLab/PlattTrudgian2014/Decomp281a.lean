@@ -3,6 +3,7 @@ AI wrote this Lean code. Binary Goldbach is open.
 P0026 pages 175 to 179, norm comparison and continuous cosine recurrence.
 The degree 16 Taylor majorant is the certified variant from task125.
 -/
+import LeanLab.PlattTrudgian2014.Decomp380a
 import LeanLab.PlattTrudgian2014.Decomp125
 import LeanLab.PlattTrudgian2014.TransferIteration125
 
@@ -301,7 +302,7 @@ theorem norm_real_moment_comparison281 (t : ℝ) (ht : 0 ≤ t) :
       (∫ x : ℝ in 0..1, Real.exp (t * ‖G L x‖)) ≤
         C * (1 + Real.sqrt (t * L)) *
           (∫ x : ℝ in 0..1, Real.exp (t * (G L x).re)) := by
-  sorry
+  exact _root_.LeanLab.PlattTrudgian2014.norm_real_moment_comparison_decomposed380 t ht
 
 /-- LEAF. P0026 page 173 display 4.3, absorption of the prefactor in display 4.13.
 Every positive exponential rate absorbs the square root prefactor uniformly in length. -/

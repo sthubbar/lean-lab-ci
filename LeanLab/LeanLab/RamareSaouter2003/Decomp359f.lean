@@ -1,5 +1,7 @@
-import LeanLab.RamareSaouter2003.Decomp290a
-import LeanLab.RamareSaouter2003.Decomp359a
+import LeanLab.RamareSaouter2003.Decomp290c
+import LeanLab.RamareSaouter2003.Decomp290b
+import LeanLab.RamareSaouter2003.Theorem4LiteralZeta
+import LeanLab.RamareSaouter2003.Decomp1531b
 
 /-!
 P0099 p. 19, the near bounds after display 13, summed in display 15.

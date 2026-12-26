@@ -1,5 +1,3 @@
-import LeanLab.RamareSaouter2003.Circle419
-import LeanLab.RamareSaouter2003.Decomp378c
 import LeanLab.RamareSaouter2003.Decomp537a
 
 /-!

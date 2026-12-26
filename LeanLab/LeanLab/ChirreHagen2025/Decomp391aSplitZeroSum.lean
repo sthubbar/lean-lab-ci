@@ -1,3 +1,4 @@
+import LeanLab.ChirreHagen2025.Decomp536a
 import LeanLab.ChirreHagen2025.Decomp391a
 
 /-!
@@ -19,7 +20,7 @@ of Decomp536aSplitMass combined. Class HARD, CITED. -/
 theorem reciprocal_mass_le (s : Finset ℂ)
     (hs : ∀ z ∈ s, riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1) :
     (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / ‖z * (z - 1)‖) ≤ 0.047 := by
-  sorry
+  exact _root_.LeanLab.ChirreHagen2025.Decomp536a.verified_reciprocal_mass s hs
 
 /-- CHS page 4 equation 3.3: the norm of a zero term is at most the weighted
 reciprocal of the zero denominator, since x to the power re rho minus 1 is at most one. -/

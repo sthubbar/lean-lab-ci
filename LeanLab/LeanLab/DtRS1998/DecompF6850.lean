@@ -9,7 +9,7 @@ cofactor remains as a minFac identity, a shorter integer than the target.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.DtRS1998.Table2EndpointLeaves
+import LeanLab.DtRS1998.DQ3Decisions
 import LeanLab.DtRS1998.Pock
 
 namespace LeanLab.DtRS1998.Table2EndpointLeaves

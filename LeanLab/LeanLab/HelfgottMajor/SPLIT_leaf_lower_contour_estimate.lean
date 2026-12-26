@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_leaf_initial_segment_ray_bound
 import LeanLab.HelfgottMajor.SPLIT_opposite_positive_contour_before_tail
 
 /-!
@@ -64,7 +65,7 @@ theorem leaf_initial_segment_ray_bound (δ : ℝ) (s : ℂ) (r : ℝ)
         (∫ t : ℝ in Set.Ioc (0 : ℝ) r,
           LeanLab.HelfgottMajor.Decomp511b.rotatedKernel δ (π / 4) s t)‖ ≤
       firstCoefficient s.re |s.im| * exp (-0.4798 * |s.im|) := by
-  sorry
+  exact _root_.LeanLab.HelfgottMajor.Decomp511a.leaf_initial_segment_ray_bound_split δ s r hσ0 hσ1 ht hsign hspos hr hexp
 
 /-- LEAF.  The central saddle piece.  There is a segment length `r`, short enough
 for the phase condition and at most `sqrt |im s|`, such that the lower contour

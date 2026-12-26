@@ -625,7 +625,68 @@ theorem leaf_display71_half_normalized_display :
             Real.log ((N : ℝ) / (3 * Q)) ^ ((3 : ℝ) / 2) *
               ∑ n ∈ ((half N).filter (fun n : ℕ => Good (WW J w * (n : ℤ) + b))).filter
                 (fun n => n % Q = c₀), χ (t - n) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, H71⟩ := display71_half
+  obtain ⟨cS, hcS, HS⟩ := singular_series_lower
+  refine ⟨δ₀ * cS, by positivity, ?_⟩
+  intro Cc
+  obtain ⟨A, hA⟩ := H71 Cc
+  refine ⟨A, ?_⟩
+  intro J w hJ hw hCw ε hε hε1
+  obtain ⟨N₀, hN₀⟩ := hA J w hJ hw hCw ε hε
+  refine ⟨N₀, ?_⟩
+  intro χ hχ c α hc hrep N hN Q hQ hQle hAd h3Q b hb0 hbW hamen t ht c₀ hc₀
+  set W : ℤ := WW J w
+  set A : ℝ := ((W : ℝ) / (Nat.totient W.toNat : ℝ)) ^ ((3 : ℝ) / 2)
+  set R : ℝ := (Q : ℝ) / #(QRes Q W b)
+  set As : ℝ := ∑ n ∈ (half N).filter (fun n => n % Q = c₀), χ (t - n)
+  set G : ℝ := ∑ n ∈ ((half N).filter (fun n : ℕ => Good (W * (n : ℤ) + b))).filter
+    (fun n => n % Q = c₀), χ (t - n)
+  set L : ℝ := Real.log ((N : ℝ) / (3 * Q)) ^ ((3 : ℝ) / 2)
+  have hcore_raw := hN₀ χ hχ c α hc hrep N hN Q hQ hQle hAd b hb0 hbW hamen t ht c₀ hc₀
+  have hcore : δ₀ * singularS ((Q : ℤ) * W) (W * c₀ + b) * (As - ε * N / Q) ≤ L * G := by
+    simpa [W, As, G, L] using hcore_raw
+  have hS : cS * A * R ≤ singularS ((Q : ℤ) * W) (W * c₀ + b) := by
+    simpa [A, R, W] using HS J w hJ hw b hamen Q hQ c₀ hc₀
+  have hWposW : 0 < W := by
+    simpa [W] using WW_pos' J w
+  have hWnat : 0 < W.toNat := by omega
+  have hφ : (0 : ℝ) < (Nat.totient W.toNat : ℝ) := by
+    exact_mod_cast Nat.totient_pos.mpr hWnat
+  have hWr : (0 : ℝ) < (W : ℝ) := by exact_mod_cast hWposW
+  have hAnn : 0 ≤ A := by
+    dsimp [A]
+    exact Real.rpow_nonneg (by positivity) _
+  have hRnn : 0 ≤ R := by
+    dsimp [R]
+    have hQr : (0 : ℝ) ≤ (Q : ℝ) := Nat.cast_nonneg Q
+    have hcard : (0 : ℝ) ≤ (#(QRes Q W b) : ℝ) := Nat.cast_nonneg _
+    exact div_nonneg hQr hcard
+  by_cases hX : 0 ≤ As - ε * N / Q
+  · have hmul : δ₀ * cS * A * R * (As - ε * N / Q) ≤
+        δ₀ * singularS ((Q : ℤ) * W) (W * c₀ + b) * (As - ε * N / Q) := by
+      have h := mul_le_mul_of_nonneg_left hS (mul_nonneg hδ₀.le hX)
+      calc δ₀ * cS * A * R * (As - ε * N / Q)
+          = (δ₀ * (As - ε * N / Q)) * (cS * A * R) := by ring
+        _ ≤ (δ₀ * (As - ε * N / Q)) * singularS ((Q : ℤ) * W) (W * c₀ + b) := h
+        _ = δ₀ * singularS ((Q : ℤ) * W) (W * c₀ + b) * (As - ε * N / Q) := by ring
+    calc δ₀ * cS * A * R * (As - ε * N / Q)
+        ≤ δ₀ * singularS ((Q : ℤ) * W) (W * c₀ + b) * (As - ε * N / Q) := hmul
+      _ ≤ L * G := hcore
+  · have hXneg : As - ε * N / Q ≤ 0 := le_of_not_ge hX
+    have hnonneg : 0 ≤ δ₀ * cS * A * R := by positivity
+    have hLHS : δ₀ * cS * A * R * (As - ε * N / Q) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos hnonneg hXneg
+    have hRHS : 0 ≤ L * G := by
+      apply mul_nonneg
+      · apply Real.rpow_nonneg
+        apply Real.log_nonneg
+        have h3Qr : (3 : ℝ) * (Q : ℝ) ≤ (N : ℝ) := by exact_mod_cast h3Q
+        have hQ1 : (1 : ℝ) ≤ (Q : ℝ) := by exact_mod_cast hQ
+        have hden : (0 : ℝ) < 3 * (Q : ℝ) := by positivity
+        rw [le_div_iff₀ hden]
+        linarith
+      · exact Finset.sum_nonneg (fun n _ => hχ (t - n))
+    linarith
 
 /-- LEAF: for each natural exponent `B`, once `N` is large enough, every `Q ≥ 1` satisfying
 `Q ≤ (log N)^B` also satisfies the range condition `3 Q ≤ N`. This is the elementary

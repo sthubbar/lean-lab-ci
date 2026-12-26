@@ -13,7 +13,7 @@ B2 = 31700 * 31700 = 1004890000.
 
 AI wrote the Lean code for REPAIR/free-nv-13~task7974. Binary Goldbach is open.
 -/
-import LeanLab.DtRS1998.DecompF6817
+import LeanLab.DtRS1998.Table2Band200Windows0
 import LeanLab.DtRS1998.Certificate294
 
 namespace LeanLab.DtRS1998.DecompF6817Windows7974

@@ -1,3 +1,4 @@
+import LeanLab.RamareSaouter2003.Decomp419a
 import LeanLab.RamareSaouter2003.PowerReturns359
 
 /-!
@@ -24,7 +25,7 @@ theorem circle_gamma_bound (A T : ℝ) (hA : 1400 ≤ A)
       1 / 2 + 4 / (π * T) + |gammaRemainder T| / π ≤
         0.137 * Real.log T + 0.443 * Real.log (Real.log T) + 1.588 + Real.log ‖riemannZeta (5 / 4 + T * Complex.I)‖ /
             (2 * Real.log (4 * 1.32 / 3)) := by
-  sorry
+  exact _root_.LeanLab.RamareSaouter2003.Decomp419a.circle_gamma_bound A T hA hFA hT N hN
 
 /-- Rosser 1941 p. 224, passing from a normalized returning center to its logarithm.
 The logarithmic loss is log two. No numerical modulus bound is used. -/

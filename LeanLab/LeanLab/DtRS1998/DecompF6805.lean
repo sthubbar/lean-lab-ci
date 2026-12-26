@@ -63,7 +63,8 @@ theorem cover_chunk68_leaf2 : ∀ x : ℕ, 684000000 ≤ x → x ≤ 685999998 �
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 686000000 through 687999998 has a prime small complement in the banded list.
 EASY. 4 windows of 500000 each, kernel checked as in Table2Band200Windows0.lean. -/
 theorem cover_chunk68_leaf3 : ∀ x : ℕ, 686000000 ≤ x → x ≤ 687999998 → 2 ∣ x →
-    ∃ d ∈ offsets, (x + d).Prime := by sorry
+    ∃ d ∈ offsets, (x + d).Prime := by
+  exact _root_.LeanLab.DtRS1998.DecompLeavesA7974.cover_chunk68_leaf3_F7974
 
 /-- LEAF: P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 688000000 through 689999998 has a prime small complement in the banded list.
 EASY. 4 windows of 500000 each, kernel checked as in Table2Band200Windows0.lean. -/

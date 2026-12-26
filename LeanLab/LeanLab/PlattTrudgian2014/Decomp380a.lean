@@ -3,11 +3,11 @@ AI wrote this Lean code. Binary Goldbach is open.
 P0026 pages 175 to 177, the written proof of Lemma 4 specialized to t G.
 The four open leaves contain no norm exponential comparison conclusion.
 -/
-import LeanLab.PlattTrudgian2014.Decomp281a
+import LeanLab.PlattTrudgian2014.Decomp125
+import LeanLab.PlattTrudgian2014.TransferIteration125
 import LeanLab.PlattTrudgian2014.Scalars380
 import LeanLab.PlattTrudgian2014.Taylor380
 import LeanLab.PlattTrudgian2014.RealMoments380
-import LeanLab.PlattTrudgian2014.Decomp421a
 import LeanLab.PlattTrudgian2014.Decomp421b
 
 namespace LeanLab.PlattTrudgian2014

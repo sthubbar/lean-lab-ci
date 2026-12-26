@@ -1,3 +1,5 @@
+import LeanLab.RamareSaouter2003.Decomp359f
+import LeanLab.RamareSaouter2003.CountConvergence359
 import LeanLab.RamareSaouter2003.Decomp290c
 import LeanLab.RamareSaouter2003.Decomp290b
 import LeanLab.RamareSaouter2003.Theorem4LiteralZeta
@@ -69,7 +71,7 @@ theorem near_sum_le (hRH : RHUpTo 3300000000) (m : ℕ) (X u T : ℝ)
     (hmu : (m : ℝ) * u ≤ 0.0001) (hT : 1000 ≤ T) (hTT : T ≤ 3300000000) :
     nearSum m X u T ≤ 2 * L1Zeta.NZr T *
       (u * (1 + m * u) * √X * ∫ t in (0 : ℝ)..1, fm m t) := by
-  sorry
+  exact _root_.LeanLab.RamareSaouter2003.Decomp359f.near_sum_le hRH m X u T hm hX hu hmu hT hTT
 
 /-- LEAF. P0099 p. 20, display 14 summed over the far zeros in display 15.
  Reuse Decomp1531a.far_zero_term_le. Lemma 1 supplies summability through
@@ -79,7 +81,7 @@ theorem far_sum_le (hN : L1Zeta.Lemma1N) (m : ℕ) (X u T : ℝ)
     (hmu : (m : ℝ) * u ≤ 0.0001) (hT : 1000 ≤ T) :
     farSum m X u T ≤ (Real.exp u + 1) * (1 + m * u) ^ (m + 1) * muStar m *
       (∫ t in (0 : ℝ)..1, fm m t) / (m * u) ^ m * ZsF gZ bZ m T X := by
-  sorry
+  exact _root_.LeanLab.RamareSaouter2003.CountConvergence359.far_sum_le hN m X u T hm hX hu hmu hT
 
 /-- Display 15 from the weighted identity and the two zero sum leaves.
 CONDITIONAL ON weighted_formula, near_sum_le and far_sum_le. -/

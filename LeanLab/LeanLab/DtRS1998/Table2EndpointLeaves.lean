@@ -11,6 +11,7 @@ a proof. None is proved here. Never run norm_num or decide on these goals.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
+import LeanLab.DtRS1998.DecompF6850
 import LeanLab.DtRS1998.DQ3Decisions
 
 namespace LeanLab.DtRS1998.Table2EndpointLeaves
@@ -45,7 +46,8 @@ theorem row230_q1_prime : (10 ^ 230 - 112643).Prime := by sorry
 
 /-- LEAF: P0037 Table 2 page 214 row 230 column qNq - B with Section 5.2 page 212 ECPP certification, qNq is prime.
 HARD -/
-theorem row230_qN_prime : (10 ^ 230 + 999634941).Prime := by sorry
+theorem row230_qN_prime : (10 ^ 230 + 999634941).Prime := by
+  exact _root_.LeanLab.DtRS1998.Table2EndpointLeaves.row230_qN_prime_F6850
 
 /-- LEAF: P0037 Table 2 page 214 row 240 column B - q1 with Section 5.2 page 212 ECPP certification, q1 is prime.
 HARD -/

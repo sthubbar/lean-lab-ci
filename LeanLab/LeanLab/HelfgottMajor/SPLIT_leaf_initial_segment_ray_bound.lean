@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.SPLIT_leaf_lower_contour_estimate
+import LeanLab.HelfgottMajor.SPLIT_opposite_positive_contour_before_tail
 
 /-!
 Split of `leaf_initial_segment_ray_bound` of

@@ -4,6 +4,7 @@ Source https://doi.org/10.4064/aa-77-3-207-287.
 Separate the prime number theorem base range from the cited rough range.
 The original source leaf stays sealed. AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.Languasco2004.Rough588a
 import LeanLab.Languasco2004.Sieve565
 import LeanLab.Languasco2004.Buchstab578
 import LeanLab.Languasco2004.Decomp588e
@@ -82,7 +83,8 @@ theorem rough_below_square_root :
     ∀ η : ℝ, 0 < η → ∃ T Z : ℝ, 1 < T ∧ 1 < Z ∧
       ∀ t z : ℝ, T ≤ t → Z ≤ z → z ≤ t → z ^ 2 ≤ 2 * t →
         |((Sieve565.sieved (Ioc ⌊t⌋₊ ⌊2 * t⌋₊) 1 z).card : ℝ) -
-            w (log t / log z) * (t / log z)| ≤ η * (t / log z) := by sorry
+            w (log t / log z) * (t / log z)| ≤ η * (t / log z) := by
+  exact _root_.LeanLab.Languasco2004.Rough588a.rough_below_square_root_from_leaves
 
 /-- Jia page 262 Lemma 21: exact assembly of the two proper ranges.
 CONDITIONAL ON the below square root rough input. The prime case is proved.

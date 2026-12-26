@@ -20,6 +20,7 @@ import LeanLab.BHP1997.Decomp312a
 import LeanLab.BHP1997.T131SixPrimeChar1208
 import LeanLab.BHP1997.MinorantDefs1208
 import LeanLab.BHP1997.Decomp312aSupplyAdd
+import LeanLab.BHP1997.T131MeanValue861
 
 namespace LeanLab.BHP1997.T131DiscardedSplit1208
 open Classical Complex DecompC165b Decomp312a Decomp312c Decomp132
@@ -1463,6 +1464,38 @@ theorem section4_partial_summation_loss (ε c : ℝ) (hε : ε ≤ 1 / 10) :
   rw [mul_assoc, Real.mul_self_sqrt (Real.log_nonneg hx)] at hh
   linarith only [hh]
 
+/-- Eventual equality of coefficient families on the dyadic window preserves
+display 4.1. Helper for `leaf_upper_kept_construction`. -/
+private theorem meanValue41_of_eventually_eq_t12524 {ε : ℝ} {a b : ℝ → ℕ → ℝ}
+    (h : ∀ᶠ x : ℝ in atTop, ∀ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊, b x k = a x k)
+    (ha : MeanValue41 ε a) : MeanValue41 ε b := by
+  intro A hA
+  obtain ⟨C, X, hC⟩ := ha A hA
+  obtain ⟨Y, hY⟩ := eventually_atTop.mp h
+  refine ⟨C, max X Y, fun x hx q hq hqA χ σ hσ => ?_⟩
+  have he (t : ℝ) :
+      ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+          (b x k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (σ * t)‖ =
+        ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊2 * x⌋₊,
+          (a x k : ℂ) * χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (σ * t)‖ := by
+    apply congrArg norm
+    exact Finset.sum_congr rfl fun k hk => by
+      rw [hY x ((le_max_right _ _).trans hx) k hk]
+  have hbound := hC x ((le_max_left _ _).trans hx) q hq hqA χ σ hσ
+  convert hbound using 1
+  exact intervalIntegral.integral_congr fun t _ => he t
+
+/-- P0069 page 41, on the upper taper support the prime indicator plus the
+page 41 excess is the roughness indicator rho. Helper for
+`leaf_upper_kept_construction`. -/
+private theorem tapered_prime_excess_eq_tapered_rho_t12524 {x : ℝ} (hx : 4 ≤ x) (k : ℕ) :
+    (⟨3 / 8, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (9 / 8 : ℝ)) ((k : ℝ) / x) *
+      section4SiftedFamily (fun x k => primeWeight k +
+        (if k = 0 then 0 else (1 - primeWeight k) * lowerRho x k)) x k =
+    (⟨3 / 8, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (9 / 8 : ℝ)) ((k : ℝ) / x) *
+      section4SiftedFamily lowerRho x k :=
+  T131MeanValue861.tapered_prime_excess_eq_tapered_rho hx k
+
 /-- LEAF: P0069 pages 41 and 42, the construction of c1: the final identity for rho of k on
 page 41, Lemma 17 c to reach C5, Lemma 28 for the discarded C5, at most a dozen of them in
 Region42, the discarded C7 where 4.2 is unavailable, and display 4.1 of page 24 for the
@@ -1485,10 +1518,19 @@ theorem leaf_upper_kept_construction (h4 : Thm4.Theorem4Paper) (ε : ℝ) (hε :
         section4SiftedFamily (fun x k => primeWeight k +
           ((if k = 0 then 0 else (1 - primeWeight k) * lowerRho x k) +
             ((∑ r, -buchstabSum 5 (D5 r) c5Cut x k) + -buchstabSum 7 D7 z7 x k))) x k) := by
+  have hrho : MeanValue41 ε (fun x k =>
+      (⟨3 / 8, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (9 / 8 : ℝ)) ((k : ℝ) / x) *
+      section4SiftedFamily lowerRho x k) := by
+    -- Attempt 2: the reduced family is tapered sifted rho.
+    -- Display 4.1 for this family is the remaining analytic input.
+    sorry
   have hmv : MeanValue41 ε (fun x k =>
       (⟨3 / 8, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (9 / 8 : ℝ)) ((k : ℝ) / x) *
       section4SiftedFamily (fun x k => primeWeight k +
-        (if k = 0 then 0 else (1 - primeWeight k) * lowerRho x k)) x k) := by sorry
+        (if k = 0 then 0 else (1 - primeWeight k) * lowerRho x k)) x k) := by
+    refine meanValue41_of_eventually_eq_t12524 ?_ hrho
+    filter_upwards [eventually_ge_atTop (4 : ℝ)] with x hx k _
+    exact tapered_prime_excess_eq_tapered_rho_t12524 hx k
   exact t131_kept_construction_of_prime_meanValue h4 ε hε hε10 hmv
 
 /-! ### PROVED glue -/
