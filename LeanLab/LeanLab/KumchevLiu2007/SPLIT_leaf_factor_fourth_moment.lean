@@ -21,7 +21,65 @@ theorem leaf_factor_fourth_moment_band_order (B ε : ℝ) (_hB : 0 < B) (_hε : 
       let P := Real.log X ^ B
       let T := highCutoff Y P
       P ^ (64 : ℕ) / 2 ≤ 2 * T := by
-  sorry
+  have hc : 0 < 7 / 12 + ε / 2 := by linarith
+  have hs : (0 : ℝ) < (7 / 12 + ε / 2) * (3 / 8) := by positivity
+  have hlittle := (isLittleO_log_rpow_rpow_atTop (62 * B) hs).bound one_pos
+  have hbig : ∀ᶠ X : ℝ in atTop, (100 : ℝ) ≤ X ∧ 1 ≤ Real.log X := by
+    filter_upwards [Filter.eventually_ge_atTop (100 : ℝ),
+      Real.tendsto_log_atTop.eventually (Filter.eventually_ge_atTop (1 : ℝ))] with X hX hlog
+    exact ⟨hX, hlog⟩
+  filter_upwards [hlittle, hbig] with X hX hbigX
+  obtain ⟨hX100, hlog1⟩ := hbigX
+  have hXpos : 0 < X := by linarith
+  have hlog0 : 0 ≤ Real.log X := by linarith
+  let c : ℝ := 7 / 12 + ε / 2
+  let s : ℝ := c * (3 / 8)
+  let Y : ℝ := windowY X ε
+  let P : ℝ := Real.log X ^ B
+  let T : ℝ := highCutoff Y P
+  have hYeq : Y = X ^ c := rfl
+  have hYpos : 0 < Y := Real.rpow_pos_of_pos hXpos _
+  have hY1 : 1 ≤ Y := by
+    rw [hYeq]
+    exact Real.one_le_rpow (by linarith) hc.le
+  have hPpos : 0 < P := Real.rpow_pos_of_pos (by linarith) B
+  have hP1 : 1 ≤ P := by
+    dsimp [P]
+    exact Real.one_le_rpow hlog1 _hB.le
+  have hval : (Real.log X) ^ (62 * B : ℝ) ≤ X ^ s := by
+    have h := hX
+    rw [Real.norm_of_nonneg (Real.rpow_nonneg hlog0 _),
+      Real.norm_of_nonneg (Real.rpow_nonneg hXpos.le _), one_mul] at h
+    exact h
+  have hP62 : P ^ (62 : ℕ) = Real.log X ^ (62 * B : ℝ) := by
+    calc P ^ (62 : ℕ) = (Real.log X ^ B) ^ (62 : ℝ) := (Real.rpow_natCast _ 62).symm
+      _ = Real.log X ^ (B * 62) := (Real.rpow_mul hlog0 B 62).symm
+      _ = Real.log X ^ (62 * B) := by congr 1; ring
+  have hXs : X ^ s = Y ^ (3 / 8 : ℝ) := by
+    dsimp [Y, windowY, s, c]
+    rw [Real.rpow_mul hXpos.le]
+  have hY38pos : 0 < Y ^ (3 / 8 : ℝ) := Real.rpow_pos_of_pos hYpos _
+  have hY38one : 1 ≤ Y ^ (3 / 8 : ℝ) := Real.one_le_rpow hY1 (by norm_num)
+  have hP62le : P ^ (62 : ℕ) ≤ 4 * Y ^ (3 / 8 : ℝ) := by
+    rw [hP62]
+    calc (Real.log X) ^ (62 * B : ℝ) ≤ X ^ s := hval
+      _ = Y ^ (3 / 8 : ℝ) := hXs
+      _ ≤ 4 * Y ^ (3 / 8 : ℝ) := by linarith
+  have hT : T = Y ^ (3 / 8 : ℝ) * P ^ 2 := by
+    dsimp [T, highCutoff]
+    rw [Real.sqrt_eq_rpow]
+    have hYne : Y ≠ 0 := ne_of_gt hYpos
+    rw [div_eq_mul_inv, ← Real.rpow_neg hYpos.le]
+    rw [mul_right_comm (Y ^ (1 / 2 : ℝ)) (P ^ 2) (Y ^ (-(1 / 8 : ℝ))),
+      ← Real.rpow_add hYpos]
+    congr 1
+    norm_num
+  change P ^ (64 : ℕ) / 2 ≤ 2 * T
+  rw [hT, show (64 : ℕ) = 62 + 2 by norm_num, pow_add]
+  have hp2 : 0 < P ^ 2 := pow_pos hPpos 2
+  have hmul : P ^ 62 * P ^ 2 ≤ (4 * Y ^ (3 / 8 : ℝ)) * P ^ 2 :=
+    mul_le_mul_of_nonneg_right hP62le hp2.le
+  linarith
 
 /-- LEAF. Conductor one case of the fourth-moment bound: for q equal to one,
 under the ordered band endpoint condition, the unique primitive character at
