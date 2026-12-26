@@ -1375,4 +1375,191 @@ theorem leaf_major_arcs_of_leaves :
         add_le_add b1 (add_le_add b2 b3)
     _ = _ := by ring
 
+
+private theorem log_rpow_le_eventually_z6p3v (r : ℝ) {s : ℝ} (hs : 0 < s) {c : ℝ} (hc : 0 < c) :
+    ∀ᶠ x : ℝ in Filter.atTop, Real.log x ^ r ≤ c * x ^ s := by
+  have h := (isLittleO_log_rpow_rpow_atTop r hs).bound hc
+  filter_upwards [h, Filter.eventually_ge_atTop 1] with x hx hx1
+  rw [Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_nonneg (Real.rpow_nonneg (Real.log_nonneg hx1) _),
+    abs_of_nonneg (Real.rpow_nonneg (by linarith) _)] at hx
+  exact hx
+
+private theorem reduced_eq_z6p3v {q a q' a' : ℕ} (hq : 0 < q) (ha : a.Coprime q) (ha' : a'.Coprime q')
+    (h : a * q' = a' * q) : q = q' ∧ a = a' := by
+  have h1 : q ∣ q' := by
+    have : q ∣ a * q' := ⟨a', by rw [h]; ring⟩
+    exact (Nat.Coprime.symm ha).dvd_of_dvd_mul_left this
+  have h2 : q' ∣ q := by
+    have : q' ∣ a' * q := ⟨a, by rw [← h]; ring⟩
+    exact (Nat.Coprime.symm ha').dvd_of_dvd_mul_left this
+  have hqq := Nat.dvd_antisymm h1 h2
+  subst hqq
+  exact ⟨rfl, Nat.eq_of_mul_eq_mul_right hq h⟩
+
+private theorem major_arc_geometry_z6p3v (R w s : ℝ) (hR : 0 < R) (hw : 0 ≤ w) (hws : w ≤ s)
+    (hs : s + w ≤ 1 / R) (hsep : 2 * w * R ^ 2 < 1) :
+    (∀ q ∈ Icc 1 ⌊R⌋₊, ∀ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+      Set.Icc ((a : ℝ) / q - w) ((a : ℝ) / q + w) ⊆ Set.Icc s (1 + s)) ∧
+    (∀ q ∈ Icc 1 ⌊R⌋₊, ∀ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+      ∀ q' ∈ Icc 1 ⌊R⌋₊, ∀ a' ∈ (Icc 1 q').filter (fun a => Nat.Coprime a q'), (q, a) ≠ (q', a') →
+      Disjoint (Set.Icc ((a : ℝ) / q - w) ((a : ℝ) / q + w))
+        (Set.Icc ((a' : ℝ) / q' - w) ((a' : ℝ) / q' + w))) := by
+  have hqR {q : ℕ} (hq : q ∈ Icc 1 ⌊R⌋₊) : (0 : ℝ) < q ∧ (q : ℝ) ≤ R :=
+    ⟨by exact_mod_cast (mem_Icc.mp hq).1, (Nat.le_floor_iff hR.le).mp (mem_Icc.mp hq).2⟩
+  refine ⟨?_, ?_⟩
+  · intro q hq a ha x hx
+    obtain ⟨hq0, hqr⟩ := hqR hq
+    obtain ⟨ha1, haq⟩ := mem_Icc.mp (mem_filter.mp ha).1
+    have ha0 : (1 : ℝ) ≤ a := by exact_mod_cast ha1
+    have har : (a : ℝ) ≤ q := by exact_mod_cast haq
+    have hsmall : 1 / R ≤ (a : ℝ) / q := (one_div_le_one_div_of_le hq0 hqr).trans
+      (div_le_div_of_nonneg_right ha0 hq0.le)
+    have hbig : (a : ℝ) / q ≤ 1 := (div_le_one hq0).mpr har
+    exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  · intro q hq a ha q' hq' a' ha' hne
+    obtain ⟨hq0, hqr⟩ := hqR hq
+    obtain ⟨hq'0, hq'r⟩ := hqR hq'
+    let d : ℤ := (a : ℤ) * q' - (a' : ℤ) * q
+    have hd : d ≠ 0 := by
+      intro he
+      have he' : a * q' = a' * q := by
+        have hi : (a : ℤ) * q' = (a' : ℤ) * q := by dsimp [d] at he; omega
+        exact_mod_cast hi
+      obtain ⟨e1, e2⟩ := reduced_eq_z6p3v (mem_Icc.mp hq).1
+        (mem_filter.mp ha).2 (mem_filter.mp ha').2 he'
+      exact hne (by rw [e1, e2])
+    have hd1 : (1 : ℝ) ≤ |(d : ℝ)| := by exact_mod_cast Int.one_le_abs hd
+    rw [Set.disjoint_left]
+    intro x hx hx'
+    have hh : |(a : ℝ) / q - (a' : ℝ) / q'| ≤ 2 * w := by
+      apply abs_le.mpr
+      constructor <;> linarith [hx.1, hx.2, hx'.1, hx'.2]
+    have he : (a : ℝ) / q - (a' : ℝ) / q' = (d : ℝ) / ((q : ℝ) * q') := by
+      dsimp [d]
+      push_cast
+      field_simp
+    rw [he, abs_div, abs_of_pos (mul_pos hq0 hq'0), div_le_iff₀ (mul_pos hq0 hq'0)] at hh
+    have hqq : (q : ℝ) * q' ≤ R ^ 2 := by rw [pow_two]; exact mul_le_mul hqr hq'r hq'0.le hR.le
+    have hl : |(d : ℝ)| ≤ 2 * w * R ^ 2 := hh.trans (mul_le_mul_of_nonneg_left hqq (by positivity))
+    linarith
+
+private theorem major_width_geometry_z6p3v (A C ε c : ℝ) (hε : 0 < ε) (hc : 0 < c) :
+    ∃ Y₀ : ℝ, ∀ X Y : ℝ, Y₀ ≤ Y → c * X ^ (2 / 3 + ε) ≤ Y → Y ≤ X →
+      let R := Real.log Y ^ C
+      let w := Y⁻¹ * Real.log Y ^ (2 * A + 2 * C + 2)
+      let s := X ^ (-(1 / 6) : ℝ)
+      0 < R ∧ 0 < w ∧ w ≤ 1 / 2 ∧ w ≤ s ∧ s + w ≤ 1 / R ∧ 2 * w * R ^ 2 < 1 := by
+  let D := 2 * A + 2 * C + 2
+  have h1 := log_rpow_le_eventually_z6p3v D (show (0 : ℝ) < 3 / 4 by norm_num)
+    (show 0 < c ^ (1 / 4 : ℝ) by positivity)
+  have h2 := log_rpow_le_eventually_z6p3v C (show (0 : ℝ) < 1 / 6 by norm_num)
+    (show (0 : ℝ) < 1 / 2 by norm_num)
+  have h3 := log_rpow_le_eventually_z6p3v (D + 2 * C) (show (0 : ℝ) < 1 by norm_num)
+    (show (0 : ℝ) < 1 / 4 by norm_num)
+  have h4 := log_rpow_le_eventually_z6p3v D (show (0 : ℝ) < 1 by norm_num)
+    (show (0 : ℝ) < 1 / 2 by norm_num)
+  obtain ⟨Y₀, hY₀⟩ := Filter.eventually_atTop.mp (h1.and (h2.and (h3.and h4)))
+  refine ⟨max Y₀ (Real.exp 1), ?_⟩
+  intro X Y hY hxy hyx
+  obtain ⟨b1, b2, b3, b4⟩ := hY₀ Y ((le_max_left _ _).trans hY)
+  let R := Real.log Y ^ C
+  let w := Y⁻¹ * Real.log Y ^ D
+  let s := X ^ (-(1 / 6) : ℝ)
+  change 0 < R ∧ 0 < w ∧ w ≤ 1 / 2 ∧ w ≤ s ∧ s + w ≤ 1 / R ∧ 2 * w * R ^ 2 < 1
+  have hYe : Real.exp 1 ≤ Y := (le_max_right _ _).trans hY
+  have hYp : 0 < Y := (Real.exp_pos _).trans_le hYe
+  have hY1 : 1 ≤ Y := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have hX1 := hY1.trans hyx
+  have hXp : 0 < X := by linarith
+  have hLp : 0 < Real.log Y := by linarith [(Real.le_log_iff_exp_le hYp).mpr hYe]
+  have hR : 0 < R := Real.rpow_pos_of_pos hLp _
+  have hw : 0 < w := mul_pos (inv_pos.mpr hYp) (Real.rpow_pos_of_pos hLp _)
+  have hs : w ≤ s := by
+    have hh : c * X ^ (2 / 3 : ℝ) ≤ Y :=
+      (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hX1 (by linarith)) hc.le).trans hxy
+    have hp := Real.rpow_le_rpow (by positivity : 0 ≤ c * X ^ (2 / 3 : ℝ)) hh (by norm_num : (0 : ℝ) ≤ 1 / 4)
+    rw [Real.mul_rpow hc.le (Real.rpow_nonneg hXp.le (2 / 3 : ℝ)), ← Real.rpow_mul hXp.le,
+      show (2 / 3 : ℝ) * (1 / 4) = 1 / 6 by norm_num] at hp
+    dsimp [w, s]
+    rw [Real.rpow_neg hXp.le, ← one_div (X ^ (1 / 6 : ℝ)), le_div_iff₀ (Real.rpow_pos_of_pos hXp _)]
+    calc
+      _ ≤ Y⁻¹ * (c ^ (1 / 4 : ℝ) * Y ^ (3 / 4 : ℝ)) * X ^ (1 / 6 : ℝ) := by gcongr
+      _ = Y⁻¹ * (Y ^ (3 / 4 : ℝ) * (c ^ (1 / 4 : ℝ) * X ^ (1 / 6 : ℝ))) := by ring
+      _ ≤ Y⁻¹ * (Y ^ (3 / 4 : ℝ) * Y ^ (1 / 4 : ℝ)) := by gcongr
+      _ = _ := by
+        rw [← Real.rpow_add hYp, show (3 / 4 : ℝ) + 1 / 4 = 1 by norm_num, Real.rpow_one, inv_mul_cancel₀ hYp.ne']
+  refine ⟨hR, hw, ?_, hs, ?_, ?_⟩
+  · dsimp [w]
+    rw [Real.rpow_one] at b4
+    refine (mul_le_mul_of_nonneg_left b4 (inv_nonneg.mpr hYp.le)).trans_eq ?_
+    field_simp
+  · have hsy : s ≤ Y ^ (-(1 / 6) : ℝ) := Real.rpow_le_rpow_of_nonpos hYp hyx (by norm_num)
+    have hSR : (s + w) * R ≤ 1 := by
+      calc
+        _ ≤ (2 * Y ^ (-(1 / 6) : ℝ)) * ((1 / 2 : ℝ) * Y ^ (1 / 6 : ℝ)) := by
+          apply mul_le_mul (by linarith) b2 hR.le (by positivity)
+        _ = _ := by
+          rw [show (2 * Y ^ (-(1 / 6) : ℝ)) * (1 / 2 * Y ^ (1 / 6 : ℝ)) =
+            Y ^ (-(1 / 6) : ℝ) * Y ^ (1 / 6 : ℝ) by ring]
+          rw [← Real.rpow_add hYp, show (-(1 / 6) : ℝ) + 1 / 6 = 0 by norm_num, Real.rpow_zero]
+    exact (le_div_iff₀ hR).mpr hSR
+  · dsimp only [w, R]
+    let L := Real.log Y
+    change 2 * (Y⁻¹ * L ^ D) * (L ^ C) ^ 2 < 1
+    have e : L ^ D * (L ^ C) ^ 2 = L ^ (D + 2 * C) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hLp.le, ← Real.rpow_add hLp]
+      congr 1
+      push_cast
+      ring
+    rw [Real.rpow_one] at b3
+    calc
+      _ = 2 * Y⁻¹ * (L ^ D * (L ^ C) ^ 2) := by ring
+      _ = 2 * Y⁻¹ * L ^ (D + 2 * C) := by rw [e]
+      _ ≤ 2 * Y⁻¹ * ((1 / 4 : ℝ) * Y) := mul_le_mul_of_nonneg_left b3 (by positivity)
+      _ = 1 / 2 := by field_simp; norm_num
+      _ < _ := by norm_num
+
+private theorem major_translate_integral_z6p3v (R w s : ℝ) (hR : 0 < R) (hw : 0 ≤ w) (hws : w ≤ s)
+    (hs : s + w ≤ 1 / R) (hsep : 2 * w * R ^ 2 < 1) {F : ℝ → ℂ} (hF : Continuous F) :
+    (∫ x in Set.Icc s (1 + s) ∩ majorArcs R w, F x) =
+      ∑ q ∈ Icc 1 ⌊R⌋₊, ∑ a ∈ (Icc 1 q).filter (fun a => Nat.Coprime a q),
+        ∫ x in Set.Ioo (-w) w, F ((a : ℝ) / q + x) := by
+  obtain ⟨hsub, hdisj⟩ := major_arc_geometry_z6p3v R w s hR hw hws hs hsep
+  let S := (Icc 1 ⌊R⌋₊).sigma (fun q => (Icc 1 q).filter (fun a => Nat.Coprime a q))
+  let arc := fun p : Σ _ : ℕ, ℕ => Set.Icc ((p.2 : ℝ) / p.1 - w) ((p.2 : ℝ) / p.1 + w)
+  have hU : majorArcs R w = ⋃ p ∈ S, arc p := by
+    ext x
+    simp only [majorArcs, Set.mem_iUnion, S, Finset.mem_sigma, exists_prop, Sigma.exists, arc,
+      Finset.mem_filter, mem_Icc]
+    constructor
+    · rintro ⟨q, hq, a, ha, h⟩
+      exact ⟨q, a, ⟨hq, ha⟩, h⟩
+    · rintro ⟨q, a, ⟨hq, ha⟩, h⟩
+      exact ⟨q, hq, a, ha, h⟩
+  have hbase : majorArcs R w ⊆ Set.Icc s (1 + s) := by
+    rw [hU]
+    intro x hx
+    obtain ⟨p, hp, hx⟩ := Set.mem_iUnion₂.mp hx
+    obtain ⟨hq, ha⟩ := mem_sigma.mp hp
+    exact hsub p.1 hq p.2 ha hx
+  rw [Set.inter_eq_right.mpr hbase, hU, integral_biUnion_finset S
+    (fun _ _ => measurableSet_Icc) ?_ (fun _ _ => hF.integrableOn_Icc)]
+  · unfold S
+    rw [sum_sigma]
+    apply sum_congr rfl
+    intro q hq
+    apply sum_congr rfl
+    intro a ha
+    dsimp [arc]
+    rw [integral_Icc_eq_integral_Ioc, ← integral_Ioc_eq_integral_Ioo,
+      ← intervalIntegral.integral_of_le (by linarith : (a : ℝ) / q - w ≤ (a : ℝ) / q + w),
+      ← intervalIntegral.integral_of_le (by linarith : -w ≤ w), intervalIntegral.integral_comp_add_left,
+      ← sub_eq_add_neg]
+  · intro p hp p' hp' hne
+    obtain ⟨hq, ha⟩ := mem_sigma.mp (mem_coe.mp hp)
+    obtain ⟨hq', ha'⟩ := mem_sigma.mp (mem_coe.mp hp')
+    exact hdisj p.1 hq p.2 ha p'.1 hq' p'.2 ha' (fun h => hne
+      (Sigma.ext (congrArg Prod.fst h) (heq_of_eq (congrArg Prod.snd h))))
+
 end LeanLab.Halupczok2012.Decomp598Theorem6LeavesKawadaS136Major
