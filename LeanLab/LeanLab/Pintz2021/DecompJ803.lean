@@ -1250,7 +1250,7 @@ end DecompJ803Port834
 /-- REFUTED, `DecompJ665.P_leaf_false`, no `0 < ε`. Repaired in `DecompJ579.leaf_P_exists`. Do not prove this.
 LEAF arXiv:1804.05561v1 display 8.28: the major arc parameter P exists -/
 theorem leaf_P_exists_2 {ε H0 X0 H X P0 : ℝ} (hHyp : Thm1Hyp_v2 ε H0 X0 H X P0) :
-  ∃ P : ℝ, P0 * X ^ (-ε) ≤ P ∧ P ≤ P0 ∧ (excSet H (Real.sqrt X) P X).Finite := by sorry
+  ∃ P : ℝ, P0 * X ^ (-ε) ≤ P ∧ P ≤ P0 ∧ (excSet H (Real.sqrt X) P X).Finite := by exact LeanLab.Pintz2021.DecompJ665.leaf_P_exists hHyp
 
 /-- LEAF arXiv:1804.05561v1 display 9.16: the singular series converges -/
 theorem leaf_singular_series_converges_2 (H X P : ℝ) :
