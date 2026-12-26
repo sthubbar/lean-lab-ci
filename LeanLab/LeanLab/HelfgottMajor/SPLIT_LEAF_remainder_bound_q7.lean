@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.DecompF8919
+import Mathlib
 
 /-!
 # Split of `LEAF_remainder_bound_q7` in `LeanLab.HelfgottMajor.DecompF8919`
@@ -35,21 +35,36 @@ theorem LEAF_sum_bound_q7 (χ : DirichletCharacter ℂ 7) (hχ : χ.IsPrimitive)
     (hs0 : 1 / 2 ≤ s.re) (hs1 : s.re < 1) :
     (∑ a ∈ (Finset.Icc 1 7 : Finset ℕ), ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1))
       ≤ ∑ a ∈ (Finset.Icc 1 6 : Finset ℕ), ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1) := by
-  sorry
+  rw [Finset.sum_Icc_succ_top (a := 1) (b := 6) (by norm_num)
+    (f := fun a => ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1))]
+  have hχ7 : χ (7 : ℕ) = 0 := by
+    haveI : Fact (1 < 7) := ⟨by norm_num⟩
+    have h0 : ((7 : ℕ) : ZMod 7) = 0 := ZMod.natCast_self 7
+    rw [h0]
+    exact χ.map_zero
+  rw [hχ7, norm_zero, zero_mul, add_zero]
+  apply Finset.sum_le_sum
+  intro a ha
+  have hnorm : ‖χ a‖ ≤ 1 := χ.norm_le_one (a : ZMod 7)
+  have hq : 0 ≤ ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1) := by
+    apply Real.rpow_nonneg
+    have : (0 : ℝ) ≤ (a : ℝ) := Nat.cast_nonneg a
+    linarith
+  nlinarith [norm_nonneg (χ a), hnorm, hq]
 
 /-- LEAF: The denominator positivity step. On the half-box,
 `s.re + 1` is positive, so division by it is legitimate and preserves
 inequality directions. -/
 theorem LEAF_denom_pos (s : ℂ) (hs0 : 1 / 2 ≤ s.re) :
     0 < s.re + 1 := by
-  sorry
+  linarith
 
 /-- LEAF: The scalar power nonnegativity step. The factor
 `(7 : ℝ) ^ (-s.re)` is nonnegative, so multiplying an inequality of sums
 by it preserves the direction. -/
 theorem LEAF_pow_seven_nonneg (s : ℂ) :
     0 ≤ (7 : ℝ) ^ (-s.re) := by
-  sorry
+  exact Real.rpow_nonneg (by norm_num) (-s.re)
 
 /-- LEAF: The weighted sum nonnegativity step. Every term in the sum over
 `a = 1, ..., 7` is a nonnegative norm times a nonnegative power of a
@@ -57,7 +72,12 @@ positive base, hence the whole finite sum is nonnegative. -/
 theorem LEAF_weighted_sum_nonneg (χ : DirichletCharacter ℂ 7) (s : ℂ) :
     0 ≤ ∑ a ∈ (Finset.Icc 1 7 : Finset ℕ),
       ‖χ a‖ * ((3 : ℝ) + (a : ℝ) / 7) ^ (-s.re - 1) := by
-  sorry
+  apply Finset.sum_nonneg
+  intro a ha
+  apply mul_nonneg (norm_nonneg (χ a))
+  apply Real.rpow_nonneg
+  have : (0 : ℝ) ≤ (a : ℝ) := Nat.cast_nonneg a
+  linarith
 
 /-- The factor at `s = 9 / 10 + i` strictly exceeds `3 / 2`, computed from
 the squared moduli; this is the witness that the factor leaf fails. -/
