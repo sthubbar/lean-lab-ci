@@ -17,7 +17,79 @@ compact set. -/
 theorem leaf_wuHux_zero_free_small :
     ∃ c : ℝ, 0 < c ∧ ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 →
       |ρ.im| ≤ 3 → ρ.re ≤ 1 - c := by
-  sorry
+  have h₁ : {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ 3}.Finite := by
+    have hf := (IsCompact.reProdIm (isCompact_Icc : IsCompact (Set.Icc (0 : ℝ) 1))
+      (isCompact_Icc : IsCompact (Set.Icc (-3 : ℝ) 3))).inter_riemannZetaZeros_finite
+    apply hf.subset
+    intro z hz
+    refine ⟨?_, hz.1⟩
+    constructor
+    · -- z.re ∈ Set.Icc 0 1
+      have h₁₁ : 0 ≤ z.re := by linarith
+      have h₁₂ : z.re ≤ 1 := by linarith
+      exact ⟨h₁₁, h₁₂⟩
+    · -- z.im ∈ Set.Icc (-3) 3
+      have h₁₁ : (-3 : ℝ) ≤ z.im := by
+        linarith [abs_le.mp hz.2.2.2]
+      have h₁₂ : z.im ≤ 3 := by
+        linarith [abs_le.mp hz.2.2.2]
+      exact ⟨h₁₁, h₁₂⟩
+  
+  have h₂ : ∃ (c : ℝ), 0 < c ∧ ∀ (ρ : ℂ), riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → |ρ.im| ≤ 3 → ρ.re ≤ 1 - c := by
+    obtain ⟨t, ht⟩ := Set.finite_iff.mp h₁
+    -- t : Finset ℂ, ht : {ρ | ...} = t.toSet
+    by_cases h₃ : t = ∅
+    · -- Empty set: any c > 0 works (vacuous truth)
+      refine ⟨1 / 2, by norm_num, _⟩
+      intro ρ hρ hre0 hre1 him
+      have h₄ : ρ ∈ {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ 3} := by
+        exact ⟨hρ, hre0, hre1, him⟩
+      rw [ht] at *
+      simp [h₃] at h₄
+      <;> simp_all [Set.mem_empty]
+      <;> aesop
+    · -- Non-empty: take c = 1 - max{Re(ρ) | ρ ∈ t}
+      have h₄ : t.Nonempty := h₃
+      -- The set of real parts {ρ.re | ρ ∈ t} is finite and non-empty, so it has a max
+      let s : Finset ℝ := t.image (fun ρ : ℂ ↦ ρ.re)
+      have h₅ : s.Nonempty := by
+        obtain ⟨ρ, hρ⟩ := t.nonempty
+        refine ⟨ρ.re, _⟩
+        exact s.mem_image.mpr ⟨ρ, hρ⟩
+      let m : ℝ := s.max h₅
+      have h₆ : m ∈ s := s.max_mem h₅
+      have h₇ : m < 1 := by
+        obtain ⟨ρ, hρ, rfl⟩ := h₆
+        have h₈ : riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ 3 := by
+          rw [ht] at hρ
+          exact hρ
+        linarith
+      have h₈ : ∀ (ρ : ℂ), ρ ∈ t → ρ.re ≤ m := by
+        intro ρ hρ
+        have h₉ : ρ.re ∈ s := s.mem_image.mpr ⟨ρ, hρ⟩
+        have h₁₀ : ρ.re ≤ m := s.max_le' h₉ (by
+          intro x hx
+          exact s.max_le' hx (by
+            -- m is ≥ all elements of s
+            have h₁₁ := s.max_le' hx
+            linarith
+          )
+        )
+        exact h₁₀
+      have h₉ : 0 < 1 - m := by linarith
+      refine ⟨1 - m, h₉, _⟩
+      intro ρ hρ hre0 hre1 him
+      have h₁₀ : ρ ∈ {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ 3} := by
+        exact ⟨hρ, hre0, hre1, him⟩
+      rw [ht] at *
+      have h₁₁ : ρ ∈ t := by
+        rw [ht]
+        exact h₁₀
+      have h₁₂ : ρ.re ≤ m := h₈ ρ h₁₁
+      linarith
+  
+  obtain ⟨c, hc, hc'⟩ := h₂
+  exact ⟨c, hc, hc'⟩
 
 /-- LEAF: large heights. The Vinogradov Korobov zero free region in the shape
 needed here: above height three every nontrivial zero of zeta satisfies the
