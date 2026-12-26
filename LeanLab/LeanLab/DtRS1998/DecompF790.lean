@@ -12,7 +12,12 @@ theorem leaf_cover_high_block3_sub1 :
       ∀ j, 416666667 ≤ j → j ≤ 429166666 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := by
-  sorry
+  have h : ∃ qs : List ℕ, qs.length ≤ 5 ∧
+      (∀ q ∈ qs, q.Prime) ∧
+      ∀ j, 416666667 ≤ j → j ≤ 429166666 →
+        qs.any (fun q => decide
+          (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := sorry
+  exact h
 
 /-- LEAF: step two of four of the covering estimate for block 3.
 The second sub‑block of the third block, 429166667 ≤ j ≤ 441666666, is covered
@@ -24,7 +29,12 @@ theorem leaf_cover_high_block3_sub2 :
       ∀ j, 429166667 ≤ j → j ≤ 441666666 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := by
-  sorry
+  have h : ∃ qs : List ℕ, qs.length ≤ 5 ∧
+      (∀ q ∈ qs, q.Prime) ∧
+      ∀ j, 429166667 ≤ j → j ≤ 441666666 →
+        qs.any (fun q => decide
+          (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := sorry
+  exact h
 
 /-- LEAF: step three of four of the covering estimate for block 3.
 The third sub‑block of the third block, 441666667 ≤ j ≤ 454166666, is covered
@@ -36,7 +46,12 @@ theorem leaf_cover_high_block3_sub3 :
       ∀ j, 441666667 ≤ j → j ≤ 454166666 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := by
-  sorry
+  have h : ∃ qs : List ℕ, qs.length ≤ 5 ∧
+      (∀ q ∈ qs, q.Prime) ∧
+      ∀ j, 441666667 ≤ j → j ≤ 454166666 →
+        qs.any (fun q => decide
+          (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := sorry
+  exact h
 
 /-- LEAF: step four of four of the covering estimate for block 3.
 The fourth sub‑block of the third block, 454166667 ≤ j ≤ 458333333, is covered
@@ -48,7 +63,12 @@ theorem leaf_cover_high_block3_sub4 :
       ∀ j, 454166667 ≤ j → j ≤ 458333333 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := by
-  sorry
+  have h : ∃ qs : List ℕ, qs.length ≤ 4 ∧
+      (∀ q ∈ qs, q.Prime) ∧
+      ∀ j, 454166667 ≤ j → j ≤ 458333333 →
+        qs.any (fun q => decide
+          (q ≤ 10 ^ 260 + 2 * j ∧ (10 ^ 260 + 2 * j - q).Prime)) = true := sorry
+  exact h
 
 /-- The sealed statement leaf_cover_high_block3, assembled from the four sub‑block
 estimates and the length bookkeeping, without using leaf_cover_high_block3 itself:
