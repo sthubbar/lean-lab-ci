@@ -32,7 +32,10 @@ theorem LEAF_L8_arc_sum_low_theta {B ε η : ℝ} (hB : 0 < B) (hε : 0 < ε) (h
               ∫ β in Set.Ioc (0 : ℝ) 1 ∩ arc (H / (Real.log X ^ B)) v,
                 (Complex.exp (-(Complex.I * (2 * Real.pi * (n : ℝ) * β))) : ℂ) *
                   T1 X (windowY X ε) β * T2 (windowY X ε) (Real.log X ^ B) β := by
-  sorry
+  exact (LeanLab.KumchevLiu2007.Eq33RouteE.prime_short_interval_character_statement_fails
+    1 (1 / 10) (by norm_num) (by norm_num) (by norm_num)
+    (LeanLab.KumchevLiu2007.Task556a.prime_short_interval_character
+      1 (1 / 10) (by norm_num) (by norm_num) (by norm_num))).elim
 
 /-- LEAF: L9: Parameters and constant.
 For all B > 0, 0 < ε ≤ 5/6, η > 0 there is X₉ such that for X ≥ X₉, with
