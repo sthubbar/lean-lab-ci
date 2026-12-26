@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high_lipschitz_small_delta
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high_main_term_norm_lipschitz
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_main_term_compare
@@ -47,7 +48,7 @@ theorem negative_bottom_gaussian_lower_window_mid_high_lipschitz_small_delta (δ
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t₁ : ℝ) * Complex.I) -
         gaussianMellin δ ((1 / 2 : ℂ) + (t₂ : ℝ) * Complex.I)‖ ≤
       24 * |t₁ - t₂| * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact _root_.LeanLab.HelfgottMajor.Decomp431a.negative_bottom_gaussian_lower_window_mid_high_lipschitz_small_delta_split δ hδ h₁lo h₁hi h₂lo h₂hi
 
 /-- LEAF: main term step, large parameter asymptotics of the Mellin transform of the twisted
 Gaussian, P0014 page 43 and the treatment of `e^(-t^2/2) e(δ t)` in Helfgott: for `|δ| ≥ 100` and

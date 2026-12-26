@@ -27,6 +27,7 @@ Every leaf is OPEN. The family that vanishes identically meets every hypothesis
 and every conclusion, so no leaf is vacuous; the block is a concrete product of
 two divisor-bounded factors, so the hypotheses are met by nonzero families too.
 -/
+import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value_negative_large_lower_t
 import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value
 
 namespace LeanLab.BHP1997.Decomp528a
@@ -56,7 +57,7 @@ theorem leaf_section4Block_mean_value_negative_large_lower_t
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half (-t)‖) ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  exact _root_.LeanLab.BHP1997.Decomp528a.leaf_section4Block_mean_value_negative_large_lower_t_split h4 B hB
 
 /-- LEAF 2 of 2. The mean value at the negative height over the upper half of the
 height interval, from the geometric midpoint `x ^ ((0.45 - 2 * eps / 3) / 2)` up

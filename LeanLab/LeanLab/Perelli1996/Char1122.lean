@@ -124,7 +124,7 @@ theorem leaf_character_of_split (F : ℤ[X]) (hF : Admissible F)
       (∫ η in (-(1 / ((q : ℝ) * fareyOrder F N H B)))..
         (1 / ((q : ℝ) * fareyOrder F N H B)),
         ‖characterRemainder ⌊c * N⌋₊ q a η‖ ^ 2) ≤ C * N * Real.log N ^ (-B) := by
-  obtain ⟨CD, d, hCD, hd, hDensity⟩ := leaf_zero_density
+  obtain ⟨CD, d, hCD, hd, hDensity⟩ := Decomp582a.leaf_zero_density_all_moduli
   obtain ⟨C1, N1, hC1, hN1, h24⟩ :=
     leaf_bad_character_removal F hF CD d hCD hd hDensity c hc ε B hε hB
   obtain ⟨C2, N2, hC2, hN2, h25⟩ :=

@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window_mid
 
 /-!

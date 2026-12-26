@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window_mid
 import LeanLab.reopen.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window_low
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_upper_window_high
 import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_sup_le
@@ -55,7 +56,7 @@ theorem negative_bottom_gaussian_upper_window_mid (δ : ℝ) {t : ℝ} (hlo : -(
     (hhi : t ≤ -(17 / 16)) :
     ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ ≤
       (3 / 2) * ‖gaussianMellin δ ((1 / 2 : ℂ) - Complex.I)‖ := by
-  sorry
+  exact _root_.LeanLab.HelfgottMajor.Decomp431a.negative_bottom_gaussian_upper_window_mid_split δ hlo hhi
 
 /-- LEAF 3 of 3. The piece of the window farthest from the reference ordinate, from minus five
 quarters to minus nine eighths. On that piece the modulus is at most three halves of its modulus

@@ -7,6 +7,7 @@ and the Green Tao transference step with the wraparound remark. The assembly
 leaves with no `sorry` of its own. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.Teravainen2016.MainInputs
+import LeanLab.Teravainen2016.SPLIT_P06_weighted_prime
 
 namespace LeanLab.Teravainen2016
 
@@ -1466,7 +1467,7 @@ theorem leaf_pigeonhole_4_6_T13 :
                 ((WW (⌊10 / δ⌋₊) w : ℝ) * Real.log N ^ ((3 : ℝ) / 2)) ≤
               (#{n ∈ range N | N < 3 * n ∧ 3 * n < 2 * N ∧ n ∈ A ∧
                   ∃ m : ℕ, 1 ≤ m ∧ (n : ℤ) = WW (⌊10 / δ⌋₊) w * m + B} : ℝ) := by
-  obtain ⟨δ₀, C₀, hδ₀, hC₀, hP32⟩ := paper_weighted_prime_input
+  obtain ⟨δ₀, C₀, hδ₀, hC₀, hP32⟩ := paper_weighted_prime_input_P06  -- COORD1 2026-12-25, the P06 split
   refine ⟨δ₀ / 64, by positivity, ?_⟩
   intro A hA δ hδ0 hδ1 hdense
   have hJ5 : 5 ≤ ⌊10 / δ⌋₊ := by

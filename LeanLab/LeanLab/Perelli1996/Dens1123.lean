@@ -28,7 +28,7 @@ theorem leaf_zero_density_right :
           ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
           C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) *
             Real.log ((q : ℝ) * T) ^ d := by
-  obtain ⟨C, d, hC, hd, hDensity⟩ := leaf_zero_density
+  obtain ⟨C, d, hC, hd, hDensity⟩ := Decomp582a.leaf_zero_density_all_moduli
   refine ⟨C, d, hC, hd, ?_⟩
   intro q _ T σ hT hσ hσ1 Z hZ
   exact hDensity q T σ hT (by linarith) hσ1 Z hZ

@@ -1,0 +1,129 @@
+/-
+Split of `leaf_display71_dyad_normalized_display` of `DecompF10414.lean`.
+The normalized dyadic display is separated into three leaves: the unnormalized
+dyadic display with the singular product on the positive-bracket range, the
+lower comparison of the singular product with its main factor, and the
+nonnegativity of the main factor. The assembly combines them by a sign split
+on the bracket and reuses the proved nonnegativity of the right side.
+-/
+import LeanLab.Teravainen2016.DecompF10414
+
+open Finset
+open scoped Classical
+
+namespace LeanLab.Teravainen2016
+
+/-- LEAF: the dyadic display (7.1) in its unnormalized singular-product form,
+restricted to the range `0 < ε ≤ 1`, `6 Q ≤ N`, and to a nonnegative bracket
+`∑ χ(t - n) - ε N / Q ≥ 0`. It is the weighted prime lower-bound inequality
+before the singular product is compared with its main factor. -/
+theorem leaf_display71_dyad_unnormalized_positive_bracket :
+    ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ Cc : ℕ, ∃ A : ℕ,
+      ∀ J w : ℕ, 5 ≤ J → wBig ≤ w → (Cc : ℝ) ^ 20 ≤ w →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ N₀ : ℕ,
+      ∀ χ : ℤ → ℝ, (∀ n, 0 ≤ χ n) →
+      ∀ (c : Fin Cc → ℂ) (α : Fin Cc → ℝ), (∀ k, ‖c k‖ ≤ Cc) →
+        (∀ n : ℤ, (χ n : ℂ) = ∑ k, c k * eC (α k * n)) →
+      ∀ N : ℕ, N₀ ≤ N → ∀ Q : ℕ, 1 ≤ Q →
+        (Q : ℝ) ≤ Real.log N ^ (A * (3 * Cc) ^ Cc) →
+        Lemma71Adapted α (WW J w) N (A * (3 * Cc) ^ Cc) A Q →
+        6 * Q ≤ N →
+        ∀ b : ℤ, 0 ≤ b → b < WW J w → Amenable (WW J w) b →
+        ∀ t : ℤ, |(t : ℝ)| ≤ 5 * (N : ℝ) / 3 → ∀ c₀ ∈ QRes Q (WW J w) b,
+          0 ≤ (∑ n ∈ (dyad N).filter (fun n => n % Q = c₀), χ (t - n)) - ε * N / Q →
+          δ₀ * singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b) *
+              ((∑ n ∈ (dyad N).filter (fun n => n % Q = c₀), χ (t - n)) - ε * N / Q) ≤
+            Real.log ((N : ℝ) / (3 * Q)) ^ ((3 : ℝ) / 2) *
+              ∑ n ∈ ((dyad N).filter (fun n : ℕ => Good (WW J w * (n : ℤ) + b))).filter
+                (fun n => n % Q = c₀), χ (t - n) := by
+  sorry
+
+/-- LEAF: the singular-product lower comparison for the shifted linear form
+`Q W n + (W c₀ + b)`: an absolute positive constant times
+`(W / φ(W))^(3/2) * Q / #(QRes Q W b)` is at most `singularS` of the form.
+This is the local-factor estimate that replaces the singular product by its
+main factor. -/
+theorem leaf_display71_dyad_singular_lower :
+    ∃ cS : ℝ, 0 < cS ∧ ∀ J w : ℕ, 5 ≤ J → wBig ≤ w →
+      ∀ b : ℤ, 0 ≤ b → b < WW J w → Amenable (WW J w) b →
+      ∀ Q : ℕ, 1 ≤ Q → ∀ c₀ ∈ QRes Q (WW J w) b,
+        cS * (((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2)) *
+          ((Q : ℝ) / #(QRes Q (WW J w) b)) ≤
+        singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b) := by
+  sorry
+
+/-- LEAF: the main factor `(W / φ(W))^(3/2) * Q / #(QRes Q W b)` is
+nonnegative for every admissible modulus, shift and residue class, including
+the degenerate case of an empty residue set where Lean division is zero. -/
+theorem leaf_display71_dyad_main_factor_nonneg (J w Q : ℕ) (b : ℤ) :
+    0 ≤ (((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2)) *
+      ((Q : ℝ) / #(QRes Q (WW J w) b)) := by
+  sorry
+
+/-- The sealed statement, from the three leaves: the unnormalized display on
+the positive bracket, the singular-product lower comparison, and the
+nonnegativity of the main factor; the nonpositive bracket case is controlled by
+the already proved nonnegativity of the right side. -/
+theorem leaf_display71_dyad_normalized_display_split :
+    ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∀ Cc : ℕ, ∃ A : ℕ,
+      ∀ J w : ℕ, 5 ≤ J → wBig ≤ w → (Cc : ℝ) ^ 20 ≤ w →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ N₀ : ℕ,
+      ∀ χ : ℤ → ℝ, (∀ n, 0 ≤ χ n) →
+      ∀ (c : Fin Cc → ℂ) (α : Fin Cc → ℝ), (∀ k, ‖c k‖ ≤ Cc) →
+        (∀ n : ℤ, (χ n : ℂ) = ∑ k, c k * eC (α k * n)) →
+      ∀ N : ℕ, N₀ ≤ N → ∀ Q : ℕ, 1 ≤ Q →
+        (Q : ℝ) ≤ Real.log N ^ (A * (3 * Cc) ^ Cc) →
+        Lemma71Adapted α (WW J w) N (A * (3 * Cc) ^ Cc) A Q →
+        6 * Q ≤ N →
+        ∀ b : ℤ, 0 ≤ b → b < WW J w → Amenable (WW J w) b →
+        ∀ t : ℤ, |(t : ℝ)| ≤ 5 * (N : ℝ) / 3 → ∀ c₀ ∈ QRes Q (WW J w) b,
+          δ₁ * (((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2)) *
+              ((Q : ℝ) / #(QRes Q (WW J w) b)) *
+              (∑ n ∈ (dyad N).filter (fun n => n % Q = c₀), χ (t - n) - ε * N / Q) ≤
+            Real.log ((N : ℝ) / (3 * Q)) ^ ((3 : ℝ) / 2) *
+              ∑ n ∈ ((dyad N).filter (fun n : ℕ => Good (WW J w * (n : ℤ) + b))).filter
+                (fun n => n % Q = c₀), χ (t - n) := by
+  obtain ⟨δ₀, hδ₀, Hcore⟩ := leaf_display71_dyad_unnormalized_positive_bracket
+  obtain ⟨cS, hcS, Hsing⟩ := leaf_display71_dyad_singular_lower
+  refine ⟨δ₀ * cS, mul_pos hδ₀ hcS, ?_⟩
+  intro Cc
+  obtain ⟨A, HA⟩ := Hcore Cc
+  refine ⟨A, ?_⟩
+  intro J w hJ hw hCw ε hε hε1
+  obtain ⟨N₀, HN₀⟩ := HA J w hJ hw hCw ε hε hε1
+  refine ⟨N₀, ?_⟩
+  intro χ hχ c α hc hrep N hN Q hQ hQle hAd h6Q b hb0 hbW hAmen t ht c₀ hc₀
+  let M : ℝ := (((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2)) *
+      ((Q : ℝ) / #(QRes Q (WW J w) b))
+  let B : ℝ := (∑ n ∈ (dyad N).filter (fun n => n % Q = c₀), χ (t - n)) - ε * N / Q
+  let R : ℝ := Real.log ((N : ℝ) / (3 * Q)) ^ ((3 : ℝ) / 2) *
+      ∑ n ∈ ((dyad N).filter (fun n : ℕ => Good (WW J w * (n : ℤ) + b))).filter
+        (fun n => n % Q = c₀), χ (t - n)
+  have hM : 0 ≤ M := by
+    simpa [M] using leaf_display71_dyad_main_factor_nonneg J w Q b
+  have hS : cS * M ≤ singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b) := by
+    have h := Hsing J w hJ hw b hb0 hbW hAmen Q hQ c₀ hc₀
+    simpa [M, mul_assoc] using h
+  have hR : 0 ≤ R := by
+    simpa [R] using leaf_display71_dyad_right_nonnegative N Q hQ h6Q (WW J w) b c₀ t χ hχ
+  have hgoal : δ₀ * cS * M * B ≤ R := by
+    by_cases hB : 0 ≤ B
+    · have hcore := HN₀ χ hχ c α hc hrep N hN Q hQ hQle hAd h6Q b hb0 hbW hAmen t ht c₀ hc₀
+        (by simpa [B] using hB)
+      have hstep : δ₀ * cS * M * B ≤
+          δ₀ * singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b) * B := by
+        have h1 : cS * M * B ≤ singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b) * B :=
+          mul_le_mul_of_nonneg_right hS hB
+        have h2 := mul_le_mul_of_nonneg_left h1 hδ₀.le
+        calc δ₀ * cS * M * B = δ₀ * ((cS * M) * B) := by ring
+          _ ≤ δ₀ * (singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b) * B) := h2
+          _ = δ₀ * singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b) * B := by ring
+      have hcore' : δ₀ * singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b) * B ≤ R := by
+        simpa [B, R] using hcore
+      exact le_trans hstep hcore'
+    · have hBle : B ≤ 0 := le_of_not_ge hB
+      have hcoef : 0 ≤ δ₀ * cS * M := mul_nonneg (mul_nonneg hδ₀.le hcS.le) hM
+      exact le_trans (mul_nonpos_of_nonneg_of_nonpos hcoef hBle) hR
+  simpa [M, B, R, mul_assoc] using hgoal
+
+end LeanLab.Teravainen2016

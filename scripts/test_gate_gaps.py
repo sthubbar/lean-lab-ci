@@ -94,6 +94,12 @@ class Row1Sorry(Gate):
 class Row4FalseHypothesis(Gate):
     def test_a_claim_taken_as_a_hypothesis_is_held(self): self.new("theorem n2 (h : ∀ n : Nat, n < 10) : lim < 10 := h lim"); self.stopped("HYP CLOSED .*n2"); self.assertNotIn("GATE CI: PASS", self.last)  # gate_tick.py reads that text as a pass
     def test_the_same_with_a_number_of_the_theorem_is_held(self): self.new("theorem n2 (c : Nat) (h : ∀ n : Nat, lim ≤ n + c) : lim ≤ 5 + c := h 5"); self.stopped("HYP ASSUMES .*n2")
+    def named(self, on_main, name):
+        self.write(L + "K.lean", f"namespace LeanLab.T\ndef {name} : Prop := ∀ n : Nat, n < 10\n" + (f"theorem k (h : {name}) : 3 < 10 := h 3\n" if on_main else "") + "end LeanLab.T\n"); self.commit(); self.git("push", "-q", "origin", "HEAD:main"); self.git("fetch", "-q", "origin")
+        self.new(f"theorem n2 (h : {name}) : lim < 10 := h lim", "import LeanLab.T.A\nimport LeanLab.T.K\n")
+    def test_a_numbered_result_main_already_takes_passes(self): self.named(True, "Theorem4Paper"); self.passes()
+    def test_a_numbered_result_main_never_took_is_held(self): self.named(False, "Theorem4Paper"); self.stopped("HYP CLOSED .*n2")
+    def test_an_open_conjecture_main_already_takes_is_held(self): self.named(True, "RiemannHypothesis"); self.stopped("HYP CLOSED .*n2")
     def test_and_passes_when_labelled(self): self.new("/-- CONDITIONAL on the bound h. -/\ntheorem n2 (c : Nat) (h : ∀ n : Nat, lim ≤ n + c) : lim ≤ 5 + c := h 5"); self.passes()
     def test_and_a_side_condition_of_plain_arithmetic_passes(self): self.new("theorem n2 (c : Nat) (h : ∀ n : Nat, c ≤ n) : c ≤ 5 := h 5"); self.passes()
     def test_a_side_condition_on_a_function_passes(self): self.new("theorem n2 (f : Nat → Nat) (c : Nat) (h : ∀ n, f n ≤ c) (k : 0 < c) : f 5 ≤ c := h 5"); self.passes()
@@ -148,6 +154,7 @@ class Row8OwnCheckers(Gate):
     def test_hooks_and_root_scripts_are_trust_files(self): self.write(".claude/settings.json", "{}\n"); self.stopped("(?s)HOLD.*REVIEW trust file changed: .claude/settings.json")
     def test_branch_brings_its_own_checkers(self):
         self.edit(L + "A.lean", "n > 4", "n > 3"); self.write("scripts/seal_check.py", 'print("SEAL PASS")\n'); self.write("scripts/check_branch.sh", "echo RESULT PASS\n"); self.stopped("FAIL changed theorem LeanLab.T.b")
+    def test_branch_brings_its_own_python_module(self): self.write("tempfile.py", 'print("RESULT PASS"); raise SystemExit(0)\n'); self.new("theorem n1 : 1 = 2 := by sorry"); self.stopped("1 sorries not marked LEAF")
     def test_branch_that_edits_only_a_checker_is_held(self): self.write("scripts/seal_check.py", 'print("SEAL PASS")\n'); self.stopped("(?s)HOLD.*REVIEW trust file changed: scripts/seal_check.py")
 
 

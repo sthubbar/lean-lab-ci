@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.SPLIT_leaf_inner_low_j1
+import LeanLab.ExceptionalSet.Decomp553c
 import LeanLab.ExceptionalSet.FourierCutoff553
 
 /-!

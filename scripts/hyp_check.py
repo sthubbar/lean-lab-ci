@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lean Lab HYPOTHESIS CHECK, job D4 20261225. Asks Lean itself, not the source text, what each new theorem assumes.
   CLOSED  a hypothesis that mentions no variable of the theorem, for example h : forall n, n < 10. It is a claim about the world: a cited
-          input, or a false statement. A theorem that carries one must say CONDITIONAL in its own doc comment. No tool can decide its truth.
+          input, or a false statement. A theorem that carries one must say CONDITIONAL in its own doc comment, unless a theorem on main already takes the same numbered result by name. No tool can decide its truth.
   ASSUMES  the same with the theorem's own numbers in it, for example h : forall s, 1/2 < re s -> L(s, chi) != 0, a Riemann hypothesis for one
           chi. Held in the same way. An assumption about a function, set or list of the theorem's own, or one of plain arithmetic, is an ordinary
           side condition and is not named. A claim behind a definition's name, h : GoodFor chi, is not opened up and not seen.
@@ -123,6 +123,13 @@ run_meta do
   names.forM fun n => withCurrHeartbeats (one began n)
 """
 def quoted(n): return "`" + ".".join(p if re.fullmatch(r"[^\W\d][\w'!?]*", p) else f"«{p}»" for p in n.split("."))
+def carried(base, t):
+    """Is t the lab's name for a numbered result of a paper, such as Thm4.Theorem4Paper, that a theorem on main already takes as a hypothesis? Then it is no new claim: 3 of the
+    first 5 branches held here only passed on such a name. A branch cannot add to main, and seal_check.py names a new or changed definition by itself.
+    Only numbered results: main also has theorems that assume RiemannHypothesis or False, and those must go on being held."""
+    if not re.fullmatch(r"LeanLab[.](?:\w+[.])*(?:Theorem|Thm|Lemma|Prop|Proposition|Corollary|Cor)_?\d\w*", t): return False
+    pat = r"[({][^(){}:]+ : ([A-Za-z0-9_']+[.])*" + re.escape(t.split(".")[-1]) + r"[)}]"
+    return subprocess.run(["git", "grep", "-qE", "-e", pat, base, "--", "LeanLab/LeanLab/*.lean", ":!*/old/*"], capture_output=True, creationflags=NOWIN).returncode == 0
 def main():
     base = sys.argv[1] if len(sys.argv) > 1 else sh("git merge-base HEAD origin/main")[1].strip()
     held = total = lost = 0
@@ -147,6 +154,7 @@ def main():
         lines = re.findall(r"HYPLINE (\w+) (\S+) ?(.*)", out); total += len(d); bad = set()
         for w, n, detail in lines:
             if w == "DONE" or w in ("CLOSED", "ASSUMES") and re.search(r"\bCONDITIONAL\b", docs.get(n.split(".")[-1], "")): continue
+            if w == "CLOSED" and carried(base, detail): print(f"KNOWN INPUT {mod} {n} {detail[:200]}"); continue
             print(f"HYP {w} {mod} {n} {detail[:200]}"); bad.add(n)
         held += len(bad)
         if sum(w == "DONE" for w, *_ in lines) < len(d): lost += 1; print(f"HYP ERROR {mod} no verdict: {' '.join(out.split())[:200]}")

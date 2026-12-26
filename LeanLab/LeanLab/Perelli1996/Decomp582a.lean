@@ -11,6 +11,7 @@ import LeanLab.PNTPort.LargeSieve.Multiplicative
 import LeanLab.PNTPort.BV.Helpers
 import LeanLab.Perelli1996.Ramanujan103
 import LeanLab.Perelli1996.Decomp582b
+import LeanLab.Perelli1996.ZeroDensityAllModuli1225
 
 namespace LeanLab.Perelli1996.Decomp582a
 open Finset Real Polynomial MeasureTheory
@@ -1021,7 +1022,7 @@ theorem remainder_mean (F : ℤ[X]) (hF : Admissible F)
       remainderMass F c N H B ≤ C * N * Real.log N ^ (-2 * A - 1) := by
   let D := 2 * A + 1 + B
   have hD : 0 < D := by dsimp [D]; positivity
-  obtain ⟨CD, d, hCD, hd, hDensity⟩ := leaf_zero_density
+  obtain ⟨CD, d, hCD, hd, hDensity⟩ := leaf_zero_density_all_moduli
   obtain ⟨CW, NW, hCW, hNW, hw⟩ :=
     leaf_short_character_mean F hF CD d hCD hd hDensity c B D ε hc hB hD hε
   obtain ⟨CO, NO, hCO, hNO, ho⟩ := leaf_arc_orthogonality c B hc hB

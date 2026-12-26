@@ -248,6 +248,182 @@ theorem psc_leaf_siegel_walfisz_short (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
           C * windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) := by
   sorry
 
+/-- Elementary: for `δ > 0`, any constant times any power of `log X` is eventually
+below `X ^ δ`. Local copy so the Huxley leaf can use the window size facts. -/
+theorem psc_eventually_logpow_le_t12538 (δ A c : ℝ) (hδ : 0 < δ) :
+    ∀ᶠ X in Filter.atTop, c * Real.log X ^ A ≤ X ^ δ := by
+  have h := (isLittleO_log_rpow_rpow_atTop A hδ).bound
+    (show (0:ℝ) < 1 / (|c| + 1) by positivity)
+  filter_upwards [h, Filter.eventually_ge_atTop (1:ℝ)] with X hX hX1
+  have hL : 0 ≤ Real.log X := Real.log_nonneg hX1
+  rw [Real.norm_of_nonneg (Real.rpow_nonneg hL _),
+    Real.norm_of_nonneg (Real.rpow_nonneg (by linarith) _)] at hX
+  have h0 : c * Real.log X ^ A ≤ (|c| + 1) * Real.log X ^ A :=
+    mul_le_mul_of_nonneg_right (by linarith [le_abs_self c]) (Real.rpow_nonneg hL _)
+  calc _ ≤ (|c| + 1) * Real.log X ^ A := h0
+    _ ≤ (|c| + 1) * (1 / (|c| + 1) * X ^ δ) := by gcongr
+    _ = X ^ δ := by field_simp
+
+/-- Elementary: the size facts on the window `I1` used by the Huxley leaf,
+with `windowY X ε = X ^ (7/12 + ε/2)` and `7/12 + ε/2 ≤ 53/72 < 1`. -/
+theorem psc_window_facts_t12538 (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε) (hε1 : ε ≤ 11 / 36) :
+    ∃ X0 : ℝ, 6 ≤ X0 ∧ ∀ X : ℝ, X0 ≤ X →
+      1 ≤ windowY X ε ∧ 4 * windowY X ε ≤ X ∧ 1 ≤ Real.log X ∧
+      4 * windowY X ε / X ≤ (Real.log X ^ B) ^ (-5 : ℤ) ∧
+      6 * Real.sqrt X * Real.log X ^ 2 ≤ windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) := by
+  set θ := 7 / 12 + ε / 2 with hθ
+  have h1 := psc_eventually_logpow_le_t12538 (1 - θ) (5 * B) 4 (by rw [hθ]; linarith)
+  have h2 := psc_eventually_logpow_le_t12538 (θ - 1 / 2) (5 * B + 2) 6 (by rw [hθ]; linarith)
+  obtain ⟨X1, hX1⟩ := Filter.eventually_atTop.1 (h1.and h2)
+  refine ⟨max 6 X1, le_max_left _ _, fun X hX => ?_⟩
+  have hX6 : 6 ≤ X := le_trans (le_max_left _ _) hX
+  obtain ⟨e1, e2⟩ := hX1 X (le_trans (le_max_right _ _) hX)
+  have hX0 : 0 < X := by linarith
+  have hL : 1 ≤ Real.log X := by
+    rw [Real.le_log_iff_exp_le hX0]
+    exact (Real.exp_one_lt_d9.trans (show (2.7182818286 : ℝ) < 6 by norm_num)).le.trans hX6
+  have hL0 : 0 < Real.log X := by linarith
+  have hY : windowY X ε = X ^ θ := rfl
+  rw [hY]
+  set L := Real.log X with hLdef
+  have hE : (L ^ B) ^ (-5 : ℤ) = 1 / L ^ (5 * B) := by
+    rw [show (-5 : ℤ) = -((5 : ℕ) : ℤ) from rfl, zpow_neg, zpow_natCast,
+      ← Real.rpow_natCast, ← Real.rpow_mul hL0.le, one_div]
+    norm_num [mul_comm]
+  rw [hE]
+  have hP1 : 1 ≤ L ^ (5 * B) := Real.one_le_rpow hL (by positivity)
+  have hPpos : 0 < L ^ (5 * B) := by linarith
+  have hXs : X ^ (1 - θ) * X ^ θ = X := by rw [← Real.rpow_add hX0]; simp
+  have hsq : Real.sqrt X * X ^ (θ - 1 / 2) = X ^ θ := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_add hX0]; ring_nf
+  have hYpos : 0 < X ^ θ := Real.rpow_pos_of_pos hX0 _
+  have hY1 : 1 ≤ X ^ θ := Real.one_le_rpow (by linarith) (by rw [hθ]; linarith)
+  have hθpos : 0 < X ^ (1 - θ) := Real.rpow_pos_of_pos hX0 _
+  have k1 : 4 * X ^ θ * L ^ (5 * B) ≤ X := by
+    calc 4 * X ^ θ * L ^ (5 * B) = (4 * L ^ (5 * B)) * X ^ θ := by ring
+      _ ≤ X ^ (1 - θ) * X ^ θ := by gcongr
+      _ = X := hXs
+  have hL2 : L ^ (2 : ℕ) * L ^ (5 * B) = L ^ (5 * B + 2) := by
+    rw [Real.rpow_add hL0, ← Real.rpow_natCast]; push_cast; ring
+  refine ⟨hY1, ?_, hL, ?_, ?_⟩
+  · nlinarith
+  · rw [div_le_div_iff₀ hX0 hPpos]; linarith
+  · rw [mul_one_div, le_div_iff₀ hPpos]
+    have hs0 : 0 ≤ Real.sqrt X := Real.sqrt_nonneg _
+    calc 6 * Real.sqrt X * L ^ 2 * L ^ (5 * B)
+        = Real.sqrt X * (6 * (L ^ (2 : ℕ) * L ^ (5 * B))) := by ring
+      _ = Real.sqrt X * (6 * L ^ (5 * B + 2)) := by rw [hL2]
+      _ ≤ Real.sqrt X * X ^ (θ - 1 / 2) := by gcongr
+      _ = X ^ θ := hsq
+
+/-- Elementary: the window `[X - Y, X)` holds at most `Y + 1` integers. -/
+theorem psc_card_window_le_t12538 (X Y : ℝ) (hY : 0 ≤ Y) (S : Finset ℕ)
+    (hS : ∀ m ∈ S, X - Y ≤ (m : ℝ) ∧ (m : ℝ) < X) : (S.card : ℝ) ≤ Y + 1 := by
+  have hsub : S ⊆ Finset.Ico ⌈X - Y⌉₊ ⌈X⌉₊ := by
+    intro m hm
+    obtain ⟨h1, h2⟩ := hS m hm
+    rw [Finset.mem_Ico]
+    exact ⟨Nat.ceil_le.2 h1, Nat.lt_ceil.2 h2⟩
+  have hc := Finset.card_le_card hsub
+  rw [Nat.card_Ico] at hc
+  have hc' : (S.card : ℝ) ≤ ((⌈X⌉₊ - ⌈X - Y⌉₊ : ℕ) : ℝ) := by exact_mod_cast hc
+  by_cases hle : ⌈X - Y⌉₊ ≤ ⌈X⌉₊
+  · rw [Nat.cast_sub hle] at hc'
+    by_cases hX : 0 ≤ X
+    · have a1 : (⌈X⌉₊ : ℝ) < X + 1 := Nat.ceil_lt_add_one hX
+      have a2 : X - Y ≤ (⌈X - Y⌉₊ : ℝ) := Nat.le_ceil _
+      linarith
+    · have : ⌈X⌉₊ = 0 := Nat.ceil_eq_zero.2 (by linarith)
+      rw [this] at hc'
+      have : (0 : ℝ) ≤ (⌈X - Y⌉₊ : ℝ) := Nat.cast_nonneg _
+      simp at hc'
+      linarith
+  · have h0 : S.card = 0 := by omega
+    rw [h0, Nat.cast_zero]
+    linarith
+
+/-- P0088 pages 5 and 15. On a real half-open interval the centered
+von Mangoldt sum equals the difference of the two rounded Chebyshev errors. -/
+theorem psc_centered_sum_eq_psi_difference_t12538 {X Y u v : ℝ}
+    (hstart : 0 < X - Y) (hu : X - Y ≤ u) (huv : u ≤ v) (hv : v ≤ X) :
+    let a := ⌈u⌉₊ - 1
+    let b := ⌈v⌉₊ - 1
+    (∑ n ∈ (primeWindow X Y).filter (fun n : ℕ => u ≤ (n : ℝ) ∧ (n : ℝ) < v),
+      ((ArithmeticFunction.vonMangoldt n : ℝ) - 1)) =
+      (Chebyshev.psi (b : ℝ) - b) - (Chebyshev.psi (a : ℝ) - a) := by
+  dsimp only
+  let a := ⌈u⌉₊ - 1
+  let b := ⌈v⌉₊ - 1
+  have ha : a + 1 = ⌈u⌉₊ := Nat.sub_add_cancel (Nat.one_le_ceil_iff.mpr (hstart.trans_le hu))
+  have hb : b + 1 = ⌈v⌉₊ :=
+    Nat.sub_add_cancel (Nat.one_le_ceil_iff.mpr ((hstart.trans_le hu).trans_le huv))
+  have hab : a ≤ b := Nat.sub_le_sub_right (Nat.ceil_mono huv) _
+  have hset :
+      (primeWindow X Y).filter (fun n : ℕ => u ≤ (n : ℝ) ∧ (n : ℝ) < v) =
+        Finset.Ioc a b := by
+    have hceil :
+        (primeWindow X Y).filter (fun n : ℕ => u ≤ (n : ℝ) ∧ (n : ℝ) < v) =
+          Finset.Ico ⌈u⌉₊ ⌈v⌉₊ := by
+      rw [Task556d.primeWindow_eq_Ico]
+      ext n
+      simp only [Finset.mem_filter, Finset.mem_Ico, Nat.ceil_le, Nat.lt_ceil]
+      exact ⟨And.right, fun h => ⟨⟨hu.trans h.1, h.2.trans_le hv⟩, h⟩⟩
+    rw [hceil, ← ha, ← hb]
+    exact Finset.Ico_succ_succ_eq_Ioc a b
+  change _ = (Chebyshev.psi (b : ℝ) - b) - (Chebyshev.psi (a : ℝ) - a)
+  rw [hset, Finset.sum_sub_distrib, Finset.sum_const, nsmul_one, Nat.card_Ioc, Nat.cast_sub hab]
+  simp only [Chebyshev.psi, Nat.floor_natCast]
+  linarith [Finset.sum_Ioc_consecutive ArithmeticFunction.vonMangoldt (Nat.zero_le a) hab]
+
+/-- P0088 page 15. The centered von Mangoldt sum has the required saving
+on subintervals of width at most the target scale divided by log X. -/
+theorem psc_huxley_small_subinterval_t12538 (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
+    (hε' : ε ≤ 11 / 36) :
+    ∃ X0 : ℝ, 2 ≤ X0 ∧ ∀ X : ℝ, X0 ≤ X → ∀ u v : ℝ,
+      X - windowY X ε ≤ u → u ≤ v → v ≤ X →
+      v - u ≤ windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) / Real.log X →
+      |∑ m ∈ (primeWindow X (windowY X ε)).filter
+          (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+          ((ArithmeticFunction.vonMangoldt m : ℝ) - 1)| ≤
+        2 * windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) := by
+  obtain ⟨X0, hX0, H⟩ := psc_window_facts_t12538 B ε hB hε hε'
+  refine ⟨X0, (by norm_num : (2 : ℝ) ≤ 6).trans hX0, ?_⟩
+  intro X hX u v hu huv hv hw
+  obtain ⟨hY, hY4, hL1, -, hsave⟩ := H X hX
+  let L := Real.log X
+  let M := windowY X ε * (L ^ B) ^ (-5 : ℤ)
+  have hL : 0 < L := by dsimp only [L]; linarith
+  have hX1 : 1 ≤ X := (by norm_num : (1 : ℝ) ≤ 6).trans (hX0.trans hX)
+  have hroot : 1 ≤ Real.sqrt X := Real.one_le_sqrt.mpr hX1
+  have hLM : L ≤ M := calc
+    L ≤ L * L := le_mul_of_one_le_right hL.le hL1
+    _ ≤ 6 * Real.sqrt X * L ^ 2 := by
+      rw [← pow_two]
+      exact le_mul_of_one_le_left (sq_nonneg _) (by linarith)
+    _ ≤ M := hsave
+  have hwidth : (v - u) * L ≤ M := (le_div_iff₀ hL).mp hw
+  let S := (primeWindow X (windowY X ε)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v)
+  have hcard : (S.card : ℝ) ≤ v - u + 1 := by
+    refine psc_card_window_le_t12538 v (v - u) (sub_nonneg.mpr huv) S ?_
+    intro m hm
+    obtain ⟨_, hlo, hhi⟩ := Finset.mem_filter.mp hm
+    simpa only [sub_sub_cancel] using And.intro hlo hhi
+  have hterm (m : ℕ) (hm : m ∈ S) : |(ArithmeticFunction.vonMangoldt m : ℝ) - 1| ≤ L := by
+    obtain ⟨_, hlo, hhi⟩ := Finset.mem_filter.mp hm
+    have hm0 : 0 < (m : ℝ) := by linarith
+    have hupper := ArithmeticFunction.vonMangoldt_le_log.trans
+      (Real.log_le_log hm0 (hhi.le.trans hv))
+    exact abs_le.mpr ⟨by linarith [ArithmeticFunction.vonMangoldt_nonneg (n := m)], by linarith⟩
+  change |∑ m ∈ S, ((ArithmeticFunction.vonMangoldt m : ℝ) - 1)| ≤ _
+  calc
+    _ ≤ ∑ m ∈ S, |(ArithmeticFunction.vonMangoldt m : ℝ) - 1| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _ ∈ S, L := Finset.sum_le_sum hterm
+    _ = (S.card : ℝ) * L := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (v - u + 1) * L := mul_le_mul_of_nonneg_right hcard hL.le
+    _ = (v - u) * L + L := by ring
+    _ ≤ 2 * M := by linarith
+    _ = _ := by dsimp only [M, L]; ring
+
 /-- LEAF: P0088 page 15, Section 4 first paragraph, Huxley's theorem on primes
 in short intervals, von Mangoldt weighted: on every subinterval of the window
 `I1` of length `X ^ (7/12 + ε/2)` the von Mangoldt sum equals the number of
@@ -261,7 +437,24 @@ theorem psc_leaf_huxley_short (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
             (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
             ((ArithmeticFunction.vonMangoldt m : ℝ) - 1)| ≤
           C * windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) := by
-  sorry
+  obtain ⟨Xw, hXw, hF⟩ := psc_window_facts_t12538 B ε hB hε hε1
+  obtain ⟨Xs, hXs, hsmall⟩ := psc_huxley_small_subinterval_t12538 B ε hB hε hε1
+  refine ⟨2, max Xw Xs, by norm_num,
+    (show (2 : ℝ) ≤ 6 from by norm_num).trans (hXw.trans (le_max_left _ _)), ?_⟩
+  intro X hX u v hu huv hv
+  have hXw' : Xw ≤ X := (le_max_left _ _).trans hX
+  have hXs' : Xs ≤ X := (le_max_right _ _).trans hX
+  obtain ⟨hY1, hY4, hL, -, -⟩ := hF X hXw'
+  by_cases hw : v - u ≤ windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) / Real.log X
+  · exact hsmall X hXs' u v hu huv hv hw
+  · have hstart : 0 < X - windowY X ε := by linarith
+    have hid := psc_centered_sum_eq_psi_difference_t12538 hstart hu huv hv
+    dsimp only at hid
+    rw [hid]
+    -- Remaining: Huxley short interval cancellation for Chebyshev psi on
+    -- intervals of length at least the target scale. Mathlib 4.35 supplies
+    -- only long interval Chebyshev bounds and the weak PNT psi x / x -> 1.
+    sorry
 
 /-! ### Elementary helpers for the three MEDIUM leaves, AI written -/
 

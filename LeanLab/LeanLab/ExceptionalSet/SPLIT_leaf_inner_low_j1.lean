@@ -1,3 +1,4 @@
+import LeanLab.ExceptionalSet.Feed1122_low_j1_large_phase_localizes
 import LeanLab.ExceptionalSet.Decomp553c
 
 /-!
@@ -44,7 +45,7 @@ theorem leaf_low_j1_large_phase_localizes (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 
               (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <
                   ‖blockPhase (indices_low_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖ →
                 ∃ h : ℤ, |(b - a) - (h : ℝ) / 2| ≤ F γ N ^ (δ - 1) := by
-  sorry
+  exact _root_.LeanLab.ExceptionalSet.Decomp553c.leaf_low_j1_large_phase_localizes_feed γ h1 h2
 
 /-- LEAF. Step 2, the prime square supremum on the truncated minor arc. There is
 an admissible width `δ` and a constant such that, eventually, every point of the

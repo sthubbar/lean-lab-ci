@@ -30,7 +30,7 @@ This split proves that passage and leaves only the shell bound open:
 The parent keeps its own sorry, as this file imports it; folder convention, see
 STATEMENTS.md near line 3151. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value_negative_large
+import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value
 
 namespace LeanLab.BHP1997.Decomp528a
 open Classical Filter DecompC165b Decomp312c

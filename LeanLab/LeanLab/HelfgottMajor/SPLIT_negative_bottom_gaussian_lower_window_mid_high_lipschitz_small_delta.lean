@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high_lipschitz
+import LeanLab.HelfgottMajor.SPLIT_negative_bottom_gaussian_lower_window_mid_high_main_term_norm_lipschitz
 import LeanLab.HelfgottMajor.GaussianMellinLogDeriv
 
 /-!
