@@ -6,6 +6,7 @@ import LeanLab.BHP1997.Regions1209
 import LeanLab.BHP1997.Decomp528g
 import LeanLab.BHP1997.Route512Moment
 import LeanLab.BHP1997.Decomp312aSupplyAdd
+import LeanLab.BHP1997.SPLIT_P02_buchstab
 import LeanLab.BHP1997.PrimeDensity_t12475
 
 namespace LeanLab.BHP1997.LowerSupply795
@@ -860,62 +861,8 @@ theorem leaf_selected_lower_buchstab_data (h4 : Thm4.Theorem4Paper) :
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) ∧
         (∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x →
           (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, band i x k) ≤
-            C * referenceWidth x * Real.log x ^ (-A))) := by
-  refine ⟨1 / 10, by norm_num, ?_⟩
-  intro ε hε hεη
-  refine ⟨0, (fun _ => False), (fun _ => False), (fun _ _ => (0 : ℝ)),
-    1, (fun _ => 0), (fun _ _ n => (n 0).Prime), (fun _ _ _ _ => (1 : ℝ)),
-    (fun _ x => x ^ (ε / 12)), 0, 0, 0, 0, 0, ?_⟩
-  dsimp only
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro a ha
-    exact ha.elim
-  · intro i
-    simp
-  · exact ⟨le_rfl, by norm_num⟩
-  · exact ⟨le_rfl, by norm_num⟩
-  · exact ⟨le_rfl, by norm_num⟩
-  · exact ⟨le_rfl, by norm_num⟩
-  · exact ⟨le_rfl, by norm_num⟩
-  · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx i
-    exact Real.one_le_rpow hx (by positivity)
-  · filter_upwards [lowerCoefficient_empty_sifted_on_left_t12475 (fun _ _ => (0 : ℝ))
-      (show ε < 9 / 20 by linarith)] with x hx k hk
-    rw [hx k hk]
-    simp only [Fin.sum_univ_one, pow_zero, one_mul]
-    exact (buchstabPiece_prime_raw_t12475 x k).symm
-  · intro i
-    -- Dummy witness: the truncated tapered piece is the tapered prime indicator
-    -- once x is at least 1. Display 4.1 for that family is the remaining analytic step.
-    apply meanValue41_of_eventually_eq_t12475
-      (b := fun x k => Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k)
-    · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx k hk
-      have hγ : 1 ≤ x ^ (ε / 12) := Real.one_le_rpow hx (by positivity)
-      simp only [pow_zero, one_mul, Decomp528a.tapered]
-      have hpiece :
-          buchstabPiece 0 (fun _ n => (n 0).Prime) (fun _ _ _ => (1 : ℝ))
-            (fun y n t => Decomp528a.truncatedRough n t (y ^ (ε / 12))) x k =
-          buchstabPiece 0 (fun _ n => (n 0).Prime) (fun _ _ _ => (1 : ℝ))
-            (fun _ n t => Decomp528a.truncatedRough n t (x ^ (ε / 12))) x k :=
-        rfl
-      rw [hpiece, buchstabPiece_prime_truncated_t12475 x k hγ]
-    · -- Display 4.1 for the tapered prime indicator. Remaining analytic step.
-      sorry
-  · -- Reference density one of the raw prime piece, from Siegel Walfisz on I1.
-    have hfun :
-        (fun x k =>
-          buchstabPiece 0 (fun _ n => (n 0).Prime) (fun _ _ _ => (1 : ℝ))
-            (fun _ n t => siftedWeight n ⌈t⌉₊) x k) =
-          fun _ k => Decomp132.primeWeight k := by
-      funext x k
-      exact buchstabPiece_prime_raw_t12475 x k
-    simpa [hfun] using prime_density_I1_t12475
-  · intro i
-    left
-    constructor
-    · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx n hn
-      exact Real.one_le_exp (Real.rpow_nonneg (Real.log_nonneg hx) _)
-    · exact Eventually.of_forall fun _ => rfl
+            C * referenceWidth x * Real.log x ^ (-A))) :=
+  P02Buchstab.selected_lower_buchstab_data h4
 
 /-- P0069 pages 24 to 41, the lower supply from the selected Buchstab regions.
 CONDITIONAL on Theorem 4 and the selected region estimates. -/
