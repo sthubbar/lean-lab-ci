@@ -7,6 +7,7 @@ No paper error is claimed. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_block_low_theta_arcs
 import LeanLab.KumchevLiu2007.SPLIT_major_arc_low_theta_terms
+import LeanLab.KumchevLiu2007.SPLIT_P14_termD
 
 namespace LeanLab.KumchevLiu2007.Task768c
 
@@ -2307,7 +2308,7 @@ theorem leaf_termD_low_theta_F9521 :
               S1star X (windowY X ε) H (Real.log X ^ B) α) *
             S2star (windowY X ε) H (Real.log X ^ B) α‖) ≤
           C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
-  exact Task768e.leaf_termD_low_theta
+  exact P14.leaf_termD_low_theta  -- COORD1 2026-12-25, the P14 split, same type, two cited leaves
 
 /-- Assembly of the four display 28 term estimates on the low theta2 block. -/
 theorem leaf_major_arc_block_low_theta_F9521 (A : ℝ) (hA : 0 < A) :

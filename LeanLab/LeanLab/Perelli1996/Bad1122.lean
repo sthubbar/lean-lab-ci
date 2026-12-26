@@ -963,7 +963,7 @@ theorem leaf_character_of_split2 (F : ℤ[X]) (hF : Admissible F)
       (∫ η in (-(1 / ((q : ℝ) * fareyOrder F N H B)))..
         (1 / ((q : ℝ) * fareyOrder F N H B)),
         ‖characterRemainder ⌊c * N⌋₊ q a η‖ ^ 2) ≤ C * N * Real.log N ^ (-B) := by
-  obtain ⟨CD, d, hCD, hd, hDensity⟩ := leaf_zero_density
+  obtain ⟨CD, d, hCD, hd, hDensity⟩ := Decomp582a.leaf_zero_density_all_moduli
   refine ⟨1, one_pos, ?_⟩
   intro ε B hε hBB
   have hB : 0 < B := one_pos.trans_le hBB
