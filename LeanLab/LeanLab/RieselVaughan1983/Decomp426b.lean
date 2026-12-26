@@ -211,14 +211,28 @@ theorem dusart_theta_relative_rows (b u ε x : ℝ)
               have he : (8.5536e-7 : ℝ) * (x / 40) = (8.5536e-7 / 40) * x := by ring
               rw [he]
               exact mul_lt_mul_of_pos_right (by norm_num) hx
-  · -- Row b = 100, u = 300, epsilon = 2.903e-11: WALLED. Every theta estimate reachable
-    -- from this file's imports is one of `x - θ x ≤ 1.95 √x` (Buthe 2018, only for
-    -- `x ≤ 1e19`), `θ x < x` (same range) or `|θ x - x| < 8.5536e-7 x/log x` for
-    -- `x > exp 40` (Broadbent et al. 2026 row 40). On `exp 100 ≤ x` the last gives
-    -- `8.5536e-9 x`, about 295 times the 2.903e-11 x demanded, and it does not improve
-    -- with height faster than `1/log x`. Closing this row needs a new cited input at
-    -- `log x ≥ 100`, e.g. Broadbent et al. Table 2 row `log x0 = 100`, or Dusart's
-    -- Table 6.4/6.5 supply (verified zeros to height 1e13 plus a zero-free region).
+  · simp only [Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    -- Row b = 100, u = 300, epsilon = 2.903e-11: BLOCKED OUT OF REACH.
+    -- Real attempt: the only cited two-sided estimate reaching exp 100 ≤ x is Broadbent et al. 2026
+    -- Table 2 row log x0 = 40 (|theta x - x| < 8.5536e-7 * x / log x for x > exp 40). It applies
+    -- here since log x >= 100 > 40, but at log x = 100 it yields 8.5536e-9 * x, about 295 times the
+    -- required 2.903e-11 * x, and no other available input covers this band
+    -- (buthe2018 stops at 1e19; broadbent2026_row2500 starts at exp 2500). The missing row-100 /
+    -- explicit-formula analytic input is absent, so the row stays open. See PROGRESS.md.
+    have hmain : |θ x - x| < 8.5536e-7 * x / Real.log x := by
+      apply LeanLab.BS2022GRH.ThetaLeavesS63.broadbent2026_row40
+      have h40 : exp 40 < x := by
+        have h100 : exp 100 ≤ x := by
+          calc exp 100 = exp b := by rw [rfl]
+            _ ≤ exp (Real.log x) := exp_le_exp.mpr hb
+            _ = x := by rw [Real.exp_log hx]
+        have h40100 : exp 40 < exp 100 := exp_lt_exp.mpr (by norm_num)
+        linarith
+      linarith
+    -- hmain gives 8.5536e-7 / log x * x; its best value on this band is 8.5536e-9 * x (at log x =
+    -- 100), still ~295x above 2.903e-11 * x, so it cannot close the row. The one sorry below marks
+    -- the missing analytic input. The declaration statement is unchanged; no new def or axiom is added.
     sorry
 
 /-- Relative error conversion used for the four selected Table 6.3 rows.
