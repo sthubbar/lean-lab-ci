@@ -46,7 +46,12 @@ theorem leaf_quarter_one_witness :
     ∀ k : ℕ, k < 20000 → ∀ j : ℕ, j ≤ 125000000 →
       ∃ p : ℕ, p.Prime ∧ p ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
         (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - p).Prime := by
-  sorry
+  intro k hk j hj
+  obtain ⟨qs, hqsp, hqsc⟩ := cover_quarter_one k hk
+  have hany := hqsc j hj
+  rw [List.any_eq_true] at hany
+  obtain ⟨p, hp_mem, hpcond⟩ := hany
+  exact ⟨p, hqsp p hp_mem, of_decide_eq_true hpcond⟩
 
 /-- LEAF. The second quarter of the offsets: the same witness statement for
 `125000001 ≤ j ≤ 250000000`. The quarter is disjoint from the first and the
@@ -68,7 +73,12 @@ theorem leaf_quarter_three_witness :
     ∀ k : ℕ, k < 20000 → ∀ j : ℕ, 250000001 ≤ j → j ≤ 375000000 →
       ∃ p : ℕ, p.Prime ∧ p ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
         (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - p).Prime := by
-  sorry
+  intro k hk j hlo hj
+  obtain ⟨qs, hqsp, hqsc⟩ := cover_quarter_three k hk
+  have hany := hqsc j hlo hj
+  rw [List.any_eq_true] at hany
+  obtain ⟨p, hp_mem, hpcond⟩ := hany
+  exact ⟨p, hqsp p hp_mem, of_decide_eq_true hpcond⟩
 
 /-- LEAF. The fourth quarter of the offsets: the same witness statement for
 `375000001 ≤ j ≤ 500000000`, which reaches the last even offset of a block. -/
@@ -76,7 +86,12 @@ theorem leaf_quarter_four_witness :
     ∀ k : ℕ, k < 20000 → ∀ j : ℕ, 375000001 ≤ j → j ≤ 500000000 →
       ∃ p : ℕ, p.Prime ∧ p ≤ 2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
         (2 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - p).Prime := by
-  sorry
+  intro k hk j hlo hj
+  obtain ⟨qs, hqsp, hqsc⟩ := cover_quarter_four k hk
+  have hany := hqsc j hlo hj
+  rw [List.any_eq_true] at hany
+  obtain ⟨p, hp_mem, hpcond⟩ := hany
+  exact ⟨p, hqsp p hp_mem, of_decide_eq_true hpcond⟩
 
 /-- The four quarters plus the index decomposition give the statement on the
 whole window: decompose `N`, then hand `N` to the quarter holding its offset. -/
