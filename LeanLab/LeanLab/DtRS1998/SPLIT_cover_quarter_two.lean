@@ -30,7 +30,11 @@ theorem leaf_quarter_two_block_one :
       (∀ j : ℕ, 125000001 ≤ j → j ≤ 156250000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2
+    sorry
 
 /-- LEAF 2 of 4: the second block of the quarter, `156250001 ≤ j ≤ 187500000`,
 is covered by a list of at most 14 primes.  It carries the next 14 primes of
@@ -41,7 +45,11 @@ theorem leaf_quarter_two_block_two :
       (∀ j : ℕ, 156250001 ≤ j → j ≤ 187500000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2
+    sorry
 
 /-- LEAF 3 of 4: the third block of the quarter, `187500001 ≤ j ≤ 218750000`,
 is covered by a list of at most 14 primes.  It carries the next 14 primes of
@@ -52,7 +60,11 @@ theorem leaf_quarter_two_block_three :
       (∀ j : ℕ, 187500001 ≤ j → j ≤ 218750000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2
+    sorry
 
 /-- LEAF 4 of 4: the last block of the quarter, `218750001 ≤ j ≤ 250000000`,
 is covered by a list of at most 14 primes.  It carries the last 14 primes of
@@ -64,7 +76,11 @@ theorem leaf_quarter_two_block_four :
       (∀ j : ℕ, 218750001 ≤ j → j ≤ 250000000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2
+    sorry
 
 /-- The four block lists, concatenated, cover the second quarter: the lengths add
 up to at most 56, every member is prime, and every offset `j` of the quarter
