@@ -26,7 +26,9 @@ theorem LEAF_major84_split_d3_lower :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ,
       ∀ N : ℕ, N0 ≤ N → ¬ SmallExc N → ∀ k ∈ Win N, Even k →
         let S := majorScale N k
-        S - C * (N : ℝ) ^ (1 - 0.00005 : ℝ) ≤ (majorD3 N k).re := by sorry
+        S - C * (N : ℝ) ^ (1 - 0.00005 : ℝ) ≤ (majorD3 N k).re := by
+  obtain ⟨C, hC, N0, h⟩ := LEAF_major84_d3_lower_bound
+  exact ⟨C, hC, N0, fun N hN _hexc k hk hke => h N hN k hk hke⟩
 
 /-- LEAF: the remainder upper bound step. For large N and even k in Win N, the norm of
 majorD5 N k is at most C times the totient ratio, N, and (log N)^(-1/2).
