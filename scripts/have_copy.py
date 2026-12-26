@@ -28,14 +28,14 @@ try:
         m = re.match(r"\|\s*(P\d{4})\s*\|", row)
         if not m: continue
         if all(tl(x) in tl(row) for x in w):
-            for f in sorted(glob.glob(os.path.join(H, "copies", m.group(1) + "*"))):
+            for f in sorted(glob.glob(os.path.join(H, "copies", m.group(1) + "*")) + glob.glob(os.path.join(H, "papers", m.group(1) + "*"))):
                 if f not in hits: hits.append(f)
 except OSError: pass
 for h in hits: print("HAVE", os.path.relpath(h, H))
 # lscout 20261129T1236Z: a book chapter copy such as P0069.txt has no year in its name or first 4000 chars, so Baker 1997 said NONE; retry without the year before NONE
 if not hits and qy:
     wn = [x for x in w if x not in qy]
-    for f in sorted(glob.glob(os.path.join(H, "copies", "*.txt"))):
+    for f in sorted(glob.glob(os.path.join(H, "copies", "*.txt")) + glob.glob(os.path.join(H, "papers", "*.txt"))):
         try: t = fold(open(f, encoding="utf-8", errors="ignore").read(4000).lower())
         except OSError: continue
         if wn and all(x in t for x in wn) and not YR.findall(fold(os.path.basename(f).lower())): hits.append(f)

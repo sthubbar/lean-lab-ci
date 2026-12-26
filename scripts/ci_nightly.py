@@ -7,7 +7,7 @@ whole build, the compiled cache never saved, and a58e8169f broke OpenProblems un
   ci_nightly.py report DIR N      read every gI.tsv under DIR, print the NIGHTLY verdict, exit 1 on any failed or missing folder
 Every result line goes to stdout as it happens, so the job log keeps it even when the runner dies. HEARTBEAT lines record free memory and disk.
 """
-import glob, os, re, subprocess, sys, threading, time
+import glob, os, re, signal, subprocess, sys, threading, time
 LEAN = "LeanLab/LeanLab"
 DEADLINE = 19200  # seconds per group, leaves the job limit room to save the cache
 def say(s): print(s, flush=True)
@@ -37,15 +37,18 @@ def heartbeat():
         if k % 12: continue
         d = os.statvfs("/")
         say(f"NIGHTLY HEARTBEAT mem_free_mb {v} min_1m {lo} disk_free_gb {d.f_bavail * d.f_frsize >> 30} load {os.getloadavg()[0]:.1f}"); lo = None
-def lake(mods, env=None):
+def lake(mods, env=None, limit=DEADLINE):
     # lake build takes the modules of one folder; no line is hidden except the per-module success lines
-    p = subprocess.Popen(["lake", "build"] + mods, cwd="LeanLab", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env)
-    errs = []
+    p = subprocess.Popen(["lake", "build"] + mods, cwd="LeanLab", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env, start_new_session=True)
+    errs = []; late = []
+    def stop(): late.append(1); os.killpg(p.pid, signal.SIGKILL)
+    t = threading.Timer(limit, stop); t.daemon = True; t.start()   # a hung build must not take the whole job, its cache and the later folders with it
     for l in p.stdout:
         if l.startswith("✔"): continue
         print(l, end="", flush=True)
         if "error:" in l and len(errs) < 3: errs.append(" ".join(l.split())[:200])
-    return p.wait(), errs
+    rc = p.wait(); t.cancel()
+    return (124, errs + [f"stopped after {int(limit)} s"]) if late else (rc, errs)
 def group(i, n, out):
     m, g = plan(n); os.makedirs(out, exist_ok=True); t0 = time.time()
     threading.Thread(target=heartbeat, daemon=True).start()
@@ -54,10 +57,10 @@ def group(i, n, out):
         for f in g[i]:
             if time.time() - t0 > DEADLINE:
                 say(f"NIGHTLY UNFINISHED {f} deadline"); print(f, "UNFINISHED", "deadline", sep="\t", file=w, flush=True); continue
-            s = time.time(); mods = sorted(x for _, x in m[f]); rc, errs = lake(mods)
+            s = time.time(); mods = sorted(x for _, x in m[f]); rc, errs = lake(mods, limit=max(60, DEADLINE - (s - t0)))
             if rc in (137, 143, -9, -15):
                 say(f"NIGHTLY RETRY {f} serial after rc {rc}")
-                rc, errs = lake(mods, dict(os.environ, LEAN_NUM_THREADS="1"))
+                rc, errs = lake(mods, dict(os.environ, LEAN_NUM_THREADS="1"), max(60, DEADLINE - (time.time() - t0)))
             v = "OK" if rc == 0 else "FAIL"; why = "; ".join(errs).replace("\t", " ") or f"rc {rc}"
             say(f"NIGHTLY {v} {f} {len(mods)} modules {int(time.time() - s)} s" + ("" if rc == 0 else f": {why}"))
             print(f, v, why if rc else "", sep="\t", file=w, flush=True)

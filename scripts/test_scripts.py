@@ -10,6 +10,10 @@ sys.path.insert(0, HERE)
 import ci_nightly, finish_rank, seal_check, vacuity_check
 
 
+# An inherited GIT_DIR or GIT_INDEX_FILE would point these commits and pushes at the real repository.
+for _k in [k for k in os.environ if k.startswith("GIT_")]: del os.environ[_k]
+
+
 def write(root, path, text):
     p = os.path.join(root, path); os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8") as f: f.write(text)

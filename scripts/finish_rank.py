@@ -81,8 +81,8 @@ CURATED = [
     ("LPZ2007", "LeanLab.LPZ2007.lpz_main_J_twoC0_minor", "curated"),
     ("LiuWang2002", "LeanLab.LiuWang2002.U1543.task147_m4_inclusive", "auto"),
     ("Cai2002", "LeanLab.Cai2002.main_theorem_decomp118", "curated"),
-    ("ExceptionalSet", "LeanLab.ExceptionalSet.DecompJ200.brudernPerelli_assembly", "curated"),
-    ("BhowmikGrimmelt2026", "LeanLab.BhowmikGrimmelt2026.theorem31_decomposed150", "curated"),
+    ("ExceptionalSet", "LeanLab.ExceptionalSet.UpJ200.Decomp559b.theorem1_wire1217", "curated"),  # PALOMAR-2026-12-21-000055, 12-22
+    ("BhowmikGrimmelt2026", "LeanLab.BhowmikGrimmelt2026.theorem31_routed1122", "curated"),  # same statement, closure 0, 12-22
     ("Song2020", "LeanLab.Song2020.DecompJ198.song_theorem1_decomposed", "curated"),
     ("Teravainen2016", "LeanLab.Teravainen2016.theorem_1_1", "curated"),
     ("KadiriLumley2014", "LeanLab.KadiriLumley2014.corollary1_2", "curated"),
@@ -151,6 +151,10 @@ REFUTED = {"leaf_comb"}
 
 # Rows whose assembly is real Lean but whose leaves restate the theorem. Same treatment as STUB for the FINISH lines.
 # Judged by reading the statements, recheck when the folder changes. Reason text goes in the Flags column.
+# Main theorem done, so never a FINISH line, whatever the static count says. 12-22: ExceptionalSet still counts 5 CITED because the walk follows
+# type_of% names, which use no proof; its recorded axioms are the standard three and it is registered at Palomar.
+DONE = {"ExceptionalSet"}
+
 HOLLOW = {
     "Akeno2026": "leaf thm1_1_base_case_k0 has the statement of the main, the other leaf is X implies X",
     "HelfgottArcs": "leaf major_1_1 is the theorem itself, the assembly only discharges the GRH input by Platt",
@@ -268,7 +272,7 @@ class Index:
         raw = open(path, encoding="utf8", errors="replace").read(); code = blank(raw); mod = self.module(path)
         folder = mod.split(".")[1] if mod.count(".") >= 2 else mod.split(".")[-1]
         self.imports[mod] = [m for m in IMPORT_RE.findall(code) if m.startswith("LeanLab.")]
-        file_cited = path.endswith("/Statements.lean") or bool(re.search(
+        file_cited = os.path.basename(path) == "Statements.lean" or bool(re.search(
             r"sorry[^.]{0,40}marks a statement taken from the paper|statements? taken from the paper", raw[:1500], re.I))
         ev = [(m.start(), "decl", m) for m in DECL_RE.finditer(code)]
         ev += [(m.start(), "scope", m) for m in SCOPE_RE.finditer(code)]
@@ -579,7 +583,7 @@ def table(rows):
 
 def finish_lines(rows, n=10):
     """Lowest closures that can honestly be finished: curated, no STUB, no HOLLOW, no refuted leaf."""
-    ok = [r for r in rows if not r["excluded"] and r["total"] > 0 and not r["stub"] and not r.get("hollow") and not r["refuted"]
+    ok = [r for r in rows if not r["excluded"] and r["total"] > 0 and not r["stub"] and not r.get("hollow") and r["folder"] not in DONE and not r["refuted"]
           and r["method"] == "curated"]
     return [f"- FINISH {r['folder']} {r['main']} {r['total']}" for r in sorted(ok, key=sort_key)[:n]]
 

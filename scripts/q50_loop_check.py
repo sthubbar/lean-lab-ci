@@ -119,8 +119,9 @@ def closed_since(ix, base):
     old = fr.Index(base)
     for o in old.decls:
         if not o.sorry: continue
-        now = [x for _, x in ix.names.get(o.name, ()) if rel(ix, x) == rel(old, o)]
-        if now and not now[0].sorry: yield old, o, now[0]
+        now = [x for _, x in ix.names.get(o.name, ()) if rel(ix, x) == rel(old, o)] or [x for _, x in ix.names.get(o.name, ())]
+        if not now: yield old, o, None   # deleted or renamed, which also makes a sorry go away
+        elif not now[0].sorry: yield old, o, now[0]
 
 
 def main(argv=None):
@@ -137,7 +138,7 @@ def main(argv=None):
         rows.append((v[0], on, pn, v[1]))
     if a.closed_since:
         for old, o, now in closed_since(ix, a.closed_since):
-            v = ("STATEMENT_CHANGED", rel(ix, now)) if statement(o) != statement(now) else check(ix, now, now, logged)
+            v = ("MISSING", "no longer declared, was in " + rel(old, o)) if now is None else ("STATEMENT_CHANGED", rel(ix, now)) if statement(o) != statement(now) else check(ix, now, now, logged)
             rows.append((v[0], o.name, o.name, v[1]))
     for r in rows: print("\t".join(r))
     count = {}

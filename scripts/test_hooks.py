@@ -12,6 +12,10 @@ def git(cwd, *a):
                    cwd=cwd, check=True, capture_output=True)
 
 
+# An inherited GIT_DIR or GIT_INDEX_FILE would point these commits and pushes at the real repository.
+for _k in [k for k in os.environ if k.startswith("GIT_")]: del os.environ[_k]
+
+
 class StopGuard(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)

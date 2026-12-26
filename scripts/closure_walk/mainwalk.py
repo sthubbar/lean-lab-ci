@@ -39,7 +39,7 @@ NATIVE = re.compile(r"\bnative_decide\b|\bdecide\s*\+\s*native\b|\bdecide\s*\(\s
 IMP = re.compile(r"^import\s+(\S+)", re.M)
 BASIC = {"Nat", "Int", "Real", "Complex", "Rat", "Prop", "Type", "Set", "Finset", "List", "Fin", "Bool", "True", "False",
          "Polynomial", "Matrix", "Function", "ArithmeticFunction", "Nat.Prime", "Even", "Odd", "Prime", "ZMod", "DirichletCharacter"}
-CACHE_VER = "mw3"
+CACHE_VER = "mw4"  # mw3 files can hold an empty module left by a failed read
 
 
 def _git(args, t=120, repo=None):
@@ -161,11 +161,16 @@ class Main:
         return self._p
 
     def blob(self, sha):
-        p = self._batch(); p.stdin.write((sha + "\n").encode()); p.stdin.flush()
-        head = p.stdout.readline().decode().split()
-        if len(head) < 3 or head[1] == "missing": return None
-        n = int(head[2]); data = p.stdout.read(n); p.stdout.read(1)
-        return data.decode("utf-8", "replace")
+        for _ in range(2):  # a dead cat-file process gets one restart
+            try:
+                p = self._batch(); p.stdin.write((sha + "\n").encode()); p.stdin.flush()
+                head = p.stdout.readline().decode().split()
+            except OSError: head = []
+            if len(head) >= 3 and head[1] != "missing":
+                n = int(head[2]); data = p.stdout.read(n); p.stdout.read(1)
+                if len(data) == n: return data.decode("utf-8", "replace")
+            self._p = None
+        return None
 
     def path(self, mod):
         p = "LeanLab/" + mod.replace(".", "/") + ".lean"
@@ -182,7 +187,8 @@ class Main:
             try: info = pickle.load(open(cp, "rb"))
             except Exception: info = None
         if info is None:
-            txt = self.blob(sha) or ""
+            txt = self.blob(sha)
+            if txt is None: raise RuntimeError("cannot read blob %s of %s; no result, nothing cached" % (sha[:10], mod))
             info = parse(txt)
             try:
                 with open(cp + ".%d.new" % os.getpid(), "wb") as f: pickle.dump(info, f)
@@ -308,7 +314,9 @@ class Main:
 
 
 def main(argv):
-    if argv and argv[0] == "--fetch": fetch(); argv = argv[1:]
+    if argv and argv[0] == "--fetch":
+        if not fetch(): print("git fetch failed; origin/main here may be stale, no walk run", file=sys.stderr); return 1
+        argv = argv[1:]
     if not argv: print(__doc__); return 2
     M = Main()
     cmd = argv[0]
@@ -330,4 +338,5 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    for s in (sys.stdout, sys.stderr): s.reconfigure(encoding="utf-8")   # a Windows console is cp1252 and has no ≤
     sys.exit(main(sys.argv[1:]))

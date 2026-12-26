@@ -11,6 +11,7 @@ import LeanLab.BHP1997.Decomp513b
 import LeanLab.BHP1997.Gallagher605
 import LeanLab.BHP1997.Decomp530a
 import LeanLab.BHP1997.Decomp488a
+import LeanLab.BHP1997.SPLIT_P03_hybrid
 import LeanLab.PerelliPintz1992.DivisorBound
 import LeanLab.Linnik.ExplicitFormula.Kernel
 
@@ -2850,12 +2851,101 @@ theorem short_scale_count_by_character_support {c1 c2 K x F T V : ℝ}
     dsimp [B]
     positivity
 
+/-- Huxley page 166 display 2.9 above the Halasz threshold. In a unit window
+the tapered kernel row bound of Montgomery page 68 display 8.17 closes the
+count once V squared is at least a constant times G times the square root of q
+times the logarithm. Job P03, 2026-12-25. -/
+theorem unit_window_count_above_halasz_threshold {c1 c2 : ℝ} (hc1 : 0 < c1) (hc2 : 0 < c2) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {x F T V : ℝ} {q : ℕ}
+      (S : Finset (ℝ × DirichletCharacter ℂ q)) (a : ℕ → ℂ),
+      1 ≤ F → 2 < T → T ≤ x / 4 → 1 ≤ q → (q : ℝ) ≤ x → 0 < V →
+      Thm4.WellSpaced S → (∀ p ∈ S, |p.1| ≤ T) →
+      (∀ p ∈ S, ∀ r ∈ S, |p.1 - r.1| < 1) →
+      (∀ p ∈ S, V ≤ ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖) →
+      C * MeanSquareC165.energy a c1 c2 F * (Real.sqrt q * Real.log x) ≤ V ^ 2 →
+      (S.card : ℝ) ≤ C * MeanSquareC165.energy a c1 c2 F * F / V ^ 2 := by
+  obtain ⟨K, hK, hwin⟩ :=
+    long_window_square_mean_of_taper leaf_montgomery_tapered_kernel hc1 hc2
+  refine ⟨4 * K, by positivity, ?_⟩
+  intro x F T V q S a hF hT hTx hq hqx hV hs ht hd hv hthr
+  set G := MeanSquareC165.energy a c1 c2 F with hGdef
+  have hG : 0 ≤ G :=
+    Finset.sum_nonneg fun n _ => div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)
+  have hF0 : 0 ≤ F := zero_le_one.trans hF
+  have hd2 : ∀ p ∈ S, ∀ r ∈ S, |r.1 - p.1| ≤ 2 := fun p hp r hr => by
+    have := hd r hr p hp
+    linarith
+  have hmean := hwin (x := x) (F := F) (T := T) (H := 2) S a hF hT hTx hq hqx le_rfl hs ht hd2
+  have hcard := MeanSquareC165.cardinal_of_square_sum S
+    (fun p => Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)) hV hv hmean
+  have h := (le_div_iff₀ (sq_pos_of_pos hV)).mp hcard
+  have hs2 : Real.sqrt 2 ≤ 2 := by
+    nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num), Real.sqrt_nonneg 2]
+  have hR : 0 ≤ (S.card : ℝ) := Nat.cast_nonneg _
+  have hL : 0 ≤ Real.log x := (Real.log_pos (by linarith)).le
+  have hqL : 0 ≤ Real.sqrt q * Real.log x := mul_nonneg (Real.sqrt_nonneg _) hL
+  have h1 : (S.card : ℝ) * (K * G * (Real.sqrt 2 * (Real.sqrt q * Real.log x))) ≤
+      (S.card : ℝ) * (V ^ 2 / 2) := by
+    apply mul_le_mul_of_nonneg_left _ hR
+    have hm := mul_le_mul_of_nonneg_right hs2
+      (show 0 ≤ K * G * (Real.sqrt q * Real.log x) by positivity)
+    linarith [hm, hthr]
+  have h2 : (S.card : ℝ) * V ^ 2 ≤ 2 * (K * G * F) := by linarith [h, h1]
+  rw [le_div_iff₀ (sq_pos_of_pos hV)]
+  linarith [h2, mul_nonneg (mul_nonneg hK.le hG) hF0]
+
+/-- The window leaf `SplitP03Hybrid.leaf_unit_window_hybrid_count` holds above
+the Halasz threshold, with the second threshold of the short scale turning the
+first term of display 3.4 into the cubic term at unit height. The range left
+open is V squared below a constant times G times the square root of q times
+the logarithm. Job P03, 2026-12-25. -/
+theorem unit_window_leaf_above_halasz_threshold :
+    ∀ B c1 c2 K : ℝ, 0 < c1 → c1 < c2 → 0 < K → ∃ C₀ C : ℝ, 0 < C₀ ∧ 0 < C ∧
+      ∀ x F T V : ℝ, ∀ q : ℕ, ∀ S : Finset (ℝ × DirichletCharacter ℂ q),
+      ∀ a : ℕ → ℂ, Thm4.CoeffBound a B →
+        2 ≤ x → 2 ≤ F → F ≤ x → 2 < T → T ≤ x / 4 → 1 ≤ q → (q : ℝ) ≤ x → 0 < V →
+        Thm4.WellSpaced S → (∀ p ∈ S, |p.1| ≤ T) →
+        (∀ p ∈ S, V ≤ ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖) →
+        (∀ p ∈ S, ∀ r ∈ S, |p.1 - r.1| < 1) →
+        V ^ 4 < 8 * K ^ 2 * MeanSquareC165.energy a c1 c2 F ^ 2 *
+          (q : ℝ) * Real.log x ^ 2 →
+        C₀ * MeanSquareC165.energy a c1 c2 F * (Real.sqrt q * Real.log x) ≤ V ^ 2 →
+        (S.card : ℝ) ≤ C * Real.log x ^ 2 *
+          (MeanSquareC165.energy a c1 c2 F ^ 3 * F * (q : ℝ) / V ^ 6) := by
+  intro B c1 c2 K hc1 hc2 hK
+  obtain ⟨C₀, hC₀, hwin⟩ := unit_window_count_above_halasz_threshold hc1 (hc1.trans hc2)
+  refine ⟨C₀, 8 * K ^ 2 * C₀, hC₀, by positivity, ?_⟩
+  intro x F T V q S a _ha _hx hF _hFx hT hTx hq hqx hV hs ht hv hd hhi hthr
+  have h := hwin S a (by linarith) hT hTx hq hqx hV hs ht hd hv hthr
+  set G := MeanSquareC165.energy a c1 c2 F with hGdef
+  have hG : 0 ≤ G :=
+    Finset.sum_nonneg fun n _ => div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)
+  have hF0 : 0 ≤ F := by linarith
+  have hVne : V ≠ 0 := hV.ne'
+  have hV4 : 0 < V ^ 4 := by positivity
+  have key : C₀ * G * F * V ^ 4 ≤
+      8 * K ^ 2 * C₀ * Real.log x ^ 2 * (G ^ 3 * F * (q : ℝ)) := by
+    have := mul_le_mul_of_nonneg_left hhi.le (show 0 ≤ C₀ * G * F by positivity)
+    linarith [this]
+  refine h.trans ?_
+  rw [div_le_iff₀ (sq_pos_of_pos hV)]
+  calc
+    C₀ * G * F = (C₀ * G * F * V ^ 4) / V ^ 4 := by field_simp
+    _ ≤ (8 * K ^ 2 * C₀ * Real.log x ^ 2 * (G ^ 3 * F * (q : ℝ))) / V ^ 4 :=
+      div_le_div_of_nonneg_right key hV4.le
+    _ = 8 * K ^ 2 * C₀ * Real.log x ^ 2 * (G ^ 3 * F * (q : ℝ) / V ^ 6) * V ^ 2 := by
+      field_simp
+
 /-- LEAF. Class MEDIUM. P0069 page 11 display 3.4 and page 12.
 The residual estimate below the minimum length in Huxley subdivision.
 The centered square mean handles the complementary ranges of the modulus,
 conductor-height product and threshold. The cubic moment covers a
 conductor-height product at least F to the power nine quarters. Unit
-subdivision covers sets whose heights are separated across characters. -/
+subdivision covers sets whose heights are separated across characters.
+Job P03, 2026-12-25: this follows from the unit-window leaf
+`SplitP03Hybrid.leaf_unit_window_hybrid_count` by unit subdivision, proved in
+`SplitP03Hybrid.short_scale_core_of_unit_window`. Above the Halasz threshold
+the window leaf is proved in `unit_window_leaf_above_halasz_threshold`. -/
 theorem leaf_hybrid_short_scale_core :
     ∀ B c1 c2 K : ℝ, 0 < c1 → c1 < c2 → 0 < K → ∃ C : ℝ, 0 < C ∧
       ∀ x F T V : ℝ, ∀ q : ℕ, ∀ S : Finset (ℝ × DirichletCharacter ℂ q),
@@ -2871,8 +2961,8 @@ theorem leaf_hybrid_short_scale_core :
           (q : ℝ) * Real.log x ^ 2 →
         (S.card : ℝ) ≤ C * Real.log x ^ 2 *
           (MeanSquareC165.energy a c1 c2 F * F / V ^ 2 +
-            MeanSquareC165.energy a c1 c2 F ^ 3 * F * (q : ℝ) * T / V ^ 6) := by
-  sorry
+            MeanSquareC165.energy a c1 c2 F ^ 3 * F * (q : ℝ) * T / V ^ 6) :=
+  SplitP03Hybrid.short_scale_core_of_unit_window SplitP03Hybrid.leaf_unit_window_hybrid_count
 
 /-- P0069 pages 11 and 12. Centered sampling removes the low thresholds
 from the short-scale branch and handles the case where the modulus is within
