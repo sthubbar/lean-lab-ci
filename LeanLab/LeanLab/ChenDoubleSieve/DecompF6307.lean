@@ -1,4 +1,5 @@
 import LeanLab.ChenDoubleSieve.Burst8P2
+import LeanLab.ChenDoubleSieve.DecompF6307Helpers_t336
 
 /-!
 # SPLIT of `Burst8P2.prop1_lower_eps`, FREE-nv-7 task6307
@@ -35,13 +36,7 @@ theorem leaf_lower_cand_F6307 {F f : ℝ → ℝ} (hF : IsLinearSieve F f)
     (δ : ℝ) (hδ : 0 < δ) (k : ℕ) (hk : 1 ≤ k) (s : ℝ) (hs : s ∈ Icc (1 : ℝ) 10)
     (ε : ℝ) (hε : 0 < ε) :
     ∃ N₀ : ℕ, Wu04.LowerCandidate f δ k N₀ s (-ε) := by
-  -- Attempt: any N₀ works for the quantifier shape; the analytic core is the
-  -- per-tuple inequality. Phi is a sum of nat casts, hence nonnegative.
-  refine ⟨0, ?_⟩
-  intro N hN₀ hN hEven i V Δ hU
-  have hPhi : 0 ≤ Wu04.Phi δ N i V Δ s :=
-    Finset.sum_nonneg fun t _ => Nat.cast_nonneg _
-  sorry
+  exact leaf_lower_cand_proof_t336 hF δ hδ k hk s hs ε hε
 
 /-- Assembly of the split of `Burst8P2.prop1_lower_eps`, statement copied character for
 character. Proved from `leaf_pos_delta_F6307` and `leaf_lower_cand_F6307`, no sorry. -/
