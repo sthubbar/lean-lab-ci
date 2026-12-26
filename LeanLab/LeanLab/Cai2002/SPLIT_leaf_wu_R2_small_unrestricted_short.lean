@@ -47,7 +47,35 @@ theorem leaf_wu_R2_small_unrestricted_short_interval_cut
     ‖∑ n ∈ (range (⌊u⌋₊ + 1)).filter (fun (n : ℕ) =>
         t < (n : ℝ) ∧ (n : ℝ) ≤ u),
       (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ := by
-  sorry
+  let F : ℕ → ℂ := fun n => (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)
+  let Sfull := (range (⌊u⌋₊ + 1)).filter (fun (n : ℕ) => z < (n : ℝ) ∧ (n : ℝ) ≤ u)
+  let S1 := (range (⌊t⌋₊ + 1)).filter (fun (n : ℕ) => z < (n : ℝ) ∧ (n : ℝ) ≤ t)
+  let S2 := (range (⌊u⌋₊ + 1)).filter (fun (n : ℕ) => t < (n : ℝ) ∧ (n : ℝ) ≤ u)
+  change ‖∑ n ∈ Sfull, F n‖ ≤ ‖∑ n ∈ S1, F n‖ + ‖∑ n ∈ S2, F n‖
+  have hfl : ⌊t⌋₊ ≤ ⌊u⌋₊ := Nat.floor_le_floor htu
+  have hdisj : Disjoint S1 S2 := by
+    rw [Finset.disjoint_left]
+    intro n h1 h2
+    simp only [S1, S2, mem_filter] at h1 h2
+    linarith [h1.2.2, h2.2.1]
+  have hunion : Sfull = S1 ∪ S2 := by
+    ext n
+    simp only [Sfull, S1, S2, mem_filter, mem_union, mem_range]
+    constructor
+    · intro hn
+      by_cases hle : (n : ℝ) ≤ t
+      · left
+        have hnle : n ≤ ⌊t⌋₊ := Nat.le_floor hle
+        exact ⟨by omega, hn.2.1, hle⟩
+      · right
+        exact ⟨hn.1, lt_of_not_ge hle, hn.2.2⟩
+    · rintro (⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩)
+      · exact ⟨by omega, h2, h3.trans htu⟩
+      · exact ⟨h1, hzt.trans_lt h2, h3⟩
+  have hsum : ∑ n ∈ Sfull, F n = ∑ n ∈ S1, F n + ∑ n ∈ S2, F n := by
+    rw [hunion, Finset.sum_union hdisj]
+  calc ‖∑ n ∈ Sfull, F n‖ = ‖∑ n ∈ S1, F n + ∑ n ∈ S2, F n‖ := by rw [hsum]
+    _ ≤ ‖∑ n ∈ S1, F n‖ + ‖∑ n ∈ S2, F n‖ := norm_add_le _ _
 
 /-- LEAF: conductor cube-sum budget. The sum of f^3 over conductors from 2 to
 floor (log X ^ r) is at most log X to the exponent 4 r + 1, the power forced by the
@@ -55,7 +83,42 @@ fourth power of the conductor ceiling. -/
 theorem leaf_wu_R2_small_unrestricted_short_conductor_budget
     (r X : ℝ) (hr : 0 < r) (hX : 3 ≤ X) :
     ∑ f ∈ Icc 2 ⌊log X ^ r⌋₊, (f : ℝ) ^ 3 ≤ log X ^ (4 * r + 1) := by
-  sorry
+  have hXpos : 0 < X := by linarith
+  have hlog1 : 1 ≤ log X := by
+    have h1 : exp 1 ≤ X := by linarith [Real.exp_one_lt_d9]
+    exact (Real.le_log_iff_exp_le hXpos).2 h1
+  have hlog0 : 0 < log X := by linarith
+  set B := ⌊log X ^ r⌋₊ with hBdef
+  have hB0 : (0 : ℝ) ≤ (B : ℝ) := Nat.cast_nonneg B
+  have hcard : ((Icc 2 B).card : ℝ) ≤ (B : ℝ) := by
+    rw [Nat.card_Icc]
+    have hle : B + 1 - 2 ≤ B := by omega
+    exact_mod_cast hle
+  have hcube : ∑ f ∈ Icc 2 B, (f : ℝ) ^ 3 ≤ (B : ℝ) ^ 4 := by
+    calc ∑ f ∈ Icc 2 B, (f : ℝ) ^ 3
+        ≤ ∑ _f ∈ Icc 2 B, ((B : ℝ) ^ 3) := by
+          refine Finset.sum_le_sum (fun f hf => ?_)
+          have hfB : (f : ℝ) ≤ (B : ℝ) := by
+            exact_mod_cast (mem_Icc.mp hf).2
+          exact pow_le_pow_left₀ (Nat.cast_nonneg f) hfB 3
+      _ = ((Icc 2 B).card : ℝ) * (B : ℝ) ^ 3 := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (B : ℝ) * (B : ℝ) ^ 3 := by
+          exact mul_le_mul_of_nonneg_right hcard (by positivity)
+      _ = (B : ℝ) ^ 4 := by ring
+  have hB_le : (B : ℝ) ≤ log X ^ r :=
+    Nat.floor_le (Real.rpow_nonneg hlog0.le r)
+  have hB4_le : (B : ℝ) ^ 4 ≤ log X ^ (4 * r + 1) := by
+    calc (B : ℝ) ^ 4
+        ≤ (log X ^ r) ^ 4 := pow_le_pow_left₀ hB0 hB_le 4
+      _ = log X ^ (4 * r) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hlog0.le]
+          congr 1
+          push_cast
+          ring
+      _ ≤ log X ^ (4 * r + 1) :=
+          Real.rpow_le_rpow_of_exponent_le hlog1 (by linarith)
+  exact hcube.trans hB4_le
 
 open Classical in
 /-- Assembly of the unrestricted short-interval estimate from the single-character
