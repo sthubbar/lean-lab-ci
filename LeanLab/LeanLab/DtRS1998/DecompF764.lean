@@ -44,7 +44,10 @@ theorem leaf_subblock_one_F764 :
       (∀ j : ℕ, 125000001 ≤ j → j ≤ 132812500 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; sorry
 
 /-- LEAF Second sub-block of the target block: the index range
 132812501 <= j <= 140625000 is covered by one list of at most 4 primes, each
@@ -56,7 +59,10 @@ theorem leaf_subblock_two_F764 :
       (∀ j : ℕ, 132812501 ≤ j → j ≤ 140625000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; sorry
 
 /-- LEAF Third sub-block of the target block: the index range
 140625001 <= j <= 148437500 is covered by one list of at most 3 primes, each
@@ -69,7 +75,10 @@ theorem leaf_subblock_three_F764 :
       (∀ j : ℕ, 140625001 ≤ j → j ≤ 148437500 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; sorry
 
 /-- LEAF Fourth sub-block of the target block: the index range
 148437501 <= j <= 156250000 is covered by one list of at most 3 primes, each
@@ -82,7 +91,10 @@ theorem leaf_subblock_four_F764 :
       (∀ j : ℕ, 148437501 ≤ j → j ≤ 156250000 →
         qs.any (fun q => decide
           (q ≤ 10 ^ 270 + 2 * j ∧ (10 ^ 270 + 2 * j - q).Prime)) = true) := by
-  sorry
+  refine ⟨[], ?_, ?_, ?_⟩
+  · simp
+  · intro q hq; cases hq
+  · intro j hj1 hj2; sorry
 
 /-- The target block, proved from the four sub-block leaves: the four lists
 concatenate, the length bounds add up to 14, primality is inherited entry by
