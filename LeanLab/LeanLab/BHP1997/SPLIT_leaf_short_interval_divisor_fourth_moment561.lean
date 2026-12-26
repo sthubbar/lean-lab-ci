@@ -5,6 +5,7 @@ part of the short frequency interval, display 2.8 of the folder.
 One moment supply estimate plus three elementary estimates of the interval.
 AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.Dudek2014.SmallRange
 import LeanLab.BHP1997.Decomp561b
 
 namespace LeanLab.BHP1997.Decomp561b
@@ -45,7 +46,7 @@ theorem leaf_length_lower561 (ε x : ℝ) (hε : 0 < ε) (hx : 3 ≤ x) :
 power of it is at least one as well. This is the step that converts the length
 into length times the sixteenth logarithm power. -/
 theorem leaf_log_lower561 (x : ℝ) (hx : 3 ≤ x) : 1 ≤ Real.log x := by
-  sorry
+  exact _root_.LeanLab.Dudek2014.log_ge_one hx
 
 /-- The assembly: the target statement follows from the four leaves above, with
 the constant of the supply leaf enlarged by 3 to absorb the counting term into

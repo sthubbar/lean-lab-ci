@@ -16,6 +16,8 @@ The assembly replaces the singular product by its main factor using the upper co
 handles the sign cases of the bracket, and supplies the range condition from the large `N`
 leaf. AI wrote the Lean code. The binary Goldbach conjecture is OPEN.
 -/
+import LeanLab.Teravainen2016.DecompF10414
+import LeanLab.Teravainen2016.SPLIT_display71_half
 import LeanLab.Teravainen2016.SPLIT_display71_paper
 
 open Finset
@@ -30,7 +32,7 @@ namespace LeanLab.Teravainen2016
 singular factor from the analytic estimate. -/
 theorem leaf_display71_paper_dyad_singularS_nonnegative (K c : ℤ) :
     0 ≤ singularS K c := by
-  sorry
+  exact _root_.LeanLab.Teravainen2016.leaf_display71_dyad_singularS_nonnegative K c
 
 /-- LEAF: the upper half of the singular product comparison. There is an absolute constant
 `cU > 0` such that for every admissible pair `J, w`, every amenable shift `0 ≤ b < WW J w`
@@ -44,7 +46,7 @@ theorem leaf_display71_paper_dyad_singular_upper :
         singularS ((Q : ℤ) * WW J w) (WW J w * c₀ + b) ≤
           cU * (((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2)) *
             ((Q : ℝ) / #(QRes Q (WW J w) b)) := by
-  sorry
+  exact _root_.LeanLab.Teravainen2016.leaf_display71_dyad_singular_upper
 
 /-- LEAF: the normalized form of the display inequality on the dyadic range for small
 `ε ≤ 1`. The singular product is replaced by its main factor
@@ -77,7 +79,7 @@ logarithmic-power estimate needed to supply `3 Q ≤ N` to the normalized displa
 theorem leaf_display71_paper_dyad_large_N_quarter (B : ℕ) :
     ∃ N₁ : ℕ, ∀ N : ℕ, N₁ ≤ N → ∀ Q : ℕ, 1 ≤ Q →
       (Q : ℝ) ≤ Real.log (N : ℝ) ^ B → 3 * Q ≤ N := by
-  sorry
+  exact _root_.LeanLab.Teravainen2016.leaf_display71_half_large_N_quarter B
 
 /-- LEAF: on the range `3 Q ≤ N` with `Q ≥ 1`, the right side of the display inequality
 is nonnegative whenever `χ` is pointwise nonnegative: the logarithm is nonnegative and the

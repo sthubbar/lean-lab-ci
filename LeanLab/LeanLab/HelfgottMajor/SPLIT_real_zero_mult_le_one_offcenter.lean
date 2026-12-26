@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.DecompF1602
 import LeanLab.HelfgottMajor.SPLIT_at_most_two_real_zeros_in_strip
 
 /-!
@@ -42,7 +43,7 @@ theorem real_zero_mult_offcenter_eq_primitive (q : ℕ) [NeZero q]
     (hz : DirichletCharacter.LFunction χ ρ = 0) :
     ZeroCount1623.mult χ ρ =
       ZeroCount1623.mult χ.primitiveCharacter ρ := by
-  sorry
+  exact _root_.LeanLab.HelfgottMajor.SplitGaussian123.mult_eq_primitiveCharacter q χ h0 h1 hz
 
 /-- LEAF: Reflection symmetry on the real axis, the vanishing step. For a
 primitive character and a real point of the open critical strip, the

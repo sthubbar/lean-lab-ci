@@ -1,3 +1,4 @@
+import LeanLab.HelfgottMajor.SPLIT_tail_mass_two_sided_to_branches_F6517
 import LeanLab.HelfgottMajor.DecompF547
 
 /-!
@@ -52,7 +53,7 @@ summable. No inequality and no counting step is claimed here. -/
 theorem summable_paired_mass (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (δ T : ℝ) :
     Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
         0 < ρ.re ∧ ρ.re < 1 ∧ T < |ρ.im|} => mellinMassTerm χ δ ρ.val) := by
-  sorry
+  exact _root_.LeanLab.HelfgottMajor.MainTail123.summable_two_sided_mass_F6517 χ δ T
 
 /-- LEAF. Summability of the one sided mass. The multiplicity weighted Mellin mass of the strip
 zeros of L of s and chi with positive imaginary part larger than the height T is summable. It
@@ -60,7 +61,7 @@ is the index set of the right side of the target. -/
 theorem summable_positive_mass (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (δ T : ℝ) :
     Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
         0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im} => mellinMassTerm χ δ ρ.val) := by
-  sorry
+  exact _root_.LeanLab.HelfgottMajor.MainTail123.summable_positive_mass_F6517 χ δ T
 
 /-- LEAF. Pairing step of the functional equation. The multiplicity weighted Mellin mass of the
 strip zeros above height T in absolute value, summed over both signs, is at most twice the same
