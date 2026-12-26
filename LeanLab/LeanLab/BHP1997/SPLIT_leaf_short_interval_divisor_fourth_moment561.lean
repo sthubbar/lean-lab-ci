@@ -31,16 +31,37 @@ ceiling of x to the floor of x plus the interval length is even, and the range
 holds at most intervalLength561 ε x plus one integers, so the number of even
 frequencies is at most twice the interval length. This is the step that lets
 the additive counting term of the supply leaf be replaced by the length. -/
+private theorem intervalLength561_ge_one_w6n2d (ε x : ℝ) (hε : 0 < ε) (hx : 3 ≤ x) :
+    1 ≤ intervalLength561 ε x := by
+  unfold intervalLength561
+  apply Real.one_le_rpow
+  · linarith
+  · have h1 : (0 : ℝ) ≤ 2 * (1 / 16 - 1 / 10 ^ 5) := by norm_num
+    exact mul_nonneg (by linarith) h1
+
 theorem leaf_interval_card_le561 (ε x : ℝ) (hε : 0 < ε) (hx : 3 ≤ x) :
     ((frequencies561 ε x).card : ℝ) ≤ 2 * intervalLength561 ε x := by
-  sorry
+  let H := intervalLength561 ε x
+  have hH1 : 1 ≤ H := intervalLength561_ge_one_w6n2d ε x hε hx
+  have hx0 : 0 ≤ x := by linarith
+  have hsub : ((frequencies561 ε x).card : ℝ) ≤
+      (Finset.Icc ⌈x⌉₊ ⌊x + H⌋₊).card := by
+    exact_mod_cast Finset.card_filter_le _ _
+  have hone : ((Finset.Icc ⌈x⌉₊ ⌊x + H⌋₊).card : ℝ) ≤ H + 1 := by
+    rw [Nat.card_Icc]
+    have h1 : ((⌊x + H⌋₊ : ℕ) : ℝ) ≤ x + H := Nat.floor_le (by linarith)
+    have h2 : x ≤ ((⌈x⌉₊ : ℕ) : ℝ) := Nat.le_ceil x
+    by_cases hc : ⌈x⌉₊ ≤ ⌊x + H⌋₊ + 1
+    · rw [Nat.cast_sub hc]; push_cast; linarith
+    · rw [Nat.sub_eq_zero_of_le (le_of_not_ge hc), Nat.cast_zero]; linarith
+  exact hsub.trans (hone.trans (by linarith))
 
 /-- LEAF: nondegeneracy of the interval. For x at least 3 the interval length is
 the power x to a positive exponent, hence at least one, so the frequency range
 never collapses to the empty set and the length can pay for the counting error. -/
 theorem leaf_length_lower561 (ε x : ℝ) (hε : 0 < ε) (hx : 3 ≤ x) :
     1 ≤ intervalLength561 ε x := by
-  sorry
+  exact intervalLength561_ge_one_w6n2d ε x hε hx
 
 /-- LEAF: the logarithm itself is at least one on the range, so every positive
 power of it is at least one as well. This is the step that converts the length
