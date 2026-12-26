@@ -18,7 +18,7 @@ Prints VERDICT <word> <file> <theorem> <detail>, one per theorem, then VACUITY <
 Words: VACUOUS, the F form compiled; VACUOUS_ANTECEDENT, the S form compiled; VIA_SORRY, a twin compiled but leans on an
 open sorry, so a leaf and these hypotheses clash; NOT_FLAGGED; UNPARSED, skipped rather than guessed; SKIP, conclusion
 is already False or nothing to mutate; ERROR, no verdict. Scratch files go in a fresh system temp folder. Exit is 0."""
-import re, os, sys, subprocess, tempfile
+import re, os, signal, sys, subprocess, tempfile
 NOWIN = 0x08000000 if os.name == "nt" else 0  # no console window for git or lake on Windows, Steve live 20261226
 
 OPEN, CLOSE = "([{⦃⟨", ")]}⦄⟩"
@@ -183,16 +183,26 @@ def mutate(raw, b, targets):
     return "".join(pieces), twins
 
 ERR = re.compile(r":(\d+):\d+: error\b")
-AX = re.compile(r"'([^']*__vac[FS])' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)", re.S)
+AX = re.compile(r"'(\S*__vac[FS])' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)", re.S)
+
+def bounded(cmd, timeout, **kw):
+    """Run cmd and end its whole process tree at the limit; subprocess.run ended lake alone and left lean running, DUET-ENG1 V3."""
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=os.name != "nt", creationflags=NOWIN, **kw)
+    try: out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if os.name == "nt": subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True, creationflags=NOWIN)
+        else: os.killpg(p.pid, signal.SIGKILL)
+        p.communicate(); raise
+    return p.returncode, out, err
 
 def compile_file(text, leandir, timeout):
     d = tempfile.mkdtemp(prefix="vacuity-"); p = os.path.join(d, "Mutant.lean")
     with open(p, "w", encoding="utf-8", newline="\n") as f: f.write(text)
     try:
-        r = subprocess.run(["lake", "env", "lean", p], cwd=leandir, capture_output=True, timeout=timeout, creationflags=NOWIN)
+        rc, out, err = bounded(["lake", "env", "lean", p], timeout, cwd=leandir)
     except subprocess.TimeoutExpired: return None, "timeout"
     except OSError as e: return None, str(e)
-    return r.returncode, r.stdout.decode("utf-8", "replace") + r.stderr.decode("utf-8", "replace")
+    return rc, out.decode("utf-8", "replace") + err.decode("utf-8", "replace")
 
 def check_file(f, raw, names, leandir, timeout):
     """names: {theorem: tag} or None for every closed theorem. Returns verdict lines."""
@@ -267,7 +277,8 @@ def main():
         R += [(v, file_, n, d) for v, n, d in check_file(file_, raw, names, leandir, timeout)]
     else:
         base = A[0] if A else sh("git merge-base HEAD origin/main")[1].strip()
-        _, files = sh(["git", "diff", "--name-only", "--no-renames", base, "HEAD", "--", "*.lean"])
+        rc, files = sh(["git", "-c", "core.quotepath=off", "diff", "--name-only", "--no-renames", base, "HEAD", "--", "*.lean"]) if base else (1, "")
+        if rc: R.append(("ERROR", "<none>", "<file>", f"git diff against BASE {base or 'unknown'} failed, nothing was tested")); files = ""  # DUET-ENG1 V1: this read as 0 flagged
         for f in [x for x in files.split() if x]:
             if not os.path.exists(f): continue
             raw = open(f, encoding="utf-8", newline="").read().replace("\r\n", "\n")

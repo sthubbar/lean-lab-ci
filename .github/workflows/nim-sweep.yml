@@ -7,10 +7,10 @@
 # PRIORITY: the gate runs first. A shard that sees a lean-gate run QUEUED exits early with success, as the tactic sweep does.
 # THREE PROVIDERS, lrefresh 20261210 later: sites round robin over NVIDIA NIM, Cloudflare Workers AI gpt-oss-120b, 562 neurons per shard,
 # and OpenCode Zen deepseek-v4.1-flash-free through the opencode CLI, 10 sites per shard; a provider with an empty secret logs SKIP.
-# FOURTH PROVIDER, lrefresh 20261211T1150Z: Cohere command-a-reasoning-08-2025, NIM_CO_CALLS 2 requests per shard, at most 32 a day under the trial 1,000 a month.
+# FOURTH PROVIDER, lrefresh 20261211T1150Z: Cohere command-a-reasoning-08-2025, NIM_CO_CALLS 3 requests per shard, was 2, to use the trial 1,000 a month, 20261226.
 # Secrets NVIDIA_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, OPENCODE_API_KEY, COHERE_API_KEY and POE_API_KEY on lean-lab-ci.
 # FIFTH PROVIDER, lrefresh 20261211T1830Z: Poe, kimi-k3.1-pro then deepseek-v4-pro-t then gpt-oss-120b-t, each call only when the point balance covers it.
-# SIXTH AND SEVENTH PROVIDERS, lrefresh 20261214T1800Z: Requesty free models, NIM_RQ_CALLS 10 per shard, at most 160 a day under its 200; DashScope Qwen
+# SIXTH AND SEVENTH PROVIDERS, lrefresh 20261214T1800Z: Requesty free models, NIM_RQ_CALLS 12 per shard, at most 192 a day of its 200, and 25 sites a shard, was 15, 20261226, since the site count and not the call cap held Requesty near 45 a day; DashScope Qwen
 # free quota models listed in repo variable DASHSCOPE_FREE_MODELS only, NIM_DS_CALLS 2 per shard; empty list or secret logs SKIP. Secrets REQUESTY_API_KEY, DASHSCOPE_API_KEY.
 # EIGHTH PROVIDER, lrefresh 20261214T2330Z: Volcengine Ark Doubao and DeepSeek free token models listed in repo variable VOLC_FREE_MODELS only,
 # NIM_VK_CALLS 2 per shard; empty list or secret logs SKIP, since a model past its free tokens bills. Secret VOLCENGINE_API_KEY.
@@ -32,7 +32,7 @@ on:
       sites:
         description: 'Sites to try per shard'
         required: false
-        default: '15'
+        default: '25'
 permissions:
   contents: write
   actions: read
@@ -124,14 +124,14 @@ jobs:
           VOLCENGINE_API_KEY: ${{ secrets.VOLCENGINE_API_KEY }}
           NIM_VK_MODELS: ${{ vars.VOLC_FREE_MODELS }}
           NIM_VK_CALLS: '2'
-          NIM_RQ_CALLS: '10'
+          NIM_RQ_CALLS: '12'
           NIM_DS_CALLS: '2'
           NIM_POE_EXPECT: '3'
           NIM_CF_NEURONS: '1125'
           NIM_OC_SITES: '10'
-          NIM_CO_CALLS: '2'
+          NIM_CO_CALLS: '3'
           NIM_RPM: '6'
-          NIM_SITES: ${{ inputs.sites || '15' }}
+          NIM_SITES: ${{ inputs.sites || '25' }}
           NIM_RUNGS: 'mistralai/mistral-large-4-1t-a52b:low,z-ai/glm-5.3-flash:high'
           NIM_DEADLINE: '13800'
         run: |

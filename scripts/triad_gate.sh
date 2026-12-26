@@ -61,8 +61,9 @@ for f in leans:
     rep(rc == 0, f"lake build {mod} exit {rc}")
 if names:
     src = "\n".join(sorted({f"import {m}" for m, _ in names})) + "\n" + "\n".join(f"#print axioms {n}" for _, n in names) + "\n"
-    open("/tmp/TriadAx.lean", "w").write(src)
-    rc, ax = sh("lake env lean /tmp/TriadAx.lean", cwd="LeanLab")
+    import tempfile  # one fixed /tmp name let two gates running together read each other's theorem list, W11000 FSCR
+    axf = os.path.join(tempfile.mkdtemp(prefix="triadax-"), "TriadAx.lean"); open(axf, "w").write(src)
+    rc, ax = sh(f"lake env lean {axf}", cwd="LeanLab")
     open(f"{D}build/GEMINI-triad{NN}{X}.log", "a").write("== #print axioms\n" + ax + "\n")
     ax = re.sub(r"\[[^\]]*\]", lambda m: " ".join(m.group(0).split()), ax)   # Lean wraps a long axiom list over several lines
     lines = [l for l in ax.splitlines() if "axioms" in l]

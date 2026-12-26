@@ -1,6 +1,7 @@
 import LeanLab.HelfgottMajor.ZeroCount1623
 import LeanLab.HelfgottMajor.SPLIT_low_zero_simple_thirteen_seventeen
 import LeanLab.HelfgottMajor.SPLIT_low_zero_unique_thirteen_seventeen
+import LeanLab.HelfgottMajor.LowZeroUniqueAuxB_x9v4m
 
 /-!
 # Split of `veryLow_level_thirteen_sum_le_one`, burst 20261127 S2
@@ -71,8 +72,9 @@ theorem thirteen_low_zero_unique (χ : DirichletCharacter ℂ q) (hχ : χ.IsPri
     (hq : q = 13) (ρ₁ ρ₂ : ℂ) (hL₁ : DirichletCharacter.LFunction χ ρ₁ = 0)
     (hL₂ : DirichletCharacter.LFunction χ ρ₂ = 0)
     (hd₁ : ‖ρ₁ - ⟨1 / 2, 88396 / 100000⟩‖ < 1 / 100)
-    (hd₂ : ‖ρ₂ - ⟨1 / 2, 88396 / 100000⟩‖ < 1 / 100) : ρ₁ = ρ₂ := by
-  sorry
+    (hd₂ : ‖ρ₂ - ⟨1 / 2, 88396 / 100000⟩‖ < 1 / 100) : ρ₁ = ρ₂ :=
+  LeanLab.HelfgottMajor.LowZeroUniqueAux_x9v4m.thirteen_low_zero_unique_x9v4m
+    χ hχ hq ρ₁ ρ₂ hL₁ hL₂ hd₁ hd₂
 
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11],
 simplicity step for conductor `13`: a zero of `L(s, χ)`, `χ` primitive modulo `13`, in the disk
@@ -105,7 +107,9 @@ theorem thirteen_low_zero_simple (χ : DirichletCharacter ℂ q) (hχ : χ.IsPri
   -- The multiplicity is one exactly when the derivative at ρ does not vanish.
   -- This is Platt's numeric simplicity check: a certified lower bound |L'(ρ, χ)| > 0.
   -- No such numeric bound for Dirichlet L-functions is available in Mathlib.
-  have h₃ : deriv (DirichletCharacter.LFunction χ) ρ ≠ 0 := by sorry
+  have h₃ : deriv (DirichletCharacter.LFunction χ) ρ ≠ 0 :=
+    LeanLab.HelfgottMajor.SPLIT_low_zero_simple_thirteen_seventeen.thirteen_low_zero_deriv_ne_zero
+      χ hχ hq ρ hL hd
   
   have h₄ : analyticOrderAt (DirichletCharacter.LFunction χ) ρ = 1 := by
     apply AnalyticAt.analyticOrderAt_eq_one_of_zero_deriv_ne_zero h₁ h₂ h₃
