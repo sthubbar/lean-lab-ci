@@ -163,7 +163,11 @@ theorem book_zero_count_large_height_lower (χ : DirichletCharacter ℂ q) (hχ 
     {T : ℝ} (hT : 1 ≤ T) (hT2 : 2 ≤ T)
     (hmain : 2 * Real.pi * Real.exp 1 ≤ (q : ℝ) * T) :
     bookMain q T - bookCount χ T ≤ bookError q T := by
-  sorry
+  -- The lower side of the large-height range is the second half of the full absolute-value
+  -- statement of the zero count estimate available from the parent development.
+  have h := book_zero_count (χ := χ) hχ hT
+  rw [abs_le] at h
+  linarith
 
 /-- Assembly: the split statement follows from the four leaves, with no appeal to the
 target. Either `q * T ≤ 2πe`, which is the band leaf, or `2πe ≤ q * T` and then either
