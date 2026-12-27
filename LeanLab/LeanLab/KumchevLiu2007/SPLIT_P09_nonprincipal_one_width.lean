@@ -25,7 +25,127 @@ theorem leaf_P09_log_window_interior {Y δ : ℝ} (hY : 0 < Y) (hδ : 0 < δ)
     (∫ u in (Real.log (Y / 4) / 2)..(Real.log Y / 2),
       ‖frequencyWindow (squareWindow Y) c (fun m => Real.log m)
         (Real.log (1 + δ) / 2) u‖ ^ 2) ≤ (2 / Y) * relativeSquareEnergy Y δ c := by
-  sorry
+  let S := squareWindow Y
+  let k := Real.log (1 + δ) / 2
+  let a := Real.log (Y / 4) / 2
+  let b := Real.log Y / 2
+  let G (t : ℝ) := ‖∑ m ∈ S.filter
+    (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + δ * t), c m‖ ^ 2
+  let V (u : ℝ) := ‖frequencyWindow S c (fun m => Real.log m) k u‖ ^ 2
+  have hk : 0 < k := div_pos (Real.log_pos (by linarith)) (by norm_num)
+  have hab : a ≤ b := by
+    apply div_le_div_of_nonneg_right _ (by norm_num)
+    exact Real.log_le_log (by positivity) (by linarith)
+  let f (u : ℝ) := Real.exp (2 * u)
+  have hfa : f a = Y / 4 := by
+    dsimp [f, a]
+    rw [show 2 * (Real.log (Y / 4) / 2) = Real.log (Y / 4) by ring,
+      Real.exp_log (by positivity)]
+  have hfb : f b = Y := by
+    dsimp [f, b]
+    rw [show 2 * (Real.log Y / 2) = Real.log Y by ring, Real.exp_log hY]
+  have hfmono : StrictMono f := fun x y hxy => Real.exp_lt_exp.mpr (by linarith)
+  have himage : f '' Icc a b = Icc (Y / 4) Y := by
+    rw [← hfa, ← hfb]
+    exact (show Continuous f by dsimp [f]; fun_prop).continuousOn.image_Icc_of_monotoneOn
+      hab (hfmono.monotone.monotoneOn _)
+  have hderiv (u : ℝ) : HasDerivAt f (2 * f u) u := by
+    have hd : HasDerivAt (fun x : ℝ => 2 * x) 2 u := by
+      simpa using (hasDerivAt_id u).const_mul (2 : ℝ)
+    simpa only [f, mul_comm] using hd.exp
+  have hchange := integral_image_eq_integral_deriv_smul_of_monotoneOn
+    measurableSet_Icc (fun u _ => (hderiv u).hasDerivWithinAt)
+    (hfmono.monotone.monotoneOn (Icc a b)) G
+  rw [himage] at hchange
+  have hwin : (fun u => G (f u)) =ᵐ[volume] V := by
+    filter_upwards [Task634.frequencyWindow_ae_strict S c (fun m => Real.log m) k] with u hu
+    dsimp only [G, V]
+    rw [hu]
+    congr 2
+    apply Finset.sum_congr ?_ (fun _ _ => rfl)
+    ext m
+    simp only [Finset.mem_filter]
+    refine and_congr_right fun hm => ?_
+    have hm0 : 0 < (m : ℝ) :=
+      (half_pos (Real.sqrt_pos.mpr hY)).trans_le (Finset.mem_filter.mp hm).2.1
+    have hs : (m : ℝ) ^ 2 = Real.exp (2 * Real.log m) := by
+      rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.exp_nat_mul, Real.exp_log hm0]
+    have hw : f u + δ * f u = Real.exp (2 * (u + k)) := by
+      rw [show 2 * (u + k) = 2 * u + Real.log (1 + δ) by dsimp [k]; ring,
+        Real.exp_add, Real.exp_log (by linarith)]
+      dsimp [f]
+      ring
+    rw [hw, hs]
+    dsimp only [f]
+    rw [Real.exp_lt_exp, Real.exp_le_exp]
+    constructor <;> rintro ⟨hl, hh⟩ <;> exact ⟨by linarith, by linarith⟩
+  have hV : Integrable V :=
+    integrable_frequencyWindow_energy S c (fun m => Real.log m) k
+  have hVweighted : IntegrableOn (fun u => (2 * f u) * V u) (Icc a b) := by
+    apply (hV.const_mul (2 * Y)).integrableOn.mono'
+    · have hfcont : Continuous f := by dsimp [f]; fun_prop
+      have hVi : IntegrableOn V (Icc a b) := hV.integrableOn
+      exact (hfcont.const_mul (2 : ℝ)).aestronglyMeasurable.mul hVi.aestronglyMeasurable
+    · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with u hu
+      have hfpos : 0 < f u := Real.exp_pos _
+      have hfu : f u ≤ Y := hfb ▸ hfmono.monotone hu.2
+      rw [Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ 2 * f u * V u)]
+      gcongr
+  have hE : relativeSquareEnergy Y δ c = ∫ u in Icc a b, (2 * f u) * V u := by
+    calc
+      relativeSquareEnergy Y δ c = ∫ t in Icc (Y / 4) Y, G t := by
+        rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith)]
+        rfl
+      _ = ∫ u in Icc a b, (2 * f u) * V u := by
+        rw [hchange]
+        apply integral_congr_ae
+        filter_upwards [ae_restrict_of_ae hwin] with u hu
+        simp [smul_eq_mul, hu]
+  have hlow : (∫ u in Icc a b, (2 * (Y / 4)) * V u) ≤ relativeSquareEnergy Y δ c := by
+    rw [hE]
+    refine setIntegral_mono_on (hV.const_mul (2 * (Y / 4))).integrableOn hVweighted
+      measurableSet_Icc (fun u hu => ?_)
+    have hfge : Y / 4 ≤ f u := hfa ▸ hfmono.monotone hu.1
+    have hVnn : 0 ≤ V u := sq_nonneg _
+    exact mul_le_mul_of_nonneg_right (by linarith) hVnn
+  have hIcc : (∫ u in Icc a b, V u) = ∫ u in a..b, V u := by
+    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab]
+  have hmain : (Y / 2) * (∫ u in a..b, V u) ≤ relativeSquareEnergy Y δ c := by
+    have h1 : (∫ u in Icc a b, (2 * (Y / 4)) * V u) =
+        (Y / 2) * (∫ u in Icc a b, V u) := by
+      rw [integral_const_mul]
+      congr 1
+      ring
+    rw [h1, hIcc] at hlow
+    exact hlow
+  change (∫ u in a..b, V u) ≤ (2 / Y) * relativeSquareEnergy Y δ c
+  calc
+    (∫ u in a..b, V u) = (2 / Y) * ((Y / 2) * (∫ u in a..b, V u)) := by
+      field_simp [hY.ne']
+    _ ≤ (2 / Y) * relativeSquareEnergy Y δ c :=
+      mul_le_mul_of_nonneg_left hmain (by positivity)
+
+private lemma card_Icc_floor_ceil_le_z4n8p {x y : ℝ} (hy0 : 0 ≤ y) (hxy : x ≤ y) :
+    ((Finset.Icc ⌈x⌉₊ ⌊y⌋₊).card : ℝ) ≤ y - x + 1 := by
+  by_cases h : ⌈x⌉₊ ≤ ⌊y⌋₊ + 1
+  · rw [Nat.card_Icc]
+    have hsub : ((⌊y⌋₊ + 1 - ⌈x⌉₊ : ℕ) : ℝ) =
+        ((⌊y⌋₊ : ℕ) : ℝ) + 1 - ((⌈x⌉₊ : ℕ) : ℝ) := by
+      rw [Nat.cast_sub h]
+      push_cast
+      ring
+    rw [hsub]
+    have hfy : ((⌊y⌋₊ : ℕ) : ℝ) ≤ y := Nat.floor_le hy0
+    have hcx : x ≤ ((⌈x⌉₊ : ℕ) : ℝ) := Nat.le_ceil x
+    linarith
+  · have hempty : Finset.Icc ⌈x⌉₊ ⌊y⌋₊ = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro m hm
+      rw [Finset.mem_Icc] at hm
+      omega
+    rw [hempty]
+    simp
+    linarith
 
 /-- LEAF. Class MEDIUM. A lab reduction for hypothesis A2.2 on page 5.
 The initial interval in the logarithmic coordinate has length h. Every root
@@ -37,7 +157,120 @@ theorem leaf_P09_log_window_edge {Y h : ℝ} (hY : 1 ≤ Y) (hh : 0 < h) (hh1 : 
     (∫ u in (Real.log (Y / 4) / 2 - h)..(Real.log (Y / 4) / 2),
       ‖frequencyWindow (squareWindow Y) c (fun m => Real.log m) h u‖ ^ 2) ≤
       16 * h * (h * Real.sqrt Y + 1) ^ 2 := by
-  sorry
+  let S := squareWindow Y
+  let a := Real.log (Y / 4) / 2
+  have hY0 : 0 < Y := by linarith
+  have hSpos : ∀ m ∈ S, 0 < (m : ℝ) := by
+    intro m hm
+    have hm' : Real.sqrt Y / 2 ≤ (m : ℝ) := (Finset.mem_filter.mp hm).2.1
+    have hhalf : 0 < Real.sqrt Y / 2 := by positivity
+    linarith
+  have hpoint : ∀ u ∈ Set.Icc (a - h) a,
+      ‖frequencyWindow S c (fun m => Real.log m) h u‖ ^ 2 ≤
+        16 * (h * Real.sqrt Y + 1) ^ 2 := by
+    intro u hu
+    have hu_le_a : u ≤ a := hu.2
+    have hu_exp : Real.exp u ≤ Real.sqrt Y / 2 := by
+      have hu_sqrt : Real.exp u ≤ Real.sqrt (Y / 4) := by
+        apply Real.le_sqrt_of_sq_le
+        have hsq : Real.exp u ^ 2 ≤ Real.exp (2 * a) := by
+          have h := pow_le_pow_left₀ (Real.exp_pos u).le
+            (Real.exp_le_exp.mpr hu_le_a) 2
+          rw [show Real.exp a ^ 2 = Real.exp (2 * a) by
+            rw [sq, ← Real.exp_add]; congr 1; ring] at h
+          exact h
+        have h2a : 2 * a = Real.log (Y / 4) := by dsimp [a]; ring
+        rw [h2a, Real.exp_log (by positivity)] at hsq
+        exact hsq
+      have hsqrt : Real.sqrt (Y / 4) = Real.sqrt Y / 2 := by
+        rw [Real.sqrt_div hY0.le 4]
+        norm_num
+      rwa [hsqrt] at hu_sqrt
+    let T := S.filter (fun m : ℕ => u ∈ Set.Icc (Real.log m - h) (Real.log m))
+    have hcard : (T.card : ℝ) ≤ h * Real.sqrt Y + 1 := by
+      have hsub : T ⊆ Finset.Icc ⌈Real.exp u⌉₊ ⌊Real.exp (u + h)⌋₊ := by
+        intro m hm
+        obtain ⟨hmS, hmu⟩ := Finset.mem_filter.mp hm
+        have hmpos := hSpos m hmS
+        have hmem : Real.log m - h ≤ u ∧ u ≤ Real.log m := hmu
+        have hxle : Real.exp u ≤ (m : ℝ) :=
+          (Real.le_log_iff_exp_le hmpos).mp hmem.2
+        have hmley : (m : ℝ) ≤ Real.exp (u + h) :=
+          (Real.log_le_iff_le_exp hmpos).mp (by linarith [hmem.1])
+        rw [Finset.mem_Icc]
+        exact ⟨Nat.ceil_le.mpr hxle, Nat.le_floor hmley⟩
+      have hc1 : T.card ≤ (Finset.Icc ⌈Real.exp u⌉₊ ⌊Real.exp (u + h)⌋₊).card :=
+        Finset.card_le_card hsub
+      have hc2 : ((Finset.Icc ⌈Real.exp u⌉₊ ⌊Real.exp (u + h)⌋₊).card : ℝ) ≤
+          Real.exp (u + h) - Real.exp u + 1 :=
+        card_Icc_floor_ceil_le_z4n8p (by positivity)
+          (Real.exp_le_exp.mpr (by linarith))
+      have hc3 : Real.exp (u + h) - Real.exp u = Real.exp u * (Real.exp h - 1) := by
+        rw [Real.exp_add]; ring
+      have hexp_h : Real.exp h - 1 ≤ 2 * h := by
+        have habs : |h| ≤ 1 := by rw [abs_of_pos hh]; exact hh1
+        have h1 := Real.abs_exp_sub_one_le habs
+        rw [abs_of_pos hh] at h1
+        exact (le_abs_self _).trans h1
+      have hexp_h_nn : 0 ≤ Real.exp h - 1 :=
+        sub_nonneg.mpr (Real.one_le_exp hh.le)
+      have hexp_bound : Real.exp u * (Real.exp h - 1) ≤ (Real.sqrt Y / 2) * (2 * h) :=
+        mul_le_mul hu_exp hexp_h hexp_h_nn (by positivity)
+      have hhalf : (Real.sqrt Y / 2) * (2 * h) = h * Real.sqrt Y := by ring
+      calc (T.card : ℝ) ≤ ((Finset.Icc ⌈Real.exp u⌉₊ ⌊Real.exp (u + h)⌋₊).card : ℝ) :=
+            Nat.cast_le.mpr hc1
+        _ ≤ Real.exp (u + h) - Real.exp u + 1 := hc2
+        _ = Real.exp u * (Real.exp h - 1) + 1 := by rw [hc3]
+        _ ≤ h * Real.sqrt Y + 1 := by linarith [hexp_bound, hhalf]
+    have hnorm : ‖frequencyWindow S c (fun m => Real.log m) h u‖ ≤ 4 * (T.card : ℝ) := by
+      unfold frequencyWindow
+      calc ‖∑ m ∈ S, (Set.Icc (Real.log m - h) (Real.log m)).indicator
+            (fun _ => c m) u‖
+          ≤ ∑ m ∈ S, ‖(Set.Icc (Real.log m - h) (Real.log m)).indicator
+              (fun _ => c m) u‖ := norm_sum_le _ _
+        _ ≤ ∑ m ∈ S,
+              (if u ∈ Set.Icc (Real.log m - h) (Real.log m) then (4 : ℝ) else 0) := by
+            apply Finset.sum_le_sum
+            intro m hm
+            by_cases hmem : u ∈ Set.Icc (Real.log m - h) (Real.log m)
+            · rw [Set.indicator_of_mem hmem]
+              simp only [hmem, ite_true]
+              exact hc m hm
+            · rw [Set.indicator_of_notMem hmem]
+              rw [if_neg hmem]
+              simp
+        _ = ∑ m ∈ T, (4 : ℝ) := by
+            dsimp [T]
+            rw [Finset.sum_filter]
+        _ = 4 * (T.card : ℝ) := by
+            rw [Finset.sum_const, nsmul_eq_mul]
+            ring
+    have hnorm4 : ‖frequencyWindow S c (fun m => Real.log m) h u‖ ≤
+        4 * (h * Real.sqrt Y + 1) := by
+      calc _ ≤ 4 * (T.card : ℝ) := hnorm
+        _ ≤ 4 * (h * Real.sqrt Y + 1) :=
+            mul_le_mul_of_nonneg_left hcard (by norm_num)
+    calc ‖frequencyWindow S c (fun m => Real.log m) h u‖ ^ 2
+        ≤ (4 * (h * Real.sqrt Y + 1)) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) hnorm4 2
+      _ = 16 * (h * Real.sqrt Y + 1) ^ 2 := by ring
+  have hVint : IntervalIntegrable
+      (fun u => ‖frequencyWindow S c (fun m => Real.log m) h u‖ ^ 2) volume (a - h) a :=
+    (integrable_frequencyWindow_energy S c (fun m => Real.log m) h).intervalIntegrable
+  have hconstint : IntervalIntegrable
+      (fun _ : ℝ => 16 * (h * Real.sqrt Y + 1) ^ 2) volume (a - h) a :=
+    intervalIntegrable_const
+  have hab : a - h ≤ a := by linarith
+  have hmono := intervalIntegral.integral_mono_on (μ := volume) hab hVint hconstint hpoint
+  have hconstval : (∫ u in (a - h)..a, (16 * (h * Real.sqrt Y + 1) ^ 2 : ℝ)) =
+      h * (16 * (h * Real.sqrt Y + 1) ^ 2) := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  change (∫ u in (a - h)..a, ‖frequencyWindow S c (fun m => Real.log m) h u‖ ^ 2) ≤
+    16 * h * (h * Real.sqrt Y + 1) ^ 2
+  calc _ ≤ ∫ u in (a - h)..a, (16 * (h * Real.sqrt Y + 1) ^ 2 : ℝ) := hmono
+    _ = h * (16 * (h * Real.sqrt Y + 1) ^ 2) := hconstval
+    _ = 16 * h * (h * Real.sqrt Y + 1) ^ 2 := by ring
 
 /-- LEAF. Class EASY. A lab comparison for the parameters of display 14.
 The logarithmic power fits below the high frequency cutoff, and the
@@ -45,7 +278,42 @@ cutoff fits below the root of Y. -/
 theorem leaf_P09_high_cutoff_range {Y P : ℝ} (hY : 1 ≤ Y) (hP : 1 ≤ P)
     (hlog : P ^ 4 ≤ Y ^ (1 / 20 : ℝ)) :
     P ^ 4 ≤ highCutoff Y P ∧ highCutoff Y P ≤ Real.sqrt Y := by
-  sorry
+  have hY0 : 0 < Y := by linarith
+  have hP0 : 0 < P := by linarith
+  have hsqrt : Real.sqrt Y = Y ^ (1 / 2 : ℝ) := Real.sqrt_eq_rpow Y
+  have hcut : highCutoff Y P = Y ^ (3 / 8 : ℝ) * P ^ 2 := by
+    unfold highCutoff
+    rw [show Real.sqrt Y * P ^ 2 / Y ^ (1 / 8 : ℝ) =
+        (Y ^ (1 / 2 : ℝ) / Y ^ (1 / 8 : ℝ)) * P ^ 2 by rw [hsqrt]; ring]
+    rw [← Real.rpow_sub hY0 (1 / 2 : ℝ) (1 / 8 : ℝ)]
+    norm_num
+  have hP2 : P ^ 2 ≤ Y ^ (1 / 40 : ℝ) := by
+    have hpow := Real.rpow_le_rpow (by positivity : 0 ≤ P ^ 4) hlog
+      (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    have hl : (P ^ 4) ^ (1 / 2 : ℝ) = P ^ 2 := by
+      rw [show P ^ 4 = P ^ (4 : ℝ) from (Real.rpow_natCast P 4).symm]
+      rw [← Real.rpow_mul hP0.le (4 : ℝ) (1 / 2 : ℝ)]
+      norm_num
+    have hr : (Y ^ (1 / 20 : ℝ)) ^ (1 / 2 : ℝ) = Y ^ (1 / 40 : ℝ) := by
+      rw [← Real.rpow_mul hY0.le (1 / 20 : ℝ) (1 / 2 : ℝ)]
+      congr 1
+      norm_num
+    rwa [hl, hr] at hpow
+  have hle38 : Y ^ (1 / 40 : ℝ) ≤ Y ^ (3 / 8 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hY (by norm_num)
+  have hle18 : Y ^ (1 / 40 : ℝ) ≤ Y ^ (1 / 8 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hY (by norm_num)
+  constructor
+  · rw [hcut]
+    calc P ^ 4 = P ^ 2 * P ^ 2 := by ring
+      _ ≤ Y ^ (3 / 8 : ℝ) * P ^ 2 :=
+          mul_le_mul_of_nonneg_right (hP2.trans hle38) (sq_nonneg P)
+  · rw [hcut, hsqrt]
+    calc Y ^ (3 / 8 : ℝ) * P ^ 2 ≤ Y ^ (3 / 8 : ℝ) * Y ^ (1 / 8 : ℝ) :=
+          mul_le_mul_of_nonneg_left (hP2.trans hle18) (Real.rpow_nonneg hY0.le _)
+      _ = Y ^ (1 / 2 : ℝ) := by
+          rw [← Real.rpow_add hY0 (3 / 8 : ℝ) (1 / 8 : ℝ)]
+          norm_num
 
 /-- P0088 pages 4 and 5. Assemble the scalar conditions used by the window
 transfer. CONDITIONAL ON the cutoff range leaf. -/
