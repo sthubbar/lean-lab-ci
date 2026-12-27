@@ -37,7 +37,234 @@ theorem leaf_section4Block_integral_sq_le_two_wellspaced_sums (f : ℝ → ℝ) 
       (∀ s ∈ S₁, ∀ t ∈ S₁, s ≠ t → 1 ≤ |s - t|) ∧
       (∀ s ∈ S₂, ∀ t ∈ S₂, s ≠ t → 1 ≤ |s - t|) ∧
       (∫ t in a..b, f t ^ 2) ≤ ∑ t ∈ S₁, f t ^ 2 + ∑ t ∈ S₂, f t ^ 2 := by
-  sorry
+  rcases le_total a b with hab | hba
+  · -- `a ≤ b`: split `[a, b]` into unit intervals, take a maximiser of `f ^ 2` on each,
+    -- and colour the maximisers by the parity of the interval index. Same-parity points are
+    -- at distance at least one, and every interval has length at most one.
+    let N : ℕ := ⌈b - a⌉₊
+    let p : ℕ → ℝ := fun k => min (a + (k : ℝ)) b
+    have hpsucc : ∀ k : ℕ, p (k + 1) = min (a + (k : ℝ) + 1) b := by
+      intro k
+      show min (a + ((k + 1 : ℕ) : ℝ)) b = min (a + (k : ℝ) + 1) b
+      rw [Nat.cast_add, Nat.cast_one, add_assoc]
+    have hp0 : p 0 = a := by
+      show min (a + ((0 : ℕ) : ℝ)) b = a
+      rw [Nat.cast_zero, add_zero]
+      exact min_eq_left hab
+    have hceil : (b - a) ≤ (N : ℝ) := by
+      show b - a ≤ ((⌈b - a⌉₊ : ℕ) : ℝ)
+      exact Nat.le_ceil _
+    have hNlt : (N : ℝ) < b - a + 1 := Nat.ceil_lt_add_one (by linarith)
+    have hpN : p N = b := by
+      show min (a + ((N : ℕ) : ℝ)) b = b
+      exact min_eq_right (by linarith)
+    have hpk0 : ∀ k : ℕ, p k ≤ p (k + 1) := by
+      intro k
+      rw [hpsucc]
+      exact min_le_min (by have h : (0:ℝ) ≤ (k:ℝ) := Nat.cast_nonneg k; linarith) le_rfl
+    have hpmono : Monotone p := by
+      intro i j hij
+      unfold p
+      have hij' : (i : ℝ) ≤ (j : ℝ) := by exact_mod_cast hij
+      exact min_le_min (by linarith) le_rfl
+    have hpk_lo : ∀ k : ℕ, a ≤ p k := by
+      intro k
+      show a ≤ min (a + (k : ℝ)) b
+      exact le_min (by have h : (0:ℝ) ≤ (k:ℝ) := Nat.cast_nonneg k; linarith) hab
+    have hpk_hi : ∀ k : ℕ, p k ≤ b := fun k => min_le_right _ _
+    have hlt : ∀ k ∈ Finset.range N, a + (k : ℝ) ≤ b := by
+      intro k hk
+      rw [Finset.mem_range] at hk
+      have h2 : k + 1 ≤ N := by omega
+      have h2' : (k : ℝ) + 1 ≤ (N : ℝ) := by exact_mod_cast h2
+      have h3 : (N : ℝ) ≤ b - a + 1 := le_of_lt hNlt
+      linarith
+    have hpk_eq : ∀ k ∈ Finset.range N, p k = a + (k : ℝ) := by
+      intro k hk
+      show min (a + (k : ℝ)) b = a + (k : ℝ)
+      exact min_eq_left (hlt k hk)
+    have hlen : ∀ k : ℕ, p (k + 1) - p k ≤ 1 := by
+      intro k
+      rw [hpsucc]
+      show min (a + (k : ℝ) + 1) b - min (a + (k : ℝ)) b ≤ 1
+      by_cases h : a + (k : ℝ) ≤ b
+      · rw [min_eq_left h]
+        have h1 : min (a + (k : ℝ) + 1) b ≤ a + (k : ℝ) + 1 := min_le_left _ _
+        linarith
+      · push Not at h
+        have h2 : min (a + (k : ℝ) + 1) b ≤ b := min_le_right _ _
+        have h3 : min (a + (k : ℝ)) b = b := min_eq_right (le_of_lt h)
+        linarith
+    have hex : ∀ k : ℕ, ∃ t : ℝ, t ∈ Set.Icc (p k) (p (k + 1)) ∧
+        ∀ s ∈ Set.Icc (p k) (p (k + 1)), f s ^ 2 ≤ f t ^ 2 := by
+      intro k
+      have hne : (Set.Icc (p k) (p (k + 1))).Nonempty :=
+        ⟨p k, Set.left_mem_Icc.mpr (hpk0 k)⟩
+      obtain ⟨t, htmem, hmax⟩ :=
+        isCompact_Icc.exists_isMaxOn hne (hf.pow 2).continuousOn
+      exact ⟨t, htmem, fun s hs => hmax hs⟩
+    choose t ht using hex
+    have htmem : ∀ k : ℕ, t k ∈ Set.Icc (p k) (p (k + 1)) := fun k => (ht k).1
+    have htmax : ∀ k : ℕ, ∀ s ∈ Set.Icc (p k) (p (k + 1)), f s ^ 2 ≤ f (t k) ^ 2 :=
+      fun k => (ht k).2
+    have hadj : ∀ k < N, IntervalIntegrable (fun s => f s ^ 2) MeasureTheory.volume (p k) (p (k + 1)) :=
+      fun k _ => (hf.pow 2).intervalIntegrable _ _
+    have hsum := intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume)
+      (f := fun s => f s ^ 2) hadj
+    rw [hp0, hpN] at hsum
+    have hbound : ∀ k ∈ Finset.range N, ∫ s in p k..p (k + 1), f s ^ 2 ≤ f (t k) ^ 2 := by
+      intro k hk
+      have hle1 : p (k + 1) - p k ≤ 1 := hlen k
+      have hle0 : (0:ℝ) ≤ f (t k) ^ 2 := sq_nonneg _
+      have hmono_le : ∀ x ∈ Set.Icc (p k) (p (k + 1)), f x ^ 2 ≤ (fun _ => f (t k) ^ 2) x :=
+        fun x hx => htmax k x hx
+      have h1 := intervalIntegral.integral_mono_on (hpk0 k)
+        ((hf.pow 2).intervalIntegrable _ _)
+        (intervalIntegrable_const (c := f (t k) ^ 2) (μ := MeasureTheory.volume)) hmono_le
+      calc ∫ s in p k..p (k + 1), f s ^ 2 ≤ ∫ _s in p k..p (k + 1), f (t k) ^ 2 := h1
+        _ = (p (k + 1) - p k) * f (t k) ^ 2 := by
+            rw [intervalIntegral.integral_const]
+            simp [smul_eq_mul]
+        _ ≤ 1 * f (t k) ^ 2 := mul_le_mul_of_nonneg_right hle1 hle0
+        _ = f (t k) ^ 2 := one_mul _
+    have htot : ∫ s in a..b, f s ^ 2 ≤ ∑ k ∈ Finset.range N, f (t k) ^ 2 := by
+      rw [← hsum]
+      exact Finset.sum_le_sum hbound
+    have ht_lo : ∀ k ∈ Finset.range N, a + (k : ℝ) ≤ t k := by
+      intro k hk
+      have h1 := (htmem k).1
+      rw [hpk_eq k hk] at h1
+      exact h1
+    have ht_hi : ∀ k : ℕ, t k ≤ a + (k : ℝ) + 1 := by
+      intro k
+      have h1 := (htmem k).2
+      refine h1.trans ?_
+      rw [hpsucc]
+      exact min_le_left _ _
+    have hsep : ∀ k j : ℕ, k < j → j < N → (Even k ↔ Even j) ∨ (¬ Even k ∧ ¬ Even j) →
+        1 ≤ t j - t k := by
+      intro k j hkj hjN hpar
+      have hjk2 : k + 2 ≤ j := by
+        rcases hpar with h | h
+        · rcases Nat.even_or_odd k with hk | hk
+          · have hj := h.mp hk
+            obtain ⟨c, hc⟩ := hk
+            obtain ⟨d, hd⟩ := hj
+            omega
+          · have hkne : ¬ Even k := Nat.not_even_iff_odd.mpr hk
+            have hje : ¬ Even j := fun hje => hkne (h.mpr hje)
+            rw [Nat.not_even_iff_odd] at hje
+            obtain ⟨c, hc⟩ := hk
+            obtain ⟨d, hd⟩ := hje
+            omega
+        · obtain ⟨hne, hje⟩ := h
+          rw [Nat.not_even_iff_odd] at hne hje
+          obtain ⟨c, hc⟩ := hne
+          obtain ⟨d, hd⟩ := hje
+          omega
+      have h1 : a + (j : ℝ) ≤ t j := ht_lo j (Finset.mem_range.mpr hjN)
+      have h2 : t k ≤ a + (k : ℝ) + 1 := ht_hi k
+      have h3 : (k : ℝ) + 2 ≤ (j : ℝ) := by exact_mod_cast hjk2
+      linarith
+    classical
+    let E := (Finset.range N).filter (fun k => Even k)
+    let O := (Finset.range N).filter (fun k => ¬ Even k)
+    have hEmem : ∀ k, k ∈ E ↔ k ∈ Finset.range N ∧ Even k :=
+      fun k => Finset.mem_filter
+    have hOmem : ∀ k, k ∈ O ↔ k ∈ Finset.range N ∧ ¬ Even k :=
+      fun k => Finset.mem_filter
+    have hEcon : ∀ k ∈ E, ∀ j ∈ E, t k = t j → k = j := by
+      intro k hk j hj hta
+      by_contra hne
+      obtain ⟨hkN, hkE⟩ := Finset.mem_filter.mp hk
+      obtain ⟨hjN, hjE⟩ := Finset.mem_filter.mp hj
+      rw [Finset.mem_range] at hkN hjN
+      rcases lt_or_gt_of_ne hne with h | h
+      · have h2 := hsep k j h hjN (Or.inl ⟨fun _ => hjE, fun _ => hkE⟩)
+        linarith
+      · have h2 := hsep j k h hkN (Or.inl ⟨fun _ => hkE, fun _ => hjE⟩)
+        linarith
+    have hOcon : ∀ k ∈ O, ∀ j ∈ O, t k = t j → k = j := by
+      intro k hk j hj hta
+      by_contra hne
+      obtain ⟨hkN, hkE⟩ := Finset.mem_filter.mp hk
+      obtain ⟨hjN, hjE⟩ := Finset.mem_filter.mp hj
+      rw [Finset.mem_range] at hkN hjN
+      rcases lt_or_gt_of_ne hne with h | h
+      · have h2 := hsep k j h hjN (Or.inr ⟨hkE, hjE⟩)
+        linarith
+      · have h2 := hsep j k h hkN (Or.inr ⟨hjE, hkE⟩)
+        linarith
+    have hsumE : ∑ s ∈ E.image t, f s ^ 2 = ∑ k ∈ E, f (t k) ^ 2 :=
+      Finset.sum_image (fun k hk j hj hta => hEcon k hk j hj hta)
+    have hsumO : ∑ s ∈ O.image t, f s ^ 2 = ∑ k ∈ O, f (t k) ^ 2 :=
+      Finset.sum_image (fun k hk j hj hta => hOcon k hk j hj hta)
+    have hsplit : ∑ k ∈ Finset.range N, f (t k) ^ 2 =
+        ∑ k ∈ E, f (t k) ^ 2 + ∑ k ∈ O, f (t k) ^ 2 :=
+      (Finset.sum_filter_add_sum_filter_not (Finset.range N) (fun k => Even k)
+        (fun k => f (t k) ^ 2)).symm
+    refine ⟨E.image t, O.image t, ?_, ?_, ?_, ?_, ?_⟩
+    · intro s hs
+      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hs
+      obtain ⟨hkN, _⟩ := Finset.mem_filter.mp hk
+      rw [Finset.mem_range] at hkN
+      obtain ⟨hpkt, htp⟩ := htmem k
+      exact ⟨(hpk_lo k).trans hpkt, htp.trans (hpk_hi (k + 1))⟩
+    · intro s hs
+      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hs
+      obtain ⟨hkN, _⟩ := Finset.mem_filter.mp hk
+      rw [Finset.mem_range] at hkN
+      obtain ⟨hpkt, htp⟩ := htmem k
+      exact ⟨(hpk_lo k).trans hpkt, htp.trans (hpk_hi (k + 1))⟩
+    · intro s hs t' ht' hst
+      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hs
+      obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp ht'
+      obtain ⟨hkN, hkE⟩ := Finset.mem_filter.mp hk
+      obtain ⟨hjN, hjE⟩ := Finset.mem_filter.mp hj
+      rw [Finset.mem_range] at hkN hjN
+      by_cases hkk : k = j
+      · subst hkk; exact absurd rfl hst
+      · rcases lt_or_gt_of_ne hkk with h | h
+        · have h2 := hsep k j h hjN (Or.inl ⟨fun _ => hjE, fun _ => hkE⟩)
+          have hneg : t k - t j ≤ 0 := by linarith
+          rw [abs_of_nonpos hneg]
+          linarith
+        · have h2 := hsep j k h hkN (Or.inl ⟨fun _ => hkE, fun _ => hjE⟩)
+          have hnn : 0 ≤ t k - t j := by linarith
+          rw [abs_of_nonneg hnn]
+          linarith
+    · intro s hs t' ht' hst
+      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hs
+      obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp ht'
+      obtain ⟨hkN, hkE⟩ := Finset.mem_filter.mp hk
+      obtain ⟨hjN, hjE⟩ := Finset.mem_filter.mp hj
+      rw [Finset.mem_range] at hkN hjN
+      by_cases hkk : k = j
+      · subst hkk; exact absurd rfl hst
+      · rcases lt_or_gt_of_ne hkk with h | h
+        · have h2 := hsep k j h hjN (Or.inr ⟨hkE, hjE⟩)
+          have hneg : t k - t j ≤ 0 := by linarith
+          rw [abs_of_nonpos hneg]
+          linarith
+        · have h2 := hsep j k h hkN (Or.inr ⟨hjE, hkE⟩)
+          have hnn : 0 ≤ t k - t j := by linarith
+          rw [abs_of_nonneg hnn]
+          linarith
+    · calc ∫ t in a..b, f t ^ 2 ≤ ∑ k ∈ Finset.range N, f (t k) ^ 2 := htot
+        _ = ∑ k ∈ E, f (t k) ^ 2 + ∑ k ∈ O, f (t k) ^ 2 := hsplit
+        _ = ∑ s ∈ E.image t, f s ^ 2 + ∑ s ∈ O.image t, f s ^ 2 := by rw [hsumE, hsumO]
+  · rcases eq_or_lt_of_le hba with heq | hlt
+    · -- `a = b`: the integral is zero; take both sets empty.
+      subst heq
+      refine ⟨∅, ∅, by simp, by simp, by simp, by simp, ?_⟩
+      simp
+    · -- `b < a`: the oriented integral is nonpositive; take both sets empty.
+      refine ⟨∅, ∅, by simp, by simp, by simp, by simp, ?_⟩
+      have h1 : 0 ≤ ∫ t in b..a, f t ^ 2 :=
+        intervalIntegral.integral_nonneg (le_of_lt hlt) (fun u _ => sq_nonneg _)
+      rw [intervalIntegral.integral_symm] at h1
+      have h2 : ∫ t in a..b, f t ^ 2 ≤ 0 := neg_nonneg.mp h1
+      simpa using h2
 
 /-- LEAF 2 of 2. Step: the well spaced mean value for the block over the stated height
 range in the high second-exponent region. For every finite set `S` of heights between
