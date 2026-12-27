@@ -32,7 +32,73 @@ theorem leaf_P10_siegel_real_zero_power :
       (χ : DirichletCharacter ℂ q), χ.IsPrimitive → χ ^ 2 = 1 →
       ∀ ρ : ℂ, χ.LFunction ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im = 0 →
         ρ.re ≤ 1 - c1 * (q : ℝ) ^ (-δ) := by
-  sorry
+  intro δ hδ
+  obtain ⟨cs, hcs, hsz⟩ := LeanLab.PNTPort.DirichletZF.siegel_zero δ hδ
+  set c1 : ℝ := cs * (8 : ℝ) ^ (-δ) with hc1def
+  have hc1 : 0 < c1 := by
+    rw [hc1def]
+    exact mul_pos hcs (Real.rpow_pos_of_pos (by norm_num) _)
+  refine ⟨c1, hc1, ?_⟩
+  intro q _ χ hprim hsq ρ hzero hre0 hre1 him
+  by_cases hq1 : q = 1
+  · subst q
+    have hρeq : ρ = ((ρ.re : ℝ) : ℂ) := by
+      apply Complex.ext
+      · simp
+      · simp [him]
+    have hζ : riemannZeta ((ρ.re : ℝ) : ℂ) = 0 := by
+      have h := hzero
+      rw [hρeq, DirichletCharacter.LFunction_modOne_eq] at h
+      exact h
+    have hneg := (LeanLab.PNTPort.DirichletZF.riemannZeta_real_neg hre0 hre1).2
+    rw [hζ, Complex.zero_re] at hneg
+    exact absurd hneg (lt_irrefl (0 : ℝ))
+  · have hχne : χ ≠ 1 := by
+      intro h
+      rw [DirichletCharacter.isPrimitive_def, h, DirichletCharacter.conductor_one] at hprim
+      exact hq1 hprim.symm
+    set M : ℕ := 8 * q with hMdef
+    haveI : NeZero M := ⟨Nat.mul_ne_zero (by norm_num) (NeZero.ne q)⟩
+    have hd : q ∣ M := Dvd.intro_left 8 rfl
+    have hM8 : 8 ≤ M := by
+      rw [hMdef]
+      have hq1n : 1 ≤ q := Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+      calc (8 : ℕ) = 8 * 1 := by ring
+        _ ≤ 8 * q := Nat.mul_le_mul_left 8 hq1n
+    have hρeq : ρ = ((ρ.re : ℝ) : ℂ) := by
+      apply Complex.ext <;> simp [him]
+    have hzero_r : χ.LFunction ((ρ.re : ℝ) : ℂ) = 0 := by
+      rw [← hρeq]; exact hzero
+    have hlift_zero :
+        (DirichletCharacter.changeLevel hd χ).LFunction ((ρ.re : ℝ) : ℂ) = 0 := by
+      rw [LeanLab.PNTPort.DirichletZF.L_lift hd hχne, hzero_r, zero_mul]
+    have hb := hsz M hM8 (DirichletCharacter.changeLevel hd χ)
+      (LeanLab.PNTPort.DirichletZF.lift_ne_one hd hχne)
+      (LeanLab.PNTPort.DirichletZF.lift_sq hd hsq)
+      ρ.re hre1.le hlift_zero
+    have hqpos : 0 < (q : ℝ) := by
+      exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
+    have hMcast : (M : ℝ) = 8 * (q : ℝ) := by
+      rw [hMdef]; push_cast; ring
+    have hmul : (M : ℝ) ^ (-δ) = (8 : ℝ) ^ (-δ) * (q : ℝ) ^ (-δ) := by
+      rw [hMcast, Real.mul_rpow (by norm_num) hqpos.le]
+    rw [hmul] at hb
+    have hrew : c1 * (q : ℝ) ^ (-δ) = cs * ((8 : ℝ) ^ (-δ) * (q : ℝ) ^ (-δ)) := by
+      rw [hc1def]; ring
+    rw [hrew]
+    exact hb
+
+private lemma one_lt_log_abs_add_three_w4z8kn (t : ℝ) :
+    (1 : ℝ) < Real.log (|t| + 3) := by
+  have h3 : (3 : ℝ) ≤ |t| + 3 := by
+    have := abs_nonneg t
+    linarith
+  have hlog : Real.log 3 ≤ Real.log (|t| + 3) := by
+    apply Real.log_le_log (by norm_num) h3
+  have h13 : (1 : ℝ) < Real.log 3 := by
+    have h := Real.log_lt_log (Real.exp_pos 1) Real.exp_one_lt_three
+    simpa using h
+  linarith
 
 /-- LEAF: the classical denominator is bounded by a constant multiple of
 `(log y)^(3/4)` once the modulus is at most `(log y)^(B + 1)` and the height
@@ -44,7 +110,119 @@ theorem leaf_P10_classical_denominator_bound (B : ℝ) (hB : 0 < B) :
           (Real.log (|t| + 3)) ^ (2 / 3 : ℝ) *
             (Real.log (Real.log (|t| + 3))) ^ (1 / 3 : ℝ) ≤
           C * Real.log y ^ (3 / 4 : ℝ) := by
-  sorry
+  set K : ℝ := (4 * (2 : ℝ) ^ (1 / 4 : ℝ)) ^ (1 / 3 : ℝ) with hKdef
+  set C₁ : ℝ := (B + 1) * (4 / 3) with hC₁def
+  set C₂ : ℝ := (2 : ℝ) ^ (2 / 3 : ℝ) * K with hC₂def
+  have hC₁pos : 0 < C₁ := by
+    rw [hC₁def]
+    have hB1 : 0 < B + 1 := by linarith
+    positivity
+  have hC₂pos : 0 < C₂ := by
+    rw [hC₂def, hKdef]
+    positivity
+  refine ⟨C₁ + C₂, by linarith, ?_⟩
+  filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop (1 : ℝ),
+    eventually_ge_atTop (3 : ℝ)] with y hLge hy3
+  intro q _ hq t ht
+  have hLpos : 0 < Real.log y := by linarith
+  have hqpos : 0 < (q : ℝ) := by
+    exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
+  have hxpos : 0 < |t| + 3 := by positivity
+  have hlogx_gt1 : (1 : ℝ) < Real.log (|t| + 3) := one_lt_log_abs_add_three_w4z8kn t
+  have hlogx_pos : 0 < Real.log (|t| + 3) := by linarith
+  have hloglogx_pos : 0 < Real.log (Real.log (|t| + 3)) := Real.log_pos hlogx_gt1
+  have hxle : |t| + 3 ≤ y ^ 2 := by
+    have h1 : |t| + 3 ≤ y + 3 := by linarith
+    have h2 : y + 3 ≤ y ^ 2 := by nlinarith
+    linarith
+  have hlog_le : Real.log (|t| + 3) ≤ 2 * Real.log y := by
+    have h := Real.log_le_log hxpos hxle
+    rwa [Real.log_pow] at h
+  have hpow1 : (Real.log (|t| + 3)) ^ (2 / 3 : ℝ) ≤
+      (2 : ℝ) ^ (2 / 3 : ℝ) * Real.log y ^ (2 / 3 : ℝ) := by
+    calc (Real.log (|t| + 3)) ^ (2 / 3 : ℝ)
+        ≤ (2 * Real.log y) ^ (2 / 3 : ℝ) :=
+          Real.rpow_le_rpow hlogx_pos.le hlog_le (by norm_num)
+      _ = (2 : ℝ) ^ (2 / 3 : ℝ) * Real.log y ^ (2 / 3 : ℝ) := by
+          rw [Real.mul_rpow (by norm_num) hLpos.le]
+  have hloglog_le : Real.log (Real.log (|t| + 3)) ≤ Real.log (2 * Real.log y) :=
+    Real.log_le_log hlogx_pos hlog_le
+  have hpow2a : (Real.log (Real.log (|t| + 3))) ^ (1 / 3 : ℝ) ≤
+      (Real.log (2 * Real.log y)) ^ (1 / 3 : ℝ) :=
+    Real.rpow_le_rpow hloglogx_pos.le hloglog_le (by norm_num)
+  have h2Lpos : 0 < 2 * Real.log y := by positivity
+  have hlog2L : Real.log (2 * Real.log y) ≤ 4 * (2 * Real.log y) ^ (1 / 4 : ℝ) := by
+    have h := Real.log_le_rpow_div h2Lpos.le (show (0 : ℝ) < 1 / 4 by norm_num)
+    calc Real.log (2 * Real.log y) ≤ (2 * Real.log y) ^ (1 / 4 : ℝ) / (1 / 4 : ℝ) := h
+      _ = 4 * (2 * Real.log y) ^ (1 / 4 : ℝ) := by
+          rw [div_eq_mul_inv]
+          have h4 : ((1 / 4 : ℝ))⁻¹ = 4 := by norm_num
+          rw [h4, mul_comm]
+  have hpow2b : (Real.log (2 * Real.log y)) ^ (1 / 3 : ℝ) ≤
+      K * Real.log y ^ (1 / 12 : ℝ) := by
+    have hbase : Real.log (2 * Real.log y) ≤
+        4 * (2 : ℝ) ^ (1 / 4 : ℝ) * Real.log y ^ (1 / 4 : ℝ) := by
+      calc Real.log (2 * Real.log y) ≤ 4 * (2 * Real.log y) ^ (1 / 4 : ℝ) := hlog2L
+        _ = 4 * ((2 : ℝ) ^ (1 / 4 : ℝ) * Real.log y ^ (1 / 4 : ℝ)) := by
+            rw [Real.mul_rpow (by norm_num) hLpos.le]
+        _ = 4 * (2 : ℝ) ^ (1 / 4 : ℝ) * Real.log y ^ (1 / 4 : ℝ) := by ring
+    have hlog2Lpos : 0 < Real.log (2 * Real.log y) := Real.log_pos (by linarith)
+    have hbase_nonneg : 0 ≤ 4 * (2 : ℝ) ^ (1 / 4 : ℝ) * Real.log y ^ (1 / 4 : ℝ) := by
+      positivity
+    calc (Real.log (2 * Real.log y)) ^ (1 / 3 : ℝ)
+        ≤ (4 * (2 : ℝ) ^ (1 / 4 : ℝ) * Real.log y ^ (1 / 4 : ℝ)) ^ (1 / 3 : ℝ) :=
+          Real.rpow_le_rpow hlog2Lpos.le hbase (by norm_num)
+      _ = (4 * (2 : ℝ) ^ (1 / 4 : ℝ)) ^ (1 / 3 : ℝ) *
+            (Real.log y ^ (1 / 4 : ℝ)) ^ (1 / 3 : ℝ) := by
+          rw [Real.mul_rpow (by positivity) (Real.rpow_nonneg hLpos.le _)]
+      _ = K * Real.log y ^ (1 / 12 : ℝ) := by
+          rw [← hKdef]
+          congr 1
+          rw [← Real.rpow_mul hLpos.le]
+          norm_num
+  have hpow2 : (Real.log (Real.log (|t| + 3))) ^ (1 / 3 : ℝ) ≤
+      K * Real.log y ^ (1 / 12 : ℝ) := hpow2a.trans hpow2b
+  set T : ℝ := (Real.log (|t| + 3)) ^ (2 / 3 : ℝ) *
+    (Real.log (Real.log (|t| + 3))) ^ (1 / 3 : ℝ) with hTdef
+  have hterm : T ≤ C₂ * Real.log y ^ (3 / 4 : ℝ) := by
+    have hb_nonneg : 0 ≤ (2 : ℝ) ^ (2 / 3 : ℝ) * Real.log y ^ (2 / 3 : ℝ) := by
+      positivity
+    have hprod : T ≤ ((2 : ℝ) ^ (2 / 3 : ℝ) * Real.log y ^ (2 / 3 : ℝ)) *
+        (K * Real.log y ^ (1 / 12 : ℝ)) := by
+      rw [hTdef]
+      exact mul_le_mul hpow1 hpow2 (Real.rpow_nonneg hloglogx_pos.le _) hb_nonneg
+    have hLadd : Real.log y ^ (2 / 3 : ℝ) * Real.log y ^ (1 / 12 : ℝ) =
+        Real.log y ^ (3 / 4 : ℝ) := by
+      rw [← Real.rpow_add hLpos]
+      norm_num
+    calc T ≤ ((2 : ℝ) ^ (2 / 3 : ℝ) * Real.log y ^ (2 / 3 : ℝ)) *
+          (K * Real.log y ^ (1 / 12 : ℝ)) := hprod
+      _ = C₂ * Real.log y ^ (3 / 4 : ℝ) := by
+          rw [hC₂def]
+          calc ((2 : ℝ) ^ (2 / 3 : ℝ) * Real.log y ^ (2 / 3 : ℝ)) *
+                (K * Real.log y ^ (1 / 12 : ℝ))
+              = ((2 : ℝ) ^ (2 / 3 : ℝ) * K) *
+                  (Real.log y ^ (2 / 3 : ℝ) * Real.log y ^ (1 / 12 : ℝ)) := by ring
+            _ = ((2 : ℝ) ^ (2 / 3 : ℝ) * K) * Real.log y ^ (3 / 4 : ℝ) := by rw [hLadd]
+  have hlogq : Real.log (q : ℝ) ≤ C₁ * Real.log y ^ (3 / 4 : ℝ) := by
+    have hlogq_le : Real.log (q : ℝ) ≤ (B + 1) * Real.log (Real.log y) := by
+      have hlogmono := Real.log_le_log hqpos hq
+      rwa [Real.log_rpow hLpos] at hlogmono
+    have hlogL : Real.log (Real.log y) ≤ (4 / 3) * Real.log y ^ (3 / 4 : ℝ) := by
+      have h := Real.log_le_rpow_div hLpos.le (show (0 : ℝ) < 3 / 4 by norm_num)
+      calc Real.log (Real.log y) ≤ (Real.log y) ^ (3 / 4 : ℝ) / (3 / 4 : ℝ) := h
+        _ = (4 / 3) * Real.log y ^ (3 / 4 : ℝ) := by
+            rw [div_eq_mul_inv]
+            have h43 : ((3 / 4 : ℝ))⁻¹ = 4 / 3 := by norm_num
+            rw [h43, mul_comm]
+    calc Real.log (q : ℝ) ≤ (B + 1) * Real.log (Real.log y) := hlogq_le
+      _ ≤ (B + 1) * ((4 / 3) * Real.log y ^ (3 / 4 : ℝ)) :=
+          mul_le_mul_of_nonneg_left hlogL (by linarith)
+      _ = C₁ * Real.log y ^ (3 / 4 : ℝ) := by rw [hC₁def]; ring
+  calc Real.log (q : ℝ) + T
+      ≤ C₁ * Real.log y ^ (3 / 4 : ℝ) + C₂ * Real.log y ^ (3 / 4 : ℝ) :=
+        add_le_add hlogq hterm
+    _ = (C₁ + C₂) * Real.log y ^ (3 / 4 : ℝ) := by ring
 
 /-- LEAF: the modulus power saving with exponent `3 / (4 * (B + 1))` dominates
 `1 / (log y)^(3/4)` once the modulus is at most `(log y)^(B + 1)`. -/
@@ -53,7 +231,27 @@ theorem leaf_P10_siegel_log_power_compare (B : ℝ) (hB : 0 < B) :
       (q : ℝ) ≤ Real.log y ^ (B + 1) →
         1 / Real.log y ^ (3 / 4 : ℝ) ≤
           (q : ℝ) ^ (-(3 / (4 * (B + 1)) : ℝ)) := by
-  sorry
+  filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop (1 : ℝ)] with y hL
+  intro q _ hq
+  have hLpos : 0 < Real.log y := by linarith
+  have hqpos : 0 < (q : ℝ) := by
+    exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
+  set δ : ℝ := 3 / (4 * (B + 1)) with hδdef
+  have hδ : 0 < δ := by
+    rw [hδdef]
+    have hB1 : 0 < B + 1 := by linarith
+    positivity
+  have hpow : (Real.log y ^ (B + 1)) ^ (-δ) ≤ (q : ℝ) ^ (-δ) :=
+    Real.rpow_le_rpow_of_nonpos hqpos hq (by linarith)
+  have hEq : (Real.log y ^ (B + 1)) ^ (-δ) = 1 / Real.log y ^ (3 / 4 : ℝ) := by
+    rw [← Real.rpow_mul hLpos.le]
+    have hexp : (B + 1) * (-δ) = -(3 / 4 : ℝ) := by
+      rw [hδdef]
+      have hB1 : B + 1 ≠ 0 := by linarith
+      field_simp [hB1]
+    rw [hexp, Real.rpow_neg hLpos.le, one_div]
+  rw [hEq] at hpow
+  exact hpow
 
 private lemma one_lt_log_abs_add_three (t : ℝ) :
     (1 : ℝ) < Real.log (|t| + 3) := by
