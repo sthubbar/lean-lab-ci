@@ -1,0 +1,248 @@
+{
+ "run_id": "52096018122",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "696368ef0b68f34f87dd624ac2b3eeb7131c83ec",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/NegHalfPrimS1.lean",
+   "declaration": "inv_pos_half_le_primitive",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 141,
+   "old": "  sorry",
+   "new": "  exact NegHalfConjS1.inv_pos_half_le_of_complex r \u03c8 hc \u03b4 T hT",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_positive_mass_window_one_low_half_le.lean",
+   "declaration": "positive_mass_window_one_low_half_upper_quarter_le",
+   "tactic": "nim cohere command-a-reasoning-08-2025",
+   "provider": "cohere",
+   "line": 138,
+   "old": "  sorry",
+   "new": "  refine False.elim\n    (LeanLab.HelfgottMajor.MeanWeightObstructions683.positive_mass_window_two_le_false ?_)\n  intro q' hq' \u03c7' \u03b4' T' hT'\n  exact positive_mass_window_two_le q' \u03c7' \u03b4' T' hT'",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122_high_j0_off_lattice_block_small.lean",
+   "declaration": "leaf_feed1122_high_j0_full_block_small",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 38,
+   "old": "  sorry",
+   "new": "  obtain \u27e8\u03b4T, h\u03b4T, HT\u27e9 := feed1122_high_j0_theorem2_block \u03b3 h1 h2\n  refine \u27e8min \u03b4T 1, lt_min h\u03b4T one_pos, fun \u03b4 h\u03b4 h\u03b4lt => ?_\u27e9\n  have h\u03b4T' : \u03b4 < \u03b4T := h\u03b4lt.trans_le (min_le_left _ _)\n  have h\u03b41 : \u03b4 \u2264 1 := (h\u03b4lt.trans_le (min_le_right _ _)).le\n  obtain \u27e8\u03baT, h\u03baT, HT\u27e9 := HT \u03b4 h\u03b4 h\u03b4T'\n  refine \u27e8\u03baT, h\u03baT, fun \u03ba h\u03ba h\u03bale => ?_\u27e9\n  obtain \u27e8NT, HT\u27e9 := HT \u03ba h\u03ba h\u03bale\n  obtain \u27e8NW, HW\u27e9 := phase_window_parameters \u03b3 \u03b4 \u03ba h1 h2 h\u03b4 h\u03b41 h\u03ba\n  refine \u27e8max NT NW, fun N hN a ha b hb hoff => ?_\u27e9\n  have hNT : NT \u2264 N := (le_max_left _ _).trans hN\n  have hNW : NW \u2264 N := (le_max_right _ _).trans hN\n  obtain \u27e8-, hE1, -, -, -, -, hW1, -, -\u27e9 := HW N hNW\n  have hEpos : 0 < calE \u03b3 \u03ba N := Real.exp_pos _\n  have hFpos : 0 < F \u03b3 N := Real.exp_pos _\n  have hba : |b - a| \u2264 2 * calE \u03b3 \u03ba N ^ (2 / 3 : \u211d) := by\n    simp only [oddDomain, Set.mem_inter_iff, Set.mem_Icc] at ha hb\n    rw [abs_le]\n    constructor <;> linarith [ha.2.1, ha.2.2, hb.2.1, hb.2.2]\n  have hlow : F \u03b3 N ^ (\u03b4 - 1) < |b - a| := by\n    have h0 := hoff 0 (by\n      simp only [Int.cast_zero, abs_zero]\n      exact Real.rpow_nonneg hEpos.le _)\n    simpa only [Int.cast_zero, zero_div, sub_zero] using h0\n  have hup : |b - a| \u2264 2 * F \u03b3 N ^ \u03b4 := by\n    have hWpos : 0 \u2264 F \u03b3 N ^ \u03b4 := Real.rpow_nonneg hFpos.le _\n    linarith [hba, hW1]\n  have hmain := HT N hNT (b - a) hlow hup\n  have hreduce : calE \u03b3 \u03ba N ^ (-2 : \u211d) \u2264 calE \u03b3 \u03ba N ^ (-(5 / 6) : \u211d) :=\n    Real.rpow_le_rpow_of_exponent_le hE1.le (by norm_num)\n  calc\n    \u2016\u2211 n \u2208 feed1122_highFull N, eC ((b - a) * F \u03b3 n)\u2016\n        \u2264 (N : \u211d) * calE \u03b3 \u03ba N ^ (-2 : \u211d) := by\n          rw [feed1122_highFull]\n          exact hmain\n    _ \u2264 (N : \u211d) * calE \u03b3 \u03ba N ^ (-(5 / 6) : \u211d) :=\n        mul_le_mul_of_nonneg_left hreduce (Nat.cast_nonneg N)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "Zhan1991",
+   "file": "LeanLab/LeanLab/Zhan1991/SPLIT_eq31_1122d.lean",
+   "declaration": "line_shift_leaf",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 119,
+   "old": "  sorry",
+   "new": "  let Gint : \u2200 {q : \u2115} (Nv : Fin 20 \u2192 \u211d) (\u03c7 : DirichletCharacter \u2102 q) (N : \u2115)\n      (A u : \u211d) (s : \u2102), \u2102 :=\n    fun {q} Nv \u03c7 N A u s =>\n      Fprod Nv \u03c7 s * (((u : \u2102) ^ s - (((N : \u211d) - A : \u211d) : \u2102) ^ s) / s)\n  have hrect : \u2200 {q : \u2115} (Nv : Fin 20 \u2192 \u211d) (\u03c7 : DirichletCharacter \u2102 q) (N : \u2115)\n      (A a b T u M : \u211d) (ha : 0 < a) (hab : a \u2264 b) (_hT : 0 < T) (hu : 0 < u)\n      (hNA : 0 < (N : \u211d) - A)\n      (hM : \u2200 \u03c3 : \u211d, a \u2264 \u03c3 \u2192 \u03c3 \u2264 b \u2192 \u2016Gint Nv \u03c7 N A u ((\u03c3 : \u2102) + T * Complex.I)\u2016 \u2264 M \u2227\n        \u2016Gint Nv \u03c7 N A u ((\u03c3 : \u2102) - T * Complex.I)\u2016 \u2264 M),\n      \u2016Vline Nv \u03c7 N A b T u - Vline Nv \u03c7 N A a T u\u2016 \u2264 (b - a) * M / \u03c0 := by\n    intro q Nv \u03c7 N A a b T u M ha hab hT hu hNA hM\n    set G := Gint Nv \u03c7 N A u with hG\n    have hdiff : DifferentiableOn \u2102 G (Set.uIcc a b \u00d7\u2102 Set.uIcc (-T) T) := by\n      intro s hs\n      have hre : a \u2264 s.re := by\n        have := (Complex.mem_reProdIm.mp hs).1\n        rw [Set.uIcc_of_le hab] at this\n        exact this.1\n      have hs0 : s \u2260 0 := by\n        intro h; rw [h] at hre; simp at hre; linarith\n      apply DifferentiableAt.differentiableWithinAt\n      unfold G Gint Fprod fj\n      apply DifferentiableAt.mul\n      \u00b7 apply DifferentiableAt.fun_finsetProd\n        intro j _\n        apply DifferentiableAt.fun_sum\n        intro n hn\n        have hn1 : (n : \u2102) \u2260 0 := by\n          have : 1 \u2264 n := (Finset.mem_Icc.mp (Finset.mem_filter.mp hn).1).1\n          exact_mod_cast (by omega : n \u2260 0)\n        exact (differentiableAt_id.neg.const_cpow (Or.inl hn1)).const_mul _\n      \u00b7 apply DifferentiableAt.div _ differentiableAt_id hs0\n        apply DifferentiableAt.sub\n        \u00b7 exact differentiableAt_id.const_cpow (Or.inl (by exact_mod_cast hu.ne'))\n        \u00b7 exact differentiableAt_id.const_cpow (Or.inl (by exact_mod_cast hNA.ne'))\n    have hC := Complex.integral_boundary_rect_eq_zero_of_differentiableOn G\n      ((a : \u2102) - T * Complex.I) ((b : \u2102) + T * Complex.I) (by simpa using hdiff)\n    simp only [Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im,\n      Complex.I_re, Complex.I_im, Complex.add_re, Complex.sub_im, Complex.mul_im,\n      Complex.add_im] at hC\n    simp only [mul_zero, sub_zero, mul_one, zero_mul, add_zero, zero_sub, zero_add] at hC\n    set Hlo := \u222b x : \u211d in a..b, G (x + (-T : \u211d) * Complex.I) with hHlo\n    set Hhi := \u222b x : \u211d in a..b, G (x + T * Complex.I) with hHhi\n    have hV : \u2200 \u03c3 : \u211d, Vline Nv \u03c7 N A \u03c3 T u =\n        (1 / (2 * \u03c0) : \u2102) * \u222b t in (-T)..T, G ((\u03c3 : \u2102) + t * Complex.I) := by\n      intro \u03c3\n      unfold Vline G Gint\n      rfl\n    have key : Vline Nv \u03c7 N A b T u - Vline Nv \u03c7 N A a T u =\n        (1 / (2 * \u03c0) : \u2102) * (Complex.I * (Hlo - Hhi)) := by\n      rw [hV, hV, \u2190 mul_sub]\n      congr 1\n      have hC' : Hlo - Hhi + Complex.I * ((\u222b y : \u211d in (-T)..T, G (b + y * Complex.I)) -\n          \u222b y : \u211d in (-T)..T, G (a + y * Complex.I)) = 0 := by\n        rw [smul_eq_mul, smul_eq_mul] at hC; linear_combination hC\n      have : (\u222b y : \u211d in (-T)..T, G (b + y * Complex.I)) -\n          \u222b y : \u211d in (-T)..T, G (a + y * Complex.I) =\n          Complex.I * (Hlo - Hhi) := by\n        have hI : Complex.I * Complex.I = -1 := Complex.I_mul_I\n        linear_combination (-Complex.I) * hC' + ((\u222b y : \u211d in (-T)..T, G (b + y * Complex.I)) -\n          \u222b y : \u211d in (-T)..T, G (a + y * Complex.I)) * hI\n      exact this\n    have hlo : \u2016Hlo\u2016 \u2264 M * |b - a| := by\n      apply intervalIntegral.norm_integral_le_of_norm_le_const\n      intro x hx\n      rw [Set.uIoc_of_le hab] at hx\n      have e : (x : \u2102) + ((-T : \u211d) : \u2102) * Complex.I = (x : \u2102) - T * Complex.I := by\n        push_cast; ring\n      rw [e]; exact (hM x hx.1.le hx.2).2\n    have hhi : \u2016Hhi\u2016 \u2264 M * |b - a| := by\n      apply intervalIntegral.norm_integral_le_of_norm_le_const\n      intro x hx\n      rw [Set.uIoc_of_le hab] at hx\n      exact (hM x hx.1.le hx.2).1\n    rw [key, norm_mul, norm_mul, Complex.norm_I, one_mul]\n    have hpi : \u2016(1 / (2 * \u03c0) : \u2102)\u2016 = 1 / (2 * \u03c0) := by\n      rw [show (1 / (2 * \u03c0) : \u2102) = ((1 / (2 * \u03c0) : \u211d) : \u2102) by push_cast; rfl,\n        Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]\n    rw [hpi]\n    rw [abs_of_nonneg (by linarith : 0 \u2264 b - a)] at hlo hhi\n    have := norm_sub_le Hlo Hhi\n    rw [div_mul_eq_mul_div, one_mul, div_le_div_iff\u2080 (by positivity) Real.pi_pos]\n    nlinarith [Real.pi_pos]\n  have hfactor : \u2200 (N : \u2115) (Nv : Fin 20 \u2192 \u211d) (\u03c3 : \u211d) (j : Fin 20),\n      2 \u2264 N \u2192 Cond35 N Nv \u2192 1 / 2 \u2264 \u03c3 \u2192 \u03c3 \u2264 2 \u2192\n      \u2211 n \u2208 dyad (Nv j), \u2016aj (j.val + 1) n\u2016 * (n : \u211d) ^ (-\u03c3)\n        \u2264 3 * (1 + Real.log (2 ^ 22 * N)) * Nv j ^ (1 - \u03c3) := by\n    intro N Nv \u03c3 j hN hC h\u03c31 h\u03c32\n    obtain \u27e8h1, h2, h3, -\u27e9 := hC\n    set x := Nv j with hx\n    have hNpos : (0 : \u211d) < N := by\n      have : (2 : \u211d) \u2264 N := by exact_mod_cast hN\n      linarith\n    have hxpos : 0 < x := by linarith [h1 j]\n    have hxN : x \u2264 2 ^ 19 * N := by\n      have hsplit := Finset.mul_prod_erase Finset.univ Nv (Finset.mem_univ j)\n      have hrest : (1 / 2 : \u211d) ^ 19 \u2264 \u220f i \u2208 Finset.univ.erase j, Nv i := by\n        have := Finset.prod_le_prod\u2080 (s := Finset.univ.erase j) (f := fun _ => (1 / 2 : \u211d))\n          (g := Nv) (fun _ _ => by norm_num) (fun i _ => h1 i)\n        simpa [Finset.prod_const, Finset.card_erase_of_mem] using this\n      have : x * (1 / 2 : \u211d) ^ 19 \u2264 N := by\n        calc x * (1 / 2 : \u211d) ^ 19 \u2264 x * \u220f i \u2208 Finset.univ.erase j, Nv i :=\n              mul_le_mul_of_nonneg_left hrest hxpos.le\n          _ = \u220f i, Nv i := hsplit\n          _ \u2264 N := h3\n      have e : x = x * (1 / 2 : \u211d) ^ 19 * 2 ^ 19 := by ring\n      rw [e]; nlinarith\n    set Lg := 1 + Real.log (2 ^ 22 * N) with hLg\n    have hlog0 : 0 \u2264 Real.log (2 ^ 22 * N) :=\n      Real.log_nonneg (one_le_mul_of_one_le_of_one_le (by norm_num)\n        (by have : (2 : \u211d) \u2264 N := by exact_mod_cast hN\n            linarith))\n    have hterm : \u2200 n \u2208 dyad x, \u2016aj (j.val + 1) n\u2016 * (n : \u211d) ^ (-\u03c3) \u2264 Lg * x ^ (-\u03c3) := by\n      intro n hn\n      have hn' := Finset.mem_filter.mp hn\n      have hxn : x < n := hn'.2\n      have hn2 : (n : \u211d) \u2264 2 * x := by\n        have := (Finset.mem_Icc.mp hn'.1).2\n        have h2x : (\u230a2 * x\u230b\u208a : \u211d) \u2264 2 * x := Nat.floor_le (by linarith)\n        have : (n : \u211d) \u2264 \u230a2 * x\u230b\u208a := by exact_mod_cast this\n        linarith\n      have hn1 : (1 : \u211d) \u2264 n := by\n        have := (Finset.mem_Icc.mp hn'.1).1\n        exact_mod_cast this\n      have ha : \u2016aj (j.val + 1) n\u2016 \u2264 Lg := by\n        unfold aj\n        split_ifs\n        \u00b7 rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.log_nonneg hn1)]\n          have : Real.log n \u2264 Real.log (2 ^ 22 * N) :=\n            Real.log_le_log (by linarith) (by nlinarith)\n          linarith\n        \u00b7 simp; linarith\n        \u00b7 have : \u2016((\u03bc n : \u2124) : \u2102)\u2016 \u2264 1 := by\n            rw [Complex.norm_intCast]\n            exact_mod_cast ArithmeticFunction.abs_moebius_le_one\n          linarith\n      have hp : (n : \u211d) ^ (-\u03c3) \u2264 x ^ (-\u03c3) :=\n        Real.rpow_le_rpow_of_nonpos hxpos hxn.le (by linarith)\n      exact mul_le_mul ha hp (by positivity) (by linarith)\n    have hcard : ((dyad x).card : \u211d) \u2264 3 * x := by\n      have hsub : dyad x \u2286 Finset.Icc (\u230ax\u230b\u208a + 1) \u230a2 * x\u230b\u208a := by\n        intro n hn\n        have hn' := Finset.mem_filter.mp hn\n        refine Finset.mem_Icc.mpr \u27e8?_, (Finset.mem_Icc.mp hn'.1).2\u27e9\n        have : \u230ax\u230b\u208a < n := (Nat.floor_lt hxpos.le).mpr hn'.2\n        omega\n      have hc := Finset.card_le_card hsub\n      rw [Nat.card_Icc] at hc\n      have hf1 : (\u230a2 * x\u230b\u208a : \u211d) \u2264 2 * x := Nat.floor_le (by linarith)\n      have hf2 : x < (\u230ax\u230b\u208a : \u211d) + 1 := Nat.lt_floor_add_one x\n      have : ((dyad x).card : \u211d) \u2264 (\u230a2 * x\u230b\u208a : \u211d) - \u230ax\u230b\u208a := by\n        have hfl : \u230ax\u230b\u208a \u2264 \u230a2 * x\u230b\u208a := Nat.floor_le_floor (by linarith)\n        have : (dyad x).card + \u230ax\u230b\u208a \u2264 \u230a2 * x\u230b\u208a := by omega\n        have : ((dyad x).card : \u211d) + \u230ax\u230b\u208a \u2264 \u230a2 * x\u230b\u208a := by exact_mod_cast this\n        linarith\n      linarith [h1 j]\n    calc \u2211 n \u2208 dyad x, \u2016aj (j.val + 1) n\u2016 * (n : \u211d) ^ (-\u03c3)\n        \u2264 \u2211 n \u2208 dyad x, Lg * x ^ (-\u03c3) := Finset.sum_le_sum hterm\n      _ = (dyad x).card * (Lg * x ^ (-\u03c3)) := by rw [Finset.sum_const, nsmul_eq_mul]\n      _ \u2264 (3 * x) * (Lg * x ^ (-\u03c3)) :=\n          mul_le_mul_of_nonneg_right hcard (by positivity)\n      _ = 3 * Lg * (x * x ^ (-\u03c3)) := by ring\n      _ = 3 * Lg * x ^ (1 - \u03c3) := by\n          congr 1\n          rw [show (1 - \u03c3) = 1 + -\u03c3 by ring, Real.rpow_add hxpos, Real.rpow_one]\n  have hlogpow : \u2200 \u03b5 : \u211d, 0 < \u03b5 \u2192 \u2203 K N\u2080 : \u211d, 0 < K \u2227 \u2200 N : \u2115, N\u2080 \u2264 N \u2192\n      (3 * (1 + Real.log (2 ^ 22 * N))) ^ 20 \u2264 K * (N : \u211d) ^ \u03b5 := by\n    intro \u03b5 h\u03b5\n    set \u03b4 := \u03b5 / 20 with h\u03b4\n    have h\u03b4pos : 0 < \u03b4 := by positivity\n    set C := 1 + (2 ^ 22 : \u211d) ^ \u03b4 / \u03b4 with hC\n    refine \u27e8(3 * C) ^ 20, 1, by positivity, ?_\u27e9\n    intro N hN\n    have hN1 : (1 : \u211d) \u2264 N := hN\n    have hNpos : (0 : \u211d) < N := by linarith\n    have hNd : 1 \u2264 (N : \u211d) ^ \u03b4 := Real.one_le_rpow hN1 h\u03b4pos.le\n    have hlog0 : 0 \u2264 Real.log (2 ^ 22 * N) := Real.log_nonneg (by nlinarith)\n    have hl := Real.log_le_rpow_div (by positivity : (0 : \u211d) \u2264 2 ^ 22 * N) h\u03b4pos\n    rw [Real.mul_rpow (by positivity) hNpos.le] at hl\n    have hB : 3 * (1 + Real.log (2 ^ 22 * N)) \u2264 3 * C * (N : \u211d) ^ \u03b4 := by\n      have : (2 ^ 22 : \u211d) ^ \u03b4 * (N : \u211d) ^ \u03b4 / \u03b4 = (2 ^ 22 : \u211d) ^ \u03b4 / \u03b4 * (N : \u211d) ^ \u03b4 := by ring\n      rw [this] at hl\n      have hq : 0 \u2264 (2 ^ 22 : \u211d) ^ \u03b4 / \u03b4 := by positivity\n      rw [hC]; nlinarith\n    calc (3 * (1 + Real.log (2 ^ 22 * N))) ^ 20 \u2264 (3 * C * (N : \u211d) ^ \u03b4) ^ 20 :=\n          pow_le_pow_left\u2080 (by positivity) hB 20\n      _ = (3 * C) ^ 20 * ((N : \u211d) ^ \u03b4) ^ (20 : \u2115) := by ring\n      _ = (3 * C) ^ 20 * (N : \u211d) ^ \u03b5 := by\n          rw [\u2190 Real.rpow_mul_natCast hNpos.le]\n          congr 2; rw [h\u03b4]; push_cast; ring\n  have hprodpow : \u2200 (N : \u2115) (Nv : Fin 20 \u2192 \u211d) (\u03c3 : \u211d), 2 \u2264 N \u2192 Cond35 N Nv \u2192\n      \u03c3 \u2264 2 \u2192 (\u220f j, Nv j) ^ (1 - \u03c3) \u2264 2 ^ 21 * (N : \u211d) ^ (1 - \u03c3) := by\n    intro N Nv \u03c3 hN hC h\u03c3\n    obtain \u27e8h1, h2, h3, -\u27e9 := hC\n    have hNpos : (0 : \u211d) < N := by\n      have : (2 : \u211d) \u2264 N := by exact_mod_cast hN\n      linarith\n    have hlo : 0 < (N : \u211d) / 2 ^ 21 := by positivity\n    have hP : 0 < \u220f j, Nv j := lt_of_lt_of_le hlo h2\n    have hNp : 0 \u2264 (N : \u211d) ^ (1 - \u03c3) := by positivity\n    rcases le_or_gt \u03c3 1 with h | h\n    \u00b7 have := Real.rpow_le_rpow hP.le h3 (by linarith : 0 \u2264 1 - \u03c3)\n      nlinarith\n    \u00b7 calc (\u220f j, Nv j) ^ (1 - \u03c3) \u2264 ((N : \u211d) / 2 ^ 21) ^ (1 - \u03c3) :=\n            Real.rpow_le_rpow_of_nonpos hlo h2 (by linarith)\n        _ = (N : \u211d) ^ (1 - \u03c3) * ((2 : \u211d) ^ 21) ^ (\u03c3 - 1) := by\n            rw [Real.div_rpow hNpos.le (by positivity), div_eq_mul_inv,\n              \u2190 Real.rpow_neg (by positivity)]\n            ring_nf\n        _ \u2264 (N : \u211d) ^ (1 - \u03c3) * ((2 : \u211d) ^ 21) ^ (1 : \u211d) := by\n            apply mul_le_mul_of_nonneg_left _ hNp\n            exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)\n        _ = 2 ^ 21 * (N : \u211d) ^ (1 - \u03c3) := by rw [Real.rpow_one]; ring\n  have habsprod : \u2200 \u03b5 : \u211d, 0 < \u03b5 \u2192 \u2203 K N\u2080 : \u211d, 0 < K \u2227\n      \u2200 (N : \u2115) (Nv : Fin 20 \u2192 \u211d) (\u03c3 : \u211d),\n        N\u2080 \u2264 N \u2192 Cond35 N Nv \u2192 1 / 2 \u2264 \u03c3 \u2192 \u03c3 \u2264 1 + 1 / Real.log N \u2192\n        \u220f j : Fin 20, \u2211 n \u2208 dyad (Nv j), \u2016aj (j.val + 1) n\u2016 * (n : \u211d) ^ (-\u03c3)\n          \u2264 K * (N : \u211d) ^ (1 - \u03c3 + \u03b5) := by\n    intro \u03b5 h\u03b5\n    obtain \u27e8K1, N1, hK1, hL\u27e9 := hlogpow \u03b5 h\u03b5\n    refine \u27e82 ^ 21 * K1, max N1 8, by positivity, ?_\u27e9\n    intro N Nv \u03c3 hN0 hC h\u03c31 h\u03c32\n    have hN8 : (8 : \u211d) \u2264 N := le_trans (le_max_right _ _) hN0\n    have hN2 : 2 \u2264 N := by exact_mod_cast (by linarith : (2 : \u211d) \u2264 N)\n    have hNpos : (0 : \u211d) < N := by linarith\n    have hlog : 1 \u2264 Real.log N := by\n      rw [Real.le_log_iff_exp_le hNpos]\n      linarith [Real.exp_one_lt_d9]\n    have h\u03c32' : \u03c3 \u2264 2 := by\n      have : 1 / Real.log N \u2264 1 := by rw [div_le_one (by linarith)]; exact hlog\n      linarith\n    set B := 3 * (1 + Real.log (2 ^ 22 * N)) with hB\n    have hBpos : 0 \u2264 B := by\n      have : 0 \u2264 Real.log (2 ^ 22 * N) := Real.log_nonneg (by nlinarith)\n      positivity\n    have hNvpos : \u2200 j, 0 < Nv j := fun j => by linarith [hC.1 j]\n    calc \u220f j : Fin 20, \u2211 n \u2208 dyad (Nv j), \u2016aj (j.val + 1) n\u2016 * (n : \u211d) ^ (-\u03c3)\n        \u2264 \u220f j : Fin 20, (B * Nv j ^ (1 - \u03c3)) :=\n          Finset.prod_le_prod\u2080 (fun j _ => Finset.sum_nonneg fun n hn => by positivity)\n            (fun j _ => hfactor N Nv \u03c3 j hN2 hC h\u03c31 h\u03c32')\n      _ = B ^ 20 * (\u220f j, Nv j) ^ (1 - \u03c3) := by\n          rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,\n            Real.finsetProd_rpow _ _ (fun j _ => (hNvpos j).le)]\n      _ \u2264 (K1 * (N : \u211d) ^ \u03b5) * (2 ^ 21 * (N : \u211d) ^ (1 - \u03c3)) := by\n          apply mul_le_mul (hL N (le_trans (le_max_left _ _) hN0))\n            (hprodpow N Nv \u03c3 hN2 hC h\u03c32')\n            (Real.rpow_nonneg (Finset.prod_nonneg fun j _ => (hNvpos j).le) _) (by positivity)\n      _ = 2 ^ 21 * K1 * ((N : \u211d) ^ (1 - \u03c3) * (N : \u211d) ^ \u03b5) := by ring\n      _ = 2 ^ 21 * K1 * (N : \u211d) ^ (1 - \u03c3 + \u03b5) := by rw [\u2190 Real.rpow_add hNpos]\n  have hfprod_le : \u2200 {q : \u2115} (Nv : Fin 20 \u2192 \u211d) (\u03c7 : DirichletCharacter \u2102 q) (\u03c3 t : \u211d),\n      \u2016Fprod Nv \u03c7 ((\u03c3 : \u2102) + t * Complex.I)\u2016 \u2264\n        \u220f j : Fin 20, \u2211 n \u2208 dyad (Nv j), \u2016aj (j.val + 1) n\u2016 * (n : \u211d) ^ (-\u03c3) := by\n    intro q Nv \u03c7 \u03c3 t\n    unfold Fprod fj\n    rw [norm_prod]\n    refine Finset.prod_le_prod\u2080 (fun j _ => norm_nonneg _) (fun j _ => ?_)\n    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun n hn => ?_)\n    have hn1 : (0 : \u211d) < n := by\n      have : 1 \u2264 n := (Finset.mem_Icc.mp (Finset.mem_filter.mp hn).1).1\n      exact_mod_cast this\n    rw [norm_mul, norm_mul]\n    have hc : (n : \u2102) = ((n : \u211d) : \u2102) := by push_cast; rfl\n    rw [hc, Complex.norm_cpow_eq_rpow_re_of_pos hn1]\n    simp only [Complex.neg_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re,\n      Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero, add_zero]\n    have h\u03c7 : \u2016\u03c7 n\u2016 \u2264 1 := DirichletCharacter.norm_le_one \u03c7 n\n    have h0 : 0 \u2264 \u2016aj (j.val + 1) n\u2016 * (n : \u211d) ^ (-\u03c3) := by positivity\n    nlinarith [norm_nonneg (aj (j.val + 1) n), Real.rpow_nonneg hn1.le (-\u03c3)]\n  have hfprod : \u2200 \u03b5 : \u211d, 0 < \u03b5 \u2192 \u2203 K N\u2080 : \u211d, 0 < K \u2227\n      \u2200 (N : \u2115) (q : \u2115) (\u03c7 : DirichletCharacter \u2102 q) (Nv : Fin 20 \u2192 \u211d) (\u03c3 t : \u211d),\n        N\u2080 \u2264 N \u2192 Cond35 N Nv \u2192 1 / 2 \u2264 \u03c3 \u2192 \u03c3 \u2264 1 + 1 / Real.log N \u2192\n        \u2016Fprod Nv \u03c7 ((\u03c3 : \u2102) + t * Complex.I)\u2016 \u2264 K * (N : \u211d) ^ (1 - \u03c3 + \u03b5) := by\n    intro \u03b5 h\u03b5\n    obtain \u27e8K, N\u2080, hK, h\u27e9 := habsprod \u03b5 h\u03b5\n    exact \u27e8K, N\u2080, hK, fun N q \u03c7 Nv \u03c3 t h1 h2 h3 h4 =>\n      (hfprod_le Nv \u03c7 \u03c3 t).trans (h N Nv \u03c3 h1 h2 h3 h4)\u27e9\n  have hgint : \u2200 {q : \u2115} (Nv : Fin 20 \u2192 \u211d) (\u03c7 : DirichletCharacter \u2102 q) (N : \u2115)\n      (A u \u03c3 T K \u03b5 : \u211d) (s : \u2102), s.re = \u03c3 \u2192 0 < T \u2192 T \u2264 |s.im| \u2192\n      0 \u2264 \u03c3 \u2192 0 \u2264 A \u2192 0 < (N : \u211d) - A \u2192 (N : \u211d) - A \u2264 u \u2192 u \u2264 N \u2192\n      \u2016Fprod Nv \u03c7 s\u2016 \u2264 K * (N : \u211d) ^ (1 - \u03c3 + \u03b5) \u2192\n      \u2016Gint Nv \u03c7 N A u s\u2016 \u2264 2 * K * (N : \u211d) ^ (1 + \u03b5) / T := by\n    intro q Nv \u03c7 N A u \u03c3 T K \u03b5 s hs hT hsT h\u03c3 hA hNA hu0 huN hF\n    have hN : (0 : \u211d) < N := by linarith\n    have hu : 0 < u := by linarith\n    have hK : 0 \u2264 K * (N : \u211d) ^ (1 - \u03c3 + \u03b5) := le_trans (norm_nonneg _) hF\n    have hs0 : 0 < \u2016s\u2016 := lt_of_lt_of_le hT (hsT.trans (Complex.abs_im_le_norm s))\n    have hdiff : \u2016(u : \u2102) ^ s - (((N : \u211d) - A : \u211d) : \u2102) ^ s\u2016 \u2264 2 * (N : \u211d) ^ \u03c3 := by\n      refine (norm_sub_le _ _).trans ?_\n      rw [Complex.norm_cpow_eq_rpow_re_of_pos hu, Complex.norm_cpow_eq_rpow_re_of_pos hNA, hs]\n      have h1 : u ^ \u03c3 \u2264 (N : \u211d) ^ \u03c3 := Real.rpow_le_rpow hu.le huN h\u03c3\n      have h2 : ((N : \u211d) - A) ^ \u03c3 \u2264 (N : \u211d) ^ \u03c3 := Real.rpow_le_rpow hNA.le (by linarith) h\u03c3\n      linarith\n    unfold Gint\n    rw [norm_mul, norm_div]\n    have hpow : (N : \u211d) ^ (1 - \u03c3 + \u03b5) * (N : \u211d) ^ \u03c3 = (N : \u211d) ^ (1 + \u03b5) := by\n      rw [\u2190 Real.rpow_add hN]; ring_nf\n    calc \u2016Fprod Nv \u03c7 s\u2016 * (\u2016(u : \u2102) ^ s - (((N : \u211d) - A : \u211d) : \u2102) ^ s\u2016 / \u2016s\u2016)\n        \u2264 (K * (N : \u211d) ^ (1 - \u03c3 + \u03b5)) * (2 * (N : \u211d) ^ \u03c3 / T) := by\n          apply mul_le_mul hF _ (by positivity) hK\n          calc \u2016(u : \u2102) ^ s - (((N : \u211d) - A : \u211d) : \u2102) ^ s\u2016 / \u2016s\u2016\n              \u2264 2 * (N : \u211d) ^ \u03c3 / \u2016s\u2016 := div_le_div_of_nonneg_right hdiff hs0.le\n            _ \u2264 2 * (N : \u211d) ^ \u03c3 / T :=\n              div_le_div_of_nonneg_left (by positivity) hT\n                (hsT.trans (Complex.abs_im_le_norm s))\n      _ = 2 * K * ((N : \u211d) ^ (1 - \u03c3 + \u03b5) * (N : \u211d) ^ \u03c3) / T := by ring\n      _ = 2 * K * (N : \u211d) ^ (1 + \u03b5) / T := by rw [hpow]\n  intro \u03b5 h\u03b5\n  obtain \u27e8K1, N1, hK1, hF\u27e9 := hfprod \u03b5 h\u03b5\n  refine \u27e82 * K1, max N1 8, by positivity, ?_\u27e9\n  intro N A T u q \u03c7 Nv hN0 hA0 hA hC hT2 hTN hu0 huN\n  have hN8 : (8 : \u211d) \u2264 N := le_trans (le_max_right _ _) hN0\n  have hN1 : N1 \u2264 N := le_trans (le_max_left _ _) hN0\n  have hNpos : (0 : \u211d) < N := by linarith\n  have hlt : (N : \u211d) ^ (2 / 3 : \u211d) < N := Real.rpow_lt_self_of_one_lt (by linarith) (by norm_num)\n  have hNA : 0 < (N : \u211d) - A := by linarith\n  have hT : 0 < T := by linarith\n  have hlog : 2 \u2264 Real.log N := by\n    rw [Real.le_log_iff_exp_le hNpos]\n    have : Real.exp 2 < 8 := by\n      have := Real.exp_one_lt_d9\n      calc Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [\u2190 Real.exp_add]; norm_num\n        _ < 2.7182818286 * 2.7182818286 := by\n          apply mul_lt_mul'' this this (Real.exp_pos 1).le (Real.exp_pos 1).le\n        _ < 8 := by norm_num\n    linarith\n  have hlogpos : 0 < Real.log N := by linarith\n  have hc1 : 1 / Real.log N \u2264 1 / 2 := by\n    rw [div_le_div_iff\u2080 hlogpos (by norm_num)]; linarith\n  have hcpos : 0 < 1 / Real.log N := by positivity\n  set c := 1 + 1 / Real.log N with hc\n  have hM : \u2200 \u03c3 : \u211d, 1 / 2 \u2264 \u03c3 \u2192 \u03c3 \u2264 c \u2192\n      \u2016Gint Nv \u03c7 N A u ((\u03c3 : \u2102) + T * Complex.I)\u2016 \u2264 2 * K1 * (N : \u211d) ^ (1 + \u03b5) / T \u2227\n      \u2016Gint Nv \u03c7 N A u ((\u03c3 : \u2102) - T * Complex.I)\u2016 \u2264 2 * K1 * (N : \u211d) ^ (1 + \u03b5) / T := by\n    intro \u03c3 h1 h2\n    constructor\n    \u00b7 refine hgint Nv \u03c7 N A u \u03c3 T K1 \u03b5 _ (by simp) hT (by simp [abs_of_pos hT])\n        (by linarith) hA0 hNA hu0 huN (hF N q \u03c7 Nv \u03c3 T hN1 hC h1 h2)\n    \u00b7 have e : (\u03c3 : \u2102) - T * Complex.I = (\u03c3 : \u2102) + ((-T : \u211d) : \u2102) * Complex.I := by\n        push_cast; ring\n      rw [e]\n      refine hgint Nv \u03c7 N A u \u03c3 T K1 \u03b5 _ (by simp) hT (by simp [abs_of_pos hT])\n        (by linarith) hA0 hNA hu0 huN (hF N q \u03c7 Nv \u03c3 (-T) hN1 hC h1 h2)\n  have hR := hrect Nv \u03c7 N A (1 / 2) c T u (2 * K1 * (N : \u211d) ^ (1 + \u03b5) / T)\n    (by norm_num) (by linarith) hT (by linarith) hNA hM\n  have hMnn : 0 \u2264 2 * K1 * (N : \u211d) ^ (1 + \u03b5) / T := by positivity\n  calc _ \u2264 (c - 1 / 2) * (2 * K1 * (N : \u211d) ^ (1 + \u03b5) / T) / \u03c0 := hR\n    _ \u2264 (c - 1 / 2) * (2 * K1 * (N : \u211d) ^ (1 + \u03b5) / T) := by\n        apply div_le_self (mul_nonneg (by linarith) hMnn)\n        linarith [Real.pi_gt_three]\n    _ \u2264 1 * (2 * K1 * (N : \u211d) ^ (1 + \u03b5) / T) := by\n        apply mul_le_mul_of_nonneg_right _ hMnn; linarith\n    _ = 2 * K1 * (N : \u211d) ^ (1 + \u03b5) / T := one_mul _",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp451a.lean",
+   "result": "0 sites closed",
+   "seconds": 921
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/NegHalfPrimS1.lean",
+   "result": "1 sites closed",
+   "seconds": 262
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_positive_mass_window_one_low_half_le.lean",
+   "result": "1 sites closed",
+   "seconds": 155
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/Decomp119LeavesI2.lean",
+   "result": "0 sites closed",
+   "seconds": 1061
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/Decomp568a.lean",
+   "result": "0 sites closed",
+   "seconds": 1697
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_backlund_zeros_on_line_below_200.lean",
+   "result": "0 sites closed",
+   "seconds": 982
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122_high_j0_off_lattice_block_small.lean",
+   "result": "1 sites closed",
+   "seconds": 228
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhan1991/SPLIT_eq31_1122d.lean",
+   "result": "1 sites closed",
+   "seconds": 1619
+  },
+  {
+   "file": "LeanLab/LeanLab/Hathi2021/Decomp570aLeavesMajorP2.lean",
+   "result": "0 sites closed",
+   "seconds": 567
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/DecompJ521LeavesProp48S124Prop48.lean",
+   "result": "0 sites closed",
+   "seconds": 730
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_LEAF_remainder_bound_q7.lean",
+   "result": "0 sites closed",
+   "seconds": 234
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler_hj1.lean",
+   "result": "0 sites closed",
+   "seconds": 324
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/Decomp391a.lean",
+   "result": "0 sites closed",
+   "seconds": 642
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_prime_batch0.lean",
+   "result": "0 sites closed",
+   "seconds": 2645
+  },
+  {
+   "file": "LeanLab/LeanLab/task8093/PositiveMassWindowThreeSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 274
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuChar.lean",
+   "result": "0 sites closed",
+   "seconds": 1566
+  }
+ ],
+ "summary": {
+  "requests": 40,
+  "http429": 0,
+  "http_other": 8,
+  "empty": 5,
+  "tried": 25,
+  "compiled": 4,
+  "closed_sites": 4,
+  "closed_decls": 4,
+  "files": 16,
+  "declarations_closed": 4,
+  "sites": 4,
+  "skipped": 0,
+  "seconds": 13924
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 16,
+   "errors": 15,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 8,
+   "compiled": 3,
+   "closed": 3,
+   "requests": 14,
+   "errors": 11,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 7,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 56469
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
