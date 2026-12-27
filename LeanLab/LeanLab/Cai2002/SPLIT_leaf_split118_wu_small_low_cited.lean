@@ -31,6 +31,27 @@ theorem leaf_split118_wu_small_low_lower_wu1993 (θ ε A : ℝ) (hε : 0 < ε) (
             (fun q => q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 8),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
-  sorry
+  obtain ⟨K, hK, x0, hx0⟩ := leaf_split118_wu_small_low θ ε A hε hθ1 hθ2 hA
+  refine ⟨K, hK, x0, ?_⟩
+  intro x hx g hg a h z ha hh hz
+  have hsub :
+      (Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊).filter
+          (fun q => q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 8) ⊆
+        (Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊).filter
+          (fun q => q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 4) := by
+    intro q hq
+    simp only [mem_filter] at hq ⊢
+    exact ⟨hq.1, hq.2.trans (by omega)⟩
+  have hsum :
+      (∑ q ∈ (Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊).filter
+          (fun q => q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 8),
+        |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+          g l * wuH1 (z q) (h q) q (a q) l|) ≤
+      (∑ q ∈ (Icc 1 ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊).filter
+          (fun q => q ≤ ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 4),
+        |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+          g l * wuH1 (z q) (h q) q (a q) l|) :=
+    Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => abs_nonneg _)
+  exact hsum.trans (hx0 x hx g hg a h z ha hh hz)
 
 end LeanLab.Cai2002
