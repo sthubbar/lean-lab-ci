@@ -21,6 +21,7 @@ New file, no new definition, no existing statement changed. AI wrote the Lean co
 Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1122KeptWellspacedSplit52
+import LeanLab.BHP1997.Burst1129BoxDecompAux3_z4m8
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -122,7 +123,7 @@ theorem kept52_box_decomp {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
               Thm4.dirPoly (eN j) c₁ c₂ ((x ^ (11 / 20 + ε)) ^ β₂ j)
                 (1 : DirichletCharacter ℂ q) (Thm4.half t) + E t) ∧
         ∑ t ∈ S, ‖E t‖ ^ 2 ≤ C₀ * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact kept52_box_decomp_core_z4m8 hε hε8 H5 H1
 
 /-- P0069 page 53 with pages 48 and 50: the exact statement of the LEAF kept52_box_reduce of
 Prep1122KeptWellspacedSplit52, from the LEAF kept52_box_decomp. Lemma 33, the hypothesis H33, is
