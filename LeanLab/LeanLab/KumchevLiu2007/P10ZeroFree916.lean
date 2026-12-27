@@ -17,12 +17,58 @@ theorem leaf_high_height_zero_free :
           Real.log |ρ.im| ^ (2 / 3 : ℝ) * Real.log (Real.log |ρ.im|) ^ (1 / 3 : ℝ)) := by
   sorry
 
+/-- Elementary bound: the logarithm of `Real.log y` grows slower than any
+positive power of `Real.log y`. -/
+private theorem log_log_le_rpow_quarter_k7q2 {C : ℝ} (hC : 0 < C) :
+    ∀ᶠ y : ℝ in atTop,
+      Real.log (Real.log y) ≤ C * Real.log y ^ (3 / 4 : ℝ) := by
+  have hO := (isLittleO_log_rpow_atTop (r := (3 / 4 : ℝ)) (by norm_num)).bound hC
+  filter_upwards [Real.tendsto_log_atTop.eventually hO,
+    (Real.tendsto_log_atTop.eventually_ge_atTop (1 : ℝ))] with y hy hu
+  have hlogy : 0 ≤ Real.log y := by linarith
+  have hloglog : 0 ≤ Real.log (Real.log y) := Real.log_nonneg hu
+  have hpow : 0 ≤ Real.log y ^ (3 / 4 : ℝ) := Real.rpow_nonneg hlogy _
+  rw [Real.norm_of_nonneg hloglog, Real.norm_of_nonneg hpow] at hy
+  exact hy
+
 /-- LEAF EASY. A polylogarithmic range for the modulus contributes a
 logarithm of a logarithm to the zero-free denominator. -/
 theorem leaf_conductor_log_budget (B K : ℝ) (hB : 0 < B) (hK : 1 ≤ K) :
     ∀ᶠ y : ℝ in atTop, ∀ q : ℝ, 1 ≤ q → q ≤ Real.log y ^ (B + 1) →
       Real.log (K * q) ≤ Real.log y ^ (3 / 4 : ℝ) := by
-  sorry
+  have hBH : 0 < B + 1 := by linarith
+  have hC : 0 < 1 / (2 * (B + 1)) := by positivity
+  have hLogLog := log_log_le_rpow_quarter_k7q2 hC
+  have hGrow : ∀ᶠ y : ℝ in atTop,
+      2 * |Real.log K| ≤ Real.log y ^ (3 / 4 : ℝ) := by
+    have hpow : Tendsto (fun y : ℝ => Real.log y ^ (3 / 4 : ℝ)) atTop atTop :=
+      (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 3 / 4)).comp
+        Real.tendsto_log_atTop
+    exact hpow.eventually (eventually_ge_atTop (2 * |Real.log K|))
+  filter_upwards [hLogLog, hGrow,
+    (Real.tendsto_log_atTop.eventually_ge_atTop (1 : ℝ))] with y hLL hKbudget hu
+  intro q hq1 hq
+  have hlogypos : 0 < Real.log y := by linarith
+  have hqpos : 0 < q := by linarith
+  have hKpos : 0 < K := by linarith
+  have hlogq : Real.log q ≤ (B + 1) * Real.log (Real.log y) := by
+    calc Real.log q ≤ Real.log (Real.log y ^ (B + 1)) :=
+          Real.log_le_log hqpos hq
+      _ = (B + 1) * Real.log (Real.log y) := Real.log_rpow hlogypos _
+  have hlogmult : Real.log (K * q) = Real.log K + Real.log q := by
+    rw [Real.log_mul (ne_of_gt hKpos) (ne_of_gt hqpos)]
+  have hBound1 : (B + 1) * Real.log (Real.log y) ≤
+      (1 / 2) * Real.log y ^ (3 / 4 : ℝ) := by
+    calc (B + 1) * Real.log (Real.log y)
+        ≤ (B + 1) * ((1 / (2 * (B + 1))) * Real.log y ^ (3 / 4 : ℝ)) :=
+          mul_le_mul_of_nonneg_left hLL hBH.le
+      _ = (1 / 2) * Real.log y ^ (3 / 4 : ℝ) := by
+          field_simp [hBH.ne']
+  have hKle : Real.log K ≤ (1 / 2) * Real.log y ^ (3 / 4 : ℝ) := by
+    have hKleAbs : Real.log K ≤ |Real.log K| := le_abs_self _
+    linarith
+  rw [hlogmult]
+  linarith
 
 /-- LEAF MEDIUM. The Vinogradov Korobov height term up to height y is
 eventually at most the three quarters power of log y. -/

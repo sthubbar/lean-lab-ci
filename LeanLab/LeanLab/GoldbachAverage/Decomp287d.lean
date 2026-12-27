@@ -38,7 +38,8 @@ theorem low_zero_variance : 1 / 2 < Theta → Theta < 1 → ∃ C : ℝ, 0 ≤ C
       IntervalIntegrable (fun t => ‖lowZeros x h t‖ ^ 2) volume x (2 * x) ∧
       (∫ t in x..(2 * x), ‖lowZeros x h t‖ ^ 2) ≤
         C * h * x ^ (2 * Theta) * Real.log x ^ 4 := by
-  sorry
+  intro hlo hhi
+  exact LeanLab.GoldbachAverage.Decomp82.low_zero_variance_proved_k7q2 hlo hhi
 
 /-- LEAF. BHMS pages 18 and 19, the high zero mean square displays.
 Use the symmetric reciprocal ordinate bound and Lemma 3 tail estimate.

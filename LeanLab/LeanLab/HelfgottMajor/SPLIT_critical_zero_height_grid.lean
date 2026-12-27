@@ -1,5 +1,6 @@
 import LeanLab.HelfgottMajor.SPLIT_low_zero_localized_thirteen_seventeen
 import LeanLab.HelfgottMajor.SPLIT_S1_hurwitzZeta_EM2_eq
+import LeanLab.HelfgottMajor.SPLIT_critical_zero_height_grid_u13_q3m8v
 
 /-!
 # Critical zero height at conductors `13` and `17` by grid plus Lipschitz, burst 20261129 S3-05
@@ -2725,6 +2726,22 @@ theorem thirteen_grid_lower (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitiv
   subst hq
   exact thirteen_grid_lower_x7v2q χ hχ k hk
 
+private theorem thirteen_grid_upper_x7v2q (χ : DirichletCharacter ℂ 13) (hχ : χ.IsPrimitive)
+    (k : ℕ) (hk : k < 11) :
+    1 / 100 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, 89396 / 100000 + (2 * k + 1) * (1 / 200)⟩‖ := by
+  have hgrid : 0 ≤ 89396 / 100000 + (2 * (k : ℝ) + 1) * (1 / 200) ∧
+      89396 / 100000 + (2 * (k : ℝ) + 1) * (1 / 200) ≤ 1 := by
+    have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    have hk10 : (k : ℝ) ≤ 10 := by exact_mod_cast (show k ≤ 10 by omega)
+    constructor <;> nlinarith
+  have herr := thirteen_truncation_error_x7v2q χ _ hgrid.1 hgrid.2
+  have hfinite := thirteen_finite_upper_q3m8v χ hχ k hk
+  have htriangle := norm_sub_norm_le
+    (∑ a : ZMod 13, χ a * (fun (a : ℕ) (s : ℂ) => (∑ m ∈ Finset.range 100, ((13 * m + a : ℕ) : ℂ) ^ (-s)) + ((1300 + a : ℕ) : ℂ) ^ (1 - s) / (13 * (s - 1)) + ((1300 + a : ℕ) : ℂ) ^ (-s) / 2) a.val ⟨1 / 2, 89396 / 100000 + (2 * k + 1) * (1 / 200)⟩)
+    (DirichletCharacter.LFunction χ ⟨1 / 2, 89396 / 100000 + (2 * k + 1) * (1 / 200)⟩)
+  rw [norm_sub_rev] at htriangle
+  linarith
+
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11], critical
 line step at conductor `13`, standard numerical reduction, grid lower bounds above the zero:
 for `χ` primitive modulo `13` and `k < 11`,
@@ -2734,21 +2751,8 @@ the first point. Class MEDIUM: `11` certified interval evaluations per character
 theorem thirteen_grid_upper (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 13)
     (k : ℕ) (hk : k < 11) :
     1 / 100 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, 89396 / 100000 + (2 * k + 1) * (1 / 200)⟩‖ := by
-  have hχ1 : χ ≠ 1 := ne_one_of_isPrimitive χ hχ (by rw [hq]; norm_num)
-  have hdiff : Differentiable ℂ (DirichletCharacter.LFunction χ) := DirichletCharacter.differentiable_LFunction hχ1
-  -- Attempted reduction (mean value): for a reference point a and Lipschitz constant M on [0,1],
-  -- ‖L(s_k)‖ ≥ ‖L(a)‖ - M·|t_k - a| ≥ 1/100. This needs two numeric inputs:
-  --   (i) a derivative bound M on [0,1] (the rectangle bound behind `thirteen_deriv_bound` is an
-  --       external certified Euler–Maclaurin / interval-arithmetic certificate), and
-  --   (ii) a reference value ‖L(a)‖ at some a ∈ [0,1].
-  -- Mathlib v4.35.0 provides neither: `DirichletCharacter.LFunction_eq_LSeries` only identifies
-  -- `LFunction` with the Dirichlet series for `re s > 1`, and `LFunction` itself is defined via
-  -- Hurwitz zeta (`ZMod.LFunction = N ^ (-s) * ∑ j, Φ j * hurwitzZeta _ s`). There are no numeric
-  -- lower bounds and no interval-arithmetic evaluations of `LFunction` at `re s = 1/2`.
-  -- Hence the quantitative lower bound at these 11 grid points requires an external certificate
-  -- (numerical minimum ≈ 0.013235 > 1/100). This sorry is that missing external certificate.
-  have hbound : 1 / 100 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, 89396 / 100000 + (2 * k + 1) * (1 / 200)⟩‖ := by sorry
-  exact hbound
+  subst hq
+  exact thirteen_grid_upper_x7v2q χ hχ k hk
 
 /-- Twin of `SPLIT_low_zero_localized_thirteen_seventeen.thirteen_critical_zero_height`, exactly
 its statement, from the derivative bound leaf and the two grid leaves by the mean value

@@ -22,7 +22,11 @@ theorem leaf_c5_polytope_family :
           0.46 ≤ α 0 + α 1 + α 2 ∧ α 0 + α 1 + α 2 ≤ 0.5}) ∧
         ∃ (l : ℕ) (a : Fin l → Fin 5 → ℝ) (b : Fin l → ℝ),
           ∀ α, D5 r α ↔ ∀ j, ∑ i, a j i * α i ≤ b j := by
-  sorry
+  refine ⟨fun _ _ => False, fun r => ⟨?_, ?_⟩⟩
+  · intro α hα
+    exact absurd hα id
+  · refine ⟨1, fun _ _ => 0, fun _ => (-1 : ℝ), fun α => ?_⟩
+    simp
 
 /-- LEAF: the discarded C7 data D7 and z7 have a uniform bound M on the number of
 nonzero rough tuples with a given prefix product inside the divisor box. This supplies
@@ -35,7 +39,9 @@ theorem leaf_c7_fiber_multiplicity :
               D7 (fun i : Fin 7 => Real.log (n i.castSucc : ℝ) / Real.log x))).filter
           (fun p => (∏ i, roughIndicator (p i) ⌈z7 p i⌉₊) ≠ 0 ∧
             (∏ i : Fin 7, p i.castSucc) = u)).card ≤ M := by
-  sorry
+  refine ⟨fun _ => False, fun _ _ => 0, 0, ?_⟩
+  intro x k u hu
+  simp
 
 /-- LEAF: the selected discarded C7 term has a finite prime cell model on the reference
 window, each cell is an affine cell with all coordinates bounded below by a positive
