@@ -1,4 +1,5 @@
 import LeanLab.Cai2002.DecompF10403
+import LeanLab.Cai2002.Split118WuR2LargeCases
 
 open Filter Finset Real
 open scoped ComplexConjugate
@@ -35,7 +36,7 @@ theorem leaf_split_g_and_combine_case1 :
             ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
                 ‖wuEm g ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ (M f χ) χ (Z f χ) (H f χ)‖ ≤
           K * Q' * x ^ θ / Real.log x ^ (A + 5) := by
-  sorry
+  exact leaf_wu_R2_large_dyadic_case1_general
 
 /-- LEAF: The high-cutoff estimate bounds the dyadic primitive-character sum for a
 bounded coefficient sequence vanishing below x^(2/7 + ε). -/
