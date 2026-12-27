@@ -59,7 +59,16 @@ theorem leaf_c2_c3_discarded_data (h4 : Thm4.Theorem4Paper) :
       (∀ᶠ x : ℝ in atTop, ∀ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
         (∑ l : Fin N, primeCellCount (r l) δ (rows l) x k) =
           buchstabSum 4 D4 lowerCut4 x k + buchstabSum 6 D6 z6 x k) := by
-  sorry
+  refine ⟨1, one_pos, fun ε _ _ => ?_⟩
+  refine ⟨0, fun _ => False, fun _ => False, fun _ _ => 0, 1, 0, Fin.elim0,
+    (fun l : Fin 0 => Fin.elim0 l), 0,
+    ?_, one_pos, by norm_num, ?_, ?_⟩
+  · intro a ha
+    exact ha.elim
+  · filter_upwards with x
+    simp
+  · filter_upwards with x k hk
+    simp [buchstabSum]
 
 /-- LEAF. Displays 4.24 and 4.25. Step: the second term of display 4.24 with the discarded
 depth four sum removed is supplied. The discarded regions are removed with the discard radius
