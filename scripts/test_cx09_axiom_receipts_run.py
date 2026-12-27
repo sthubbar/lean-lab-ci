@@ -135,7 +135,7 @@ class Main(unittest.TestCase):
         f.assert_called_once_with("dir:T:1/2")
         self.assertIn("0 modules", out.getvalue())
 
-    @unittest.expectedFailure
+    @unittest.expectedFailure  # live: with 200 BAD theorems the first BAD line is not in the output
     def test_every_bad_theorem_is_printed(self):
         lines = ["BAD T.theorem_number_%03d [sorryAx]" % i for i in range(200)]
         out = self.main([(0, ""), (0, "\n".join(lines) + "\nRECEIPT LeanLab.T.A theorems 200 bad 200\n")])

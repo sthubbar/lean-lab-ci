@@ -141,10 +141,10 @@ class Functions(Gate):
 
     def test_ls_reads_once_and_caches_on_disk(self):
         g = self.load(); t = self.gh.tree({"d/f": ("100644", "s1"), "g": ("100644", "s2")})
-        first = g["ls"](t); self.assertEqual(first["g"], ["blob", "s2"]); self.assertEqual(first["d"][0], "tree")
+        first = g["ls"](t); self.assertEqual(first["g"], ["blob", "s2", "100644"]); self.assertEqual(first["d"][0], "tree")
         g["_mem"].clear(); self.gh.calls.clear()
         self.assertEqual(g["ls"](t), first); self.assertEqual(self.gh.calls, [])
-        self.assertTrue(os.path.isfile(os.path.join(self.tmp, "RUNS", "tree_cache", t + ".json")))
+        self.assertTrue(os.path.isfile(os.path.join(self.tmp, "RUNS", "tree_cache_mode", t + ".json")))
 
     def test_ls_refuses_truncated_and_failed_replies(self):
         g = self.load()
@@ -310,24 +310,22 @@ class Flow(Gate):
     def test_main_moving_four_times_gives_up(self):
         self.scenario(branch={"a.txt": "b\n"}); self.gh.patch_replies = [422] * 4
         code, out, _ = self.run_gate()
-        self.assertEqual((code, out), (3, "CONFLICT main kept moving, try again"))
+        # FMERG 2026-12-25: a moving main is TRANSIENT, exit 4, so the branch is tried again and not parked
+        self.assertEqual((code, out), (4, "TRANSIENT main kept moving, try again"))
 
 
 class Bugs(Gate):
-    """Each test states the correct result and fails on the present script. See research/cx/CX09/reports/gate_merge.md."""
-    @unittest.expectedFailure
+    """Each test states the correct result. The three bugs of research/cx/CX09/reports/gate_merge.md were fixed on main by FMERG 2026-12-25."""
     def test_retry_does_not_repeat_the_note(self):
         self.scenario(drop=["a.txt"]); self.gh.patch_replies = [422]
         self.assertEqual(self.run_gate()[0], 0)
         self.assertEqual(self.merged("LOG.md").count("KEPT main copy"), 1)
 
-    @unittest.expectedFailure
     def test_note_reaches_log_when_branch_changed_log(self):
         self.scenario(branch={"LOG.md": "old line\nbranch line\n"}, drop=["a.txt"])
         self.assertEqual(self.run_gate()[0], 0)
         self.assertIn("KEPT main copy", self.merged("LOG.md"))
 
-    @unittest.expectedFailure
     def test_executable_bit_survives(self):
         old = ("100755", self.gh.blob("#!/bin/sh\n")); new = ("100755", self.gh.blob("#!/bin/sh\necho hi\n"))
         self.scenario(base={"hook.sh": old}, branch={"hook.sh": new})

@@ -158,8 +158,9 @@ class Group(Base):
     def run_group(self, results, n=1, i=0, clock=None):
         calls = []; it = iter(results)
 
-        def fake(mods, env=None):
-            calls.append((mods, env)); return next(it)
+        def fake(mods, env=None, limit=None):
+            # ci_nightly.lake gained a limit argument, the time left before the deadline
+            calls.append((mods, env, limit)); return next(it)
         now = iter(clock) if clock else None
         with mock.patch.object(ci_nightly, "lake", fake), mock.patch.object(ci_nightly.threading, "Thread") as th, \
              mock.patch.object(ci_nightly, "time", types.SimpleNamespace(time=(lambda: next(now)) if now else (lambda: 0.0))):
@@ -289,7 +290,8 @@ class Main(Base):
         self.assertEqual(self.main("plan", "3"), "0\t1\tA\n1\t1\tB\n2\t0\t\n")
 
     def test_group(self):
-        with mock.patch("subprocess.Popen", return_value=Proc()) as p, mock.patch("threading.Thread"):
+        # lake now arms a threading.Timer per build; Timer subclasses Thread, so it is faked too
+        with mock.patch("subprocess.Popen", return_value=Proc()) as p, mock.patch("threading.Thread"), mock.patch("threading.Timer"):
             self.main("group", "1", "2", self.out)
         self.assertEqual(p.call_args[0][0], ["lake", "build", "LeanLab.B.y"])
         self.assertEqual(read(os.path.join(self.out, "g1.tsv")), "B\tOK\t\n")
