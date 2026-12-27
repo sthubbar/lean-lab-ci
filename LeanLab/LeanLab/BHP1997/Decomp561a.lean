@@ -3,6 +3,7 @@ P0069 page 8, displays 2.8 and 2.9.
 Elementary common envelope for the two divisor tails.
 AI wrote the Lean code. Goldbach is open.
 -/
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Totient
 import Mathlib.Tactic
 
@@ -90,3 +91,16 @@ theorem tail_square_sum_le (S : Finset ℕ) {P : ℝ} (_hP : 0 < P) (w : ℕ →
     _ = _ := by ring
 
 end LeanLab.BHP1997.Decomp561a
+
+namespace LeanLab.BHP1997.Decomp561b
+
+open Finset
+
+/-- P0069 page 3, the short frequency interval length H. -/
+noncomputable def intervalLength561 (ε x : ℝ) : ℝ :=
+  x ^ ((11 / 20 + ε) * (2 * (1 / 16 - 1 / 10 ^ 5)))
+/-- P0069 page 6, the even frequencies in K, expanded independently of the sealed file. -/
+noncomputable def frequencies561 (ε x : ℝ) : Finset ℕ :=
+  (Finset.Icc ⌈x⌉₊ ⌊x + intervalLength561 ε x⌋₊).filter (fun N : ℕ => Even N)
+
+end LeanLab.BHP1997.Decomp561b
