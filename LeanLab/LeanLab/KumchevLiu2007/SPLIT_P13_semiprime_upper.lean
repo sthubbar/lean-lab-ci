@@ -71,6 +71,118 @@ theorem f2_ranges_wide (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε) :
     have hm0 : 0 ≤ (m2 : ℝ) := by positivity
     nlinarith [mul_le_mul_of_nonneg_left h16 hm0]
 
+
+/-- Private helper: the semiprime integral retains the logarithmic span. -/
+private theorem f2_integral_le_log_span_m4k9x (z0 u : ℝ) (hz : Real.exp 1 ≤ z0)
+    (hzu : z0 ≤ Real.sqrt u) :
+    (∫ t in z0..Real.sqrt u, 1 / (t * Real.log t * Real.log (u / t))) ≤
+      (Real.log (Real.sqrt u) - Real.log z0) / (Real.log z0 * Real.log (Real.sqrt u)) := by
+  have he : 0 < Real.exp 1 := Real.exp_pos 1
+  have hz0 : 0 < z0 := lt_of_lt_of_le he hz
+  have hL : 1 ≤ Real.log z0 := by
+    have := Real.log_le_log he hz; rwa [Real.log_exp] at this
+  have hsu : 0 < Real.sqrt u := lt_of_lt_of_le hz0 hzu
+  have hu : 0 < u := Real.sqrt_pos.mp hsu
+  have hM : Real.log z0 ≤ Real.log (Real.sqrt u) := Real.log_le_log hz0 hzu
+  set L := Real.log z0
+  set M := Real.log (Real.sqrt u)
+  have hLM : 0 < L * M := by nlinarith
+  have hpt : ∀ t ∈ Set.Icc z0 (Real.sqrt u),
+      1 / (t * Real.log t * Real.log (u / t)) ≤ 1 / (L * M) * (1 / t) := by
+    intro t ht
+    have ht0 : 0 < t := lt_of_lt_of_le hz0 ht.1
+    have h1 : L ≤ Real.log t := Real.log_le_log hz0 ht.1
+    have hut : Real.sqrt u ≤ u / t := by
+      rw [le_div_iff₀ ht0]
+      have hs := Real.mul_self_sqrt hu.le
+      nlinarith [ht.2]
+    have h2 : M ≤ Real.log (u / t) := Real.log_le_log hsu hut
+    have hk : t * L * M ≤ t * Real.log t * Real.log (u / t) :=
+      mul_le_mul (mul_le_mul_of_nonneg_left h1 ht0.le) h2 (by linarith)
+        (mul_nonneg ht0.le (by linarith))
+    calc 1 / (t * Real.log t * Real.log (u / t)) ≤ 1 / (t * L * M) :=
+          one_div_le_one_div_of_le (mul_pos (mul_pos ht0 (by linarith)) (by linarith)) hk
+      _ = 1 / (L * M) * (1 / t) := by field_simp
+  have hg : IntervalIntegrable (fun t : ℝ => 1 / (L * M) * (1 / t)) MeasureTheory.volume
+      z0 (Real.sqrt u) := by
+    refine ContinuousOn.intervalIntegrable ?_
+    refine continuousOn_const.mul (continuousOn_const.div continuousOn_id ?_)
+    intro x hx
+    rw [Set.uIcc_of_le hzu] at hx
+    exact ne_of_gt (lt_of_lt_of_le hz0 hx.1)
+  have hint : ∫ t in z0..Real.sqrt u, 1 / (L * M) * (1 / t) =
+      (M - L) / (L * M) := by
+    rw [intervalIntegral.integral_const_mul, integral_one_div_of_pos hz0 hsu,
+      Real.log_div hsu.ne' hz0.ne']
+    ring
+  by_cases hf : IntervalIntegrable (fun t : ℝ => 1 / (t * Real.log t * Real.log (u / t)))
+      MeasureTheory.volume z0 (Real.sqrt u)
+  · exact (intervalIntegral.integral_mono_on hzu hf hg hpt).trans_eq hint
+  · rw [intervalIntegral.integral_undef hf]
+    exact div_nonneg (sub_nonneg.mpr hM) hLM.le
+
+/-- Private helper: the semiprime integral is at most one over log z0. -/
+private theorem f2_integral_le_m4k9x (z0 u : ℝ) (hz : Real.exp 1 ≤ z0)
+    (hzu : z0 ≤ Real.sqrt u) :
+    ∫ t in z0..Real.sqrt u, 1 / (t * Real.log t * Real.log (u / t)) ≤ 1 / Real.log z0 := by
+  have hz0 : 0 < z0 := (Real.exp_pos 1).trans_le hz
+  have hL : 1 ≤ Real.log z0 := by
+    simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hz
+  have hM := Real.log_le_log hz0 hzu
+  have hden : 0 < Real.log z0 * Real.log (Real.sqrt u) := by
+    exact mul_pos (by linarith) (by linarith)
+  refine (f2_integral_le_log_span_m4k9x z0 u hz hzu).trans ?_
+  rw [div_le_div_iff₀ hden (by linarith : 0 < Real.log z0), one_mul]
+  nlinarith
+
+/-- Private helper: f2Weight z0 u is at most two. -/
+private theorem f2Weight_le_two_m4k9x (z0 u : ℝ) (hz : Real.exp 1 ≤ z0)
+    (hzu : z0 ≤ Real.sqrt u) : f2Weight z0 u ≤ 2 := by
+  have he : 0 < Real.exp 1 := Real.exp_pos 1
+  have hz0 : 0 < z0 := lt_of_lt_of_le he hz
+  have hL : 1 ≤ Real.log z0 := by
+    have := Real.log_le_log he hz; rwa [Real.log_exp] at this
+  have hsu : 0 < Real.sqrt u := lt_of_lt_of_le hz0 hzu
+  have hu : 0 < u := Real.sqrt_pos.mp hsu
+  have hM : Real.log z0 ≤ Real.log (Real.sqrt u) := Real.log_le_log hz0 hzu
+  have hlu : 1 ≤ Real.log u := by
+    rw [Real.log_sqrt hu.le] at hM; linarith
+  have h1 : 1 / Real.log u ≤ 1 := by rw [div_le_one (by linarith)]; exact hlu
+  have h2 : 1 / Real.log z0 ≤ 1 := by rw [div_le_one (by linarith)]; exact hL
+  have h3 := f2_integral_le_m4k9x z0 u hz hzu
+  unfold f2Weight
+  linarith
+
+/-- Private helper: f2Weight z0 u is nonnegative. -/
+private theorem f2Weight_nonneg_m4k9x (z0 u : ℝ) (hz : Real.exp 1 ≤ z0)
+    (hzu : z0 ≤ Real.sqrt u) : 0 ≤ f2Weight z0 u := by
+  have he : 0 < Real.exp 1 := Real.exp_pos 1
+  have hz0 : 0 < z0 := lt_of_lt_of_le he hz
+  have hL : 1 ≤ Real.log z0 := by
+    have := Real.log_le_log he hz; rwa [Real.log_exp] at this
+  have hsu : 0 < Real.sqrt u := lt_of_lt_of_le hz0 hzu
+  have hu : 0 < u := Real.sqrt_pos.mp hsu
+  have hM : Real.log z0 ≤ Real.log (Real.sqrt u) := Real.log_le_log hz0 hzu
+  have hlu : 1 ≤ Real.log u := by
+    rw [Real.log_sqrt hu.le] at hM; linarith
+  unfold f2Weight
+  refine add_nonneg (div_nonneg zero_le_one (by linarith)) ?_
+  refine intervalIntegral.integral_nonneg hzu (fun t ht => ?_)
+  have ht0 : 0 < t := lt_of_lt_of_le hz0 ht.1
+  have h1 : 1 ≤ Real.log t := hL.trans (Real.log_le_log hz0 ht.1)
+  have hut : Real.sqrt u ≤ u / t := by
+    rw [le_div_iff₀ ht0]
+    have hs := Real.mul_self_sqrt hu.le
+    nlinarith [ht.2]
+  have h2 : 1 ≤ Real.log (u / t) := (hL.trans hM).trans (Real.log_le_log hsu hut)
+  exact div_nonneg zero_le_one (mul_nonneg (mul_nonneg ht0.le (by linarith)) (by linarith))
+
+/-- Private helper: the absolute value of f2Weight is at most two. -/
+private theorem abs_f2Weight_le_two_m4k9x (z0 u : ℝ) (hz : Real.exp 1 ≤ z0)
+    (hzu : z0 ≤ Real.sqrt u) : |f2Weight z0 u| ≤ 2 := by
+  rw [abs_of_nonneg (f2Weight_nonneg_m4k9x z0 u hz hzu)]
+  exact f2Weight_le_two_m4k9x z0 u hz hzu
+
 /-- LEAF. Class EASY. Use the integral formula for the smooth semiprime model.
 On the cutoff range the smooth semiprime model has norm at most three.
 The distinct semiprime weight and the character each have norm at most one.
@@ -81,7 +193,50 @@ theorem leaf_centered_coefficient_of_cutoff (X B ε : ℝ) {q : ℕ}
     (hz : Real.exp 1 ≤ Task506b.z0 X B ε)
     (hm : Task506b.z0 X B ε ≤ Real.sqrt (m : ℝ)) :
     ‖centeredCoefficient X B ε χ m‖ ≤ 4 := by
-  sorry
+  classical
+  unfold centeredCoefficient
+  have hw : ‖(if IsSquare m then 0 else blockSquareSemiprimeWeight X B ε m)‖ ≤ 1 := by
+    unfold blockSquareSemiprimeWeight
+    split_ifs <;> simp
+  have hs : Real.exp 1 ≤ Real.sqrt (m : ℝ) := hz.trans hm
+  have hm1 : (1 : ℝ) ≤ m :=
+    Real.one_le_sqrt.mp (by linarith [Real.add_one_le_exp (1 : ℝ)])
+  have hlog : 1 ≤ Real.log (m : ℝ) := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos _)
+      (hs.trans (Real.sqrt_le_self_iff.mpr (Or.inr hm1)))
+  have hf2 : ‖(if χ = 1 then
+      ((f2Weight (Task506b.z0 X B ε) (m : ℝ) - 1 / Real.log (m : ℝ) : ℝ) : ℂ)
+        else 0)‖ ≤ 3 := by
+    split_ifs
+    · have hf : |f2Weight (Task506b.z0 X B ε) (m : ℝ)| ≤ 2 :=
+        abs_f2Weight_le_two_m4k9x _ _ hz hm
+      have hrecip : ‖(((1 / Real.log (m : ℝ) : ℝ) : ℂ))‖ ≤ 1 := by
+        rw [Complex.norm_real, Real.norm_of_nonneg (div_nonneg zero_le_one (by linarith))]
+        exact (div_le_one (by linarith)).mpr hlog
+      have hsub :
+          ((f2Weight (Task506b.z0 X B ε) (m : ℝ) - 1 / Real.log (m : ℝ) : ℝ) : ℂ) =
+            (f2Weight (Task506b.z0 X B ε) (m : ℝ) : ℂ) -
+              ((1 / Real.log (m : ℝ) : ℝ) : ℂ) := by
+        rw [Complex.ofReal_sub]
+      rw [hsub]
+      calc
+        ‖(f2Weight (Task506b.z0 X B ε) (m : ℝ) : ℂ) -
+            ((1 / Real.log (m : ℝ) : ℝ) : ℂ)‖
+            ≤ ‖(f2Weight (Task506b.z0 X B ε) (m : ℝ) : ℂ)‖ +
+                ‖(((1 / Real.log (m : ℝ) : ℝ) : ℂ))‖ := norm_sub_le _ _
+        _ ≤ 2 + 1 := add_le_add
+          (by simpa only [Complex.norm_real, Real.norm_eq_abs] using hf) hrecip
+        _ = 3 := by norm_num
+    · simp
+  rw [norm_mul]
+  calc
+    ‖(if IsSquare m then 0 else blockSquareSemiprimeWeight X B ε m) -
+        (if χ = 1 then ((f2Weight (Task506b.z0 X B ε) (m : ℝ) -
+          1 / Real.log (m : ℝ) : ℝ) : ℂ) else 0)‖ * ‖χ m‖
+        ≤ 4 * 1 := mul_le_mul ((norm_sub_le _ _).trans (by linarith))
+            (DirichletCharacter.norm_le_one χ _) (norm_nonneg _) (by norm_num)
+    _ = 4 := by norm_num
 
 /-- P0088 page 5 hypothesis A2.2 and page 15. CONDITIONAL on the
 prime factor fourth moment and on the pointwise centered coefficient leaf.
