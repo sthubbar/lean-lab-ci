@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.Recut893_SPLIT_SPLIT_leaf_block_square_semiprime_
+import LeanLab.KumchevLiu2007.SemiprimeMellinAssembly913
 
 /-!
 Split of the centered low frequency bound into a principal conductor one
@@ -26,7 +27,14 @@ theorem leaf_centered_low_principal (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε) :
       (∫ t in Icc (-(P ^ (64 : ℕ))) (P ^ (64 : ℕ)),
         centeredSpectrum X B ε (1 : DirichletCharacter ℂ 1) t) ≤
         windowY X ε * P ^ (-4 : ℤ) := by
-  sorry
+  filter_upwards [LeanLab.KumchevLiu2007.Task913.leaf_centered_low_checked B ε hB hε,
+    ((tendsto_rpow_atTop hB).comp Real.tendsto_log_atTop).eventually_ge_atTop 1]
+    with X hlow hP
+  dsimp only at hlow ⊢
+  have h1 : ((1 : ℕ) : ℝ) ≤ Real.log X ^ B := by
+    simpa only [Nat.cast_one, Function.comp_apply] using hP
+  exact hlow 1 le_rfl h1 (1 : DirichletCharacter ℂ 1)
+    DirichletCharacter.isPrimitive_one_level_one
 
 /-- LEAF. Nonprincipal case of the centered low frequency bound: for a
 primitive nonprincipal character of conductor q at most P, the centered
@@ -39,7 +47,11 @@ theorem leaf_centered_low_nonprincipal (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε) 
         ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive → χ ≠ 1 →
           (∫ t in Icc (-(P ^ (64 : ℕ))) (P ^ (64 : ℕ)), centeredSpectrum X B ε χ t) ≤
             windowY X ε * P ^ (-4 : ℤ) := by
-  sorry
+  filter_upwards [LeanLab.KumchevLiu2007.Task913.leaf_centered_low_checked B ε hB hε]
+    with X hlow
+  dsimp only at hlow ⊢
+  intro q hq hqP χ hχPrim _hne
+  exact hlow q hq hqP χ hχPrim
 
 /-- LEAF. Conductor reduction for the trivial character: a primitive Dirichlet
 character equal to the trivial character has conductor one. This is the small
