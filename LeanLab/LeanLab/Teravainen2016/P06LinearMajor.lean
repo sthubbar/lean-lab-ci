@@ -77,7 +77,58 @@ noncomputable def linArcPoint (K b : ℤ) (X : ℕ) (g : ℕ → ℂ) (d n : ℕ
 Use `Finset.sum_filter`, `Finset.sum_comm` and `Finset.sum_Ico_eq_sum_range`. -/
 theorem leaf_P06_linear_major_expand (K b : ℤ) (X : ℕ) (u g : ℕ → ℂ) (d : ℕ) :
     discLin K b X u g d = ∑ j ∈ range X, u (X + j) * linArcPoint K b X g d (X + j) := by
-  sorry
+  classical
+  let S : Finset ℕ := (Icc 1 ⌊(X : ℝ) ^ ((9 : ℝ) / 10)⌋₊).filter (fun ℓ : ℕ =>
+    Int.gcd (ℓ : ℤ) K = Int.gcd (b - 1) K ∧ Nat.Coprime ℓ d)
+  let P : ℕ → ℕ → Prop := fun ℓ n =>
+    (∃ p : ℕ, p.Prime ∧ K * (n : ℤ) + b = (ℓ : ℤ) * p + 1) ∧
+      (d : ℤ) ∣ K * (n : ℤ) + b
+  have hwin (f : ℕ → ℂ) : ∑ n ∈ win X, f n = ∑ j ∈ range X, f (X + j) := by
+    unfold win
+    rw [show 2 * X = X + X by omega, Finset.sum_Ico_eq_sum_range,
+      show X + X - X = X by omega]
+  have hL : discLin K b X u g d =
+      ∑ ℓ ∈ S, ((∑ n ∈ win X, if P ℓ n then g ℓ * u n else 0) -
+        ∑ n ∈ win X, g ℓ * (linArcModelCoeff K b d * (u n / linArcDenominator K ℓ n))) := by
+    unfold discLin brLin
+    change ∑ ℓ ∈ S, g ℓ * ((∑ n ∈ (win X).filter (P ℓ), u n) -
+      linArcModelCoeff K b d * ∑ n ∈ win X, u n / linArcDenominator K ℓ n) = _
+    refine Finset.sum_congr rfl fun ℓ _ => ?_
+    rw [Finset.sum_filter]
+    rw [mul_sub, Finset.mul_sum]
+    have hsecond : g ℓ * (linArcModelCoeff K b d * ∑ n ∈ win X,
+          u n / linArcDenominator K ℓ n) =
+        ∑ n ∈ win X, g ℓ * (linArcModelCoeff K b d *
+          (u n / linArcDenominator K ℓ n)) := by
+      rw [Finset.mul_sum, Finset.mul_sum]
+    rw [hsecond]
+    congr 1
+    refine Finset.sum_congr rfl fun n _ => ?_
+    simp only [P]
+    by_cases hp : (∃ p : ℕ, p.Prime ∧ K * (n : ℤ) + b = (ℓ : ℤ) * p + 1) ∧
+        (d : ℤ) ∣ K * (n : ℤ) + b
+    · simp [hp]
+    · simp [hp]
+  have hR : ∑ j ∈ range X, u (X + j) * linArcPoint K b X g d (X + j) =
+      ∑ ℓ ∈ S, ((∑ n ∈ win X, if P ℓ n then g ℓ * u n else 0) -
+        ∑ n ∈ win X, g ℓ * (linArcModelCoeff K b d * (u n / linArcDenominator K ℓ n))) := by
+    unfold linArcPoint linArcPrimeIndices
+    change ∑ j ∈ range X, u (X + j) *
+      (∑ ℓ ∈ S, g ℓ * ((if (X + j) ∈ (win X).filter (P ℓ) then (1 : ℂ) else 0) -
+        linArcModelCoeff K b d / linArcDenominator K ℓ (X + j))) = _
+    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun ℓ _ => ?_
+    rw [← hwin (fun n => u n * (g ℓ *
+      ((if n ∈ (win X).filter (P ℓ) then (1 : ℂ) else 0) -
+        linArcModelCoeff K b d / linArcDenominator K ℓ n)))]
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun n hn => ?_
+    have hmem : n ∈ (win X).filter (P ℓ) ↔ P ℓ n := by simp [hn]
+    by_cases hp : P ℓ n
+    · simp [hp, hmem]; ring
+    · simp [hp, hmem]; ring
+  rw [hL, hR]
 
 /-- LEAF. CONDITIONAL. Published estimate of Section 10.3, displays 10.9 and 10.10 and the reductions on pages
 39 to 40. Uniformity in the endpoint is the input to partial summation. The convolution range is
