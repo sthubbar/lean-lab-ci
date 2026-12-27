@@ -11,7 +11,52 @@ its power factor is at least the height. -/
 theorem leaf_total_density_budget {q T R : ℝ} (hq : 1 ≤ q) (hT : 2 ≤ T)
     (hR : T ≤ R) :
     9 * T * Real.log (q * (T + 2) * T) ≤ 27 * (Real.log (q * T) ^ (1 : ℝ) * R) := by
-  sorry
+  have h₀q : 0 < q := by linarith
+  have h₀T : 0 < T := by linarith
+  have h₀qT : 0 < q * T := by positivity
+  have hLogPos : 0 < Real.log (q * T) :=
+    Real.log_pos (by nlinarith [hq, hT])
+  have hLogBound : Real.log (q * (T + 2) * T) ≤ 3 * Real.log (q * T) := by
+    have hT2pos : 0 < T + 2 := by linarith
+    have hLogSplit : Real.log (q * (T + 2) * T) = Real.log (q * T) + Real.log (T + 2) := by
+      calc
+        Real.log (q * (T + 2) * T) = Real.log ((q * T) * (T + 2)) := by ring
+        _ = Real.log (q * T) + Real.log (T + 2) := by
+          rw [Real.log_mul] <;> positivity
+    rw [hLogSplit]
+    have hLogT2 : Real.log (T + 2) ≤ 2 * Real.log T := by
+      have hT2leTsq : T + 2 ≤ T ^ 2 := by
+        nlinarith [sq_nonneg (T - 1)]
+      have hLogT2leLogTsq : Real.log (T + 2) ≤ Real.log (T ^ 2) := by
+        apply Real.log_le_log
+        · linarith
+        · nlinarith
+      have hLogTsq : Real.log (T ^ 2) = 2 * Real.log T := by
+        rw [Real.log_pow]
+        <;> norm_num
+        <;> linarith
+      linarith
+    have hLogTleLogqT : Real.log T ≤ Real.log (q * T) := by
+      apply Real.log_le_log
+      · positivity
+      · nlinarith [hq, hT]
+    have hTwoLogTleTwoLogqT : 2 * Real.log T ≤ 2 * Real.log (q * T) := by linarith
+    nlinarith [hLogPos]
+  calc
+    9 * T * Real.log (q * (T + 2) * T) ≤ 9 * T * (3 * Real.log (q * T)) := by
+      have h₁ : 0 ≤ 9 * T := by positivity
+      have h₂ : Real.log (q * (T + 2) * T) ≤ 3 * Real.log (q * T) := hLogBound
+      nlinarith
+    _ = 27 * T * Real.log (q * T) := by ring
+    _ ≤ 27 * R * Real.log (q * T) := by
+      have h₁ : 0 ≤ Real.log (q * T) := by linarith
+      have h₂ : T ≤ R := hR
+      nlinarith
+    _ = 27 * (Real.log (q * T) ^ (1 : ℝ) * R) := by
+      have hRpowOne : Real.log (q * T) ^ (1 : ℝ) = Real.log (q * T) := by
+        simp [Real.rpow_one]
+      rw [hRpowOne]
+      <;> ring
 
 /-- LEAF CITED. Ramachandra 1973 page 170 Remark 1 gives the fixed-modulus
 sum with a logarithm power of twenty-two for q at most T to a power below

@@ -79,6 +79,10 @@ theorem leaf_prime_sample_principal_pos_high_first
             (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
               χ (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨ε₀, hε₀, hthm⟩ := h4 1
+  have hcut : ∀ x : ℝ, 0 < x → Decomp528a.taper x x = 1 :=
+    fun x hx => Decomp528a.taper_one hx (by linarith) (by linarith)
   sorry
 
 /-- LEAF: Step 4 of 8, the positive height sign on the upper height band for
@@ -100,6 +104,10 @@ theorem leaf_prime_sample_principal_pos_high_second
             (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
               χ (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨ε₀, hε₀, hthm⟩ := h4 1
+  have hcut : ∀ x : ℝ, 0 < x → Decomp528a.taper x x = 1 :=
+    fun x hx => Decomp528a.taper_one hx (by linarith) (by linarith)
   sorry
 
 /-- LEAF: Step 5 of 8, the negative height sign on the lower height band for
@@ -209,7 +217,8 @@ theorem leaf_prime_sample_principal_neg_high_first
   rw [hcongr]
   exact hCX x hx q hq hqx χ hχ S hS hsep
 
-/-- LEAF: Step 8 of 8, the negative height sign on the upper height band for
+/-- LEAF: Step 8 of 8, CONDITIONAL on leaf_prime_sample_principal_pos_high_second
+and on Thm4.Theorem4Paper, the negative height sign on the upper height band for
 the upper half of the dyadic index window. For heights between `x^(1/4)` and
 `x^(0.45 - 2 * ε / 3)`, the sum over a well spaced set of the norms of the
 character-twisted tapered prime sum over `(x, 2x]` at negative height is at
@@ -228,7 +237,51 @@ theorem leaf_prime_sample_principal_neg_high_second
             (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
               χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (-t)‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, X₁, hCX⟩ := leaf_prime_sample_principal_pos_high_second h4 hε hεη A hA
+  refine ⟨C, X₁, ?_⟩
+  intro x hx q hq hqx χ hχ S hS hsep
+  have hnorm : ∀ t : ℝ,
+      ‖∑ k ∈ Finset.Ioc ⌊x⌋₊ ⌊2 * x⌋₊,
+        (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
+          χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (-t)‖ =
+      ‖∑ k ∈ Finset.Ioc ⌊x⌋₊ ⌊2 * x⌋₊,
+        (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
+          χ (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖ := by
+    intro t
+    rw [← Complex.norm_conj]
+    congr 1
+    rw [map_sum]
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hkarg : ((k : ℂ)).arg ≠ Real.pi := by
+      rw [show (k : ℂ) = ((k : ℝ) : ℂ) by norm_cast,
+        Complex.arg_ofReal_of_nonneg (Nat.cast_nonneg k)]
+      exact Real.pi_pos.ne
+    have hcpow : (starRingEnd ℂ) ((k : ℂ) ^ Thm4.half (-t)) =
+        (k : ℂ) ^ Thm4.half t := by
+      have h1 := Complex.conj_cpow (k : ℂ) (Thm4.half t) hkarg
+      rw [map_natCast] at h1
+      have h2 : (starRingEnd ℂ) (Thm4.half t) = Thm4.half (-t) := by
+        simp [Thm4.half, map_ofNat]
+      rw [h2] at h1
+      exact h1.symm
+    rw [map_div₀, map_mul, Complex.conj_ofReal, hcpow]
+    congr 2
+    rw [hχ]
+    by_cases hu : IsUnit (k : ZMod q)
+    · rw [MulChar.one_apply hu, map_one]
+    · rw [MulChar.map_nonunit _ hu, map_zero]
+  have hcongr : (∑ t ∈ S,
+      ‖∑ k ∈ Finset.Ioc ⌊x⌋₊ ⌊2 * x⌋₊,
+        (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
+          χ (k : ZMod q) / (k : ℂ) ^ Thm4.half (-t)‖) =
+      (∑ t ∈ S, ‖∑ k ∈ Finset.Ioc ⌊x⌋₊ ⌊2 * x⌋₊,
+        (Decomp528a.tapered (fun _ k => Decomp132.primeWeight k) x k : ℂ) *
+          χ (k : ZMod q) / (k : ℂ) ^ Thm4.half t‖) :=
+    Finset.sum_congr rfl (fun t _ => hnorm t)
+  rw [hcongr]
+  exact hCX x hx q hq hqx χ hχ S hS hsep
 
 /-- Splitting a sum over an index interval `Ioc a c` at an intermediate
 natural number `b`. -/
