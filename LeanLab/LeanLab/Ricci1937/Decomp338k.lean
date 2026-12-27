@@ -16,7 +16,7 @@ attribute [local instance] Classical.propDecidable
 /-- Supply proof of the saved support piece for the first pair.
 First memoir page 89 and second memoir pages 113 and 114 formulas 31.3 to 31.5.
 The fixed residual prime product is absorbed by half the positive power saving. -/
-theorem decomp338_greedy_support_proved :
+theorem decomp338_greedy_support_proved_dup :
     ∃ Y₀ : ℕ, 4 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∃ δ κ : ℝ, 1 / 7 < δ ∧ δ ≤ 1 / 2 ∧ 0 < κ ∧
         ∃ X : ℕ, ∀ ξ h : ℕ, X ≤ ξ →
@@ -26,8 +26,8 @@ theorem decomp338_greedy_support_proved :
               ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ) := by
   obtain ⟨ε, α, δ, κ, hε0, hε, hδ0, hκ, hδ7, hα1, hα2, htail, hsave⟩ :=
     decompJ365_first_case_support_parameters
-  obtain ⟨Y₀, hY₀, hsmall₀⟩ := decomp338_endpoint_error_threshold ε hε0
-  obtain ⟨hfirst, hrec⟩ := decomp338_support_profile_recurrence ε α hα1 hα2 htail
+  obtain ⟨Y₀, hY₀, hsmall₀⟩ := decomp338_endpoint_error_threshold_dup ε hε0
+  obtain ⟨hfirst, hrec⟩ := decomp338_support_profile_recurrence_dup ε α hα1 hα2 htail
   refine ⟨Y₀, hY₀, ?_⟩
   intro Y hY
   let δ' := min δ (1 / 2)
@@ -63,8 +63,8 @@ theorem decomp338_greedy_support_proved :
   have ht2 : 2 ≤ t := by omega
   have hsmall : ∀ y : ℕ, Y ≤ y → 2 / (y : ℝ) ≤ ε ∧ 28 / Real.log y ≤ ε :=
     fun y hy => hsmall₀ y (hY.trans hy)
-  have hprofile := decomp338_greedy_profile_bound h Y t hY4 hYt ε α hsmall hfirst hrec
-  have hstop := decomp338_greedy_stops h Y t hY4 hYt
+  have hprofile := decomp338_greedy_profile_bound_dup h Y t hY4 hYt ε α hsmall hfirst hrec
+  have hstop := decomp338_greedy_stops_dup h Y t hY4 hYt
   let A := S.filter (fun p => Y < p)
   let B := S.filter (fun p => p ≤ Y)
   have hAB : S = A ∪ B := by
