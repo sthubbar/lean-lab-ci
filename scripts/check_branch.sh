@@ -137,6 +137,9 @@ for f in leans:
     mod = "LeanLab." + f[len("LeanLab/LeanLab/"):-5].replace("/", ".")
     serial = os.environ.get("CHECK_SERIAL") == "1"
     rc, log = sh(f"lake build {quote(mod)}", cwd="LeanLab", serial=serial)
+    # TIME LIMIT RETRY, lrefresh 20261227T1310Z: on CI SchoenfeldThetaBlocksZ3v8 hit the 3600 s limit and 20 closures were turned back for it alone. What lake
+    # finished is kept, so one more run goes on from there. The build still has to pass.
+    if rc == 124 and os.environ.get("CI"): rc, log = sh(f"lake build {quote(mod)}", cwd="LeanLab", serial=serial); log = "second run after the time limit. " + log
     # OOM RETRY, lrefresh 2026-10-29 on lmerge findings: big certificate modules, MuStar55Cert and Akeno2026, were killed
     # with exit 137 on 7 GB. Lake 4.35 has no -j; LEAN_NUM_THREADS=1 builds one module at a time, single-threaded, tested 2026-10-29.
     if rc != 0 and not serial and re.search(r"\b137\b|Killed|out of memory|signal 9|SIGKILL", log):
