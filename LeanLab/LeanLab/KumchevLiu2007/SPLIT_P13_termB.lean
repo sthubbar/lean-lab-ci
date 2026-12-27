@@ -1,18 +1,18 @@
 /-
 Kumchev and Liu 2007, P0088, arXiv 0801.0130. Job P13.
 The split of Task768e.leaf_termB_low_theta, page 6 display 20 on the low
-theta2 slice. The target follows from two named open leaves, the primitive
-prime and the primitive semiprime window mean squares of hypothesis A2.2 for
-epsilon above seven eighteenths. For epsilon at most seven eighteenths the
-existing leaves of BlockSplit628 are used. Everything else in this file is
-proved here: the coefficient bound, the relative window energy for every
-character, the mean square of the square discrepancy on the major arcs and
-the bound for the second term of display 28.
+theta2 slice. The primitive prime and semiprime window mean squares of
+hypothesis A2.2 supply the upper epsilon range. The BlockSplit628 leaves
+supply epsilon at most seven eighteenths. The coefficient bound and the
+primitive estimates give the relative window estimate for every character.
+This gives the major arc square discrepancy and the bound for the second
+term of display 28.
 
 No paper error is claimed. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.SPLIT_block_low_theta_arcs_leaves
 import LeanLab.KumchevLiu2007.SPLIT_block_square_relative_assembly
+import LeanLab.KumchevLiu2007.SPLIT_P13_semiprime_upper
 
 namespace LeanLab.KumchevLiu2007.P13
 
@@ -669,8 +669,12 @@ private theorem block_square_prime_weight_removal_of_parts_wide_sl01q (B ε : �
 prime energy of leaf_block_square_prime_primitive_energy, assembled from
 leaf_block_square_vonMangoldt_primitive_energy and
 leaf_block_square_prime_weight_removal, using u at most 3 W. -/
-private theorem block_square_prime_primitive_energy_of_parts_wide_sl01q (B ε : ℝ)
-    (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 5 / 6) :
+/-- P0088 page 5 hypothesis A2.2 and page 15. CONDITIONAL on the dyadic
+estimate from Liu and Zhan, Lemma 5.1. Transfer to the square window and
+remove the von Mangoldt weights throughout the wider epsilon range. -/
+theorem prime_primitive_energy_upper_of_dyadic (B ε : ℝ)
+    (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 5 / 6)
+    (hDyadic : type_of% (BlockSplit628.P10.short_dyadic_mean_of_leaves B hB)) :
     ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
       ∀ W : ℝ, windowY X ε ^ (5 / 8 : ℝ) ≤ W →
         W ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
@@ -680,7 +684,7 @@ private theorem block_square_prime_primitive_energy_of_parts_wide_sl01q (B ε : 
         additiveSquareEnergy (windowY X ε) u
           (squareCharacterCoefficient χ (blockSquarePrimeWeight X B ε)
             (fun m => ((1 / Real.log (m : ℝ) : ℝ) : ℂ))) ≤ C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  obtain ⟨C1, X1, hC1, h1⟩ := vonMangoldt_primitive_energy_wide_sl01q B ε hB hε hε'
+  obtain ⟨C1, X1, hC1, h1⟩ := liu_zhan_fixed_window_wide_sl01q B ε hB hε hε' hDyadic
   obtain ⟨C2, X2, hC2, h2⟩ := block_square_prime_weight_removal_of_parts_wide_sl01q B ε hB hε hε'
   refine ⟨C2 * (9 * C1 + 1), max (max X1 X2) 2, by positivity, ?_⟩
   intro X hX W hW1 hW2 q hq1 hq2 χ hχ u hu1 hu2
@@ -708,14 +712,28 @@ private theorem block_square_prime_primitive_energy_of_parts_wide_sl01q (B ε : 
         gcongr
     _ = C2 * (9 * C1 + 1) * W ^ 2 * P := by ring
 
+private theorem block_square_prime_primitive_energy_of_parts_wide_sl01q (B ε : ℝ)
+    (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 5 / 6) :
+    ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
+      ∀ W : ℝ, windowY X ε ^ (5 / 8 : ℝ) ≤ W →
+        W ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
+      ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
+      ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive →
+      ∀ u : ℝ, windowY X ε ^ (3 / 5 : ℝ) ≤ u → u ≤ 3 * W →
+        additiveSquareEnergy (windowY X ε) u
+          (squareCharacterCoefficient χ (blockSquarePrimeWeight X B ε)
+            (fun m => ((1 / Real.log (m : ℝ) : ℝ) : ℂ))) ≤ C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
+  exact prime_primitive_energy_upper_of_dyadic B ε hB hε hε'
+    (BlockSplit628.P10.short_dyadic_mean_of_leaves B hB)
+
 
 /-- LEAF. Class HARD. P0088 page 5 hypothesis A2.2 and page 15. CITED.
 The statement of BlockSplit628.leaf_block_square_prime_primitive_energy for
 epsilon above seven eighteenths and at most five sixths. The corrected prime
 defect has the fixed window mean square bound for one primitive character.
 Liu and Zhan Lemma 5.1 on pages 388 and 389 is the cited estimate before
-removal of the von Mangoldt weight. PROVED here, thin. CONDITIONAL ON the
-four leaves of BlockSplit628.P10 through short_dyadic_mean_of_leaves. -/
+removal of the von Mangoldt weight. CONDITIONAL on the analytic inputs of
+BlockSplit628.P10 through short_dyadic_mean_of_leaves. -/
 theorem leaf_prime_primitive_energy_upper (B ε : ℝ)
     (hB : 0 < B) (hεlo : 7 / 18 < ε) (hεhi : ε ≤ 5 / 6) :
     ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
@@ -730,16 +748,11 @@ theorem leaf_prime_primitive_energy_upper (B ε : ℝ)
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
   exact block_square_prime_primitive_energy_of_parts_wide_sl01q B ε hB (lt_trans (by norm_num) hεlo) hεhi
 
-/-! ### Reduction of the semiprime leaf to its two cited inputs
+/-! ### Semiprime reductions
 
-The second leaf is open. For B at most one half it follows from the proved
-sieve bound, which has no cap on epsilon. For B above one half it needs the two
-leaves of SPLIT_P09_semiprime_energy, the nonprincipal and the principal energy of
-the distinct semiprime indicator, and both are stated there with epsilon at most
-seven eighteenths and are proved by sorry there. The two private theorems below
-repeat the two proved assemblies of that chain with the cap widened to five
-sixths. They take the two inputs as hypotheses, so they show that widening the
-cap of those two leaves is the one step that closes the second leaf. -/
+The P09 alternative takes the principal and nonprincipal estimates as
+hypotheses with the wider epsilon range. The spectral route uses the checked
+low band from task913 and the open prime factor fourth moment. -/
 
 /- Private copy for job P13 of the theorem named below, made for
    the semiprime leaf. Its two cited inputs are hypotheses here, stated with the cap on
@@ -867,82 +880,14 @@ private theorem semiprime_leaf_of_p09_inputs_sl01q (B ε : ℝ)
           (squareCharacterCoefficient χ (blockSquareSemiprimeWeight X B ε)
             (fun m => ((f2Weight (Task506b.z0 X B ε) (m : ℝ) -
                 1 / Real.log (m : ℝ) : ℝ) : ℂ))) ≤ C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  rcases le_or_gt B (1 / 2) with hSmall | hBig
-  · obtain ⟨C, X0, hC, hEnergy⟩ := block_square_semiprime_energy_small_log_power B ε hB hSmall hε
-    refine ⟨C, X0, hC, ?_⟩
-    intro X hX W _ _ q _ _ χ _ δ hδ hlo hhi
-    exact hEnergy X hX W q χ δ hδ hlo hhi
-  obtain ⟨C, X₁, hC, henergy⟩ := distinct_semiprime_of_p09_inputs_sl01q B ε hB hBig hε hε' (hNP hBig) (hP hBig)
-  obtain ⟨X₂, hparams⟩ := Filter.eventually_atTop.mp (blockSquareWidth_eventually B ε hB hε)
-  refine ⟨2 * C + 8, max X₁ X₂, by linarith, ?_⟩
-  intro X hX W hWlo hWhi q hq hqP χ hχ δ hδ hδlo hδhi
-  obtain ⟨hX₁, hX₂⟩ := max_le_iff.mp hX
-  obtain ⟨hX3, hlog, _⟩ := hparams X hX₂
-  let Y := windowY X ε
-  let P := Real.log X ^ B
-  let w := blockSquareSemiprimeWeight X B ε
-  let model : ℕ → ℂ := fun m =>
-    ((f2Weight (Task506b.z0 X B ε) (m : ℝ) - 1 / Real.log (m : ℝ) : ℝ) : ℂ)
-  let distinct := squareCharacterCoefficient χ (fun m => if IsSquare m then 0 else w m) model
-  let repeated : ℕ → ℂ := fun m => if IsSquare m then w m * χ m else 0
-  have hY : 1 ≤ Y := Real.one_le_rpow (by linarith) (by linarith)
-  have hYpos : 0 < Y := by linarith
-  have hP : 0 < P := Real.rpow_pos_of_pos (Real.log_pos (by linarith)) B
-  have hW : 0 ≤ W := (Real.rpow_nonneg hYpos.le _).trans hWlo
-  have hsplit : relativeSquareEnergy Y δ (squareCharacterCoefficient χ w model) =
-      relativeSquareEnergy Y δ (fun m => distinct m + repeated m) := by
-    apply relativeSquareEnergy_congr
-    intro m _
-    unfold distinct repeated squareCharacterCoefficient
-    by_cases hm : IsSquare m
-    · simp [hm, sub_eq_add_neg, add_comm]
-    · simp [hm]
-  have hcoeff (m : ℕ) (_ : m ∈ squareWindow Y) : ‖w m * χ m‖ ≤ 1 := by
-    have hw : ‖w m‖ ≤ 1 := by
-      unfold w blockSquareSemiprimeWeight
-      split_ifs <;> simp
-    rw [norm_mul]
-    exact (mul_le_mul_of_nonneg_right hw (norm_nonneg _)).trans
-      (by simpa using DirichletCharacter.norm_le_one χ m)
-  have hscale : Real.sqrt Y * P ^ 4 ≤ W := calc
-    _ ≤ Real.sqrt Y * Y ^ (1 / 20 : ℝ) :=
-      mul_le_mul_of_nonneg_left hlog (Real.sqrt_nonneg _)
-    _ = Y ^ (11 / 20 : ℝ) := by rw [Real.sqrt_eq_rpow, ← Real.rpow_add hYpos]; norm_num
-    _ ≤ Y ^ (5 / 8 : ℝ) := Real.rpow_le_rpow_of_exponent_le hY (by norm_num)
-    _ ≤ _ := hWlo
-  have hrep : relativeSquareEnergy Y δ repeated ≤ 4 * W ^ 2 * P ^ (-4 : ℤ) := by
-    calc
-      _ ≤ 4 * Real.sqrt Y * W := relativeSquareEnergy_square_inputs_le hY hδ.le
-        ((le_div_iff₀ hYpos).mp hδhi) hcoeff
-      _ ≤ _ := by
-        rw [zpow_neg, zpow_ofNat, ← div_eq_mul_inv, le_div_iff₀ (pow_pos hP 4)]
-        calc
-          _ = (4 * W) * (Real.sqrt Y * P ^ 4) := by ring
-          _ ≤ (4 * W) * W := mul_le_mul_of_nonneg_left hscale (by positivity)
-          _ = _ := by ring
-  have hdist : relativeSquareEnergy Y δ distinct ≤ C * W ^ 2 * P ^ (-4 : ℤ) := calc
-    _ = relativeSquareEnergy Y δ (fun m =>
-        ((if IsSquare m then 0 else w m) - (if χ = 1 then model m else 0)) * χ m) :=
-      relativeSquareEnergy_congr fun m _ =>
-        squareCharacterCoefficient_eq_paper_of_isPrimitive (by omega) χ hχ _ _ m
-    _ ≤ _ := henergy X hX₁ W hWlo hWhi q hq hqP χ hχ δ hδ hδlo hδhi
-  change relativeSquareEnergy Y δ (squareCharacterCoefficient χ w model) ≤ _
-  rw [hsplit]
-  calc
-    _ ≤ 2 * relativeSquareEnergy Y δ distinct + 2 * relativeSquareEnergy Y δ repeated :=
-      relativeSquareEnergy_add_le hYpos.le distinct repeated
-    _ ≤ 2 * (C * W ^ 2 * P ^ (-4 : ℤ)) + 2 * (4 * W ^ 2 * P ^ (-4 : ℤ)) := by
-      gcongr
-    _ = _ := by ring
+  apply semiprime_primitive_energy_upper_of_distinct B ε hB hε
+  intro hBig
+  exact distinct_semiprime_of_p09_inputs_sl01q B ε hB hBig hε hε'
+    (hNP hBig) (hP hBig)
 
-/-- LEAF. Class HARD. P0088 page 5 hypothesis A2.2 and page 15. CITED.
-The statement of BlockSplit628.leaf_block_square_semiprime_primitive_energy
-for epsilon above seven eighteenths and at most five sixths. The semiprime
-defect has the relative window mean square bound for one primitive
-character, with the integral term of the page 15 model. OPEN. The private
-theorem semiprime_leaf_of_p09_inputs_sl01q just above proves this statement from
-the two leaves of SPLIT_P09_semiprime_energy with their cap on epsilon widened
-from seven eighteenths to five sixths. -/
+/-- P0088 page 5 hypothesis A2.2 and page 15. CONDITIONAL on the
+prime factor fourth moment and the pointwise centered coefficient bound.
+The relative-window estimate includes prime squares as a separate contribution. -/
 theorem leaf_semiprime_primitive_energy_upper (B ε : ℝ)
     (hB : 0 < B) (hεlo : 7 / 18 < ε) (hεhi : ε ≤ 5 / 6) :
     ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
@@ -957,7 +902,8 @@ theorem leaf_semiprime_primitive_energy_upper (B ε : ℝ)
             (fun m => ((f2Weight (Task506b.z0 X B ε) (m : ℝ) -
                 1 / Real.log (m : ℝ) : ℝ) : ℂ))) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  exact semiprime_primitive_energy_upper_of_fourth_moment B ε hB hεlo hεhi
+    (BlockSplit628.Recut893.leaf_factor_fourth_moment B ε hB (by linarith))
 
 /-! ### The two primitive estimates on the whole range of epsilon -/
 
@@ -1002,62 +948,6 @@ theorem semiprime_primitive_energy_wide (B ε : ℝ)
   · exact leaf_semiprime_primitive_energy_upper B ε hB h hε'
 
 /-! ### The coefficient bound with no upper limit on epsilon -/
-
-/-- P0088 page 7, the display before 27. The cutoff z0 lies between e and the
-square root of each member of the square window, for all large X and every
-positive epsilon. The proof of BlockSquareCoefficient628 does not use its
-upper limit on epsilon. -/
-theorem f2_ranges_wide (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε) :
-    ∃ X0 : ℝ, ∀ X : ℝ, X0 ≤ X →
-      ∀ m2 ∈ squareWindow (windowY X ε),
-        Real.exp 1 ≤ windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) ∧
-          windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) ≤ Real.sqrt (m2 : ℝ) := by
-  have h1 := (isLittleO_log_rpow_rpow_atTop (B * 2) (by norm_num : (0:ℝ) < 7 / 48)).bound
-    (by norm_num : (0:ℝ) < 1 / 3)
-  have h2 := (tendsto_rpow_atTop hB).eventually_ge_atTop 2
-  have h3 := Real.tendsto_log_atTop.eventually (h2)
-  obtain ⟨X1, hX1⟩ := eventually_atTop.1 (h1.and h3)
-  refine ⟨max X1 3, fun X hX m2 hm2 => ?_⟩
-  obtain ⟨hA, hP2⟩ := hX1 X (le_trans (le_max_left _ _) hX)
-  have hX3 : 3 ≤ X := le_trans (le_max_right _ _) hX
-  have hX0 : 0 < X := by linarith
-  have hlog : 0 < Real.log X := Real.log_pos (by linarith)
-  set Y := windowY X ε with hYdef
-  set P := Real.log X ^ B with hPdef
-  have hP : 0 < P := Real.rpow_pos_of_pos hlog _
-  have hY : 0 < Y := Real.rpow_pos_of_pos hX0 _
-  have hP2' : (2 : ℝ) ≤ P := hP2
-  have hz : Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ) = Y ^ (1 / 4 : ℝ) / P ^ 2 := by
-    rw [zpow_neg]; simp [div_eq_mul_inv]
-  have hPsq : P ^ 2 = Real.log X ^ (B * 2) := by
-    rw [hPdef, ← Real.rpow_natCast, ← Real.rpow_mul hlog.le]
-    norm_num
-  have hY4 : X ^ (7 / 48 : ℝ) ≤ Y ^ (1 / 4 : ℝ) := by
-    rw [hYdef, windowY, ← Real.rpow_mul hX0.le]
-    exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
-  rw [Real.norm_of_nonneg (Real.rpow_nonneg hlog.le _),
-    Real.norm_of_nonneg (Real.rpow_nonneg hX0.le _)] at hA
-  have hY4nn : 0 ≤ Y ^ (1 / 4 : ℝ) := Real.rpow_nonneg hY.le _
-  rw [hz]
-  constructor
-  · rw [le_div_iff₀ (by positivity), hPsq]
-    have he : Real.exp 1 < 3 := by
-      have := Real.exp_one_lt_d9; norm_num at this ⊢; linarith
-    have hl0 : 0 ≤ Real.log X ^ (B * 2) := Real.rpow_nonneg hlog.le _
-    nlinarith
-  · have hm : Real.sqrt Y / 2 ≤ (m2 : ℝ) := (Finset.mem_filter.1 hm2).2.1
-    have hsq : Real.sqrt Y = (Y ^ (1 / 4 : ℝ)) ^ 2 := by
-      rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hY.le]; norm_num
-    have hlhs : 0 ≤ Y ^ (1 / 4 : ℝ) / P ^ 2 := by positivity
-    rw [Real.le_sqrt hlhs (by positivity : (0:ℝ) ≤ m2)]
-    have hP4 : (4 : ℝ) ≤ P ^ 2 := by nlinarith
-    rw [div_pow]
-    have hden : 0 < (P ^ 2) ^ 2 := by positivity
-    rw [div_le_iff₀ hden]
-    have h16 : 16 ≤ (P ^ 2) ^ 2 := by nlinarith
-    rw [hsq] at hm
-    have hm0 : 0 ≤ (m2 : ℝ) := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left h16 hm0]
 
 /-- P0088 page 15. The corrected square defect coefficients have norm at
 most three on the square window for all large X and every positive epsilon. -/

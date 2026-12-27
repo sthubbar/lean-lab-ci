@@ -1,4 +1,4 @@
-import LeanLab.KumchevLiu2007.SPLIT_block_square_relative_width
+import LeanLab.KumchevLiu2007.SPLIT_P09_principal_one_width
 
 /-!
 Kumchev and Liu 2007, P0088 page 5 hypothesis A2.2 and page 15.
@@ -38,7 +38,9 @@ estimate for the Dirichlet L function of the character controls the mean square
 of the prime factor polynomial on the middle frequency band, the Siegel Walfisz
 theorem controls the low band, and the mean value theorem for Dirichlet
 polynomials controls the tail. The character is nonprincipal, so no model term
-is subtracted. -/
+is subtracted. CONDITIONAL ON leaf_P09_nonprincipal_one_width,
+leaf_P09_log_window_interior, leaf_P09_log_window_edge and
+leaf_P09_high_cutoff_range. -/
 theorem leaf_P09_distinct_semiprime_nonprincipal_energy (B ε : ℝ)
     (hB : 0 < B) (hBig : 1 / 2 < B) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
     ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
@@ -51,7 +53,7 @@ theorem leaf_P09_distinct_semiprime_nonprincipal_energy (B ε : ℝ)
         relativeSquareEnergy (windowY X ε) δ
           (fun m => distinctSemiprimeWeight X B ε m * χ m) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  exact p09_nonprincipal_energy_of_one_width B ε hB hBig hε hε'
 
 /-- LEAF. Class HARD. P0088 page 5 hypothesis A2.2 and page 15, principal case.
 CITED. At conductor one the relative-window energy of the distinct semiprime
@@ -61,7 +63,9 @@ smaller factor above the cutoff z0, in mean square over the window position.
 The paper attributes it to Huxley type methods: the zero density estimate of
 Huxley for the Riemann zeta function on the middle frequency band, the prime
 number theorem with a strong error term on the low band, and the mean value
-theorem for Dirichlet polynomials on the tail. No character appears. -/
+theorem for Dirichlet polynomials on the tail. No character appears. CONDITIONAL ON leaf_P09_principal_one_width,
+leaf_P09_log_window_interior, leaf_P09_log_window_edge and
+leaf_P09_high_cutoff_range. -/
 theorem leaf_P09_distinct_semiprime_principal_energy (B ε : ℝ)
     (hB : 0 < B) (hBig : 1 / 2 < B) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
     ∃ C X0 : ℝ, 0 < C ∧ ∀ X : ℝ, X0 ≤ X →
@@ -72,7 +76,7 @@ theorem leaf_P09_distinct_semiprime_principal_energy (B ε : ℝ)
         relativeSquareEnergy (windowY X ε) δ
           (fun m => distinctSemiprimeWeight X B ε m - semiprimeModel X B ε m) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  exact p09_principal_energy_of_one_width B ε hB hBig hε hε'
 
 /-- LEAF. Class EASY. A primitive character of conductor at least two is not
 the trivial character, since the trivial character has conductor one. -/

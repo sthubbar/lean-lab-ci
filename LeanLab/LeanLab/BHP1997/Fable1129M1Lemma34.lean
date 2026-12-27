@@ -88,6 +88,53 @@ theorem full52_congr {ε : ℝ} {b b' : ℝ → ℕ → ℝ} (h : Full52Paper ε
   rw [mul_assoc, mul_assoc]
   exact mul_le_mul_of_nonneg_right h3 hK0
 
+/-- For `ε ≤ 10^{-8}` the page 50 exponent `c1` is positive, so the sieve bases `Y^c1` and
+`Z^c1` increase with the base. P0069 page 50. -/
+theorem upperC1_pos_t12749 {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) : 0 < upperC1 ε := by
+  unfold upperC1
+  norm_num
+  linarith
+
+/-- The same exponent is at most `1/8`. P0069 page 50, `c1 = (1 + 7 θ2)/15 - ε`. -/
+theorem upperC1_le_eighth_t12749 {ε : ℝ} (hε : 0 < ε) : upperC1 ε ≤ 1 / 8 := by
+  unfold upperC1
+  norm_num
+  linarith
+
+/-- Pages 49 and 50: every prime in the extra block is at least `Y^ε` once `Y ≥ 1`, so the
+paper's appeal to Lemma 33 applies to this block. -/
+theorem block_prime_ge_Yeps_t12749 {ε x p : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hY : 1 ≤ x ^ (11 / 20 + ε))
+    (hp : (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ p) :
+    (x ^ (11 / 20 + ε)) ^ ε ≤ p := by
+  have hc : ε ≤ upperC1 ε := by
+    unfold upperC1
+    norm_num
+    linarith
+  exact (Real.rpow_le_rpow_of_exponent_le hY hc).trans hp
+
+/-- `Z = 4Y` and `c1 ≤ 1/8` give `Z^c1 ≤ 2 Y^c1`, so the extra prime block sits in one
+dyadic window of length `P = Y^c1`. P0069 pages 49 and 50. -/
+theorem scaleZ_c1_le_two_Y_c1_t12749 {ε x : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hx : 0 ≤ x) :
+    scaleZ ε x ^ upperC1 ε ≤ 2 * (x ^ (11 / 20 + ε)) ^ upperC1 ε := by
+  have hY : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg hx _
+  have hc0 : 0 ≤ upperC1 ε := (upperC1_pos_t12749 hε8).le
+  unfold scaleZ shortY
+  rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 4) hY]
+  have h4 : (4 : ℝ) ^ upperC1 ε ≤ 2 := by
+    have hle : (4 : ℝ) ^ upperC1 ε ≤ (4 : ℝ) ^ (1 / 8 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (upperC1_le_eighth_t12749 hε)
+    have hpow : (4 : ℝ) ^ (1 / 8 : ℝ) = (2 : ℝ) ^ (1 / 4 : ℝ) := by
+      rw [show (4 : ℝ) = (2 : ℝ) ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
+      norm_num
+    have h24 : (2 : ℝ) ^ (1 / 4 : ℝ) ≤ 2 :=
+      (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num : (1 / 4 : ℝ) ≤ 1)).trans_eq
+        (Real.rpow_one _)
+    exact hle.trans (hpow ▸ h24)
+  have hYp : 0 ≤ (x ^ (11 / 20 + ε)) ^ upperC1 ε := Real.rpow_nonneg hY _
+  nlinarith
+
 /-- LEAF: P0069 pages 49 and 50, proof of Lemma 34, the sum g_m, one more block of p1: "if
 P ≥ Y^ε we may obtain 5.1 and 5.2 from Lemma 33", for the primes `Y^c1 ≤ p1 < Z^c1`,
 `Z = 4Y`. Class HARD. Conclusion 5.2 of page 43, principal character, full sum. `c` is the sum
@@ -127,9 +174,24 @@ theorem leaf_lemma34_base_shift (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lem
     ring
   refine upD52_gbig_of_wellspaced c ?_
   intro A hA
-  refine ⟨0, fun x hx q hq hqQ u v huv hlen hrange S hS hsp => ?_⟩
-  have hx0 : 0 ≤ x := hx
+  -- Attempt 1, 2026-12-27 FREE-cursor task12749: the extra primes sit in one dyadic window
+  -- `Y^c1 ≤ p < Z^c1 ≤ 2 Y^c1` and satisfy `p ≥ Y^ε`, so page 50 asks for Lemma 33.
+  -- The remaining well-spaced sum still needs display 3.2 for the prime polynomial.
+  refine ⟨1, fun x hx q hq hqQ u v huv hlen hrange S hS hsp => ?_⟩
+  have hx1 : 1 ≤ x := hx
+  have hx0 : 0 ≤ x := le_trans (by norm_num : (0 : ℝ) ≤ 1) hx1
+  have hY1 : 1 ≤ x ^ (11 / 20 + ε) :=
+    Real.one_le_rpow hx1 (by linarith)
+  have hblock := scaleZ_c1_le_two_Y_c1_t12749 hε hε8 hx0
+  have hpY : ∀ p : ℝ, (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ p →
+      (x ^ (11 / 20 + ε)) ^ ε ≤ p :=
+    fun p hp => block_prime_ge_Yeps_t12749 hε hε8 hY1 hp
   simp_rw [hc' x hx0]
+  -- Attempt 2: a trivial size bound. `|D(t)| ≪ Y^{1/2} L^B` and `|S| ≪ T2` give a
+  -- well-spaced sum of size `Y^2 / (q Q) L^B`, larger than the target `Y L^{-A}`.
+  -- Attempt 3: Montgomery-Vaughan mean square, `kept52_mvt_lemma1`, gives `q Y L^C` with no
+  -- arbitrary log saving. Display 5.2 needs `Y L^{-A}`. Theorem 4 needs 3.2 on one factor.
+  -- Lemma 9 is a fourth moment of character partial sums, not that saving.
   sorry
 
 /-- P0069 page 49, Lemma 34 with the sieve bound `Z^c1`, `Z = 4Y`, in place of `Y^c1`:

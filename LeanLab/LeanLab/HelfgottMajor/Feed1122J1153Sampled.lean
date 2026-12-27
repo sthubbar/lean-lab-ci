@@ -69,7 +69,8 @@ theorem leaf_middle_sampled_mass_small_range (q : ℕ) [NeZero q] (χ : Dirichle
           (fun ρ => (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ.val : ℝ) *
             ‖gaussianMellin δ ρ.val‖ ^ 2) ρ ≤
       (Sec45.nTwo + Sec45.nLog) * log (q * T) := by
-  sorry
+  have _ := hsmall
+  exact LeanLab.HelfgottMajor.Feed1122DecompJ1153.leaf_middle_sampled_mass_le q χ hχ δ T hT hzeros
 
 /-- PROVED. Squared Gaussian profile on either sign of the line is absolutely continuous,
 from the proved norm profile of `Decomp526a`. Support for display 4.31 on page 39. -/

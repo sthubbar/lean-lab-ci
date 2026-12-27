@@ -1,0 +1,79 @@
+import LeanLab.KumchevLiu2007.SPLIT_P10_vonMangoldt_energy
+import Mathlib.Algebra.BigOperators.Intervals
+
+namespace LeanLab.KumchevLiu2007.BlockSplit628.P10.Task916
+
+open LeanLab.PerelliPintz1992.Section6 (zeroTruncation mem_zeroTruncation)
+open scoped Classical
+
+/-- LEAF CITED. Davenport, Multiplicative Number Theory, chapter 17 page 109
+displays 9 and 10 and chapter 19 page 117 displays 4 to 8. Use the full integer
+endpoint convention. The unit-height count bounds the zeros on the
+height boundary. Absorb the trivial zero terms and the principal floor
+correction into the pointwise error. The additive term may depend
+on the character and the height but is independent of the endpoint. -/
+theorem leaf_fixed_height_centered_prefix :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ.IsPrimitive →
+      ∀ T : ℝ, 2 ≤ T → ∀ Z : Finset ℂ, IsZeroSet χ T Z → ∃ b : ℂ,
+        ∀ x : ℝ, 2 ≤ x → T ≤ x →
+          ‖(∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) +
+            (∑ ρ ∈ Z, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) - b‖ ≤
+          D * (x / T * Real.log ((q : ℝ) * x * T) ^ 2 + Real.log ((q : ℝ) * x)) := by
+  sorry
+
+/-- LEAF EASY. The error envelope in Davenport chapter 19 page 117
+display 5, with the endpoint term majorized by a logarithm, is nondecreasing. -/
+theorem leaf_explicit_error_mono {q T x x' : ℝ}
+    (hq : 1 ≤ q) (hT : 2 ≤ T) (hx : 2 ≤ x) (hxx' : x ≤ x') :
+    x / T * Real.log (q * x * T) ^ 2 + Real.log (q * x) ≤
+      x' / T * Real.log (q * x' * T) ^ 2 + Real.log (q * x') := by
+  sorry
+
+/-- CONDITIONAL on the fixed-height prefix formula and the monotonicity of
+its error envelope. Subtract the two prefixes at the same height and with
+the same zero set and constant. -/
+theorem explicit_formula_difference_from_leaves :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ.IsPrimitive →
+      ∀ T : ℝ, 2 ≤ T → ∃ Z : Finset ℂ, IsZeroSet χ T Z ∧
+        ∀ x x' : ℝ, 2 ≤ x → x ≤ x' → T ≤ x →
+          ‖(∑ m ∈ Finset.Ioc ⌊x⌋₊ ⌊x'⌋₊, coeff χ m) +
+            ∑ ρ ∈ Z, (mult χ ρ : ℂ) * (((x' : ℂ) ^ ρ - (x : ℂ) ^ ρ) / ρ)‖ ≤
+          D * (x' / T * Real.log ((q : ℝ) * x' * T) ^ 2 + Real.log ((q : ℝ) * x')) := by
+  obtain ⟨D, hD, hPrefix⟩ := leaf_fixed_height_centered_prefix
+  refine ⟨2 * D, by positivity, ?_⟩
+  intro q _ χ hχ T hT
+  let q' : ℕ+ := ⟨q, Nat.pos_of_ne_zero (NeZero.ne q)⟩
+  let Z := zeroTruncation (q := q') χ 0 T
+  have hZ : IsZeroSet χ T Z := by
+    intro ρ
+    constructor
+    · intro hρ
+      obtain ⟨⟨_, hβ, hβ', hγ⟩, hzero⟩ := (mem_zeroTruncation (q := q') χ 0 T ρ).mp hρ
+      exact ⟨hzero, hβ, hβ', hγ⟩
+    · rintro ⟨hzero, hβ, hβ', hγ⟩
+      exact (mem_zeroTruncation (q := q') χ 0 T ρ).mpr ⟨⟨hβ.le, hβ, hβ', hγ⟩, hzero⟩
+  obtain ⟨b, hE⟩ := hPrefix q χ hχ T hT Z hZ
+  refine ⟨Z, hZ, ?_⟩
+  intro x x' hx hxx' hTx
+  let E (u : ℝ) : ℂ := (∑ m ∈ Finset.Ioc 0 ⌊u⌋₊, coeff χ m) +
+    (∑ ρ ∈ Z, (mult χ ρ : ℂ) * ((u : ℂ) ^ ρ / ρ)) - b
+  have hSplit := Finset.sum_Ioc_consecutive (coeff χ) (Nat.zero_le ⌊x⌋₊) (Nat.floor_le_floor hxx')
+  have hDiff : (∑ m ∈ Finset.Ioc ⌊x⌋₊ ⌊x'⌋₊, coeff χ m) +
+      (∑ ρ ∈ Z, (mult χ ρ : ℂ) * (((x' : ℂ) ^ ρ - (x : ℂ) ^ ρ) / ρ)) =
+      E x' - E x := by
+    dsimp only [E]
+    simp only [sub_div, mul_sub, Finset.sum_sub_distrib]
+    rw [← hSplit]
+    ring
+  have hq : (1 : ℝ) ≤ q := by
+    exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+  have hLeft := (hE x hx hTx).trans
+    (mul_le_mul_of_nonneg_left (leaf_explicit_error_mono hq hT hx hxx') hD)
+  have hRight := hE x' (hx.trans hxx') (hTx.trans hxx')
+  rw [hDiff]
+  exact (norm_sub_le _ _).trans (by
+    calc
+      ‖E x'‖ + ‖E x‖ ≤ _ := add_le_add hRight hLeft
+      _ = _ := by ring)
+
+end LeanLab.KumchevLiu2007.BlockSplit628.P10.Task916

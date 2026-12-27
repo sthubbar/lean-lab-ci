@@ -5,8 +5,8 @@ part of the short frequency interval, display 2.8 of the folder.
 One moment supply estimate plus three elementary estimates of the interval.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.Dudek2014.SmallRange
-import LeanLab.BHP1997.Decomp561b
+import Mathlib
+import LeanLab.BHP1997.Decomp561a
 import LeanLab.PNTSieve.SelbergBounds
 
 namespace LeanLab.BHP1997.Decomp561b
@@ -2674,7 +2674,8 @@ private theorem intervalLength561_ge_one_u9x2k (ε x : ℝ) (hε : 0 < ε) (hx :
   · have h1 : (0 : ℝ) ≤ 2 * (1 / 16 - 1 / 10 ^ 5) := by norm_num
     exact mul_nonneg (by linarith) h1
 private lemma leaf_log_lower_u9x2k (x : ℝ) (hx : 3 ≤ x) : 1 ≤ Real.log x := by
-  exact _root_.LeanLab.Dudek2014.log_ge_one hx
+  have he : Real.exp 1 < (3 : ℝ) := Real.exp_one_lt_d9.trans_le (by norm_num)
+  exact (Real.le_log_iff_exp_le (by linarith)).2 (he.le.trans hx)
 
 private lemma shiu_d4_real_u9x2k :
     ∃ K X : ℝ, 0 ≤ K ∧ ∀ v y : ℝ, X ≤ v → v ^ (1 / 20 : ℝ) ≤ y → y ≤ v →
@@ -2927,7 +2928,7 @@ theorem leaf_length_lower561 (ε x : ℝ) (hε : 0 < ε) (hx : 3 ≤ x) :
 power of it is at least one as well. This is the step that converts the length
 into length times the sixteenth logarithm power. -/
 theorem leaf_log_lower561 (x : ℝ) (hx : 3 ≤ x) : 1 ≤ Real.log x := by
-  exact _root_.LeanLab.Dudek2014.log_ge_one hx
+  exact leaf_log_lower_u9x2k x hx
 
 /-- The assembly: the target statement follows from the four leaves above, with
 the constant of the supply leaf enlarged by 3 to absorb the counting term into
