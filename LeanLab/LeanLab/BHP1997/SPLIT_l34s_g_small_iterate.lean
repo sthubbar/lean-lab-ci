@@ -23,17 +23,14 @@ No new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1122Lemma34Split51
+import LeanLab.BHP1997.SPLIT_l34s_gs_lemma30
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 open MeasureTheory
 
-/-- LEAF: P0069 page 50, proof of Lemma 34, first step of the iteration for w <= P <= Y^eps, the
-first Buchstab term n p1 psi(n1, w): "a further decomposition is possible" since
-n p1 < Y^(1/2 + theta2/4 - eps), which is 5.5, so "(5.1) and (5.2) by Lemma 30" as for f_m on
-page 49, for 5.1 on page 43 with the page 19 set E and its size from page 3. Here n <=
-Y^(1/2 + theta2/4 - 2 eps), w <= p1 < Y^eps, w = exp(log^(9/10) x) from page 25. Lemma 30 is on
-page 44. CONDITIONAL on the cited Theorem 4 and Lemma 9. HARD. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the cited general Lemma 30 input.
+Page 50. Regroup by the product of the index and the first small prime. -/
 theorem leaf_l34s_gs_lemma30 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -53,7 +50,7 @@ theorem leaf_l34s_gs_lemma30 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact leaf_l34s_gs_lemma30_split h4 h9 hε hε8 a ha
 
 /-- LEAF: P0069 page 50, proof of Lemma 34, after the first step of the iteration, the terms
 n p1 p2 n2 with w <= p2 < p1 < Y^eps and p1 p2 >= Y^eps, which need no further decomposition:
