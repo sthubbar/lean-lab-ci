@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SPLIT_P10_vonMangoldt_energy
+import LeanLab.KumchevLiu2007.P10FiniteZeros923
 
 /-!
 Leaf split for `leaf_P10_explicit_formula_difference`. The target asks for a
@@ -18,7 +19,14 @@ bound on the zero sum. -/
 theorem leaf_P10_explicit_formula_zero_set_exists :
     ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ.IsPrimitive →
       ∀ T : ℝ, 2 ≤ T → ∃ Z : Finset ℂ, IsZeroSet χ T Z := by
-  sorry
+  intro q _ χ hχ T _
+  classical
+  have hz := Task923.finite_critical_strip_zeros q χ hχ T
+  refine ⟨hz.toFinset, ?_⟩
+  intro ρ
+  exact hz.mem_toFinset
+
+#print axioms leaf_P10_explicit_formula_zero_set_exists
 
 /-- LEAF: This leaf is the coefficient sum estimate alone: the sum of
 `coeff χ m` over the interval `(⌊x⌋, ⌊x'⌋]` is bounded by `D` times the

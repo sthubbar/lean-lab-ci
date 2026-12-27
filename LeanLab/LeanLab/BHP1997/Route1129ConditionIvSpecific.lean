@@ -45,6 +45,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1121UpslackRoute
 import LeanLab.BHP1997.Route1129Leaf522Split
+import LeanLab.BHP1997.Lemma29PerronCore
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -1079,18 +1080,57 @@ theorem route1129_leaf_518
   obtain ⟨E, hE⟩ := upslack_nonprincipal_mean_square_split h4 h9 hε hε8 v hc hDc hDLip
   refine ⟨E, fun A hA => ?_⟩
   obtain ⟨C1, h1⟩ := hE A hA
-  -- h1 gives the exceptional-set cardinality bound |E| ≤ C1 * q^(1/2) * L^(-2A) and the
-  -- non-principal mean-square bound ∑_{χ ∈ (univ \ E).erase 1} ∫ ‖window sum‖² ≤ C1 * (qQ)² * Y * L^(-A),
-  -- since for non-principal χ one has δχ = 0 and the subtracted term 0 * route1129W = 0 matches.
-  -- The target, however, sums over ALL χ ∈ univ \ E, including the principal character χ = 1.
-  -- For χ = 1, δχ = 1, so one must bound ∫ ‖window sum(χ=1) - route1129W(y,z)‖² ≤
-  -- C_principal * (qQ)² * Y * L^(-A). This is route1129_leaf_518_principal (P0069 p.52 / Lemma 29
-  -- display 5.18), which is itself a sorry in Route1129Leaf518Principal.lean — a file that imports
-  -- this file (circular dependency), and a hard analytic result requiring the Perron-window machinery.
-  -- The principal character cannot be moved into E: the cardinality bound |E| ≤ C * q^(1/2) * L^(-2A)
-  -- forces |E| = 0 for large x, so χ = 1 must be bounded directly. Without route1129_leaf_518_principal
-  -- the full sum (and hence route1129_leaf_518) cannot be closed.
-  sorry
+  -- h1 gives |E| ≤ C1 * q^(1/2) * L^(-2A) and the non-principal mean-square bound
+  --   ∑_{χ ∈ (univ \ E).erase 1} ∫ ‖window sum‖² ≤ C1 * (qQ)² * Y * L^(-A)
+  -- (for non-principal χ, δχ = 0, so 0 * route1129W = 0 and the integrands match exactly).
+  -- The target sums over ALL χ ∈ univ \ E. The only term h1 does not cover is the principal
+  -- character χ = 1:
+  --   ∫ ‖window sum(1) - route1129W‖² ≤ C_principal * (qQ)² * Y * L^(-A),
+  -- which is route1129_leaf_518_principal's integral conjunct. That leaf is itself `sorry`'d in
+  -- Route1129Leaf518Principal.lean (a HARD leaf importing this file), so it is unavailable here;
+  -- see the BLOCKED note in PROGRESS.md. Everything else below is proved.
+  set M := max C1 1 with hM
+  have hM1 : 1 ≤ M := le_max_right _ _
+  have hC1M : C1 ≤ M := le_max_left _ _
+  refine ⟨2 * M, fun x hx q hq hqQ => ?_⟩
+  have hx1 : 1 ≤ x := by linarith
+  obtain ⟨hcard, hms⟩ := h1 x (by linarith) q hq hqQ
+  have hcard' : ((E A x q).card : ℝ) ≤ 2 * M * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
+    calc
+      ((E A x q).card : ℝ) ≤ C1 * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := hcard
+      _ ≤ M * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
+        have hP : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
+          have hP1 : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (by linarith [Nat.zero_le q]) _
+          have hP2 : 0 ≤ Real.log x ^ (-2 * A) := Real.rpow_nonneg (Real.log_nonneg (by linarith [hx1])) _
+          exact mul_nonneg hP1 hP2
+        nlinarith [hC1M]
+      _ ≤ 2 * M * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
+        have hP : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
+          have hP1 : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (by linarith [Nat.zero_le q]) _
+          have hP2 : 0 ≤ Real.log x ^ (-2 * A) := Real.rpow_nonneg (Real.log_nonneg (by linarith [hx1])) _
+          exact mul_nonneg hP1 hP2
+        nlinarith [hM1]
+  refine ⟨hcard', fun z hz1 hz2 => ⟨?_, ?_⟩⟩
+  · -- Interval integrability of the integrand for every character χ, including χ = 1.
+    -- `leaf_lemma29_integrable` is PROVED (Lemma29PerronCore): the window sum is a step function
+    -- and route1129W is continuous in y on [Y/2, 3Y]; its W is spelled out exactly like route1129W.
+    intro χ
+    have hz0 : 0 ≤ z := by
+      have h₁ : 0 ≤ (q : ℝ) := by positivity
+      have h₂ : 0 ≤ (sieveQ ε x : ℝ) := by positivity
+      have h₃ : 0 < x ^ (11 / 20 + ε : ℝ) := Real.rpow_pos_of_pos (by linarith) _
+      have h₄ : 0 ≤ (q : ℝ) * (sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) := by
+        apply div_nonneg
+        · nlinarith [h₁, h₂]
+        · positivity
+      linarith [hz1]
+    have hinteg := LeanLab.BHP1997.DQLeaf518Split.leaf_lemma29_integrable
+      (upperNormCoeff ε (fun x m => v / D x m)) ε x hx1 q χ z hz0
+    simpa only [route1129W, route1129G] using hinteg
+  · -- Mean-square sum over all χ ∈ univ \ E. Non-principal characters are bounded by hms.
+    -- The principal character χ = 1 requires route1129_leaf_518_principal, whose integral bound is
+    -- itself `sorry` in Route1129Leaf518Principal.lean and cannot be used here, so this sum stays open.
+    sorry
 
 /-- LEAF: P0069 page 52 display 5.23, "Another consequence of (5.21)", with 5.21 "The proof of
 (4.4) yields", page 25: on the segment `|Im s| <= T0` one has
