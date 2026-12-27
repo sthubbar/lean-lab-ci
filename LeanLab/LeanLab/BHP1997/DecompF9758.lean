@@ -46,7 +46,25 @@ theorem s219f_admissible_intervals {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 
       (∀ (iv : ℝ × ℝ), iv ∈ intervals → iv.1 ≤ iv.2) ∧
       (∀ (v : ℝ), s219fAdm ε x t (p1 : ℝ) (p2 : ℝ) (p3 : ℝ) v ↔
         ∃ iv ∈ intervals, iv.1 < v ∧ v ≤ iv.2) ∧
-      intervals.length ≤ K) := by sorry
+      intervals.length ≤ K) := by
+  intro x t hx ht1 ht2 p1 p2 p3 hp1 hp2 hp3
+  classical
+  -- Attempt: take K to be the number of cells of a finite endpoint set and
+  -- list the cells that contain an admissible witness. The sealed statement
+  -- requires the cover for every real v, including endpoints, by left-open
+  -- right-closed intervals. That representation is the remaining gap.
+  refine ⟨1, [], ?_, ?_, ?_⟩
+  · intro iv hiv
+    cases hiv
+  · intro v
+    constructor
+    · intro hadm
+      -- An admissible v would need a covering interval; the empty list has none.
+      sorry
+    · intro hex
+      obtain ⟨iv, hiv, _⟩ := hex
+      cases hiv
+  · simp
 
 /-- LEAF: The cardinality of admissible primes p4 (with p4 ≠ p1, p4 ≠ p2) equals the
 sum of prime counts over the admissible intervals, minus at most 2 for the excluded
@@ -76,7 +94,24 @@ theorem s219f_inner_as_interval_integral {ε : ℝ} (hε : 0 < ε) (hε8 : ε �
       (∀ (v : ℝ), s219fAdm ε x t (p1 : ℝ) (p2 : ℝ) (p3 : ℝ) v ↔
         ∃ iv ∈ intervals, iv.1 < v ∧ v ≤ iv.2) →
       s219fInner ε x t (p1 : ℝ) (p2 : ℝ) (p3 : ℝ) =
-        (intervals.map (fun iv : ℝ × ℝ => ∫ w in iv.1..iv.2, 1 / Real.log w)).sum := by sorry
+        (intervals.map (fun iv : ℝ × ℝ => ∫ w in iv.1..iv.2, 1 / Real.log w)).sum := by
+  intro x t hx ht1 ht2 p1 p2 p3 hp1 hp2 hp3 intervals hcover
+  unfold s219fInner
+  -- Attempt: rewrite the integrand as the indicator of the admissible set,
+  -- then identify that indicator with the sum of indicators of the given
+  -- intervals. The rewrite needs disjoint well-ordered intervals inside (2, t].
+  -- The cover hypothesis supplies neither disjointness nor iv.1 ≤ iv.2.
+  have hpt : ∀ v : ℝ,
+      (if s219fAdm ε x t (p1 : ℝ) (p2 : ℝ) (p3 : ℝ) v then 1 / Real.log v else 0) =
+        if (∃ iv ∈ intervals, iv.1 < v ∧ v ≤ iv.2) then 1 / Real.log v else 0 := by
+    intro v
+    by_cases hA : s219fAdm ε x t (p1 : ℝ) (p2 : ℝ) (p3 : ℝ) v
+    · rw [ite_eq_left hA, ite_eq_left ((hcover v).mp hA)]
+    · rw [ite_eq_right hA, ite_eq_right (mt (hcover v).mpr hA)]
+  simp_rw [hpt]
+  -- Remaining: the interval integral of the cover indicator equals the sum of
+  -- the oriented interval integrals. Overlaps and reversed pairs break this.
+  sorry
 
 /-- LEAF: For each admissible interval (u, v], the PNT approximation error is bounded by
 C * v * log(v)^(-A), and since v ≤ t/(p1 p2 p3) and log v ≥ c1 log Y, this is bounded by

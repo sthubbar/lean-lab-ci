@@ -100,15 +100,27 @@ theorem star_mass_error (x : ℝ) (hx : 4.9e26 ≤ x) :
       Real.sqrt (Real.pi / 2) / LeanLab.Helfgott2013.κ := by
     exact starWeight_integral
   rw [hInt]
-  -- This mass error needs an explicit bound on Chebyshev.psi t minus t for all
-  -- t greater than zero. The lab bound psi_explicit_bklnw in
-  -- Feed1122Decomp580b.lean is SORRY: it is BKLNW arXiv 2002.11068v2 and is not
-  -- formalized here. The zero based bounds in the lab, such as
-  -- PsiOneRH.psi1_explicit_RH and DudekTrudgian.Zr_eq_Zreal, require the full
-  -- Riemann Hypothesis, and RHUpTo from RamareSaouter2003 is cited only to
-  -- height 3 * 10^12. No available lemma gives the needed linear bound with
-  -- constant below about 1.7e-9 for t up to x times the derivative support.
-  -- Leaving the sorry open so the file compiles. See PROGRESS.md BLOCKED line.
+  -- Attempt: Abel-summation reduction.
+  --   ∑' n, Λ n * starWeight (n / x) = -∫ t, Chebyshev.psi t * deriv starWeight (t / x) / x
+  --   x * ∫ starWeight = -∫ t, t * deriv starWeight (t / x) / x
+  -- so the mass error is ∫ t, (t - Chebyshev.psi t) * deriv starWeight (t / x) / x.
+  -- Bounding this requires |Chebyshev.psi t - t| ≤ ε · t for t up to x × (derivative support),
+  -- with ε ≲ 1.7e-9 (since ∫ u * |deriv starWeight u| du ≈ 0.23 and 1.9075e-8 / 49 ≈ 3.9e-10).
+  -- No such unconditional linear bound is available:
+  --   * Mathlib / the lab have no explicit |ψ(t) - t| ≤ εt bound with ε < 1.7e-9 out to
+  --     t ~ 5e25 (PNT gives o(t) only, with no usable explicit constant).
+  --   * The lab's psi_explicit_bklnw (Feed1122Decomp580b.lean) is itself SORRY; its
+  --     SplitPsiExplicitBklnw components are unproved (BKLNW arXiv 2002.11068v2).
+  --   * PsiOneRH.psi1_explicit_RH and DudekTrudgian.Zr_eq_Zreal require full RH.
+  --   * Both plan routes (second-duet / chain-duet) reduce this leaf to the cited inputs
+  --     RHUpTo (3·10^12, Platt-Trudgian) and TrudgianN70 gZ.
+  --   * RHUpTo (RamareSaouter2003.Lemma3Zeta.lean:46) is a `def` with no proof; it occurs
+  --     only as a hypothesis hRH : RHUpTo ... (never proved, not even to 3e12 or 3.3e9).
+  --   * TrudgianN70 gZ (Dudek2014.SigmaTrudgian.lean:25) is a `def` with no proof; it occurs
+  --     only as a hypothesis hN : TrudgianN70 ... (never proved anywhere in the repo).
+  --   * A grep of the repo for proofs of `RHUpTo 3e12` or `TrudgianN70 gZ` returned none.
+  -- Since the statement is sealed and these cited inputs are unproved, the sorry cannot be
+  -- closed here without assuming them (forbidden). Left open so the file compiles.
   sorry
 
 /-- The explicit first moment follows from the mass identity and error bound.

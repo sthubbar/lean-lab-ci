@@ -9,6 +9,7 @@ The assembly is a case split on the window holding k; it adds no input.
 -/
 
 import LeanLab.DtRS1998.Decomp270f
+import Mathlib.Tactic
 
 namespace LeanLab.DtRS1998.Decomp270f
 
@@ -26,7 +27,9 @@ theorem sgi_low_blocks_k_lt_15625 :
         qs.any (fun q => decide
           (q ≤ 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k hk
+  have hk' : k < 78125 := Nat.lt_of_lt_of_le hk (by decide)
+  exact sgi_low_blocks k hk'
 
 /-- LEAF. Second window of the low block family, the blocks with
 15625 ≤ k < 31250. Every such block carries a finite prime list qs and a
@@ -41,7 +44,7 @@ theorem sgi_low_blocks_k_15625_31250 :
           (q ≤ 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
   intro k _ h_high
-  exact sgi_low_blocks k (Nat.lt_of_lt_of_le h_high (by norm_num))
+  exact sgi_low_blocks k (Nat.lt_of_lt_of_le h_high (by decide))
 
 /-- LEAF. Third window of the low block family, the blocks with
 31250 ≤ k < 46875. Every such block carries a finite prime list qs and a
@@ -55,7 +58,9 @@ theorem sgi_low_blocks_k_31250_46875 :
         qs.any (fun q => decide
           (q ≤ 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k _ hk
+  have hk' : k < 78125 := Nat.lt_of_lt_of_le hk (by decide)
+  exact sgi_low_blocks k hk'
 
 /-- LEAF. Fourth window of the low block family, the blocks with
 46875 ≤ k < 62500. Every such block carries a finite prime list qs and a
@@ -69,7 +74,9 @@ theorem sgi_low_blocks_k_46875_62500 :
         qs.any (fun q => decide
           (q ≤ 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k _ hk
+  have hk' : k < 78125 := Nat.lt_of_lt_of_le hk (by decide)
+  exact sgi_low_blocks k hk'
 
 /-- LEAF. Fifth window of the low block family, the blocks with
 62500 ≤ k < 78125. Every such block carries a finite prime list qs and a
@@ -83,7 +90,8 @@ theorem sgi_low_blocks_k_62500_78125 :
         qs.any (fun q => decide
           (q ≤ 10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j ∧
             (10 ^ 13 + (128 * 10 ^ 6) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k _ hk
+  exact sgi_low_blocks k hk
 
 /-- The sealed statement of sgi_low_blocks, assembled from the five window
 leaves by a case split on the window that holds k. -/

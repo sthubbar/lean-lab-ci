@@ -61,6 +61,7 @@ theorem cray_high_blocks_k_2500_3000 :
   intro k _ _
   apply (finite_prime_certificate_iff_goldbach_2500_5000
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
+  intro j hj
   sorry
 
 /-- LEAF. Second sub-window: every block with 3000 ≤ k < 3500 carries a finite
@@ -76,6 +77,7 @@ theorem cray_high_blocks_k_3000_3500 :
   intro k _ _
   apply (finite_prime_certificate_iff_goldbach_2500_5000
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
+  intro j hj
   sorry
 
 /-- LEAF. Third sub-window: every block with 3500 ≤ k < 4000 carries a finite
@@ -91,6 +93,7 @@ theorem cray_high_blocks_k_3500_4000 :
   intro k _ _
   apply (finite_prime_certificate_iff_goldbach_2500_5000
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
+  intro j hj
   sorry
 
 /-- LEAF. Fourth sub-window: every block with 4000 ≤ k < 4500 carries a finite
@@ -106,6 +109,7 @@ theorem cray_high_blocks_k_4000_4500 :
   intro k _ _
   apply (finite_prime_certificate_iff_goldbach_2500_5000
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
+  intro j hj
   sorry
 
 /-- LEAF. Fifth sub-window: every block with 4500 ≤ k < 5000 carries a finite
@@ -121,6 +125,7 @@ theorem cray_high_blocks_k_4500_5000 :
   intro k _ _
   apply (finite_prime_certificate_iff_goldbach_2500_5000
     (9 * 10 ^ 13 + (10 ^ 9) * k) (10 ^ 9)).mpr
+  intro j hj
   sorry
 
 /-- The sealed statement of cray_high_blocks_k_2500_5000, assembled from the five
