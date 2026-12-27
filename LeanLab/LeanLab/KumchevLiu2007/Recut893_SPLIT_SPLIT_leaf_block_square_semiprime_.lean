@@ -3,6 +3,7 @@ import LeanLab.KumchevLiu2007.BlockSquareCoefficient628
 import LeanLab.KumchevLiu2007.Gallagher634
 import LeanLab.Linnik.HilbertCosecant
 import LeanLab.KumchevLiu2007.Recut893Aux2_k7q2
+import LeanLab.KumchevLiu2007.Recut893Aux3_k7q2
 
 /-!
 A frequency decomposition of the centered distinct-semiprime step.
@@ -30,7 +31,7 @@ def centeredCoefficient (X B ε : ℝ) {q : ℕ} (χ : DirichletCharacter ℂ q)
 
 /-- The finite Dirichlet polynomial at frequency t in cycles. -/
 def logPolynomial (S : Finset ℕ) (c : ℕ → ℂ) (t : ℝ) : ℂ :=
-  ∑ m ∈ S, c m * e (Real.log m * t)
+  ∑ m ∈ S, c m * LeanLab.PNTPort.LargeSieve.e (Real.log m * t)
 
 /-- The prime factors of products in the square window lie between z and M over z. -/
 def factorSupport (M z : ℝ) : Finset ℕ :=
@@ -188,7 +189,7 @@ theorem leaf_mellin_window {Y T δ : ℝ} (hY : 0 < Y) (hT : 0 < T) (hδ : 0 < �
     have hE (t : ℝ) : E t ≤ A :=
       pow_le_pow_left₀ (norm_nonneg _) (by
         simpa only [logPolynomial, norm_mul, norm_e, mul_one] using
-          norm_sum_le (s := S) (f := fun m => c m * e (Real.log m * t))) 2
+          norm_sum_le (s := S) (f := fun m => c m * LeanLab.PNTPort.LargeSieve.e (Real.log m * t))) 2
     have htail_meas : MeasurableSet tail := measurableSet_lt measurable_const measurable_id.abs
     have hcomp : IntegrableOn (fun t => ((A * (1 + 1 / T ^ 2)) * (1 + t ^ 2)⁻¹)) tail :=
       (integrable_inv_one_add_sq.const_mul _).integrableOn
@@ -291,7 +292,7 @@ theorem leaf_mellin_tail :
       _ = |(2 * Real.pi) * (Real.log m - Real.log n)| := by rw [abs_mul, abs_of_pos Real.two_pi_pos]
       _ = _ := by dsimp [freq]; congr 1; ring
   have hphase (m : ℕ) (t : ℝ) : Complex.exp (((freq m * t : ℝ) : ℂ) * Complex.I) =
-      e (Real.log m * t) := by
+      LeanLab.PNTPort.LargeSieve.e (Real.log m * t) := by
     simp only [freq, LeanLab.PNTPort.LargeSieve.e]
     congr 1
     push_cast
@@ -452,7 +453,25 @@ theorem leaf_centered_low (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
         ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive →
           (∫ t in Icc (-(P ^ (64 : ℕ))) (P ^ (64 : ℕ)), centeredSpectrum X B ε χ t) ≤
             windowY X ε * P ^ (-4 : ℤ) := by
-  sorry
+  filter_upwards [lowPrincipal_k7q2 B ε _hB _hε, lowNonprincipal_k7q2 B ε _hB _hε]
+    with X hprinc hnonprin
+  intro P q hq hqP χ hχPrim
+  by_cases heq : χ = 1
+  · have hq1 : q = 1 := by
+      haveI : NeZero q := ⟨by omega⟩
+      rw [DirichletCharacter.isPrimitive_def, heq, DirichletCharacter.conductor_one]
+        at hχPrim
+      exact hχPrim.symm
+    subst q
+    subst heq
+    have hone (n : ℕ) : (1 : DirichletCharacter ℂ 1) n = 1 :=
+      MulChar.one_apply ((ZMod.isUnit_iff_coprime n 1).mpr (Nat.coprime_one_right n))
+    have h := hprinc (1 : DirichletCharacter ℂ 1)
+    simpa only [centeredSpectrum, logPolynomial, centeredCoefficient, ite_true, hone, mul_one,
+      windowY, P] using h
+  · have h := hnonprin q hq hqP χ heq
+    simpa only [centeredSpectrum, logPolynomial, centeredCoefficient, if_neg heq,
+      sub_zero, windowY, P] using h
 
 /-- LEAF: HARD. P0088 page 15, the high frequency prime input to the semiprime term.
 The prime polynomial has a small fourth moment on the enlarged intermediate band.
@@ -481,7 +500,7 @@ theorem leaf_factor_fourth_moment (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
 
 private theorem logPoly_sq_expand_x4f9 (S : Finset ℕ) (c : ℕ → ℂ) (t : ℝ) :
     (logPolynomial S c t) ^ 2 =
-      ∑ p ∈ S, ∑ r ∈ S, c p * c r * e (Real.log p * t) * e (Real.log r * t) := by
+      ∑ p ∈ S, ∑ r ∈ S, c p * c r * LeanLab.PNTPort.LargeSieve.e (Real.log p * t) * LeanLab.PNTPort.LargeSieve.e (Real.log r * t) := by
   unfold logPolynomial
   rw [sq, Finset.sum_mul_sum]
   apply Finset.sum_congr rfl
@@ -512,7 +531,7 @@ private theorem logPoly_energy_Icc_le_x4f9 (S : Finset ℕ) (c : ℕ → ℂ) (N
             (2 * Real.pi) * (Real.log m - Real.log n) by ring,
           abs_mul, abs_of_pos Real.two_pi_pos]
   have hphase (n : ℕ) (t : ℝ) :
-      Complex.exp (((freq n * t : ℝ) : ℂ) * Complex.I) = e (Real.log n * t) := by
+      Complex.exp (((freq n * t : ℝ) : ℂ) * Complex.I) = LeanLab.PNTPort.LargeSieve.e (Real.log n * t) := by
     simp only [freq, LeanLab.PNTPort.LargeSieve.e]
     congr 1
     push_cast
@@ -562,13 +581,13 @@ private theorem smooth_square_expand_x4f9 (U a b t : ℝ) (hU : 0 < U) (hab : a 
     (F : Finset ℕ) (c : ℕ → ℂ) (hpos : ∀ p ∈ F, 0 < p) :
     (∫ s in (-U)..U,
       (((1 - |s| / U : ℝ) : ℂ) *
-        (∫ x in a..b, e (-(s * x))) *
+        (∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x))) *
         (logPolynomial F c (t + s)) ^ 2))
       =
     ∑ p ∈ F, ∑ r ∈ F,
-      c p * c r * e (Real.log (p * r : ℕ) * t) *
+      c p * c r * LeanLab.PNTPort.LargeSieve.e (Real.log (p * r : ℕ) * t) *
         Complex.ofReal (∫ x in a..b, U * fej (U * (Real.log (p * r : ℕ) - x))) := by
-  let H : ℝ → ℂ := fun s => ∫ x in a..b, e (-(s * x))
+  let H : ℝ → ℂ := fun s => ∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x))
   have hHcont : Continuous H := by
     dsimp [H]
     apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
@@ -581,11 +600,11 @@ private theorem smooth_square_expand_x4f9 (U a b t : ℝ) (hU : 0 < U) (hab : a 
       (continuous_const.sub (continuous_abs.div_const U))
   have hterm_cont (p r : ℕ) : Continuous (fun s : ℝ =>
       triU s * H s *
-        (c p * c r * e (Real.log p * (t + s)) * e (Real.log r * (t + s)))) := by
-    have h1 : Continuous (fun s : ℝ => e (Real.log p * (t + s))) := by
+        (c p * c r * LeanLab.PNTPort.LargeSieve.e (Real.log p * (t + s)) * LeanLab.PNTPort.LargeSieve.e (Real.log r * (t + s)))) := by
+    have h1 : Continuous (fun s : ℝ => LeanLab.PNTPort.LargeSieve.e (Real.log p * (t + s))) := by
       unfold LeanLab.PNTPort.LargeSieve.e
       fun_prop
-    have h2 : Continuous (fun s : ℝ => e (Real.log r * (t + s))) := by
+    have h2 : Continuous (fun s : ℝ => LeanLab.PNTPort.LargeSieve.e (Real.log r * (t + s))) := by
       unfold LeanLab.PNTPort.LargeSieve.e
       fun_prop
     exact ((htri.mul hHcont).mul
@@ -593,8 +612,8 @@ private theorem smooth_square_expand_x4f9 (U a b t : ℝ) (hU : 0 < U) (hab : a 
   have hpair (p r : ℕ) (hp : p ∈ F) (hr : r ∈ F) :
       (∫ s in (-U)..U,
         triU s * H s *
-          (c p * c r * e (Real.log p * (t + s)) * e (Real.log r * (t + s)))) =
-        c p * c r * e (Real.log (p * r : ℕ) * t) *
+          (c p * c r * LeanLab.PNTPort.LargeSieve.e (Real.log p * (t + s)) * LeanLab.PNTPort.LargeSieve.e (Real.log r * (t + s)))) =
+        c p * c r * LeanLab.PNTPort.LargeSieve.e (Real.log (p * r : ℕ) * t) *
           Complex.ofReal (∫ x in a..b, U * fej (U * (Real.log (p * r : ℕ) - x))) := by
     have hp0 : 0 < p := hpos p hp
     have hr0 : 0 < r := hpos r hr
@@ -604,50 +623,50 @@ private theorem smooth_square_expand_x4f9 (U a b t : ℝ) (hU : 0 < U) (hab : a 
       rw [Nat.cast_mul, Real.log_mul (by positivity) (by positivity)]
     have hpt : ∀ s : ℝ,
         triU s * H s *
-          (c p * c r * e (Real.log p * (t + s)) * e (Real.log r * (t + s))) =
-        (c p * c r) * (triU s * e (y * t) * e (y * s) * H s) := by
+          (c p * c r * LeanLab.PNTPort.LargeSieve.e (Real.log p * (t + s)) * LeanLab.PNTPort.LargeSieve.e (Real.log r * (t + s))) =
+        (c p * c r) * (triU s * LeanLab.PNTPort.LargeSieve.e (y * t) * LeanLab.PNTPort.LargeSieve.e (y * s) * H s) := by
       intro s
       dsimp [triU, H, y]
       have hlog : Real.log (p * r : ℕ) = Real.log p + Real.log r := by
         rw [Nat.cast_mul, Real.log_mul (by positivity) (by positivity)]
       rw [hlog]
-      have hexp : e (Real.log p * (t + s)) * e (Real.log r * (t + s)) =
-          e ((Real.log p + Real.log r) * t) * e ((Real.log p + Real.log r) * s) := by
+      have hexp : LeanLab.PNTPort.LargeSieve.e (Real.log p * (t + s)) * LeanLab.PNTPort.LargeSieve.e (Real.log r * (t + s)) =
+          LeanLab.PNTPort.LargeSieve.e ((Real.log p + Real.log r) * t) * LeanLab.PNTPort.LargeSieve.e ((Real.log p + Real.log r) * s) := by
         rw [← LeanLab.PNTPort.LargeSieve.e_add, ← LeanLab.PNTPort.LargeSieve.e_add]
         congr 1
         ring
       calc
-        (((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, e (-(s * x)))) *
-            (c p * c r * e (Real.log p * (t + s)) * e (Real.log r * (t + s)))
+        (((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x)))) *
+            (c p * c r * LeanLab.PNTPort.LargeSieve.e (Real.log p * (t + s)) * LeanLab.PNTPort.LargeSieve.e (Real.log r * (t + s)))
             = ((1 - |s| / U : ℝ) : ℂ) *
-                ((∫ x in a..b, e (-(s * x))) *
-                  (c p * c r * (e (Real.log p * (t + s)) * e (Real.log r * (t + s))))) := by ring
+                ((∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x))) *
+                  (c p * c r * (LeanLab.PNTPort.LargeSieve.e (Real.log p * (t + s)) * LeanLab.PNTPort.LargeSieve.e (Real.log r * (t + s))))) := by ring
         _ = ((1 - |s| / U : ℝ) : ℂ) *
-                ((∫ x in a..b, e (-(s * x))) *
+                ((∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x))) *
                   (c p * c r *
-                    (e ((Real.log p + Real.log r) * t) *
-                      e ((Real.log p + Real.log r) * s)))) := by rw [hexp]
+                    (LeanLab.PNTPort.LargeSieve.e ((Real.log p + Real.log r) * t) *
+                      LeanLab.PNTPort.LargeSieve.e ((Real.log p + Real.log r) * s)))) := by rw [hexp]
         _ = (c p * c r) *
               (((1 - |s| / U : ℝ) : ℂ) *
-                e ((Real.log p + Real.log r) * t) *
-                e ((Real.log p + Real.log r) * s) *
-                (∫ x in a..b, e (-(s * x)))) := by ring
+                LeanLab.PNTPort.LargeSieve.e ((Real.log p + Real.log r) * t) *
+                LeanLab.PNTPort.LargeSieve.e ((Real.log p + Real.log r) * s) *
+                (∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x)))) := by ring
     calc
       (∫ s in (-U)..U,
         triU s * H s *
-          (c p * c r * e (Real.log p * (t + s)) * e (Real.log r * (t + s))))
+          (c p * c r * LeanLab.PNTPort.LargeSieve.e (Real.log p * (t + s)) * LeanLab.PNTPort.LargeSieve.e (Real.log r * (t + s))))
           = ∫ s in (-U)..U,
-              (c p * c r) * (triU s * e (y * t) * e (y * s) * H s) := by
+              (c p * c r) * (triU s * LeanLab.PNTPort.LargeSieve.e (y * t) * LeanLab.PNTPort.LargeSieve.e (y * s) * H s) := by
             apply intervalIntegral.integral_congr
             intro s hs
             exact hpt s
       _ = (c p * c r) *
             ∫ s in (-U)..U,
-              (((1 - |s| / U : ℝ) : ℂ) * e (y * t) * e (y * s) *
-                (∫ x in a..b, e (-(s * x)))) := by
+              (((1 - |s| / U : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (y * t) * LeanLab.PNTPort.LargeSieve.e (y * s) *
+                (∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x)))) := by
             rw [intervalIntegral.integral_const_mul]
       _ = (c p * c r) *
-            (e (y * t) * Complex.ofReal
+            (LeanLab.PNTPort.LargeSieve.e (y * t) * Complex.ofReal
               (∫ x in a..b, U * fej (U * (y - x)))) := by
             rw [smooth_pair_x4f9 U a b y t hU hab]
       _ = _ := by
@@ -656,11 +675,11 @@ private theorem smooth_square_expand_x4f9 (U a b t : ℝ) (hU : 0 < U) (hab : a 
   have hsum1 :
       (∫ s in (-U)..U,
         (((1 - |s| / U : ℝ) : ℂ) *
-          (∫ x in a..b, e (-(s * x))) *
+          (∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x))) *
           (logPolynomial F c (t + s)) ^ 2)) =
       ∫ s in (-U)..U, ∑ p ∈ F, ∑ r ∈ F,
         triU s * H s *
-          (c p * c r * e (Real.log p * (t + s)) * e (Real.log r * (t + s))) := by
+          (c p * c r * LeanLab.PNTPort.LargeSieve.e (Real.log p * (t + s)) * LeanLab.PNTPort.LargeSieve.e (Real.log r * (t + s))) := by
     apply intervalIntegral.integral_congr
     intro s hs
     dsimp [triU, H]
@@ -670,7 +689,7 @@ private theorem smooth_square_expand_x4f9 (U a b t : ℝ) (hU : 0 < U) (hab : a 
   rw [intervalIntegral.integral_finsetSum (fun p hp => by
     have hcs : Continuous (fun s : ℝ => ∑ r ∈ F,
         triU s * H s *
-          (c p * c r * e (Real.log p * (t + s)) * e (Real.log r * (t + s)))) := by
+          (c p * c r * LeanLab.PNTPort.LargeSieve.e (Real.log p * (t + s)) * LeanLab.PNTPort.LargeSieve.e (Real.log r * (t + s)))) := by
       exact continuous_finsetSum _ fun r hr => hterm_cont p r
     exact hcs.intervalIntegrable _ _)]
   apply Finset.sum_congr rfl
@@ -770,11 +789,11 @@ private theorem semiprime_double_sum_eq_x4f9 (X B ε : ℝ) {q : ℕ}
       windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ 2) :
     (∑ m ∈ (squareWindow (windowY X ε)).filter
         (fun m => ¬ IsSquare m ∧ m ∈ Task506b.semiprimes X B ε),
-        χ m * e (Real.log (m : ℝ) * t))
+        χ m * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t))
       = ∑ p ∈ factorSupport (Real.sqrt (windowY X ε)) (Task506b.z0 X B ε),
           ∑ r ∈ (factorSupport (Real.sqrt (windowY X ε)) (Task506b.z0 X B ε)).filter
             (fun r => p < r ∧ p * r ∈ squareWindow (windowY X ε)),
-            χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t) := by
+            χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t) := by
   classical
   let M : ℝ := Real.sqrt (windowY X ε)
   let z : ℝ := Task506b.z0 X B ε
@@ -785,9 +804,9 @@ private theorem semiprime_double_sum_eq_x4f9 (X B ε : ℝ) {q : ℕ}
     (F.product F).filter (fun x => x.1 < x.2 ∧ x.1 * x.2 ∈ S)
   let T : Finset ℕ :=
     S.filter (fun m => ¬ IsSquare m ∧ m ∈ Task506b.semiprimes X B ε)
-  change (∑ m ∈ T, χ m * e (Real.log (m : ℝ) * t)) =
+  change (∑ m ∈ T, χ m * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t)) =
     ∑ p ∈ F, ∑ r ∈ F.filter (fun r => p < r ∧ p * r ∈ S),
-      χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t)
+      χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t)
   have hYw0 : 0 < Yw := lt_of_lt_of_le zero_lt_one hY
   have hPpos : 0 < Real.log X ^ B := lt_of_lt_of_le zero_lt_one hP
   have hP2 : 1 ≤ (Real.log X ^ B) ^ 2 := by nlinarith [hP]
@@ -813,20 +832,20 @@ private theorem semiprime_double_sum_eq_x4f9 (X B ε : ℝ) {q : ℕ}
     dsimp [F, factorSupport] at hp
     exact (Finset.mem_filter.mp hp).2.2.2
   have hRHS : (∑ p ∈ F, ∑ r ∈ F.filter (fun r => p < r ∧ p * r ∈ S),
-        χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t))
-      = ∑ x ∈ Q, χ x.1 * χ x.2 * e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t) := by
+        χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t))
+      = ∑ x ∈ Q, χ x.1 * χ x.2 * LeanLab.PNTPort.LargeSieve.e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t) := by
     let G : ℕ × ℕ → ℂ := fun x =>
       if x.1 < x.2 ∧ x.1 * x.2 ∈ S then
-        χ x.1 * χ x.2 * e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t) else 0
+        χ x.1 * χ x.2 * LeanLab.PNTPort.LargeSieve.e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t) else 0
     have hstep1 : (∑ p ∈ F, ∑ r ∈ F.filter (fun r => p < r ∧ p * r ∈ S),
-          χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t))
+          χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t))
         = ∑ p ∈ F, ∑ r ∈ F, G (p, r) := by
       apply Finset.sum_congr rfl
       intro p hp
       rw [Finset.sum_filter]
     rw [hstep1, ← Finset.sum_product]
     have hfilter : (∑ x ∈ Q,
-        χ x.1 * χ x.2 * e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t))
+        χ x.1 * χ x.2 * LeanLab.PNTPort.LargeSieve.e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t))
         = ∑ x ∈ F.product F, G x := by
       rw [show Q = (F.product F).filter (fun x => x.1 < x.2 ∧ x.1 * x.2 ∈ S) from rfl]
       rw [Finset.sum_filter]
@@ -962,7 +981,7 @@ private theorem semiprime_logPolynomial_eq_x4f9 (X B ε : ℝ) {q : ℕ}
       = ∑ p ∈ factorSupport (Real.sqrt (windowY X ε)) (Task506b.z0 X B ε),
           ∑ r ∈ (factorSupport (Real.sqrt (windowY X ε)) (Task506b.z0 X B ε)).filter
             (fun r => p < r ∧ p * r ∈ squareWindow (windowY X ε)),
-            χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t) := by
+            χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t) := by
   classical
   let S : Finset ℕ := squareWindow (windowY X ε)
   let T : Finset ℕ :=
@@ -991,16 +1010,16 @@ private theorem semiprime_logPolynomial_eq_x4f9 (X B ε : ℝ) {q : ℕ}
         simp [hsq, hnotT, hw]
   have hsum : logPolynomial S
       (fun m => ((if IsSquare m then 0 else blockSquareSemiprimeWeight X B ε m) * χ m)) t
-      = ∑ m ∈ S, (if m ∈ T then χ m else 0) * e (Real.log (m : ℝ) * t) := by
+      = ∑ m ∈ S, (if m ∈ T then χ m else 0) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t) := by
     unfold logPolynomial
     apply Finset.sum_congr rfl
     intro m hm
     dsimp only
     rw [hcoeff m hm]
-  have hfilter : (∑ m ∈ S, (if m ∈ T then χ m else 0) * e (Real.log (m : ℝ) * t))
-      = ∑ m ∈ T, χ m * e (Real.log (m : ℝ) * t) := by
-    have hcongr : (∑ m ∈ S, (if m ∈ T then χ m else 0) * e (Real.log (m : ℝ) * t))
-        = ∑ m ∈ S, if m ∈ T then χ m * e (Real.log (m : ℝ) * t) else 0 := by
+  have hfilter : (∑ m ∈ S, (if m ∈ T then χ m else 0) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t))
+      = ∑ m ∈ T, χ m * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t) := by
+    have hcongr : (∑ m ∈ S, (if m ∈ T then χ m else 0) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t))
+        = ∑ m ∈ S, if m ∈ T then χ m * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t) else 0 := by
       apply Finset.sum_congr rfl
       intro m hm
       split_ifs <;> ring
@@ -1013,11 +1032,11 @@ private theorem semiprime_logPolynomial_eq_x4f9 (X B ε : ℝ) {q : ℕ}
     · intro hmT
       exact ⟨(Finset.mem_filter.mp hmT).1, hmT⟩
   have hdouble := semiprime_double_sum_eq_x4f9 X B ε χ t hP hY hzpos hMdiv
-  have hgoal : (∑ m ∈ T, χ m * e (Real.log (m : ℝ) * t))
+  have hgoal : (∑ m ∈ T, χ m * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t))
       = ∑ p ∈ factorSupport (Real.sqrt (windowY X ε)) (Task506b.z0 X B ε),
           ∑ r ∈ (factorSupport (Real.sqrt (windowY X ε)) (Task506b.z0 X B ε)).filter
             (fun r => p < r ∧ p * r ∈ squareWindow (windowY X ε)),
-            χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t) := by
+            χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t) := by
     simpa [T, S] using hdouble
   exact hsum.trans (hfilter.trans hgoal)
 
@@ -1033,16 +1052,16 @@ private lemma continuous_smooth_projection_k7q2
     (hU : 0 < U) (hab : a ≤ b) :
     Continuous (fun t : ℝ =>
       ∫ s in (-U)..U,
-        (((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, e (-(s * x)))) *
+        (((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x)))) *
           (logPolynomial F c (t + s)) ^ 2) := by
-  have hH : Continuous (fun s : ℝ => ∫ x in a..b, e (-(s * x))) := by
+  have hH : Continuous (fun s : ℝ => ∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x))) := by
     apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-    have hcc : Continuous (fun p : ℝ × ℝ => e (-(p.1 * p.2))) := by
+    have hcc : Continuous (fun p : ℝ × ℝ => LeanLab.PNTPort.LargeSieve.e (-(p.1 * p.2))) := by
       unfold LeanLab.PNTPort.LargeSieve.e
       fun_prop
     exact hcc
   have hK : Continuous (fun s : ℝ =>
-      ((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, e (-(s * x)))) := by
+      ((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x)))) := by
     exact (Complex.continuous_ofReal.comp
       (continuous_const.sub (continuous_abs.div_const U))).mul hH
   apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
@@ -1064,11 +1083,11 @@ private theorem logPoly_centered_decomp_k7q2
       (∑ p ∈ factorSupport (Real.sqrt (windowY X ε)) (Task506b.z0 X B ε),
           ∑ r ∈ (factorSupport (Real.sqrt (windowY X ε)) (Task506b.z0 X B ε)).filter
             (fun r => p < r ∧ p * r ∈ squareWindow (windowY X ε)),
-            χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t)) -
+            χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t)) -
         (if χ = 1 then
           ∑ m ∈ squareWindow (windowY X ε),
             (((f2Weight (Task506b.z0 X B ε) (m : ℝ) -
-              1 / Real.log (m : ℝ) : ℝ) : ℂ) * e (Real.log (m : ℝ) * t))
+              1 / Real.log (m : ℝ) : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t))
         else 0) := by
   classical
   let S := squareWindow (windowY X ε)
@@ -1078,7 +1097,7 @@ private theorem logPoly_centered_decomp_k7q2
               1 / Real.log (m : ℝ) : ℝ) : ℂ)
   have hsem : logPolynomial S (fun m => A m * χ m) t =
       ∑ p ∈ F, ∑ r ∈ F.filter (fun r => p < r ∧ p * r ∈ S),
-        χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t) := by
+        χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t) := by
     simpa [S, F, A] using
       (semiprime_logPolynomial_eq_x4f9 X B ε χ t hP hY hzpos hMdiv)
   have hsplit : logPolynomial S (centeredCoefficient X B ε χ) t =
@@ -1101,7 +1120,7 @@ private theorem logPoly_centered_decomp_k7q2
       intro m hm
       dsimp [A]
   have hBc : logPolynomial S Bc t =
-      ∑ m ∈ S, Bc m * e (Real.log (m : ℝ) * t) := rfl
+      ∑ m ∈ S, Bc m * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t) := rfl
   rw [hsplit, hsem, hBc]
 
 private theorem smooth_projection_interval_le_k7q2
@@ -1115,12 +1134,12 @@ private theorem smooth_projection_interval_le_k7q2
         ‖logPolynomial F c t‖ ^ 4) ≤ Cfourth) :
     (∫ t in A..B,
       ‖∫ s in (-U)..U,
-        (((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, e (-(s * x)))) *
+        (((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x)))) *
           (logPolynomial F c (t + s)) ^ 2‖ ^ 2)
       ≤ (2 + 2 * Real.log U) ^ 2 * Cfourth := by
   classical
   let K : ℝ → ℂ := fun s =>
-    ((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, e (-(s * x)))
+    ((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x)))
   let Q : ℝ → ℂ := fun t => (logPolynomial F c t) ^ 2
   have hKcont : Continuous K := by
     dsimp [K]
@@ -1128,7 +1147,7 @@ private theorem smooth_projection_interval_le_k7q2
     · exact Complex.continuous_ofReal.comp
         (continuous_const.sub (continuous_abs.div_const U))
     · apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      have hcc : Continuous (fun p : ℝ × ℝ => e (-(p.1 * p.2))) := by
+      have hcc : Continuous (fun p : ℝ × ℝ => LeanLab.PNTPort.LargeSieve.e (-(p.1 * p.2))) := by
         unfold LeanLab.PNTPort.LargeSieve.e
         fun_prop
       exact hcc
@@ -1144,7 +1163,7 @@ private theorem smooth_projection_interval_le_k7q2
   have hL1sq : (∫ s in (-U)..U, ‖K s‖) ^ 2 ≤ (2 + 2 * Real.log U) ^ 2 := by
     have hKnorm : (∫ s in (-U)..U, ‖K s‖) =
         ∫ s in (-U)..U,
-          ‖((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, e (-(s * x)))‖ := rfl
+          ‖((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x)))‖ := rfl
     rw [hKnorm]
     have hb : 0 ≤ 2 + 2 * Real.log U := by
       have hlogU : 0 ≤ Real.log U := Real.log_nonneg hU1
@@ -1195,7 +1214,7 @@ private theorem smooth_projection_interval_le_k7q2
   calc
     (∫ t in A..B,
       ‖∫ s in (-U)..U,
-        (((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, e (-(s * x)))) *
+        (((1 - |s| / U : ℝ) : ℂ) * (∫ x in a..b, LeanLab.PNTPort.LargeSieve.e (-(s * x)))) *
           (logPolynomial F c (t + s)) ^ 2‖ ^ 2)
         = ∫ t in A..B, ‖∫ s in (-U)..U, K s * Q (t + s)‖ ^ 2 := rfl
     _ ≤ (∫ s in (-U)..U, ‖K s‖) ^ 2 *
@@ -1213,7 +1232,7 @@ private theorem model_weighted_poly_energy_k7q2
     (hw2 : ∀ m ∈ squareWindow Y, w m ≤ 2)
     (hwmono : ∀ m ∈ squareWindow Y, ∀ l ∈ squareWindow Y, m ≤ l → w m ≤ w l) :
     (∫ t in (Set.Icc (-T) T \ Set.Icc (-P64) P64),
-      ‖∑ m ∈ squareWindow Y, ((w m : ℝ) : ℂ) * e (Real.log (m : ℝ) * t)‖ ^ 2)
+      ‖∑ m ∈ squareWindow Y, ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t)‖ ^ 2)
       ≤ 2 * (66 * Real.sqrt Y) ^ 2 / P64 := by
   classical
   let S := squareWindow Y
@@ -1257,11 +1276,11 @@ private theorem model_weighted_poly_energy_k7q2
     · rw [hS_eq']; exact hm
     · rw [hS_eq']; exact hl
   have hbound_pos : ∀ u : ℝ, 0 < u → u ≤ T → 
-      ‖∑ m ∈ S, ((w m : ℝ) : ℂ) * e (Real.log (m : ℝ) * u)‖ ≤ 66 * R / u := by
+      ‖∑ m ∈ S, ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * u)‖ ≤ 66 * R / u := by
     intro u hu huT
     have hsmallu : u ≤ (2 / 3) * ((a : ℝ) - 1) := le_trans huT hsmallT
-    have hphase : (∑ m ∈ S, ((w m : ℝ) : ℂ) * e (Real.log (m : ℝ) * u)) =
-        ∑ m ∈ Finset.Icc a b, ((w m : ℝ) : ℂ) * e (u * Real.log (m : ℝ)) := by
+    have hphase : (∑ m ∈ S, ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * u)) =
+        ∑ m ∈ Finset.Icc a b, ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (u * Real.log (m : ℝ)) := by
       dsimp [S]
       rw [hS_eq']
       apply Finset.sum_congr rfl
@@ -1303,7 +1322,7 @@ private theorem model_weighted_poly_energy_k7q2
           l (Finset.mem_Icc.mpr ⟨hlI.1, by omega⟩) hml
       have habel := abel_weighted_sum_le_x4f9 (a := a) (b := b - 1) (t := u) (w := w)
         ha2 hablo hcondlo hsmallu hu hw0lo hwmonolo hw2lo
-      let term : ℕ → ℂ := fun m => ((w m : ℝ) : ℂ) * e (u * Real.log (m : ℝ))
+      let term : ℕ → ℂ := fun m => ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (u * Real.log (m : ℝ))
       have hsplit : ∑ m ∈ Finset.Icc a b, term m =
           (∑ m ∈ Finset.Icc a (b - 1), term m) + term b := by
         have hb1 : b - 1 + 1 = b := by omega
@@ -1338,8 +1357,8 @@ private theorem model_weighted_poly_energy_k7q2
         _ ≤ 64 * R / u + 2 * R / u := by linarith
         _ = 66 * R / u := by ring
   have hconj_neg : ∀ u : ℝ,
-      (∑ m ∈ S, ((w m : ℝ) : ℂ) * e (Real.log (m : ℝ) * (-u))) =
-        starRingEnd ℂ (∑ m ∈ S, ((w m : ℝ) : ℂ) * e (Real.log (m : ℝ) * u)) := by
+      (∑ m ∈ S, ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * (-u))) =
+        starRingEnd ℂ (∑ m ∈ S, ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * u)) := by
     intro u
     rw [map_sum]
     apply Finset.sum_congr rfl
@@ -1349,7 +1368,7 @@ private theorem model_weighted_poly_energy_k7q2
     rw [show Real.log (m : ℝ) * (-u) = -(Real.log (m : ℝ) * u) by ring,
       LeanLab.PNTPort.LargeSieve.e_neg]
   have hpoint : ∀ t : ℝ, t ≠ 0 → |t| ≤ T →
-      ‖∑ m ∈ S, ((w m : ℝ) : ℂ) * e (Real.log (m : ℝ) * t)‖ ≤ 66 * R / |t| := by
+      ‖∑ m ∈ S, ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t)‖ ≤ 66 * R / |t| := by
     intro t ht0 htT
     rcases lt_or_gt_of_ne ht0 with htneg | htpos
     · have hupos : 0 < -t := by linarith
@@ -1357,8 +1376,8 @@ private theorem model_weighted_poly_energy_k7q2
         have h := htT
         rwa [abs_of_neg htneg] at h
       have hb := hbound_pos (-t) hupos huT
-      have heq : ‖∑ m ∈ S, ((w m : ℝ) : ℂ) * e (Real.log (m : ℝ) * t)‖ =
-          ‖∑ m ∈ S, ((w m : ℝ) : ℂ) * e (Real.log (m : ℝ) * (-t))‖ := by
+      have heq : ‖∑ m ∈ S, ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t)‖ =
+          ‖∑ m ∈ S, ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * (-t))‖ := by
         have hh := congrArg norm (hconj_neg t)
         rw [Complex.norm_conj] at hh
         exact hh.symm
@@ -1370,7 +1389,7 @@ private theorem model_weighted_poly_energy_k7q2
       have hb := hbound_pos t htpos htT'
       simpa [abs_of_pos htpos] using hb
   let f : ℝ → ℝ := fun t =>
-    ‖∑ m ∈ S, ((w m : ℝ) : ℂ) * e (Real.log (m : ℝ) * t)‖ ^ 2
+    ‖∑ m ∈ S, ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t)‖ ^ 2
   have hfcont : Continuous f := by
     have : f = fun t : ℝ => ‖logPolynomial S (fun m => ((w m : ℝ) : ℂ)) t‖ ^ 2 := by
       funext t
@@ -1435,7 +1454,7 @@ private theorem model_weighted_poly_energy_k7q2
     exact hpos_int
   calc
     (∫ t in (Set.Icc (-T) T \ Set.Icc (-P64) P64),
-      ‖∑ m ∈ squareWindow Y, ((w m : ℝ) : ℂ) * e (Real.log (m : ℝ) * t)‖ ^ 2)
+      ‖∑ m ∈ squareWindow Y, ((w m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t)‖ ^ 2)
         = ∫ t in (Set.Icc (-T) T \ Set.Icc (-P64) P64), f t := by
           rfl
     _ ≤ (∫ t in Set.Icc P64 T, f t) + (∫ t in Set.Icc (-T) (-P64), f t) := hIle
@@ -1873,9 +1892,9 @@ theorem leaf_centered_middle (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
     linarith
   have hdecomp_t : ∀ t : ℝ, centeredSpectrum X B ε χ t =
       ‖(∑ p ∈ Fset, ∑ r ∈ Fset.filter (fun r => p < r ∧ p * r ∈ Sset),
-          χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t)) -
+          χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t)) -
         (if χ = 1 then
-          ∑ m ∈ Sset, ((wfun m : ℝ) : ℂ) * e (Real.log (m : ℝ) * t)
+          ∑ m ∈ Sset, ((wfun m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t)
         else 0)‖ ^ 2 := by
     intro t
     have hP1' : 1 ≤ Real.log X ^ B := by simpa [P] using hP1
@@ -1884,9 +1903,9 @@ theorem leaf_centered_middle (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
     have hL := logPoly_centered_decomp_k7q2 X B ε χ t hP1' hY1' hzpos' hMdiv' hχm
     have hL' : logPolynomial (squareWindow (windowY X ε)) (centeredCoefficient X B ε χ) t =
         (∑ p ∈ Fset, ∑ r ∈ Fset.filter (fun r => p < r ∧ p * r ∈ Sset),
-          χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t)) -
+          χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t)) -
         (if χ = 1 then
-          ∑ m ∈ Sset, ((wfun m : ℝ) : ℂ) * e (Real.log (m : ℝ) * t)
+          ∑ m ∈ Sset, ((wfun m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t)
         else 0) := by
       simpa [Fset, Sset, wfun, zval, R, Y, P] using hL
     unfold centeredSpectrum
@@ -1895,33 +1914,33 @@ theorem leaf_centered_middle (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
     ∫ x in Real.log (R / 2)..Real.log R, U * fej (U * (y - x))
   let Kfun : ℝ → ℂ := fun s =>
     ((1 - |s| / U : ℝ) : ℂ) *
-      (∫ x in Real.log (R / 2)..Real.log R, e (-(s * x)))
+      (∫ x in Real.log (R / 2)..Real.log R, LeanLab.PNTPort.LargeSieve.e (-(s * x)))
   let Fsm : ℝ → ℂ := fun t =>
     ∫ s in (-U)..U, Kfun s * (logPolynomial Fset (fun p => χ p) (t + s)) ^ 2
   let Rfun : ℝ → ℂ := fun t =>
     ∑ p ∈ Fset, ∑ r ∈ Fset.filter (fun r => p < r ∧ p * r ∈ Sset),
-      (χ p * χ r) * e (Real.log ((p * r : ℕ) : ℝ) * t)
+      (χ p * χ r) * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t)
   let Usm : ℝ → ℂ := fun t =>
     ∑ p ∈ Fset, ∑ r ∈ Fset.filter (fun r => p < r),
       (χ p * χ r * ((Wfun (Real.log ((p * r : ℕ) : ℝ)) : ℝ) : ℂ)) *
-        e (Real.log ((p * r : ℕ) : ℝ) * t)
+        LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t)
   let Dsm : ℝ → ℂ := fun t =>
     ∑ p ∈ Fset, (χ p * χ p * ((Wfun (Real.log ((p * p : ℕ) : ℝ)) : ℝ) : ℂ)) *
-      e (Real.log ((p * p : ℕ) : ℝ) * t)
+      LeanLab.PNTPort.LargeSieve.e (Real.log ((p * p : ℕ) : ℝ) * t)
   let Mfun : ℝ → ℂ := fun t =>
-    ∑ m ∈ Sset, ((wfun m : ℝ) : ℂ) * e (Real.log (m : ℝ) * t)
+    ∑ m ∈ Sset, ((wfun m : ℝ) : ℂ) * LeanLab.PNTPort.LargeSieve.e (Real.log (m : ℝ) * t)
   let Efun : ℝ → ℂ := fun t =>
     ∑ p ∈ Fset, ∑ r ∈ Fset.filter (fun r => p < r),
       (χ p * χ r * (((Wfun (Real.log ((p * r : ℕ) : ℝ)) -
         (if p * r ∈ Sset then (1 : ℝ) else 0)) : ℝ) : ℂ)) *
-        e (Real.log ((p * r : ℕ) : ℝ) * t)
+        LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t)
   have hWprop : ∀ y : ℝ, 0 ≤ Wfun y ∧ Wfun y ≤ 1 := by
     intro y
     have h := W_approx_x4f9 U (Real.log (R / 2)) (Real.log R) y hU1 hhab_ab hwidth_ab
     exact ⟨by simpa [Wfun] using h.1, by simpa [Wfun] using h.2.1⟩
   have hFsm_smooth : ∀ t : ℝ, Fsm t =
       ∑ p ∈ Fset, ∑ r ∈ Fset,
-        χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t) *
+        χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t) *
           ((Wfun (Real.log ((p * r : ℕ) : ℝ)) : ℝ) : ℂ) := by
     intro t
     have h := smooth_square_expand_x4f9 (U := U) (a := Real.log (R / 2)) (b := Real.log R)
@@ -1930,7 +1949,7 @@ theorem leaf_centered_middle (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
   have hFsm_split : ∀ t : ℝ, Fsm t = Dsm t + 2 * Usm t := by
     intro t
     let g : ℕ → ℕ → ℂ := fun p r =>
-      χ p * χ r * e (Real.log ((p * r : ℕ) : ℝ) * t) *
+      χ p * χ r * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t) *
         ((Wfun (Real.log ((p * r : ℕ) : ℝ)) : ℝ) : ℂ)
     have hsym : ∀ p ∈ Fset, ∀ r ∈ Fset, g p r = g r p := by
       intro p hp r hr
@@ -1952,10 +1971,10 @@ theorem leaf_centered_middle (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
     intro t
     have hinnerR : ∀ p : ℕ,
         (∑ r ∈ Fset.filter (fun r => p < r ∧ p * r ∈ Sset),
-            (χ p * χ r) * e (Real.log ((p * r : ℕ) : ℝ) * t)) =
+            (χ p * χ r) * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t)) =
         ∑ r ∈ Fset.filter (fun r => p < r),
             (if p * r ∈ Sset then
-              (χ p * χ r) * e (Real.log ((p * r : ℕ) : ℝ) * t) else 0) := by
+              (χ p * χ r) * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t) else 0) := by
       intro p
       have hfilt : Fset.filter (fun r => p < r ∧ p * r ∈ Sset) =
           (Fset.filter (fun r => p < r)).filter (fun r => p * r ∈ Sset) := by
@@ -2117,13 +2136,13 @@ theorem leaf_centered_middle (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
       exact hF_goods p hp p hp
     have henergy := logPoly_energy_inj_x4f9 Fset (fun p => p * p) hinjD aD N hNpos hfD T hTpos.le
     have hDsm_eq : ∀ t : ℝ, Dsm t =
-        ∑ p ∈ Fset, aD p * e (Real.log ((p * p : ℕ) : ℝ) * t) := by
+        ∑ p ∈ Fset, aD p * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * p : ℕ) : ℝ) * t) := by
       intro t
       dsimp [Dsm, aD]
     have hIntEq :
         (∫ t in Set.Icc (-T) T, ‖Dsm t‖ ^ 2) =
         ∫ t in Set.Icc (-T) T,
-          ‖∑ p ∈ Fset, aD p * e (Real.log ((p * p : ℕ) : ℝ) * t)‖ ^ 2 := by
+          ‖∑ p ∈ Fset, aD p * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * p : ℕ) : ℝ) * t)‖ ^ 2 := by
       apply setIntegral_congr_fun measurableSet_Icc
       intro t ht
       dsimp only
@@ -2134,7 +2153,7 @@ theorem leaf_centered_middle (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
     have hsumA : (∑ p ∈ Fset, ‖aD p‖ ^ 2) ≤ 2 * (Y ^ (1 / 4 : ℝ) * P ^ 2) := hD_A
     calc
       (∫ t in Set.Icc (-T) T,
-          ‖∑ p ∈ Fset, aD p * e (Real.log ((p * p : ℕ) : ℝ) * t)‖ ^ 2)
+          ‖∑ p ∈ Fset, aD p * LeanLab.PNTPort.LargeSieve.e (Real.log ((p * p : ℕ) : ℝ) * t)‖ ^ 2)
           ≤ 2 * (T + (N : ℝ)) * (∑ p ∈ Fset, ‖aD p‖ ^ 2) := henergy
       _ ≤ 4 * (N : ℝ) * (2 * (Y ^ (1 / 4 : ℝ) * P ^ 2)) := by
           apply mul_le_mul hfac hsumA (by positivity) (by positivity)
@@ -2173,17 +2192,17 @@ theorem leaf_centered_middle (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
     simp only [Qlt, Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product] at hx'
     exact hF_goods x.1 hx'.1.1 x.2 hx'.1.2
   have hEpoly : ∀ t : ℝ, Efun t =
-      ∑ x ∈ Qlt, aE x * e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t) := by
+      ∑ x ∈ Qlt, aE x * LeanLab.PNTPort.LargeSieve.e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t) := by
     intro t
     dsimp [Efun, Qlt, aE]
     have h1 : (∑ p ∈ Fset, ∑ r ∈ Fset.filter (fun r => p < r),
         (χ p * χ r * (((Wfun (Real.log ((p * r : ℕ) : ℝ)) -
           (if p * r ∈ Sset then (1 : ℝ) else 0)) : ℝ) : ℂ)) *
-          e (Real.log ((p * r : ℕ) : ℝ) * t)) =
+          LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t)) =
         ∑ p ∈ Fset, ∑ r ∈ Fset, if p < r then
           (χ p * χ r * (((Wfun (Real.log ((p * r : ℕ) : ℝ)) -
             (if p * r ∈ Sset then (1 : ℝ) else 0)) : ℝ) : ℂ)) *
-            e (Real.log ((p * r : ℕ) : ℝ) * t) else 0 := by
+            LeanLab.PNTPort.LargeSieve.e (Real.log ((p * r : ℕ) : ℝ) * t) else 0 := by
       apply Finset.sum_congr rfl
       intro p hp
       rw [Finset.sum_filter]
@@ -2286,7 +2305,7 @@ theorem leaf_centered_middle (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
     have hIntEq :
         (∫ t in Set.Icc (-T) T, ‖Efun t‖ ^ 2) =
         ∫ t in Set.Icc (-T) T,
-          ‖∑ x ∈ Qlt, aE x * e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t)‖ ^ 2 := by
+          ‖∑ x ∈ Qlt, aE x * LeanLab.PNTPort.LargeSieve.e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t)‖ ^ 2 := by
       apply setIntegral_congr_fun measurableSet_Icc
       intro t ht
       dsimp only
@@ -2296,7 +2315,7 @@ theorem leaf_centered_middle (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
     have hfac : 2 * (T + (N : ℝ)) ≤ 4 * (N : ℝ) := by linarith
     calc
       (∫ t in Set.Icc (-T) T,
-          ‖∑ x ∈ Qlt, aE x * e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t)‖ ^ 2)
+          ‖∑ x ∈ Qlt, aE x * LeanLab.PNTPort.LargeSieve.e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t)‖ ^ 2)
           ≤ 2 * (T + (N : ℝ)) * (∑ x ∈ Qlt, ‖aE x‖ ^ 2) := henergy
       _ ≤ 4 * (N : ℝ) * (128 * ((N : ℝ) / U ^ 2 + 1 + 4 * R / U) + 2) := by
           apply mul_le_mul hfac hAE (by positivity) (by positivity)
