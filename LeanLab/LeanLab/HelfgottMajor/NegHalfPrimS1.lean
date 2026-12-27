@@ -138,7 +138,7 @@ theorem inv_pos_half_le_primitive (r : ℕ) [NeZero r] (ψ : DirichletCharacter 
           (ZeroCount1623.mult ψ ρ.val : ℝ) *
             (Real.exp (-0.1598 * ρ.val.im) +
               if δ = 0 then 0 else Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2))) := by
-  sorry
+  exact NegHalfConjS1.inv_pos_half_le_of_complex r ψ hc δ T hT
 
 /-- Assembly. The statement of `NegHalfConjS1.inv_pos_half_le_of_complex` character for
 character, from the primitive leaf and the reduction `pos_half_changeLevel`. -/
