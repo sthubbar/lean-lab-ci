@@ -8,6 +8,7 @@ target theorem. New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.SPLIT_P04_upper_slack
+import LeanLab.BHP1997.P04PrincipalLinearization
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -47,45 +48,11 @@ private theorem p04_window_sum_sub (b : ℝ → ℕ → ℝ) (v ε x : ℝ) {q :
   push_cast
   ring
 
-/-- LEAF: the display 5.18 principal-character window difference estimate: the integral over
-the window of the squared norm of the window sum of the normalized coefficient minus the
-first Perron integral is bounded by C (q Q)^2 Y (log x)^(-A), with its integrability clause. -/
-theorem p04_principal_518
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (v : ℝ) {D : ℝ → ℕ → ℝ} {c K : ℝ}
-    (hc : 0 < c) (hDc : ∀ x m, c ≤ D x m)
-    (hDLip : ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ m' ∈ rightInterval ε x,
-      |D x m - D x m'| ≤ K * |(m : ℝ) - m'| / x ^ (11 / 20 + ε)) :
-    ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
-      1 ≤ q → q ≤ sieveQ ε x →
-      ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
-        z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
-        let G : ℂ → ℂ := fun s =>
-          ∑ m ∈ rightInterval ε x,
-            (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) *
-              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ s
-        let W : ℝ → ℂ := fun y =>
-          ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-            ∫ t in (-Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(Real.exp (Real.log x ^ (1 / 3 : ℝ))),
-              G ((1 / 2 : ℂ) + (t : ℂ) * I) *
-                ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
-                  (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I)
-        IntervalIntegrable (fun y =>
-          ‖(∑ m ∈ (rightInterval ε x).filter
-              (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
-            (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) *
-              (1 : DirichletCharacter ℂ q) (m : ZMod q)) - W y‖ ^ 2) volume
-          (x ^ (11 / 20 + ε) / 2) (3 * x ^ (11 / 20 + ε)) ∧
-        ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
-          ‖(∑ m ∈ (rightInterval ε x).filter
-              (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
-            (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) *
-              (1 : DirichletCharacter ℂ q) (m : ZMod q)) - W y‖ ^ 2 ≤
-          C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
 
 /-- LEAF: the display 5.23 comparison of the two Perron terms: the integral over the window
 of the squared norm of the difference between the first Perron integral and z times the
-second Perron integral is bounded by C (q Q)^2 Y (log x)^(-A), with its integrability clause. -/
+second Perron integral is bounded by C (q Q)^2 Y (log x)^(-A), with its integrability clause.
+CONDITIONAL on p04_principal_521_uniform. -/
 theorem p04_principal_523
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (v : ℝ) {D : ℝ → ℕ → ℝ} {c : ℝ}
     (hc : 0 < c) (hDc : ∀ x m, c ≤ D x m) :
@@ -112,45 +79,8 @@ theorem p04_principal_523
         ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
           ‖W y - z * H y‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_principal_523_from_521 (D := D) hε hε8 v hc hDc
 
-/-- LEAF: the display 5.22 mean square estimate: the integral over the window of the squared
-norm of z times the second Perron integral minus the constant window sum is bounded by
-C (q Q)^2 Y (log x)^(-A), with its integrability clause. -/
-theorem p04_principal_522
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (v : ℝ) {D : ℝ → ℕ → ℝ} {c K : ℝ}
-    (hc : 0 < c) (hDc : ∀ x m, c ≤ D x m)
-    (hDLip : ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ m' ∈ rightInterval ε x,
-      |D x m - D x m'| ≤ K * |(m : ℝ) - m'| / x ^ (11 / 20 + ε))
-    (hDpre : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
-      |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
-        (upperRawWeight ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
-          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :
-    ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
-      1 ≤ q → q ≤ sieveQ ε x →
-      ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
-        z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
-        let G : ℂ → ℂ := fun s =>
-          ∑ m ∈ rightInterval ε x,
-            (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) *
-              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ s
-        let H : ℝ → ℂ := fun y =>
-          ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-            ∫ t in (-Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(Real.exp (Real.log x ^ (1 / 3 : ℝ))),
-              G ((1 / 2 : ℂ) + (t : ℂ) * I) * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)
-        IntervalIntegrable (fun y =>
-          ‖z * H y -
-            ∑ m ∈ (rightInterval ε x).filter
-              (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
-              ((v / Real.log (x ^ (11 / 20 + ε)) : ℝ) : ℂ)‖ ^ 2) volume
-          (x ^ (11 / 20 + ε) / 2) (3 * x ^ (11 / 20 + ε)) ∧
-        ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
-          ‖z * H y -
-            ∑ m ∈ (rightInterval ε x).filter
-              (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
-              ((v / Real.log (x ^ (11 / 20 + ε)) : ℝ) : ℂ)‖ ^ 2 ≤
-          C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
 
 /-- Assembly of the principal-character mean square from the three display estimates.
 PROVED from p04_principal_518, p04_principal_523 and p04_principal_522. -/
