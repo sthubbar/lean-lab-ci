@@ -1,0 +1,176 @@
+{
+ "run_id": "52096018122",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "696368ef0b68f34f87dd624ac2b3eeb7131c83ec",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/ZetaLineSevenHalf1129.lean",
+   "declaration": "riemannZeta_critical_line_ne_zero_twelve_thirteen",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 181,
+   "old": "  sorry",
+   "new": "  exact LeanLab.HelfgottMajor.SplitGramLineBelowFirstZero.riemannZeta_critical_line_ne_zero_six_first_zero (by linarith) (by linarith)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p4_S133_completion_lj0.lean",
+   "result": "0 sites closed",
+   "seconds": 644
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_card6_one6_window_empty.lean",
+   "result": "SKIP imports failed: import build killed, timeout"
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_narrow_small_modulus_short_shift.lean",
+   "result": "SKIP imports failed: import build killed, timeout"
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/Decomp564c.lean",
+   "result": "SKIP imports failed: import build killed, memory 11031 MB"
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_grh_mellin_transfer519.lean",
+   "result": "0 sites closed",
+   "seconds": 138
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/ZetaLineSevenHalf1129.lean",
+   "result": "1 sites closed",
+   "seconds": 1887
+  },
+  {
+   "file": "LeanLab/LeanLab/GRHComputations/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 45
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/SPLIT_theorem1_logarithmic_window.lean",
+   "result": "0 sites closed",
+   "seconds": 723
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bulk_mass_upper_window_le.lean",
+   "result": "0 sites closed",
+   "seconds": 632
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/Decomp481a.lean",
+   "result": "0 sites closed",
+   "seconds": 699
+  }
+ ],
+ "summary": {
+  "requests": 18,
+  "http429": 1,
+  "http_other": 3,
+  "empty": 1,
+  "tried": 11,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 10,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 3,
+  "seconds": 14113
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 580.5606079101562,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 3,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 5,
+   "errors": 4,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 20542
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
