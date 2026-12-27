@@ -1,5 +1,17 @@
 import LeanLab.HelfgottMajor.SPLIT_S3_psi_le_mid_range
 import LeanLab.HelfgottMajor.DecompF6574
+import LeanLab.HelfgottMajor.ThetaCert6528Sound
+import LeanLab.HelfgottMajor.ThetaCert6528W00
+import LeanLab.HelfgottMajor.ThetaCert6528W01
+import LeanLab.HelfgottMajor.ThetaCert6528W02
+import LeanLab.HelfgottMajor.ThetaCert6528W03
+import LeanLab.HelfgottMajor.ThetaCert6528W04
+import LeanLab.HelfgottMajor.ThetaCert6528W05
+import LeanLab.HelfgottMajor.ThetaCert6528W06
+import LeanLab.HelfgottMajor.ThetaCert6528W07
+import LeanLab.HelfgottMajor.ThetaCert6528W08
+import LeanLab.HelfgottMajor.ThetaCert6528W09
+import LeanLab.HelfgottMajor.ThetaCert6528W10
 
 namespace LeanLab.HelfgottMajor.SplitS3PsiMid.DecompF6528
 
@@ -25956,10 +25968,219 @@ theorem theta_lt_of_le_ten_thousand (x : ℝ) (hx : 1000 < x) (hx' : x ≤ 10 ^ 
       exact lt_of_lt_of_le (theta_lt_case_top_ten_thousand m (not_le.mp h_1060) hmP) hmx
   exact hmain
 
+
+section ThetaCert6528
+open LeanLab.HelfgottMajor.ThetaCert6528Defs LeanLab.HelfgottMajor.ThetaCert6528Sound
+
+/-- Every integer `m` with `10^4 < m ≤ 10^6` has `θ m < m`, by the kernel certificate. -/
+private theorem theta_lt_nat_million (m : ℕ) (h1 : 10000 < m) (h2 : m ≤ 1000000) :
+    Chebyshev.theta (m : ℝ) < (m : ℝ) := by
+  have hF : ∀ p : ℕ, p.Prime → 10000 < p → Nat.gcd (fac 1000) p = 1 :=
+    fun p hp hlt => gcd_fac_prime hp (by omega)
+  have hD : 0 < 10 ^ 12 := by norm_num
+  have hL0 : Real.log ((10000 : ℕ) : ℝ) ≤ 9.210341 :=
+    log_le_of_taylor (p := 10000) (u := 9.210341) (k := 28) (by norm_num) (by norm_num)
+      (by norm_num [Finset.sum_range_succ, Nat.factorial])
+  have hθa := theta_le_10000
+  have J0 : Jinv 10000 (10 ^ 12) 9902220000000000 10000 9210341000000 0 := by
+    refine ⟨le_rfl, by norm_num, ?_, by simp, by norm_num⟩
+    have := mul_le_mul_of_nonneg_left hL0 (by positivity : (0 : ℝ) ≤ 10 ^ 12)
+    push_cast
+    norm_num at this ⊢
+    linarith
+  obtain ⟨A0, J1⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J0 win00
+  obtain ⟨A1, J2⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J1 win01
+  obtain ⟨A2, J3⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J2 win02
+  obtain ⟨A3, J4⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J3 win03
+  obtain ⟨A4, J5⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J4 win04
+  obtain ⟨A5, J6⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J5 win05
+  obtain ⟨A6, J7⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J6 win06
+  obtain ⟨A7, J8⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J7 win07
+  obtain ⟨A8, J9⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J8 win08
+  obtain ⟨A9, J10⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J9 win09
+  obtain ⟨A10, J11⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J10 win10
+  obtain ⟨A11, J12⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J11 win11
+  obtain ⟨A12, J13⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J12 win12
+  obtain ⟨A13, J14⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J13 win13
+  obtain ⟨A14, J15⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J14 win14
+  obtain ⟨A15, J16⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J15 win15
+  obtain ⟨A16, J17⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J16 win16
+  obtain ⟨A17, J18⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J17 win17
+  obtain ⟨A18, J19⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J18 win18
+  obtain ⟨A19, J20⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J19 win19
+  obtain ⟨A20, J21⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J20 win20
+  obtain ⟨A21, J22⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J21 win21
+  obtain ⟨A22, J23⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J22 win22
+  obtain ⟨A23, J24⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J23 win23
+  obtain ⟨A24, J25⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J24 win24
+  obtain ⟨A25, J26⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J25 win25
+  obtain ⟨A26, J27⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J26 win26
+  obtain ⟨A27, J28⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J27 win27
+  obtain ⟨A28, J29⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J28 win28
+  obtain ⟨A29, J30⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J29 win29
+  obtain ⟨A30, J31⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J30 win30
+  obtain ⟨A31, J32⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J31 win31
+  obtain ⟨A32, J33⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J32 win32
+  obtain ⟨A33, J34⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J33 win33
+  obtain ⟨A34, J35⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J34 win34
+  obtain ⟨A35, J36⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J35 win35
+  obtain ⟨A36, J37⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J36 win36
+  obtain ⟨A37, J38⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J37 win37
+  obtain ⟨A38, J39⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J38 win38
+  obtain ⟨A39, J40⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J39 win39
+  obtain ⟨A40, J41⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J40 win40
+  obtain ⟨A41, J42⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J41 win41
+  obtain ⟨A42, J43⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J42 win42
+  obtain ⟨A43, J44⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J43 win43
+  obtain ⟨A44, J45⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J44 win44
+  obtain ⟨A45, J46⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J45 win45
+  obtain ⟨A46, J47⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J46 win46
+  obtain ⟨A47, J48⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J47 win47
+  obtain ⟨A48, J49⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J48 win48
+  obtain ⟨A49, J50⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J49 win49
+  obtain ⟨A50, J51⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J50 win50
+  obtain ⟨A51, J52⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J51 win51
+  obtain ⟨A52, J53⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J52 win52
+  obtain ⟨A53, J54⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J53 win53
+  obtain ⟨A54, J55⟩ := run_sound _ _ _ _ _ _ hD hF _ _ _ _ J54 win54
+  have key : (((10 ^ 12 : ℕ) : ℕ) : ℝ) *
+      (Chebyshev.theta (m : ℝ) - Chebyshev.theta ((10000 : ℕ) : ℝ)) + ((9902220000000000 : ℕ) : ℝ) <
+      (m : ℝ) * (((10 ^ 12 : ℕ) : ℕ) : ℝ) := by
+    by_cases w0 : m ≤ 28000
+    · exact A0 m (by omega) (by omega)
+    by_cases w1 : m ≤ 46000
+    · exact A1 m (by omega) (by omega)
+    by_cases w2 : m ≤ 64000
+    · exact A2 m (by omega) (by omega)
+    by_cases w3 : m ≤ 82000
+    · exact A3 m (by omega) (by omega)
+    by_cases w4 : m ≤ 100000
+    · exact A4 m (by omega) (by omega)
+    by_cases w5 : m ≤ 118000
+    · exact A5 m (by omega) (by omega)
+    by_cases w6 : m ≤ 136000
+    · exact A6 m (by omega) (by omega)
+    by_cases w7 : m ≤ 154000
+    · exact A7 m (by omega) (by omega)
+    by_cases w8 : m ≤ 172000
+    · exact A8 m (by omega) (by omega)
+    by_cases w9 : m ≤ 190000
+    · exact A9 m (by omega) (by omega)
+    by_cases w10 : m ≤ 208000
+    · exact A10 m (by omega) (by omega)
+    by_cases w11 : m ≤ 226000
+    · exact A11 m (by omega) (by omega)
+    by_cases w12 : m ≤ 244000
+    · exact A12 m (by omega) (by omega)
+    by_cases w13 : m ≤ 262000
+    · exact A13 m (by omega) (by omega)
+    by_cases w14 : m ≤ 280000
+    · exact A14 m (by omega) (by omega)
+    by_cases w15 : m ≤ 298000
+    · exact A15 m (by omega) (by omega)
+    by_cases w16 : m ≤ 316000
+    · exact A16 m (by omega) (by omega)
+    by_cases w17 : m ≤ 334000
+    · exact A17 m (by omega) (by omega)
+    by_cases w18 : m ≤ 352000
+    · exact A18 m (by omega) (by omega)
+    by_cases w19 : m ≤ 370000
+    · exact A19 m (by omega) (by omega)
+    by_cases w20 : m ≤ 388000
+    · exact A20 m (by omega) (by omega)
+    by_cases w21 : m ≤ 406000
+    · exact A21 m (by omega) (by omega)
+    by_cases w22 : m ≤ 424000
+    · exact A22 m (by omega) (by omega)
+    by_cases w23 : m ≤ 442000
+    · exact A23 m (by omega) (by omega)
+    by_cases w24 : m ≤ 460000
+    · exact A24 m (by omega) (by omega)
+    by_cases w25 : m ≤ 478000
+    · exact A25 m (by omega) (by omega)
+    by_cases w26 : m ≤ 496000
+    · exact A26 m (by omega) (by omega)
+    by_cases w27 : m ≤ 514000
+    · exact A27 m (by omega) (by omega)
+    by_cases w28 : m ≤ 532000
+    · exact A28 m (by omega) (by omega)
+    by_cases w29 : m ≤ 550000
+    · exact A29 m (by omega) (by omega)
+    by_cases w30 : m ≤ 568000
+    · exact A30 m (by omega) (by omega)
+    by_cases w31 : m ≤ 586000
+    · exact A31 m (by omega) (by omega)
+    by_cases w32 : m ≤ 604000
+    · exact A32 m (by omega) (by omega)
+    by_cases w33 : m ≤ 622000
+    · exact A33 m (by omega) (by omega)
+    by_cases w34 : m ≤ 640000
+    · exact A34 m (by omega) (by omega)
+    by_cases w35 : m ≤ 658000
+    · exact A35 m (by omega) (by omega)
+    by_cases w36 : m ≤ 676000
+    · exact A36 m (by omega) (by omega)
+    by_cases w37 : m ≤ 694000
+    · exact A37 m (by omega) (by omega)
+    by_cases w38 : m ≤ 712000
+    · exact A38 m (by omega) (by omega)
+    by_cases w39 : m ≤ 730000
+    · exact A39 m (by omega) (by omega)
+    by_cases w40 : m ≤ 748000
+    · exact A40 m (by omega) (by omega)
+    by_cases w41 : m ≤ 766000
+    · exact A41 m (by omega) (by omega)
+    by_cases w42 : m ≤ 784000
+    · exact A42 m (by omega) (by omega)
+    by_cases w43 : m ≤ 802000
+    · exact A43 m (by omega) (by omega)
+    by_cases w44 : m ≤ 820000
+    · exact A44 m (by omega) (by omega)
+    by_cases w45 : m ≤ 838000
+    · exact A45 m (by omega) (by omega)
+    by_cases w46 : m ≤ 856000
+    · exact A46 m (by omega) (by omega)
+    by_cases w47 : m ≤ 874000
+    · exact A47 m (by omega) (by omega)
+    by_cases w48 : m ≤ 892000
+    · exact A48 m (by omega) (by omega)
+    by_cases w49 : m ≤ 910000
+    · exact A49 m (by omega) (by omega)
+    by_cases w50 : m ≤ 928000
+    · exact A50 m (by omega) (by omega)
+    by_cases w51 : m ≤ 946000
+    · exact A51 m (by omega) (by omega)
+    by_cases w52 : m ≤ 964000
+    · exact A52 m (by omega) (by omega)
+    by_cases w53 : m ≤ 982000
+    · exact A53 m (by omega) (by omega)
+    exact A54 m (by omega) (by omega)
+  push_cast at key hθa
+  norm_num at key hθa
+  linarith
+
+end ThetaCert6528
+
 /-- LEAF: Rosser and Schoenfeld 1962, Theorem 18, right inequality `θ(x) < x` for `10^4 < x ≤ 10^6`.
 Verified by the first major computation cited in Section 1 of the paper (Rosser and Walker tabulation). -/
 theorem theta_lt_of_le_million (x : ℝ) (hx : (10 : ℝ) ^ 4 < x) (hx' : x ≤ 10 ^ 6) :
-    Chebyshev.theta x < x := by sorry
+    Chebyshev.theta x < x := by
+  have hx0 : (0 : ℝ) ≤ x := by linarith
+  rw [Chebyshev.theta_eq_theta_coe_floor x]
+  set m : ℕ := ⌊x⌋₊ with hm
+  have hmx : (m : ℝ) ≤ x := Nat.floor_le hx0
+  have hlo : 10000 ≤ m := Nat.le_floor (by norm_num at hx ⊢; linarith)
+  have hhi : m ≤ 1000000 := by
+    have : (m : ℝ) ≤ 1000000 := by norm_num at hx'; linarith
+    exact_mod_cast this
+  rcases eq_or_lt_of_le hlo with h | h
+  · have h10 := theta_le_10000
+    have hm' : (m : ℝ) = 10000 := by rw [← h]; norm_num
+    have hx10 : (10000 : ℝ) < x := by norm_num at hx; linarith
+    rw [hm']
+    norm_num at h10 ⊢
+    linarith
+  · exact lt_of_lt_of_le (theta_lt_nat_million m h hhi) hmx
 
 /-- LEAF: Rosser and Schoenfeld 1962, Theorem 18, right inequality `θ(x) < x` for `10^6 < x ≤ 10^7`.
 Verified by the second major computation cited in Section 1 of the paper. -/
