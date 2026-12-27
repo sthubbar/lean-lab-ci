@@ -1,0 +1,55 @@
+import Mathlib
+
+/-!
+Leaves of SplitDensity837.graham_sieve_energy, moved out of SPLIT_Density637_837.lean.
+Dress, Iwaniec and Tenenbaum 1983, and Graham 1978.
+AI wrote this Lean code. Goldbach is open.
+-/
+
+namespace LeanLab.LPZ2007.SplitDensity837
+
+open Finset
+open scoped BigOperators
+
+/-- LEAF: Class MEDIUM. Dress, Iwaniec and Tenenbaum 1983, second moment of
+the sharp Moebius divisor cutoff. Step 1 of graham_sieve_energy: controls
+the small-gap regime z2 < exp 1 * z1 via a finite logarithmic convex
+combination of sharp cutoffs. -/
+theorem mobius_cutoff_energy_t348 :
+    ∃ C : ℝ, 0 < C ∧ ∀ t : ℕ, 1 ≤ t → ∀ m : ℕ,
+      (∑ n ∈ Icc 2 m,
+        (∑ d ∈ n.divisors.filter (fun d => d ≤ t),
+          (ArithmeticFunction.moebius d : ℝ)) ^ 2) ≤ C * (m : ℝ) := by
+  sorry
+
+/-- LEAF: Class MEDIUM. Graham 1978 Theorem, Section 3 pages 89 to 90.
+Step 2 of graham_sieve_energy: bilinear asymptotic for truncated logarithmic
+Moebius divisor sums when z1 * z2 <= m, proved by direct expansion and
+Selberg diagonalization. -/
+theorem graham_bilinear_small_prod_t348 :
+    ∃ C : ℝ, 0 < C ∧ ∀ z1 z2 : ℝ, 1 < z1 → z1 ≤ z2 → ∀ m : ℕ,
+      z1 * z2 ≤ (m : ℝ) →
+        |(∑ n ∈ Icc 2 m,
+          (∑ d ∈ n.divisors.filter (fun d : ℕ => (d : ℝ) ≤ z1),
+            (ArithmeticFunction.moebius d : ℝ) * Real.log (z1 / d)) *
+          (∑ e ∈ n.divisors.filter (fun e : ℕ => (e : ℝ) ≤ z2),
+            (ArithmeticFunction.moebius e : ℝ) * Real.log (z2 / e))) -
+          (m : ℝ) * Real.log z1| ≤ C * (m : ℝ) := by
+  sorry
+
+/-- LEAF: Class MEDIUM. Graham 1978 Theorem, Section 4 pages 90 to 93.
+Step 3 of graham_sieve_energy: bilinear asymptotic for truncated logarithmic
+Moebius divisor sums when z2 <= m < z1 * z2, proved by divisor switching
+with von Mangoldt cancellation. -/
+theorem graham_bilinear_large_prod_t348 :
+    ∃ C : ℝ, 0 < C ∧ ∀ z1 z2 : ℝ, 1 < z1 → z1 ≤ z2 → ∀ m : ℕ,
+      z2 ≤ (m : ℝ) → (m : ℝ) < z1 * z2 →
+        |(∑ n ∈ Icc 2 m,
+          (∑ d ∈ n.divisors.filter (fun d : ℕ => (d : ℝ) ≤ z1),
+            (ArithmeticFunction.moebius d : ℝ) * Real.log (z1 / d)) *
+          (∑ e ∈ n.divisors.filter (fun e : ℕ => (e : ℝ) ≤ z2),
+            (ArithmeticFunction.moebius e : ℝ) * Real.log (z2 / e))) -
+          (m : ℝ) * Real.log z1| ≤ C * (m : ℝ) := by
+  sorry
+
+end LeanLab.LPZ2007.SplitDensity837
