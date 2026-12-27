@@ -3,7 +3,7 @@
 The GitHub API is faked in memory: no network and no token.
 Run: python3 -m unittest scripts/test_cx09_claim_unit.py
 """
-import base64, builtins, contextlib, datetime, glob, io, json, os, runpy, sys, unittest
+import base64, builtins, contextlib, datetime, glob, io, json, os, runpy, sys, types, unittest
 import urllib.error, urllib.request
 from unittest import mock
 
@@ -50,6 +50,22 @@ class FakeHub:
         new = path not in self.files
         self.files[path] = base64.b64decode(body["content"]).decode()
         return Reply(201 if new else 200, {})
+
+
+def fake_git(files):
+    """git fetch, ls-tree -r origin/main and cat-file --batch over a dict of path to text, as claim_unit ls calls them."""
+    sha = {p: f"{i:040x}" for i, p in enumerate(sorted(files))}
+    def fake(cmd, input=None, **kw):
+        out = b""
+        if "ls-tree" in cmd:
+            pre = cmd[-1]
+            out = "".join(f"100644 blob {sha[p]}\t{p}\n" for p in sorted(files) if p.startswith(pre)).encode()
+        elif "cat-file" in cmd:
+            back = {v: k for k, v in sha.items()}
+            for h in input.decode().split():
+                b = files[back[h]].encode(); out += f"{h} blob {len(b)}\n".encode() + b + b"\n"
+        return types.SimpleNamespace(returncode=0, stdout=out, stderr=b"")
+    return fake
 
 
 def run(hub, *argv):
@@ -135,25 +151,25 @@ class Holder(Base):
 class Write(Base):
     def test_new_file_has_no_sha(self):
         hub = FakeHub(); g = self.load(hub)
-        self.assertEqual(g["write"]("F/A", "one", "msg"), 201)
+        self.assertEqual(g["write"]("F/A", "one", "msg", lambda last: True), 201)
         self.assertEqual(hub.files["CLAIMS/F/A/CLAIM"], "one\n")
         self.assertNotIn("sha", hub.puts[0][1])
         self.assertEqual((hub.puts[0][1]["branch"], hub.puts[0][1]["message"]), ("main", "msg"))
 
     def test_append_adds_missing_newline(self):
         hub = FakeHub({"CLAIMS/F/A/CLAIM": "old"}); g = self.load(hub)
-        self.assertEqual(g["write"]("F/A", "new", "m"), 200)
+        self.assertEqual(g["write"]("F/A", "new", "m", lambda last: True), 200)
         self.assertEqual(hub.files["CLAIMS/F/A/CLAIM"], "old\nnew\n")
 
     def test_retry_keeps_the_other_line(self):
         hub = FakeHub({"CLAIMS/F/A/CLAIM": "old\n"}); g = self.load(hub)
         hub.before_put.append(lambda h: h.files.update({"CLAIMS/F/A/CLAIM": "old\nRELEASED other\n"}))
-        self.assertEqual(g["write"]("F/A", "new", "m"), 200)
+        self.assertEqual(g["write"]("F/A", "new", "m", lambda last: True), 200)
         self.assertEqual(hub.files["CLAIMS/F/A/CLAIM"], "old\nRELEASED other\nnew\n")
 
     def test_gives_up_after_three_tries(self):
         hub = FakeHub(); hub.put_errors = [500, 500, 500]; g = self.load(hub)
-        self.assertEqual(g["write"]("F/A", "one", "m"), 500)
+        self.assertEqual(g["write"]("F/A", "one", "m", lambda last: True), 500)
         self.assertEqual(len(hub.puts), 3)
 
 
@@ -203,10 +219,12 @@ class Commands(Base):
         files = {"CLAIMS/F/A/CLAIM": f"PC a {stamp()}\n", "CLAIMS/F/B/CLAIM": f"RELEASED PC b {stamp()}\n",
                  "CLAIMS/G/CLAIM": f"PC g {stamp()}\n", "CLAIMS/old/F/CLAIM": f"PC o {stamp()}\n",
                  "CLAIMS/F/NOTE": "x", "other/CLAIM": "x"}
-        out = run(FakeHub(files), "ls")[1]
-        self.assertEqual([x.split(" |")[0] for x in out.splitlines()], ["F/A", "G"])
-        out = run(FakeHub(files), "ls", "F")[1]
-        self.assertEqual([x.split(" |")[0] for x in out.splitlines()], ["F/A"])
+        # ls reads origin/main of the local clone with git ls-tree and git cat-file since lrefresh 20261215T1150Z, so git is faked here
+        with mock.patch("subprocess.run", fake_git(files)):
+            out = run(FakeHub(files), "ls")[1]
+            self.assertEqual([x.split(" |")[0] for x in out.splitlines()], ["F/A", "G"])
+            out = run(FakeHub(files), "ls", "F")[1]
+            self.assertEqual([x.split(" |")[0] for x in out.splitlines()], ["F/A"])
 
     def test_no_command_prints_usage(self):
         hub = FakeHub()
@@ -215,15 +233,13 @@ class Commands(Base):
 
 
 class Bugs(Base):
-    """Known defects, see research/cx/CX09/reports/claim_unit.md."""
+    """The defects of research/cx/CX09/reports/claim_unit.md, all fixed on main by 2026-12-27; the tests stay as guards."""
 
-    @unittest.expectedFailure
     def test_claim_lost_race_is_refused(self):
         hub = FakeHub()
         hub.before_put.append(lambda h: h.files.update({"CLAIMS/F/A/CLAIM": f"PC rival {stamp()} x\n"}))
         self.assertEqual(run(hub, "claim", "F/A", "CLOUD t1")[0], 3)
 
-    @unittest.expectedFailure
     def test_release_does_not_free_a_takeover(self):
         hub = FakeHub({"CLAIMS/F/A/CLAIM": f"CLOUD t1 {stamp(5)} x\n"})
         taken = f"CLOUD t1 {stamp(5)} x\nPC rival {stamp()} x\n"
@@ -231,7 +247,6 @@ class Bugs(Base):
         run(hub, "release", "F/A", "CLOUD t1")
         self.assertEqual(hub.files["CLAIMS/F/A/CLAIM"], taken)
 
-    @unittest.expectedFailure
     def test_api_error_is_not_free(self):
         hub = FakeHub({"CLAIMS/F/A/CLAIM": f"PC t1 {stamp()} x\n"})
         hub.get_errors["CLAIMS/F/A/CLAIM"] = 500
@@ -239,7 +254,6 @@ class Bugs(Base):
         except Exception: code = 1
         self.assertNotEqual(code, 0)
 
-    @unittest.expectedFailure
     def test_failed_claim_write_is_not_success(self):
         hub = FakeHub(); hub.put_errors = [500, 500, 500]
         self.assertNotEqual(run(hub, "claim", "F/A", "CLOUD t1")[0], 0)

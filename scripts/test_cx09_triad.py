@@ -46,6 +46,20 @@ class GitHub:
         return self.put_status, {}
 
 
+def fake_blank(src):
+    """Stand-in for finish_rank.blank, which is on the PC only: comments become spaces, newlines kept.
+    A "--" comment runs to the end of the line, so a "/-" after it opens nothing; "/- -/" blocks nest, as in Lean."""
+    out, i, depth, n = [], 0, 0, len(src)
+    while i < n:
+        if depth == 0 and src.startswith("--", i):
+            j = src.find("\n", i); j = n if j < 0 else j
+            out.append(" " * (j - i)); i = j; continue
+        if src.startswith("/-", i): depth += 1; out.append("  "); i += 2; continue
+        if depth and src.startswith("-/", i): depth -= 1; out.append("  "); i += 2; continue
+        c = src[i]; out.append(c if depth == 0 or c == "\n" else " "); i += 1
+    return "".join(out)
+
+
 class Triad(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
@@ -53,6 +67,9 @@ class Triad(unittest.TestCase):
         self.put_local("agents/TRIAD_TEMPLATE.md", TEMPLATE)
         self.put_local("jules_api.py", "import sys\n" + FAKE_JULES)
         self.gh = GitHub(); self.jules = []; self.jules_answers = []
+        # judge_one imports finish_rank when it runs, after run_cmd returns, so the fake stays in place for the whole test
+        rank = types.ModuleType("finish_rank"); rank.blank = fake_blank
+        p = mock.patch.dict(sys.modules, {"finish_rank": rank}); p.start(); self.addCleanup(p.stop)
 
     def put_local(self, path, text):
         with open(os.path.join(self.tmp, path), "w") as f: f.write(text)
@@ -239,17 +256,18 @@ class Judge(Triad):
     def test_missing_or_failing_gate_fails(self):
         self.assertIn("no GATE file: the gate was not run", self.judge(gate=None)[1])
         v, why = self.judge(gate="RESULT FAIL build\nmore\n")
-        self.assertEqual((v, why[1]), ("FAIL", "its own gate says: RESULT FAIL build"))
+        # reworded in triad.py: the reason no longer quotes the gate's first line
+        self.assertEqual((v, why[1]), ("FAIL", "its own gate file does not start with RESULT PASS"))
 
-    @unittest.expectedFailure
+    @unittest.expectedFailure  # live: judge_one takes splitlines()[0] of an empty GATE file and crashes with IndexError
     def test_bug_empty_gate_file_fails_without_crash(self):
         self.assertEqual(self.judge(gate="")[0], "FAIL")
 
-    @unittest.expectedFailure
+    # fixed: triad.py reads comments through finish_rank.blank, here the fake_blank above
     def test_bug_block_opener_in_line_comment_does_not_hide_sorry(self):
         self.assertEqual(self.judge("theorem triad07_main : False := by\n  -- /-\n  sorry\n  -- -/\n")[0], "FAIL")
 
-    @unittest.expectedFailure
+    @unittest.expectedFailure  # live: BAN matches only a line that starts with axiom, so private axiom passes
     def test_bug_private_axiom_is_banned(self):
         self.assertEqual(self.judge("private axiom cheat : False\ntheorem triad07_main : False := cheat\n")[0], "FAIL")
 
@@ -282,7 +300,9 @@ class Commands(Triad):
     def test_start_fills_only_missing_and_stops_on_error(self):
         self.ledger(attempts={"a": attempt("old")})
         self.jules_answers = [(429, {"error": "quota"})]
-        self.run_cmd("start", "7")
+        # start now exits 1 when fewer than three attempts are running, so the caller sees the shortfall
+        with self.assertRaises(SystemExit) as e: self.run_cmd("start", "7")
+        self.assertEqual(e.exception.code, 1)
         self.assertEqual((len(self.jules), sorted(self.read()["attempts"]), self.read()["state"]), (1, ["a"], "RUNNING"))
 
     def test_start_exits_when_folder_is_claimed(self):
@@ -290,7 +310,7 @@ class Commands(Triad):
         with self.assertRaises(SystemExit): self.run_cmd("start", "7")
         self.assertEqual(self.jules, [])
 
-    @unittest.expectedFailure
+    @unittest.expectedFailure  # live: start on a judged triad resets its state to RUNNING
     def test_bug_start_again_keeps_judged_state(self):
         self.ledger(state="WINNER-PENDING-MERGE", attempts={x: attempt(x, "PASS" if x == "a" else "FAIL") for x in "abc"})
         self.run_cmd("start", "7")
@@ -346,7 +366,7 @@ class Commands(Triad):
         t = self.read()
         self.assertEqual((t["attempts"], t["dropped"][0]["letter"], t["dropped"][0]["sid"]), ({}, "a", "1"))
 
-    @unittest.expectedFailure
+    @unittest.expectedFailure  # live: drop removes an attempt even when its verdict is PASS
     def test_bug_drop_keeps_a_passing_attempt(self):
         self.ledger(attempts={"a": attempt("1", "PASS")})
         with contextlib.suppress(SystemExit): self.run_cmd("drop", "7", "a")

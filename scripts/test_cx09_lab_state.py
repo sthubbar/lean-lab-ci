@@ -52,7 +52,6 @@ class Papers(LabState):
               + row("P0001", "STATED").replace("A title", "VERIFIED computation"))
         self.assertIn("- VERIFIED: 0", self.section("Papers by status"))
 
-    @unittest.expectedFailure
     def test_a_stated_row_whose_note_says_verified_is_not_a_verified_paper(self):
         write(self.lab, "PAPERS.md", HEAD + row("P0005", "STATED; statement wording VERIFIED against the pdf"))
         self.assertIn("- VERIFIED: 0", self.section("Papers by status"))
@@ -76,7 +75,6 @@ class Runs(LabState):
         self.assertTrue(lines[0].startswith("- 20261016T0200Z"), lines)
         self.assertTrue(lines[-1].startswith("- 20261016T1100Z"), lines)
 
-    @unittest.expectedFailure
     def test_cloud_and_pc_log_lines_are_runs(self):
         write(self.lab, "LOG.md", "20261016T1607Z-22762 | U-0001 | 0\nCLOUD long-task 2026-12-22 T1 batches 1 to 4\n"
               "PC 20261225T1124Z-10041 | 4 units T1\n")
@@ -89,13 +87,13 @@ class Claims(LabState):
     def test_live_claim_listed_and_old_folder_hidden(self):
         write(self.lab, "CLAIMS/BHP1997/CLAIM", "CLOUD s1 2026-12-25T10:00Z\n")
         write(self.lab, "CLAIMS/old/X/CLAIM", "CLOUD s0 2026-10-01T10:00Z\n")
-        self.assertEqual(self.section("Claimed units"), ["- BHP1997"])
+        # the section is now "Local claims", one line per file claim with its newest line
+        self.assertEqual(self.section("Local claims"), ["- BHP1997 | CLOUD s1 2026-12-25T10:00Z"])
 
-    @unittest.expectedFailure
     def test_released_claim_is_not_listed_as_claimed(self):
         write(self.lab, "CLAIMS/Akeno2026/CLAIM",
               "CODEX task14 2026-10-21T19:02Z pre-claimed\nRELEASED lmerge-20261025T2015Z\n")
-        self.assertEqual(self.section("Claimed units"), [])
+        self.assertEqual(self.section("Local claims"), [])
 
 
 class OpenUnits(LabState):
@@ -109,7 +107,6 @@ class OpenUnits(LabState):
             "- U-0002 | CATALOGUE | GOLDBACH | rows | OPEN",
             "- U-0004 | DISCOVER | Kai | claims | CLAIMED by 20261016T1703Z-1358"])
 
-    @unittest.expectedFailure
     def test_done_with_who_or_when_is_not_open(self):
         write(self.lab, "QUEUE.md", "U-1080 | PROVE | P0012 | proved | DONE by PC 20261019T1603Z-20267\n"
               "U-5150 to U-5157 | RENUMBER | P0069 | renumbered | DONE 2026-10-19T04:43Z\n")

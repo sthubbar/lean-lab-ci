@@ -109,7 +109,6 @@ class PapersRows(Base):
         self.put("PAPERS.md", "| P9001 | Zorn lattices |\nZorn graphs outside a table\n")
         self.none("zorn")
 
-    @unittest.expectedFailure
     def test_row_finds_pdf_saved_in_papers(self):
         self.put("papers/P9001.pdf")
         self.put("PAPERS.md", "| P9001 | Zorn 2016 lattices |\n")
@@ -125,7 +124,6 @@ class NoYearRetry(Base):
         self.put("copies/P9001.txt", "Zorn chapter")
         self.none("1997")
 
-    @unittest.expectedFailure
     def test_papers_text_without_year_is_reported_as_check(self):
         self.put("papers/P9001.txt", "Zorn chapter")
         self.assertEqual(self.hits("zorn", "1997"), ["HAVE? no year in file name, check papers/P9001.txt"])

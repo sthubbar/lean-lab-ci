@@ -185,7 +185,7 @@ class Doubt(Base):
         self.run_script()
         self.assertIn(TAG, read(self.co, S))
 
-    @unittest.expectedFailure
+    @unittest.expectedFailure  # live: a flagged name written with its namespace is still tagged
     def test_qualified_spelling_of_flagged_name_is_not_tagged(self):
         self.case("| `T.leaf_a` | OPEN sorry |", "| `T.leaf_a` | PROVED 2026-12-22 |", name="T.leaf_a")
         write(self.cwd, "RUNS/warp/flagged_units.tsv", tsv(("s1", "T/U", "leaf_a")))

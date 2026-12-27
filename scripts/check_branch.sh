@@ -28,9 +28,11 @@ def rep(ok, msg):
     global fails
     if ok is False: fails += 1
     R.append(("PASS " if ok is True else "FAIL " if ok is False else "WARN ") + msg)
-def sh(cmd, cwd=None, timeout=3600):
+def sh(cmd, cwd=None, timeout=3600, serial=False):
+    # SERIAL BY ENVIRONMENT, project thread 20261227: "LEAN_NUM_THREADS=1 lake build" is not a command in the Windows cmd.exe, so on the PC every
+    # serial retry printed "operable program or batch file", hid the real build error, and the pre-gate of free_tick.py let the branch through.
     # over the limit the whole process group ends and the caller sees exit 124; before, the exception ended this script with no RESULT line
-    p = subprocess.Popen(cmd, shell=True, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", errors="replace", start_new_session=os.name != "nt", creationflags=0x08000000 if os.name == "nt" else 0)
+    p = subprocess.Popen(cmd, shell=True, cwd=cwd, env=dict(os.environ, LEAN_NUM_THREADS="1") if serial else None, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", errors="replace", start_new_session=os.name != "nt", creationflags=0x08000000 if os.name == "nt" else 0)
     try: o, e = p.communicate(timeout=timeout); return p.returncode, o + e
     except subprocess.TimeoutExpired:
         if os.name == "nt": p.kill()
@@ -101,7 +103,7 @@ def rest(v): return {" ".join(re.split(r"\n[ \t]*(?:noncomputable[ \t]+)?(?:sect
 def lake(mods, timeout=3600):
     """lake build, and once more on one thread when it ran out of memory"""
     c = "lake build " + " ".join(map(quote, mods)); rc, log = sh(c, cwd="LeanLab", timeout=timeout)
-    if rc and re.search(r"\b137\b|Killed|out of memory|signal 9|SIGKILL", log): rc, log = sh("LEAN_NUM_THREADS=1 " + c, cwd="LeanLab", timeout=timeout)
+    if rc and re.search(r"\b137\b|Killed|out of memory|signal 9|SIGKILL", log): rc, log = sh(c, cwd="LeanLab", timeout=timeout, serial=True)
     return rc, log
 def broken_before(mods):
     """The modules that do not build at the base either. Only on a CI runner, since it puts the base files in place for a while."""
@@ -133,12 +135,12 @@ if todo:
 names = []
 for f in leans:
     mod = "LeanLab." + f[len("LeanLab/LeanLab/"):-5].replace("/", ".")
-    serial = "LEAN_NUM_THREADS=1 " if os.environ.get("CHECK_SERIAL") == "1" else ""
-    rc, log = sh(f"{serial}lake build {quote(mod)}", cwd="LeanLab")
+    serial = os.environ.get("CHECK_SERIAL") == "1"
+    rc, log = sh(f"lake build {quote(mod)}", cwd="LeanLab", serial=serial)
     # OOM RETRY, lrefresh 2026-10-29 on lmerge findings: big certificate modules, MuStar55Cert and Akeno2026, were killed
     # with exit 137 on 7 GB. Lake 4.35 has no -j; LEAN_NUM_THREADS=1 builds one module at a time, single-threaded, tested 2026-10-29.
     if rc != 0 and not serial and re.search(r"\b137\b|Killed|out of memory|signal 9|SIGKILL", log):
-        rc, log = sh(f"LEAN_NUM_THREADS=1 lake build {quote(mod)}", cwd="LeanLab"); log = "OOM retry, serial build. " + log
+        rc, log = sh(f"lake build {quote(mod)}", cwd="LeanLab", serial=True); log = "OOM retry, serial build. " + log
     rep(rc == 0, f"lake build {mod} exit {rc}" + ("" if rc == 0 else ": " + log.strip().splitlines()[-1][:200] if log.strip() else ""))
     ns = []; text = re.sub(r"/-.*?-/", "", read(f), flags=re.S)
     for line in text.splitlines():
