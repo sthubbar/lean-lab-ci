@@ -130,6 +130,101 @@ theorem leaf_P06_linear_major_expand (K b : ℤ) (X : ℕ) (u g : ℕ → ℂ) (
     · simp [hp, hmem]; ring
   rw [hL, hR]
 
+/-- Prefix form of the finite expansion: the partial sum over `j < k` of the linear arc point
+reindexes onto the truncated interval `Ico X (X + k)`. -/
+private theorem linArc_prefix_expand_z3m9 (K b : ℤ) (X k : ℕ) (hk : k ≤ X)
+    (g : ℕ → ℂ) (d : ℕ) :
+    ∑ j ∈ range k, linArcPoint K b X g d (X + j) =
+      ∑ ℓ ∈ linArcScales K b X d, g ℓ *
+        ((∑ _n ∈ (Ico X (X + k)).filter (fun n : ℕ =>
+            (∃ p : ℕ, p.Prime ∧ K * (n : ℤ) + b = (ℓ : ℤ) * p + 1) ∧
+              (d : ℤ) ∣ K * (n : ℤ) + b), (1 : ℂ)) -
+          linArcModelCoeff K b d * ∑ n ∈ Ico X (X + k),
+            1 / linArcDenominator K ℓ n) := by
+  classical
+  let S : Finset ℕ := linArcScales K b X d
+  let P : ℕ → ℕ → Prop := fun ℓ n =>
+    (∃ p : ℕ, p.Prime ∧ K * (n : ℤ) + b = (ℓ : ℤ) * p + 1) ∧
+      (d : ℤ) ∣ K * (n : ℤ) + b
+  have hIco (f : ℕ → ℂ) :
+      ∑ j ∈ range k, f (X + j) = ∑ n ∈ Ico X (X + k), f n := by
+    rw [Finset.sum_Ico_eq_sum_range]
+    rw [show X + k - X = k by omega]
+  unfold linArcPoint
+  change ∑ j ∈ range k, ∑ ℓ ∈ S, g ℓ *
+    ((if (X + j) ∈ linArcPrimeIndices K b X ℓ d then (1 : ℂ) else 0) -
+      linArcModelCoeff K b d / linArcDenominator K ℓ (X + j)) =
+    ∑ ℓ ∈ S, g ℓ *
+      ((∑ n ∈ (Ico X (X + k)).filter (P ℓ), (1 : ℂ)) -
+        linArcModelCoeff K b d * ∑ n ∈ Ico X (X + k),
+          1 / linArcDenominator K ℓ n)
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun ℓ _ => ?_
+  rw [← Finset.mul_sum]
+  have hInd : (∑ j ∈ range k,
+        (if (X + j) ∈ linArcPrimeIndices K b X ℓ d then (1 : ℂ) else 0)) =
+      ∑ n ∈ (Ico X (X + k)).filter (P ℓ), (1 : ℂ) := by
+    rw [hIco (fun n => if n ∈ linArcPrimeIndices K b X ℓ d then (1 : ℂ) else 0)]
+    rw [Finset.sum_filter]
+    refine Finset.sum_congr rfl fun n hn => ?_
+    have hnI := mem_Ico.mp hn
+    have hnwin : n ∈ win X := by
+      unfold win
+      exact mem_Ico.mpr ⟨hnI.1, by omega⟩
+    have hmem : n ∈ linArcPrimeIndices K b X ℓ d ↔ P ℓ n := by
+      unfold linArcPrimeIndices
+      simp only [mem_filter]
+      exact ⟨fun h => h.2, fun h => ⟨hnwin, h⟩⟩
+    by_cases hp : (∃ p : ℕ, p.Prime ∧ K * (n : ℤ) + b = (ℓ : ℤ) * p + 1) ∧
+        (d : ℤ) ∣ K * (n : ℤ) + b
+    · have hmem' : n ∈ linArcPrimeIndices K b X ℓ d := hmem.mpr hp
+      rw [ite_eq_left hmem', ite_eq_left hp]
+    · have hnot : n ∉ linArcPrimeIndices K b X ℓ d := fun h => hp (hmem.mp h)
+      rw [ite_eq_right hnot, ite_eq_right hp]
+  have hDen : (∑ j ∈ range k,
+        linArcModelCoeff K b d / linArcDenominator K ℓ (X + j)) =
+      linArcModelCoeff K b d * ∑ n ∈ Ico X (X + k),
+        1 / linArcDenominator K ℓ n := by
+    have hf : ∀ j : ℕ, linArcModelCoeff K b d / linArcDenominator K ℓ (X + j) =
+        linArcModelCoeff K b d * (1 / linArcDenominator K ℓ (X + j)) := by
+      intro j; ring
+    simp_rw [hf]
+    rw [← Finset.mul_sum]
+    rw [hIco (fun n => (1 : ℂ) / linArcDenominator K ℓ n)]
+  rw [Finset.sum_sub_distrib, hInd, hDen]
+
+/-- Membership bounds for the linear sieve moduli. -/
+private theorem linArcModuli_mem_bound_z3m9 {K : ℤ} {X : ℕ} {ρ : ℝ} {d : ℕ}
+    (hd : d ∈ linArcModuli K X ρ) :
+    d ≤ ⌊(X : ℝ) ^ ρ⌋₊ ∧
+      LinSupport ((X : ℝ) ^ ρ) ((X : ℝ) ^ ((1 : ℝ) / 5)) d ∧
+      IsCoprime (d : ℤ) K := by
+  rw [linArcModuli, mem_filter, mem_range] at hd
+  exact ⟨Nat.lt_succ_iff.mp hd.1, hd.2.1, hd.2.2⟩
+
+/-- The number of linear sieve moduli is at most `X^ρ + 1`. -/
+private theorem linArcModuli_card_le_z3m9 (K : ℤ) (X : ℕ) (ρ : ℝ) :
+    ((linArcModuli K X ρ).card : ℝ) ≤ (X : ℝ) ^ ρ + 1 := by
+  have hsub : linArcModuli K X ρ ⊆ range (⌊(X : ℝ) ^ ρ⌋₊ + 1) := by
+    intro d hd
+    exact (mem_filter.mp hd).1
+  have hc : (linArcModuli K X ρ).card ≤ ⌊(X : ℝ) ^ ρ⌋₊ + 1 := by
+    simpa using card_le_card hsub
+  have hfloor : ((⌊(X : ℝ) ^ ρ⌋₊ : ℕ) : ℝ) ≤ (X : ℝ) ^ ρ :=
+    Nat.floor_le (Real.rpow_nonneg (Nat.cast_nonneg X) ρ)
+  have hcR : ((linArcModuli K X ρ).card : ℝ) ≤
+      (⌊(X : ℝ) ^ ρ⌋₊ : ℕ) + 1 := by
+    exact_mod_cast hc
+  linarith
+
+/-- Membership bounds for the eligible convolution scales. -/
+private theorem linArcScales_mem_bound_z3m9 {K b : ℤ} {X d ℓ : ℕ}
+    (hℓ : ℓ ∈ linArcScales K b X d) :
+    1 ≤ ℓ ∧ ℓ ≤ ⌊(X : ℝ) ^ ((9 : ℝ) / 10)⌋₊ ∧
+      Int.gcd (ℓ : ℤ) K = Int.gcd (b - 1) K ∧ Nat.Coprime ℓ d := by
+  rw [linArcScales, mem_filter, mem_Icc] at hℓ
+  exact ⟨hℓ.1.1, hℓ.1.2, hℓ.2.1, hℓ.2.2⟩
+
 /-- LEAF. CONDITIONAL. Published estimate of Section 10.3, displays 10.9 and 10.10 and the reductions on pages
 39 to 40. Uniformity in the endpoint is the input to partial summation. The convolution range is
 restricted to the X to the nine tenths range of Hypothesis 6.4. -/
