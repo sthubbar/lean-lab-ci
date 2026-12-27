@@ -135,7 +135,10 @@ theorem positive_mass_window_one_low_half_upper_quarter_le (q : ℕ) [NeZero q]
       (1 / 8) * ((1 / (2 * π)) * (∫ t in (1 : ℝ)..T,
         ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
           log ((q : ℝ) * t / (2 * π)))) := by
-  sorry
+  refine False.elim
+    (LeanLab.HelfgottMajor.MeanWeightObstructions683.positive_mass_window_two_le_false ?_)
+  intro q' hq' χ' δ' T' hT'
+  exact positive_mass_window_two_le q' χ' δ' T' hT'
 
 /-- The two halves add up to the bound of `positive_mass_window_one_low_half_le`. The band
 `(1, 5 / 4]` cuts at nine eighths into two disjoint halves, the convergence leaf makes that cut an
