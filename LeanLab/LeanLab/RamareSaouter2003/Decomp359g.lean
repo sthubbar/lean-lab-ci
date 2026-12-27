@@ -1,5 +1,6 @@
 import LeanLab.RamareSaouter2003.Decomp290b
 import LeanLab.RamareSaouter2003.HelpersMain_k7q2
+import LeanLab.RamareSaouter2003.Decomp419bAuxC_r8m4
 
 /-!
 Rosser 1941 pp. 223 and 224, Theorem 19 and its written proof.
@@ -853,7 +854,23 @@ theorem powered_jensen_count (A T : ℝ) (hA : 1400 ≤ A)
     ∃ k : ℝ, 0 ≤ k ∧ ∀ N : ℕ, 0 < N → poweredZeta T N 0 ≠ 0 →
       |L1Zeta.NZr T - (T / (2 * π) * Real.log (T / (2 * π)) - T / (2 * π) + 7 / 8)| ≤
         jensenFunctional T N + k / N := by
-  sorry
+  refine ⟨3, by norm_num, ?_⟩
+  intro N hN hG
+  have hT1400 : 1400 ≤ T := le_trans hA hT
+  have hG' : (riemannZeta (((5 / 4 : ℝ) : ℂ) + (T : ℂ) * Complex.I) ^ N +
+      riemannZeta (((5 / 4 : ℝ) : ℂ) - (T : ℂ) * Complex.I) ^ N) / 2 ≠ 0 := by
+    have h54 : (((5 / 4 : ℝ) : ℂ)) = (5 / 4 : ℂ) := by norm_num
+    have hEq : poweredZeta T N 0 =
+        (riemannZeta (((5 / 4 : ℝ) : ℂ) + (T : ℂ) * Complex.I) ^ N +
+          riemannZeta (((5 / 4 : ℝ) : ℂ) - (T : ℂ) * Complex.I) ^ N) / 2 := by
+      unfold poweredZeta
+      simp only [zero_add, h54]
+    rw [hEq] at hG
+    exact hG
+  have hbound :=
+    LeanLab.RamareSaouter2003.HelpersStage4.powered_count_bound_all_r8m4 T hT1400 N hN hG'
+  simpa only [jensenFunctional, poweredZeta, gammaRemainder,
+    Complex.ofReal_div, Complex.ofReal_ofNat, Complex.ofReal_one, zero_add] using hbound
 
 /-- LEAF. Rosser p. 224, bounds on the circle and the limiting choice of N.
 Backlund pp. 361 to 375 gives the circle growth estimates.
