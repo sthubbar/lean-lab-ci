@@ -13,6 +13,23 @@ open Lower52Add1124 Fable1129M1Kept
 open scoped BigOperators
 open MeasureTheory
 
+
+/-- The principal character has real values. -/
+private theorem conj_one_char_r8m3x {q : ℕ} (z : ZMod q) :
+    (starRingEnd ℂ) ((1 : DirichletCharacter ℂ q) z) =
+      (1 : DirichletCharacter ℂ q) z := by
+  by_cases hu : IsUnit z
+  · rw [MulChar.one_apply hu, map_one]
+  · rw [MulChar.map_nonunit _ hu, map_zero]
+
+/-- For a natural number n the power n^(conj s) is the conjugate of n^s. -/
+private theorem natCast_cpow_conj_r8m3x (n : ℕ) (s : ℂ) :
+    (n : ℂ) ^ ((starRingEnd ℂ) s) = (starRingEnd ℂ) ((n : ℂ) ^ s) := by
+  have h := Complex.cpow_conj (n : ℂ) s
+    (by rw [Complex.natCast_arg]; exact Real.pi_ne_zero.symm)
+  rw [Complex.conj_natCast] at h
+  exact h
+
 /-- LEAF: step 1 of 5, conjugation symmetry of one Dirichlet polynomial in the principal
 character. For `1 <= x` and real `t`, the squared norm of the Dirichlet polynomial at `-t`
 equals its squared norm at `t`, because the principal character is real valued and the
@@ -26,7 +43,25 @@ theorem leaf_neg_tail_poly_norm_F9661 {ε x : ℝ} (hε : 0 < ε) (hx : 1 ≤ x)
       ‖∑ m ∈ rightInterval ε x, (c x m : ℂ) *
         (1 : DirichletCharacter ℂ q) (m : ZMod q) /
           (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 := by
-  sorry
+  have hterm : ∀ m ∈ rightInterval ε x,
+      (c x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + ((-t : ℝ) : ℂ) * I)
+      = (starRingEnd ℂ) ((c x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) := by
+    intro m _
+    rw [map_div₀, map_mul, conj_one_char_r8m3x, Complex.conj_ofReal,
+      ← natCast_cpow_conj_r8m3x]
+    congr 2
+    apply Complex.ext <;> simp
+  have hsum : (∑ m ∈ rightInterval ε x, (c x m : ℂ) *
+        (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + ((-t : ℝ) : ℂ) * I)) =
+      (starRingEnd ℂ) (∑ m ∈ rightInterval ε x, (c x m : ℂ) *
+        (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) := by
+    rw [map_sum]
+    exact Finset.sum_congr rfl hterm
+  rw [hsum, Complex.norm_conj]
 
 /-- LEAF: step 2 of 5, reflection reindexing of a finite sum. Replacing `t` by `-t` and
 summing over `S` is the same as summing over the image `S.image (fun t => -t)`, since
@@ -34,7 +69,8 @@ negation is injective. Checked on the empty set, on a singleton, and on `{1, -1}
 two sums are equal. -/
 theorem leaf_neg_tail_sum_image_F9661 (f : ℝ → ℝ) (S : Finset ℝ) :
     (∑ t ∈ S, f (-t)) = ∑ t ∈ S.image (fun t : ℝ => -t), f t := by
-  sorry
+  exact (Finset.sum_image (f := f) (g := fun t : ℝ => -t) (s := S)
+    (by intro a _ b _ h; exact neg_injective h)).symm
 
 /-- LEAF: step 3 of 5, reflection of the negative tail range into the positive tail range.
 From `-x^(11/20+eps) <= u <= v <= -exp((log x)^(1/3))` one gets
@@ -43,7 +79,9 @@ forces `u = v = -1` and both reflected inequalities are equalities. -/
 theorem leaf_neg_tail_mirror_range_F9661 {ε x u v : ℝ} (hx : 1 ≤ x) (huv : u ≤ v)
     (hneg : -x ^ (11 / 20 + ε) ≤ u ∧ v ≤ -Real.exp (Real.log x ^ (1 / 3 : ℝ))) :
     Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ -v ∧ -u ≤ x ^ (11 / 20 + ε) := by
-  sorry
+  constructor
+  · linarith [hneg.2]
+  · linarith [hneg.1]
 
 /-- LEAF: step 4 of 5, reflection of membership and unit spacing. If the finite set `S` lies
 in `[u, v]` with pairwise distances at least one, then `S.image (fun t => -t)` lies in
@@ -55,7 +93,22 @@ theorem leaf_neg_tail_mirror_set_F9661 {u v : ℝ} {S : Finset ℝ}
     (∀ t ∈ S.image (fun t : ℝ => -t), -v ≤ t ∧ t ≤ -u) ∧
       (∀ t ∈ S.image (fun t : ℝ => -t), ∀ t' ∈ S.image (fun t : ℝ => -t),
         t ≠ t' → 1 ≤ |t - t'|) := by
-  sorry
+  constructor
+  · intro t ht
+    rcases Finset.mem_image.mp ht with ⟨s, hs, rfl⟩
+    have h := hS s hs
+    constructor <;> linarith
+  · intro t ht t' ht' hne
+    rcases Finset.mem_image.mp ht with ⟨s, hs, rfl⟩
+    rcases Finset.mem_image.mp ht' with ⟨s', hs', rfl⟩
+    have hsne : s ≠ s' := by
+      intro h
+      apply hne
+      rw [h]
+    have h := hsp s hs s' hs' hsne
+    have heq : -s - -s' = s' - s := by ring
+    rw [heq, abs_sub_comm]
+    exact h
 
 /-- LEAF: step 5 of 5, scalar constant replacement. For `1 <= x` and `0 < A`, any real `s`
 bounded by `C * x^(11/20+eps) * (log x)^(-A)` is also bounded by
@@ -64,7 +117,20 @@ bounded by `C * x^(11/20+eps) * (log x)^(-A)` is also bounded by
 theorem leaf_neg_tail_scale_constant_F9661 {ε x A C s : ℝ} (hx : 1 ≤ x) (hA : 0 < A)
     (h : s ≤ C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :
     s ≤ max C 1 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  have hx0 : 0 < x := lt_of_lt_of_le one_pos hx
+  have hxp : 0 ≤ x ^ (11 / 20 + ε) := (Real.rpow_pos_of_pos hx0 _).le
+  have hlog : 0 ≤ Real.log x := Real.log_nonneg hx
+  have hlpow : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg hlog _
+  have hP : 0 ≤ x ^ (11 / 20 + ε) * Real.log x ^ (-A) := mul_nonneg hxp hlpow
+  have hh : s ≤ C * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
+    calc s ≤ C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := h
+      _ = C * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by ring
+  have hmul : C * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) ≤
+      max C 1 * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :=
+    mul_le_mul_of_nonneg_right (le_max_left C 1) hP
+  calc s ≤ C * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := hh
+    _ ≤ max C 1 * (x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := hmul
+    _ = max C 1 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by ring
 
 /-- The split statement of the negative tail, assembled from the five leaves above. The
 single Dirichlet polynomial is reflected by conjugation, the finite sum is reindexed over
