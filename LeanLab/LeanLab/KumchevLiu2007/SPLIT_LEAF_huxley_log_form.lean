@@ -8,6 +8,7 @@ used to absorb the very long intervals.  No existing declaration is changed
 and no new definition is added.
 -/
 import LeanLab.KumchevLiu2007.DecompF11632
+import LeanLab.PNTPort.StrongPNT.StrongPNT
 
 namespace LeanLab.KumchevLiu2007.F11632
 
@@ -29,6 +30,57 @@ theorem LEAF_huxley_short_low_h (δ A : ℝ) (hδ : 0 < δ) (hδ6 : δ < 1 / 6)
         |Chebyshev.psi (x + h) - Chebyshev.psi x - h| ≤ C_H * h * Real.log x ^ (-A) := by
   sorry
 
+private lemma two_le_exp_two_k7q2 : (2 : ℝ) ≤ Real.exp 2 := by
+  have h := Real.add_one_le_exp 1
+  have h2 : Real.exp 1 ≤ Real.exp 2 := Real.exp_le_exp.mpr (by norm_num)
+  linarith
+
+private lemma exp_neg_sqrt_mul_le_log_rpow_neg_k7q2
+    (B c M : ℝ) (hB : 0 < B) (hc : 0 < c) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      M * Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2)) ≤
+        max M 1 * Real.log x ^ (-B) := by
+  have htend : Filter.Tendsto (fun x : ℝ => Real.log x ^ ((1 : ℝ) / 2))
+      Filter.atTop Filter.atTop := by
+    simpa [Function.comp_def] using
+      (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)).comp Real.tendsto_log_atTop
+  have hzero : Filter.Tendsto (fun t : ℝ => t ^ (2 * B) * Real.exp (-c * t))
+      Filter.atTop (nhds 0) :=
+    tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (2 * B) c hc
+  have hcomp : Filter.Tendsto
+      (fun x : ℝ => M * (Real.log x ^ ((1 : ℝ) / 2)) ^ (2 * B) *
+        Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2))) Filter.atTop (nhds 0) := by
+    have h1 : Filter.Tendsto
+        (fun t : ℝ => M * (t ^ (2 * B) * Real.exp (-c * t)))
+        Filter.atTop (nhds (M * 0)) :=
+      hzero.const_mul M
+    have h2 := h1.comp htend
+    simpa [Function.comp_def, mul_assoc] using h2
+  have hmaxpos : (0 : ℝ) < max M 1 := lt_of_lt_of_le zero_lt_one (le_max_right M 1)
+  have hsmall : ∀ᶠ x : ℝ in Filter.atTop,
+      M * (Real.log x ^ ((1 : ℝ) / 2)) ^ (2 * B) *
+        Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2)) < max M 1 :=
+    hcomp.eventually (eventually_lt_nhds hmaxpos)
+  have hlogev : ∀ᶠ x : ℝ in Filter.atTop, 1 ≤ Real.log x :=
+    Real.tendsto_log_atTop.eventually (Filter.eventually_ge_atTop (1 : ℝ))
+  filter_upwards [hlogev, hsmall] with x hx1 hxlt
+  have hu0 : 0 ≤ Real.log x := by linarith
+  have hupos : 0 < Real.log x := by linarith
+  have hpoweq : (Real.log x ^ ((1 : ℝ) / 2)) ^ (2 * B) = Real.log x ^ B := by
+    rw [← Real.rpow_mul hu0, show ((1 : ℝ) / 2) * (2 * B) = B by ring]
+  have hdiv := div_le_div_of_nonneg_right hxlt.le (Real.rpow_nonneg hu0 B)
+  have hleft : M * (Real.log x ^ ((1 : ℝ) / 2)) ^ (2 * B) *
+        Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2)) / Real.log x ^ B =
+      M * Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2)) := by
+    rw [hpoweq]
+    have hBpos : 0 < Real.log x ^ B := Real.rpow_pos_of_pos hupos B
+    field_simp [hBpos.ne']
+  have hright : max M 1 / Real.log x ^ B =
+      max M 1 * Real.log x ^ (-B) := by
+    rw [div_eq_mul_inv, ← Real.rpow_neg hu0 B]
+  rw [hleft, hright] at hdiv
+  exact hdiv
+
 /-- LEAF: Step 2, the global logarithm-saving bound for Chebyshev psi.  For
 every B > 0 there are C_H > 0 and x_H ≥ 2 such that for all x ≥ x_H,
 |ψ(x) - x| ≤ C_H * x * (log x)^(-B), which is the elementary long interval
@@ -37,7 +89,45 @@ theorem LEAF_huxley_global_psi_log_saving (B : ℝ) (hB : 0 < B) :
     ∃ (C_H x_H : ℝ), 0 < C_H ∧ 2 ≤ x_H ∧
       ∀ (x : ℝ), x_H ≤ x →
         |Chebyshev.psi x - x| ≤ C_H * x * Real.log x ^ (-B) := by
-  sorry
+  obtain ⟨c, hc, hO⟩ := StrongPNT
+  obtain ⟨C0, hbound⟩ := hO.bound
+  obtain ⟨Xb, hXb⟩ := Filter.eventually_atTop.1 hbound
+  have hscalar := exp_neg_sqrt_mul_le_log_rpow_neg_k7q2 B c (max C0 0) hB hc
+  obtain ⟨Xs, hXs⟩ := Filter.eventually_atTop.1 hscalar
+  refine ⟨max (max C0 0) 1, max (max Xb Xs) (Real.exp 2), ?_, ?_, ?_⟩
+  · exact lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  · exact two_le_exp_two_k7q2.trans (le_max_right _ _)
+  intro x hx
+  rcases max_le_iff.mp hx with ⟨hxBS, hxe⟩
+  rcases max_le_iff.mp hxBS with ⟨hxXb, hxXs⟩
+  have hx0 : 0 < x := (Real.exp_pos 2).trans_le hxe
+  have hlog2 : 2 ≤ Real.log x := by
+    have h := Real.log_le_log (Real.exp_pos 2) hxe
+    simpa using h
+  have hlogpos : 0 < Real.log x := by linarith
+  have hb := hXb x hxXb
+  have hb' : |Chebyshev.psi x - x| ≤
+      C0 * (x * Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2))) := by
+    have hb2 := hb
+    simp only [Real.norm_eq_abs] at hb2
+    rw [abs_of_pos (mul_pos hx0 (Real.exp_pos _))] at hb2
+    simpa [ChebyshevPsi, Pi.sub_apply] using hb2
+  have hC0le : C0 ≤ max C0 0 := le_max_left C0 0
+  have hbM : |Chebyshev.psi x - x| ≤
+      (max C0 0) * x * Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2)) := by
+    calc |Chebyshev.psi x - x|
+        ≤ C0 * (x * Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2))) := hb'
+      _ ≤ (max C0 0) * (x * Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2))) :=
+          mul_le_mul_of_nonneg_right hC0le
+            (mul_pos hx0 (Real.exp_pos _)).le
+      _ = (max C0 0) * x * Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2)) := by ring
+  have hs := hXs x hxXs
+  calc |Chebyshev.psi x - x|
+      ≤ (max C0 0) * x * Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2)) := hbM
+    _ = x * ((max C0 0) * Real.exp (-c * Real.log x ^ ((1 : ℝ) / 2))) := by ring
+    _ ≤ x * (max (max C0 0) 1 * Real.log x ^ (-B)) :=
+        mul_le_mul_of_nonneg_left hs hx0.le
+    _ = max (max C0 0) 1 * x * Real.log x ^ (-B) := by ring
 
 /-- LEAF: Step 3, the middle part of the length range.  For every A > 0 there
 are C_H > 0 and x_H ≥ 2 such that whenever x ≥ x_H, x^(3/4) ≤ h ≤ x and
