@@ -9,11 +9,10 @@ families of Fable1129M1Kept.lean sift to `Z^c1` with `Z = 4Y`. This file
 
 * defines `Full52Paper`, display 5.2 for the full sum over J with the paper's range of t;
 * PROVES its closure under sums, sign and eventual equality on J;
-* states ONE LEAF, `leaf_lemma34_base_shift`: display 5.2 for the difference between sifting
-  to `Y^c1` and to `Z^c1`, which is the block `Y^c1 ≤ p1 < Z^c1` of the sum g_m in the proof of
-  Lemma 34, pages 49 and 50, covered there by Lemma 33;
-* PROVES `lemma34_baseZ`, Lemma 34 with the sieve bound `Z^c1`, from `upD52_lemma34_52` and
-  that LEAF;
+* derives `leaf_lemma34_base_shift` from the well-spaced block estimate.
+  Display 5.2 for the base shift concerns the block `Y^c1 ≤ p1 < Z^c1` of the sum g_m.
+  The proof of Lemma 34 on pages 49 and 50 applies Lemma 33 to that block.
+* PROVES `lemma34_baseZ` with sieve bound `Z^c1` from `upD52_lemma34_52` and the base-shift estimate.
 * PROVES `full52_kept_sieve` and `full52_kept_prime_sieve`, the full sum form of
   `Fable1129M1Kept.leaf_kept_sieve` and `leaf_kept_prime_sieve`, from `lemma34_baseZ`;
 * PROVES the pointwise bounds `kept_sieve_logBounded` and `oneSieve_logBounded`.
@@ -22,6 +21,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Fable1129M1Kept
 import LeanLab.BHP1997.Prep1122UpD52Split
+import LeanLab.BHP1997.SPLIT_leaf_lemma34_base_shift_wellspaced_F9661
 
 namespace LeanLab.BHP1997.Fable1129M1Lemma34
 open Classical Complex Decomp132 DecompC165b DecompC165d LowerShortC165 DQLeaf518Split
@@ -94,7 +94,8 @@ P ≥ Y^ε we may obtain 5.1 and 5.2 from Lemma 33", for the primes `Y^c1 ≤ p1
 over `n l = k`, `n ≤ Y^(1/2 + θ2/4 - 2ε)`, of `a_n (ψ(l, Y^c1) - ψ(l, Z^c1))`; by Buchstab's
 identity the bracket is the sum of `ψ(l / p1, p1)` over the primes `p1 | l` in that block.
 This LEAF is the whole cost for Lemma 34 of the lab's exponent base Z. `(a_n)` satisfies 3.1
-as in `upD52_lemma34_52`. CONDITIONAL on the cited Theorem 4 and Lemma 9. -/
+as in `upD52_lemma34_52`. CONDITIONAL on the cited Theorem 4 and Lemma 9
+and the positive-height block estimate. -/
 theorem leaf_lemma34_base_shift (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -125,12 +126,8 @@ theorem leaf_lemma34_base_shift (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lem
         unfold scaleZ shortY
         exact Real.rpow_le_rpow hY (by linarith) hc1)]
     ring
-  refine upD52_gbig_of_wellspaced c ?_
-  intro A hA
-  refine ⟨0, fun x hx q hq hqQ u v huv hlen hrange S hS hsp => ?_⟩
-  have hx0 : 0 ≤ x := hx
-  simp_rw [hc' x hx0]
-  sorry
+  exact upD52_gbig_of_wellspaced c
+    (leaf_lemma34_base_shift_wellspaced_F9661_split h4 h9 hε hε8 a ha c hc')
 
 /-- P0069 page 49, Lemma 34 with the sieve bound `Z^c1`, `Z = 4Y`, in place of `Y^c1`:
 display 5.2, full sum, for `b_k = Σ_{n l = k, n ≤ Y^(1/2 + θ2/4 - 2ε)} a_n ψ(l, Z^c1)` on J

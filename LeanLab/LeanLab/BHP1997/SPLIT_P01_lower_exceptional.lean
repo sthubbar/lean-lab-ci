@@ -30,7 +30,6 @@ the principal character. The paper proves 5.2 for every such `q`, so this matche
 route. No new definition. AI wrote the Lean code. Binary Goldbach is open; nothing here proves it.
 -/
 import LeanLab.BHP1997.Decomp514a
-import LeanLab.BHP1997.LowerPrincipal517d
 
 namespace LeanLab.BHP1997.SplitP01
 open Classical Complex Decomp132 DecompC165b DecompC165d LowerShortC165

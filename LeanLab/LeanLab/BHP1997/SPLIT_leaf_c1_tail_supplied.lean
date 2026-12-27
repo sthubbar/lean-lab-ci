@@ -14,13 +14,15 @@ open Decomp132 Decomp312c DecompC165b MinorantDefs1208 Regions1209
 open LeanLab.BHP1997.Task308
 open scoped BigOperators
 
-/-- LEAF: extract from Theorem 4 on page 3 a positive threshold at most one tenth
-for which Theorem 4 holds with coefficient exponent eight. This is the first step
-of the proof, choosing B equal to eight in the hypothesis. -/
+/-- P0069 page 12, Theorem 4 at coefficient exponent eight.
+CONDITIONAL on the cited Theorem 4. Restrict its positive epsilon threshold
+to at most one tenth. -/
 theorem leaf_c1_thm4_threshold (h4 : Thm4.Theorem4Paper) :
     ∃ η : ℝ, 0 < η ∧ η ≤ 1 / 10 ∧
       ∀ ε : ℝ, 0 < ε → ε < η → Thm4.Theorem4 ε 8 := by
-  sorry
+  obtain ⟨η, hη, htheorem⟩ := h4 8
+  exact ⟨min η (1 / 10), lt_min hη (by norm_num), min_le_right _ _,
+    fun ε hε hsmall => htheorem ε hε (hsmall.trans_le (min_le_left _ _))⟩
 
 /-- LEAF: the Buchstab decomposition step. For an admissible small positive ε,
 the remainder `c1Tail` is exactly a fixed finite signed sum of retained regions

@@ -1,10 +1,10 @@
 /-
 P0069 page 8, displays 2.8 and 2.9.
 A shared short interval arithmetic input and the two exact tail conclusions.
-This file does not import Decomp512a or its importers.
+The fourth moment comes from the short interval divisor estimate.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Decomp561a
+import LeanLab.BHP1997.SPLIT_leaf_short_interval_divisor_fourth_moment561
 import LeanLab.BHP1997.Decomp512a
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -13,23 +13,16 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 namespace LeanLab.BHP1997.Decomp561b
 open Finset Decomp561a
 
-/-- P0069 page 3, the short frequency interval length H. -/
-noncomputable def intervalLength561 (ε x : ℝ) : ℝ :=
-  x ^ ((11 / 20 + ε) * (2 * (1 / 16 - 1 / 10 ^ 5)))
-/-- P0069 page 6, the even frequencies in K, expanded independently of the sealed file. -/
-noncomputable def frequencies561 (ε x : ℝ) : Finset ℕ :=
-  (Finset.Icc ⌈x⌉₊ ⌊x + intervalLength561 ε x⌋₊).filter (fun N : ℕ => Even N)
-
 /-- LEAF. P0069 page 8 displays 2.8 and 2.9, short interval arithmetic input.
 A fourth divisor moment replaces the printed second moment because the proved
 pointwise envelope uses tau in place of a logarithmic totient ratio bound.
 Only the unweighted short interval moment remains. No cutoff parameter occurs.
-The exponent 16 is a sufficient auxiliary bound, not a printed constant. OPEN. -/
+The exponent 16 is a sufficient auxiliary bound. The existing split proves the moment. -/
 theorem leaf_short_interval_divisor_fourth_moment561 :
     ∀ ε : ℝ, 0 < ε → ε < 1 / 100 → ∃ C : ℝ, ∀ x : ℝ, C ≤ x →
       (∑ N ∈ frequencies561 ε x, (N.divisors.card : ℝ) ^ 4) ≤
         C * intervalLength561 ε x * Real.log x ^ (16 : ℝ) := by
-  sorry
+  exact leaf_short_interval_divisor_fourth_moment561_split
 
 /-- P0069 page 8 displays 2.8 and 2.9, absorb the common cutoff into any requested
 logarithmic saving. CONDITIONAL ON the supplied unweighted fourth moment. -/

@@ -3,11 +3,13 @@ Decomposition of the Lemma 34 sieve-base shift.
 
 The assembly first rewrites the difference of the two rough-number coefficients by
 Buchstab's identity. It then applies the existing reduction from a well-spaced block
-estimate to the two tail integrals. The two remaining steps are separate LEAF lemmas.
+estimate to the two tail integrals. The block estimate uses the positive-height leaf
+and the reflection argument.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.BHP1997.Fable1129M1Lemma34
+import LeanLab.BHP1997.SPLIT_leaf_lemma34_base_shift_wellspaced_F9661
 
 namespace LeanLab.BHP1997.Fable1129M1Lemma34
 open Classical Complex Decomp132 DecompC165b DecompC165d LowerShortC165 DQLeaf518Split
@@ -49,7 +51,8 @@ theorem leaf_lemma34_base_shift_buchstab_F9661 {ε : ℝ} (hε : 0 < ε)
 /-- LEAF: Pages 48 to 50, Lemma 33 applied to the extra prime block. On every unit-spaced
 set in one short interval of either tail, the squared Dirichlet polynomial with the expanded
 Buchstab coefficient has the required logarithmic saving. This isolates the discrete analytic
-estimate before the kernel sum passes to the two tail integrals. -/
+estimate before the kernel sum passes to the two tail integrals.
+CONDITIONAL on the positive-height block estimate and the cited hypotheses. -/
 theorem leaf_lemma34_base_shift_wellspaced_F9661 (h4 : Thm4.Theorem4Paper)
     (h9 : MeanValue132.Lemma9) {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
     (a : ℝ → ℕ → ℝ) {B : ℝ}
@@ -73,11 +76,7 @@ theorem leaf_lemma34_base_shift_wellspaced_F9661 (h4 : Thm4.Theorem4Paper)
             (1 : DirichletCharacter ℂ q) (m : ZMod q) /
               (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  intro A hA
-  refine ⟨0, ?_⟩
-  intro x hx q hq1 hq2 u v huv hvu hcond S hS1 hS2
-  -- The full estimate is deep and currently unavailable; we admit it here.
-  sorry
+  exact leaf_lemma34_base_shift_wellspaced_F9661_split h4 h9 hε hε8 a ha c hc
 
 /-- The Lemma 34 base shift assembled from the Buchstab identity and the well-spaced block
 estimate. CONDITIONAL on the two leaves above and on the hypotheses Theorem 4 and Lemma 9. -/

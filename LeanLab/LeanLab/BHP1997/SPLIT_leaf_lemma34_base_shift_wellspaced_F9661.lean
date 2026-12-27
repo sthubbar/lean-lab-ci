@@ -17,11 +17,11 @@ uses the sealed leaf.
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.DecompF9661
+import LeanLab.BHP1997.Decomp514a
+import LeanLab.BHP1997.PrimeSample905
 
 namespace LeanLab.BHP1997.Fable1129M1Lemma34
-open Classical Complex Decomp132 DecompC165b DecompC165d LowerShortC165 DQLeaf518Split
-open Lower52Add1124 Fable1129M1Kept
+open Classical Complex Decomp132 DecompC165b DecompC165d LowerShortC165
 open scoped BigOperators
 open MeasureTheory
 
@@ -62,7 +62,9 @@ where the short interval `[u, v]` lies in the negative tail
 `-x^(11/20+eps) <= u <= v <= -exp((log x)^(1/3))`. It isolates the squared Dirichlet
 polynomial bound over every unit-spaced finite set in one such interval. Non-vacuous: at
 `a = 0` the identity gives `c = 0` for `0 <= x`, and both sides vanish; at `x = 1` the interval
-collapses to the singleton `-1`, and the empty set `S` makes the sum zero. -/
+collapses to the singleton `-1`, and the empty set `S` makes the sum zero.
+CONDITIONAL on the positive tail estimate. Reflection preserves unit spacing
+and the principal polynomial norms. -/
 theorem leaf_wellspaced_negative_tail_F9661 (h4 : Thm4.Theorem4Paper)
     (h9 : MeanValue132.Lemma9) {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
     (a : ℝ → ℕ → ℝ) {B : ℝ}
@@ -85,7 +87,41 @@ theorem leaf_wellspaced_negative_tail_F9661 (h4 : Thm4.Theorem4Paper)
             (1 : DirichletCharacter ℂ q) (m : ZMod q) /
               (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ := leaf_wellspaced_positive_tail_F9661 h4 h9 hε hε8 a ha c hc A hA
+  refine ⟨C, ?_⟩
+  intro x hx q hq hqQ u v huv hwidth htail S hS hspace
+  let reflect : ℝ ↪ ℝ := ⟨fun t => -t, fun _ _ h => neg_injective h⟩
+  have hsample : ∀ t ∈ S.map reflect, -v ≤ t ∧ t ≤ -u := by
+    intro t ht
+    obtain ⟨s, hs, rfl⟩ := Finset.mem_map.mp ht
+    exact ⟨neg_le_neg (hS s hs).2, neg_le_neg (hS s hs).1⟩
+  have hgap : ∀ t ∈ S.map reflect, ∀ t' ∈ S.map reflect, t ≠ t' → 1 ≤ |t - t'| := by
+    intro t ht t' ht' hne
+    obtain ⟨s, hs, rfl⟩ := Finset.mem_map.mp ht
+    obtain ⟨s', hs', rfl⟩ := Finset.mem_map.mp ht'
+    have hsne : s ≠ s' := fun h => hne (congrArg reflect h)
+    change 1 ≤ |(-s) - (-s')|
+    rw [show (-s) - (-s') = -(s - s') by ring, abs_neg]
+    exact hspace s hs s' hs' hsne
+  have hpositive := hC x hx q hq hqQ (-v) (-u) (neg_le_neg huv)
+    (by linarith only [hwidth])
+    ⟨by simpa only [neg_neg] using neg_le_neg htail.2,
+      by simpa only [neg_neg] using neg_le_neg htail.1⟩
+    (S.map reflect) hsample hgap
+  have hnorm (t : ℝ) :
+      ‖∑ m ∈ rightInterval ε x, (c x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + ((-t : ℝ) : ℂ) * I)‖ =
+        ‖∑ m ∈ rightInterval ε x, (c x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ := by
+    simpa only [Thm4.half, star_one] using
+      LeanLab.BHP1997.LowerSupply795.Recut888.norm_dirichlet_sum_neg_eq_star
+        (c x) (rightInterval ε x) (1 : DirichletCharacter ℂ q) t
+  rw [Finset.sum_map] at hpositive
+  change (∑ t ∈ S, ‖∑ m ∈ rightInterval ε x, (c x m : ℂ) *
+      (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + ((-t : ℝ) : ℂ) * I)‖ ^ 2) ≤ _ at hpositive
+  simpa only [hnorm] using hpositive
 
 /-- The split statement, assembled from the two tail leaves with no sorry. The positive
 tail leaf covers the first disjunct of the range condition, the negative tail leaf covers
