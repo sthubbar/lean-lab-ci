@@ -1328,14 +1328,6 @@ theorem upslack_deleted_cofactor_windows {ω : ℝ → ℝ} {ι : Type*}
     _ = _ := by rw [Finset.mul_sum]
 
 
-/-- P0069, page 53 with Audit1624 and U-1624. The coefficient used for b1 in the lab: the raw
-page 53 weight times a normalizing factor lam, on J, for Y = x^(11/20+eps) >= 2, and zero
-elsewhere. -/
-noncomputable def upperNormCoeff (ε : ℝ) (lam : ℝ → ℕ → ℝ) (x : ℝ) (m : ℕ) : ℝ :=
-  if 2 ≤ x ^ (11 / 20 + ε) ∧ m ∈ rightInterval ε x then
-    lam x m * upperRawWeight ε (x ^ (11 / 20 + ε)) m
-  else 0
-
 /-- P0069 page 53. The upper roughness test uses the ceiling of its real cutoff. -/
 private theorem upperRough_eq_ceil_indicator {n : ℕ} (hn : n ≠ 0) (w : ℝ) :
     upperRough n w = Task308.roughIndicator n ⌈w⌉₊ := by
