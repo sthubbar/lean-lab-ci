@@ -3630,13 +3630,458 @@ theorem sieve_energy_uniform_with_one_false :
   have hCL : C ≤ L - 3 := by dsimp [L]; linarith [le_abs_self C]
   nlinarith [sq_nonneg (L - 1)]
 
+/-- LEAF: Class MEDIUM. Dress, Iwaniec and Tenenbaum 1983, second moment of
+the sharp Moebius divisor cutoff. Step 1 of graham_sieve_energy: controls
+the small-gap regime z2 < exp 1 * z1 via a finite logarithmic convex
+combination of sharp cutoffs. -/
+theorem mobius_cutoff_energy_t348 :
+    ∃ C : ℝ, 0 < C ∧ ∀ t : ℕ, 1 ≤ t → ∀ m : ℕ,
+      (∑ n ∈ Icc 2 m,
+        (∑ d ∈ n.divisors.filter (fun d => d ≤ t),
+          (ArithmeticFunction.moebius d : ℝ)) ^ 2) ≤ C * (m : ℝ) := by
+  sorry
+
+/-- LEAF: Class MEDIUM. Graham 1978 Theorem, Section 3 pages 89 to 90.
+Step 2 of graham_sieve_energy: bilinear asymptotic for truncated logarithmic
+Moebius divisor sums when z1 * z2 <= m, proved by direct expansion and
+Selberg diagonalization. -/
+theorem graham_bilinear_small_prod_t348 :
+    ∃ C : ℝ, 0 < C ∧ ∀ z1 z2 : ℝ, 1 < z1 → z1 ≤ z2 → ∀ m : ℕ,
+      z1 * z2 ≤ (m : ℝ) →
+        |(∑ n ∈ Icc 2 m,
+          (∑ d ∈ n.divisors.filter (fun d => (d : ℝ) ≤ z1),
+            (ArithmeticFunction.moebius d : ℝ) * Real.log (z1 / d)) *
+          (∑ e ∈ n.divisors.filter (fun e => (e : ℝ) ≤ z2),
+            (ArithmeticFunction.moebius e : ℝ) * Real.log (z2 / e))) -
+          (m : ℝ) * Real.log z1| ≤ C * (m : ℝ) := by
+  sorry
+
+/-- LEAF: Class MEDIUM. Graham 1978 Theorem, Section 4 pages 90 to 93.
+Step 3 of graham_sieve_energy: bilinear asymptotic for truncated logarithmic
+Moebius divisor sums when z2 <= m < z1 * z2, proved by divisor switching
+with von Mangoldt cancellation. -/
+theorem graham_bilinear_large_prod_t348 :
+    ∃ C : ℝ, 0 < C ∧ ∀ z1 z2 : ℝ, 1 < z1 → z1 ≤ z2 → ∀ m : ℕ,
+      z2 ≤ (m : ℝ) → (m : ℝ) < z1 * z2 →
+        |(∑ n ∈ Icc 2 m,
+          (∑ d ∈ n.divisors.filter (fun d => (d : ℝ) ≤ z1),
+            (ArithmeticFunction.moebius d : ℝ) * Real.log (z1 / d)) *
+          (∑ e ∈ n.divisors.filter (fun e => (e : ℝ) ≤ z2),
+            (ArithmeticFunction.moebius e : ℝ) * Real.log (z2 / e))) -
+          (m : ℝ) * Real.log z1| ≤ C * (m : ℝ) := by
+  sorry
+
+private theorem sieveCoefficient_scale_t348 {z1 z2 : ℝ} {m n : ℕ}
+    (hz1 : 1 < z1) (hzm : z1 < (m : ℝ)) (hmz : (m : ℝ) ≤ z2)
+    (hn2 : 2 ≤ n) (hnm : n ≤ m) :
+    Detector407.sieveCoefficient z1 z2 n =
+      (Real.log ((m : ℝ) / z1) / Real.log (z2 / z1)) *
+        Detector407.sieveCoefficient z1 (m : ℝ) n := by
+  have hz1p : 0 < z1 := by linarith
+  have hmp : (0 : ℝ) < m := by linarith
+  have hz2p : 0 < z2 := by linarith
+  have hlog21 : Real.log (z2 / z1) ≠ 0 :=
+    ne_of_gt (Real.log_pos ((one_lt_div hz1p).mpr (hzm.trans_le hmz)))
+  have hlogm1 : Real.log ((m : ℝ) / z1) ≠ 0 :=
+    ne_of_gt (Real.log_pos ((one_lt_div hz1p).mpr hzm))
+  have hμsum : (∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ)) = 0 := by
+    have h := congrArg (fun f : ArithmeticFunction ℝ => f n)
+      (ArithmeticFunction.coe_zeta_mul_coe_moebius (R := ℝ))
+    have hn1 : n ≠ 1 := by omega
+    simpa only [ArithmeticFunction.coe_zeta_mul_apply, ArithmeticFunction.one_apply,
+      ArithmeticFunction.intCoe_apply, if_neg hn1] using h
+  have hdiff : ∀ d ∈ n.divisors,
+      (Real.log ((m : ℝ) / z1) / Real.log (z2 / z1)) *
+          Detector407.sieveWeight z1 (m : ℝ) d -
+        Detector407.sieveWeight z1 z2 d =
+      -(Real.log (z2 / (m : ℝ)) / Real.log (z2 / z1)) *
+        (ArithmeticFunction.moebius d : ℝ) := by
+    intro d hd
+    have hdp : 0 < (d : ℝ) := by exact_mod_cast Nat.pos_of_mem_divisors hd
+    have hdm : (d : ℝ) ≤ m := by
+      exact_mod_cast (Nat.le_of_dvd (by omega) (Nat.dvd_of_mem_divisors hd)).trans hnm
+    have hdz2 : (d : ℝ) ≤ z2 := hdm.trans hmz
+    by_cases hdz1 : (d : ℝ) ≤ z1
+    · rw [Detector407.sieveWeight_small hdz1, Detector407.sieveWeight_small hdz1]
+      have hlog : Real.log ((m : ℝ) / z1) = Real.log (z2 / z1) - Real.log (z2 / (m : ℝ)) := by
+        rw [Real.log_div hmp.ne' hz1p.ne', Real.log_div hz2p.ne' hz1p.ne',
+          Real.log_div hz2p.ne' hmp.ne']
+        ring
+      rw [hlog]
+      field_simp [hlog21]
+      ring
+    · have hdz1' : z1 ≤ (d : ℝ) := le_of_not_ge hdz1
+      rw [Detector407.sieveWeight_transition hz1p hzm hdz1' hdm,
+        Detector407.sieveWeight_transition hz1p (hzm.trans_le hmz) hdz1' hdz2]
+      have hlog : Real.log ((m : ℝ) / d) = Real.log (z2 / d) - Real.log (z2 / (m : ℝ)) := by
+        rw [Real.log_div hmp.ne' hdp.ne', Real.log_div hz2p.ne' hdp.ne',
+          Real.log_div hz2p.ne' hmp.ne']
+        ring
+      rw [hlog]
+      field_simp [hlog21, hlogm1]
+      ring
+  have hsum :
+      (Real.log ((m : ℝ) / z1) / Real.log (z2 / z1)) *
+          Detector407.sieveCoefficient z1 (m : ℝ) n -
+        Detector407.sieveCoefficient z1 z2 n = 0 := by
+    unfold Detector407.sieveCoefficient
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.sum_congr rfl hdiff,
+      ← Finset.mul_sum, hμsum, mul_zero]
+  linarith
+
+private theorem sieveCoefficient_convex_bound_t348 {C : ℝ} (hC : 0 ≤ C)
+    (hcut : ∀ t : ℕ, 1 ≤ t → ∀ m : ℕ,
+      (∑ n ∈ Icc 2 m,
+        (∑ d ∈ n.divisors.filter (fun d => d ≤ t),
+          (ArithmeticFunction.moebius d : ℝ)) ^ 2) ≤ C * (m : ℝ))
+    {z1 z2 : ℝ} (hz1 : 1 < z1) (hz : z1 < z2) (m : ℕ) :
+    (∑ n ∈ Icc 2 m, Detector407.sieveCoefficient z1 z2 n ^ 2) ≤ C * (m : ℝ) := by
+  classical
+  have hz1p : 0 < z1 := by linarith
+  have hz2p : 0 < z2 := by linarith
+  have hlog21_pos : 0 < Real.log (z2 / z1) := Real.log_pos ((one_lt_div hz1p).mpr hz)
+  let k0 := ⌊z1⌋₊
+  let k1 := ⌊z2⌋₊
+  have hk0 : 1 ≤ k0 := (Nat.le_floor_iff hz1p.le).mpr (by simpa using hz1.le)
+  have hk01 : k0 ≤ k1 := Nat.floor_mono hz.le
+  let r := k1 - k0
+  let tL : ℕ → ℝ := fun j => if j = 0 then z1 else ((k0 + j : ℕ) : ℝ)
+  let tR : ℕ → ℝ := fun j => if j = r then z2 else ((k0 + j + 1 : ℕ) : ℝ)
+  let w : ℕ → ℝ := fun j => Real.log (tR j / tL j) / Real.log (z2 / z1)
+  have htL_pos : ∀ j, 0 < tL j := by
+    intro j
+    dsimp [tL]
+    split_ifs with hj
+    · exact hz1p
+    · exact_mod_cast (show 0 < k0 + j by omega)
+  have htL_le_tR : ∀ j ∈ range (r + 1), tL j ≤ tR j := by
+    intro j hj
+    have hjr : j ≤ r := Nat.lt_succ_iff.mp (mem_range.mp hj)
+    dsimp [tL, tR]
+    split_ifs with h0 hr
+    · exact hz.le
+    · exact (Nat.lt_floor_add_one z1).le.trans_eq (by push_cast [k0]; ring)
+    · have : k0 + j = k1 := by omega
+      rw [this]
+      exact Nat.floor_le hz2p.le
+    · push_cast
+      linarith
+  have hw_nonneg : ∀ j ∈ range (r + 1), 0 ≤ w j := by
+    intro j hj
+    dsimp [w]
+    apply div_nonneg _ hlog21_pos.le
+    exact Real.log_nonneg ((one_le_div (htL_pos j)).mpr (htL_le_tR j hj))
+  have htele : ∀ a ≤ r,
+      (∑ j ∈ Ico a (r + 1), w j) = Real.log (z2 / tL a) / Real.log (z2 / z1) := by
+    intro a ha
+    let F : ℕ → ℝ := fun j => if j = r + 1 then Real.log z2 else Real.log (tL j)
+    have hstep : ∀ j ∈ Ico a (r + 1), Real.log (tR j / tL j) = F (j + 1) - F j := by
+      intro j hj
+      obtain ⟨_, hjhi⟩ := mem_Ico.mp hj
+      have hjr : j ≤ r := Nat.lt_succ_iff.mp hjhi
+      have hne : j ≠ r + 1 := by omega
+      have hRpos : 0 < tR j := (htL_pos j).trans_le (htL_le_tR j (mem_range.mpr hjhi))
+      rw [Real.log_div hRpos.ne' (htL_pos j).ne']
+      dsimp [F, tR, tL]
+      rw [if_neg hne]
+      by_cases hjeq : j = r
+      · subst hjeq
+        simp
+      · have hne1 : j + 1 ≠ r + 1 := by omega
+        have hne0 : j + 1 ≠ 0 := by omega
+        rw [if_neg hjeq, if_neg hne1, if_neg hne0]
+        congr 2
+        push_cast
+        ring
+    dsimp [w]
+    rw [← sum_div, sum_congr rfl hstep, sum_Ico_eq_sub _ (by omega : a ≤ r + 1),
+      sum_range_sub F (r + 1), sum_range_sub F a]
+    have hFa : F a = Real.log (tL a) := by dsimp [F]; rw [if_neg (by omega)]
+    have hFr : F (r + 1) = Real.log z2 := by dsimp [F]; simp
+    rw [hFr, hFa, sub_sub_sub_cancel_right, Real.log_div hz2p.ne' (htL_pos a).ne']
+  have hw_sum : (∑ j ∈ range (r + 1), w j) = 1 := by
+    have h := htele 0 (Nat.zero_le r)
+    rw [← Finset.range_eq_Ico] at h
+    rw [h]
+    dsimp [tL]
+    rw [if_pos rfl, div_self hlog21_pos.ne']
+  have hweight : ∀ d : ℕ, 1 ≤ d →
+      Detector407.sieveWeight z1 z2 d =
+        ∑ j ∈ range (r + 1), w j * (if d ≤ k0 + j then (ArithmeticFunction.moebius d : ℝ) else 0) := by
+    intro d hd
+    by_cases hdz1 : (d : ℝ) ≤ z1
+    · have hdk0 : d ≤ k0 := Nat.le_floor hdz1
+      rw [Detector407.sieveWeight_small hdz1]
+      have hcond : ∀ j ∈ range (r + 1),
+          w j * (if d ≤ k0 + j then (ArithmeticFunction.moebius d : ℝ) else 0) =
+            w j * (ArithmeticFunction.moebius d : ℝ) := by
+        intro j _
+        rw [if_pos (by omega)]
+      rw [sum_congr rfl hcond, ← sum_mul, hw_sum, one_mul]
+    · by_cases hdz2 : (d : ℝ) ≤ z2
+      · have hdk0 : k0 < d := by
+          by_contra hle
+          exact hdz1 ((Nat.cast_le.mpr (not_lt.mp hle)).trans (Nat.floor_le hz1p.le))
+        have hdk1 : d ≤ k1 := Nat.le_floor hdz2
+        let a := d - k0
+        have ha1 : 1 ≤ a := by omega
+        have har : a ≤ r := by omega
+        have hka : k0 + a = d := by omega
+        rw [Detector407.sieveWeight_transition hz1p hz (le_of_not_ge hdz1) hdz2]
+        have hfilt :
+            (∑ j ∈ range (r + 1),
+              w j * (if d ≤ k0 + j then (ArithmeticFunction.moebius d : ℝ) else 0)) =
+            ∑ j ∈ Ico a (r + 1), w j * (ArithmeticFunction.moebius d : ℝ) := by
+          simp_rw [mul_ite, mul_zero]
+          rw [← sum_filter]
+          apply sum_congr
+          · ext j
+            simp only [mem_filter, mem_range, mem_Ico]
+            omega
+          · intro _ _
+            rfl
+        rw [hfilt, ← sum_mul, htele a har]
+        have htLa : tL a = (d : ℝ) := by
+          dsimp [tL]
+          rw [if_neg (by omega), hka]
+        rw [htLa]
+        ring
+      · have hdk1 : k1 < d := by
+          by_contra hle
+          exact hdz2 ((Nat.cast_le.mpr (not_lt.mp hle)).trans (Nat.floor_le hz2p.le))
+        rw [Detector407.sieveWeight_large hz.le (lt_of_not_ge hdz2)]
+        symm
+        apply sum_eq_zero
+        intro j hj
+        have hjr : j ≤ r := Nat.lt_succ_iff.mp (mem_range.mp hj)
+        rw [if_neg (by omega), mul_zero]
+  have hcoeff : ∀ n ∈ Icc 2 m,
+      Detector407.sieveCoefficient z1 z2 n =
+        ∑ j ∈ range (r + 1), w j *
+          (∑ d ∈ n.divisors.filter (fun d => d ≤ k0 + j),
+            (ArithmeticFunction.moebius d : ℝ)) := by
+    intro n _
+    unfold Detector407.sieveCoefficient
+    calc
+      (∑ d ∈ n.divisors, Detector407.sieveWeight z1 z2 d) =
+          ∑ d ∈ n.divisors, ∑ j ∈ range (r + 1),
+            w j * (if d ≤ k0 + j then (ArithmeticFunction.moebius d : ℝ) else 0) :=
+        sum_congr rfl fun d hd => hweight d (Nat.pos_of_mem_divisors hd)
+      _ = ∑ j ∈ range (r + 1), ∑ d ∈ n.divisors,
+            w j * (if d ≤ k0 + j then (ArithmeticFunction.moebius d : ℝ) else 0) := sum_comm
+      _ = ∑ j ∈ range (r + 1), w j *
+            (∑ d ∈ n.divisors.filter (fun d => d ≤ k0 + j),
+              (ArithmeticFunction.moebius d : ℝ)) := by
+        apply sum_congr rfl
+        intro j _
+        rw [← mul_sum, sum_filter]
+  have hsq : ∀ n ∈ Icc 2 m,
+      Detector407.sieveCoefficient z1 z2 n ^ 2 ≤
+        ∑ j ∈ range (r + 1), w j *
+          (∑ d ∈ n.divisors.filter (fun d => d ≤ k0 + j),
+            (ArithmeticFunction.moebius d : ℝ)) ^ 2 := by
+    intro n hn
+    rw [hcoeff n hn]
+    let x : ℕ → ℝ := fun j =>
+      ∑ d ∈ n.divisors.filter (fun d => d ≤ k0 + j), (ArithmeticFunction.moebius d : ℝ)
+    have hcs := Finset.sum_mul_sq_le_sq_mul_sq (range (r + 1))
+      (fun j => Real.sqrt (w j)) (fun j => Real.sqrt (w j) * x j)
+    have hlhs :
+        (∑ j ∈ range (r + 1), Real.sqrt (w j) * (Real.sqrt (w j) * x j)) =
+          ∑ j ∈ range (r + 1), w j * x j := by
+      apply sum_congr rfl
+      intro j hj
+      rw [← mul_assoc, Real.mul_self_sqrt (hw_nonneg j hj)]
+    have hrhs1 : (∑ j ∈ range (r + 1), Real.sqrt (w j) ^ 2) = 1 := by
+      rw [sum_congr rfl fun j hj => Real.sq_sqrt (hw_nonneg j hj), hw_sum]
+    have hrhs2 :
+        (∑ j ∈ range (r + 1), (Real.sqrt (w j) * x j) ^ 2) =
+          ∑ j ∈ range (r + 1), w j * x j ^ 2 := by
+      apply sum_congr rfl
+      intro j hj
+      rw [mul_pow, Real.sq_sqrt (hw_nonneg j hj)]
+    rw [hlhs, hrhs1, hrhs2, one_mul] at hcs
+    exact hcs
+  calc
+    (∑ n ∈ Icc 2 m, Detector407.sieveCoefficient z1 z2 n ^ 2)
+        ≤ ∑ n ∈ Icc 2 m, ∑ j ∈ range (r + 1), w j *
+            (∑ d ∈ n.divisors.filter (fun d => d ≤ k0 + j),
+              (ArithmeticFunction.moebius d : ℝ)) ^ 2 := sum_le_sum hsq
+    _ = ∑ j ∈ range (r + 1), w j *
+          (∑ n ∈ Icc 2 m,
+            (∑ d ∈ n.divisors.filter (fun d => d ≤ k0 + j),
+              (ArithmeticFunction.moebius d : ℝ)) ^ 2) := by
+        rw [sum_comm]
+        exact sum_congr rfl fun j _ => (mul_sum _ _ _).symm
+    _ ≤ ∑ j ∈ range (r + 1), w j * (C * (m : ℝ)) := by
+        apply sum_le_sum
+        intro j hj
+        exact mul_le_mul_of_nonneg_left (hcut (k0 + j) (by omega) m) (hw_nonneg j hj)
+    _ = C * (m : ℝ) := by rw [← sum_mul, hw_sum, one_mul]
+
+private theorem sieveCoefficient_eq_log_diff_t348 {z1 z2 : ℝ}
+    (hz1 : 0 < z1) (hz : z1 < z2) (n : ℕ) :
+    Detector407.sieveCoefficient z1 z2 n =
+      ((∑ d ∈ n.divisors.filter (fun d => (d : ℝ) ≤ z2),
+          (ArithmeticFunction.moebius d : ℝ) * Real.log (z2 / d)) -
+        (∑ d ∈ n.divisors.filter (fun d => (d : ℝ) ≤ z1),
+          (ArithmeticFunction.moebius d : ℝ) * Real.log (z1 / d))) /
+        Real.log (z2 / z1) := by
+  classical
+  have hz2 : 0 < z2 := hz1.trans hz
+  have hlog21 : Real.log (z2 / z1) ≠ 0 := ne_of_gt (Real.log_pos ((one_lt_div hz1).mpr hz))
+  rw [sum_filter, sum_filter, ← sum_sub_distrib, sum_div]
+  unfold Detector407.sieveCoefficient
+  apply sum_congr rfl
+  intro d hd
+  have hdp : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_mem_divisors hd
+  by_cases h1 : (d : ℝ) ≤ z1
+  · have h2 : (d : ℝ) ≤ z2 := h1.trans hz.le
+    rw [Detector407.sieveWeight_small h1, if_pos h2, if_pos h1]
+    have hlog : Real.log (z2 / d) - Real.log (z1 / d) = Real.log (z2 / z1) := by
+      rw [Real.log_div hz2.ne' hdp.ne', Real.log_div hz1.ne' hdp.ne', Real.log_div hz2.ne' hz1.ne']
+      ring
+    rw [← mul_sub, hlog, mul_div_cancel_right₀ _ hlog21]
+  · by_cases h2 : (d : ℝ) ≤ z2
+    · rw [Detector407.sieveWeight_transition hz1 hz (le_of_not_ge h1) h2,
+        if_pos h2, if_neg h1, sub_zero]
+    · rw [Detector407.sieveWeight_large hz.le (lt_of_not_ge h2),
+        if_neg h2, if_neg h1, sub_self, zero_div]
+
 /-- LEAF: Class MEDIUM. Jutila page 49 display 2.7 and Lemma 4, and
 Graham 1978 page 84 display 5. The index one is omitted as in Graham. -/
 theorem graham_sieve_energy :
     ∃ C : ℝ, 0 < C ∧ ∀ z1 z2 : ℝ, 1 < z1 → z1 < z2 → ∀ m : ℕ,
       (∑ n ∈ Icc 2 m, Detector407.sieveCoefficient z1 z2 n ^ 2) ≤
         C * (m : ℝ) / Real.log (z2 / z1) := by
-  sorry
+  obtain ⟨C1, hC1, hcut⟩ := mobius_cutoff_energy_t348
+  obtain ⟨C2, hC2, hsmall⟩ := graham_bilinear_small_prod_t348
+  obtain ⟨C3, hC3, hlarge⟩ := graham_bilinear_large_prod_t348
+  let Cg := max C2 C3
+  have hCg : 0 < Cg := lt_of_lt_of_le hC2 (le_max_left _ _)
+  have hbilin : ∀ a b : ℝ, 1 < a → a ≤ b → ∀ m : ℕ, b ≤ (m : ℝ) →
+      |(∑ n ∈ Icc 2 m,
+        (∑ d ∈ n.divisors.filter (fun d => (d : ℝ) ≤ a),
+          (ArithmeticFunction.moebius d : ℝ) * Real.log (a / d)) *
+        (∑ e ∈ n.divisors.filter (fun e => (e : ℝ) ≤ b),
+          (ArithmeticFunction.moebius e : ℝ) * Real.log (b / e))) -
+        (m : ℝ) * Real.log a| ≤ Cg * (m : ℝ) := by
+    intro a b ha hab m hbm
+    by_cases hprod : a * b ≤ (m : ℝ)
+    · exact (hsmall a b ha hab m hprod).trans
+        (mul_le_mul_of_nonneg_right (le_max_left _ _) (Nat.cast_nonneg _))
+    · exact (hlarge a b ha hab m hbm (lt_of_not_ge hprod)).trans
+        (mul_le_mul_of_nonneg_right (le_max_right _ _) (Nat.cast_nonneg _))
+  let C := max C1 (1 + 4 * Cg)
+  have hC : 0 < C := lt_of_lt_of_le hC1 (le_max_left _ _)
+  have hmain : ∀ z1 z2 : ℝ, 1 < z1 → z1 < z2 → ∀ m : ℕ, z2 ≤ (m : ℝ) →
+      (∑ n ∈ Icc 2 m, Detector407.sieveCoefficient z1 z2 n ^ 2) ≤
+        C * (m : ℝ) / Real.log (z2 / z1) := by
+    intro z1 z2 hz1 hz m hzm
+    have hz1p : 0 < z1 := by linarith
+    have hz2 : 1 < z2 := hz1.trans hz
+    have hlog21_pos : 0 < Real.log (z2 / z1) := Real.log_pos ((one_lt_div hz1p).mpr hz)
+    by_cases hgap : Real.log (z2 / z1) < 1
+    · have h1 := sieveCoefficient_convex_bound_t348 hC1.le hcut hz1 hz m
+      have h2 : C1 * (m : ℝ) ≤ C * (m : ℝ) :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _) (Nat.cast_nonneg _)
+      have h3 : C * (m : ℝ) ≤ C * (m : ℝ) / Real.log (z2 / z1) := by
+        rw [le_div_iff₀ hlog21_pos]
+        nlinarith [mul_nonneg hC.le (Nat.cast_nonneg (α := ℝ) m)]
+      exact (h1.trans h2).trans h3
+    · have hgap1 : 1 ≤ Real.log (z2 / z1) := le_of_not_gt hgap
+      let L1 : ℕ → ℝ := fun n =>
+        ∑ d ∈ n.divisors.filter (fun d => (d : ℝ) ≤ z1),
+          (ArithmeticFunction.moebius d : ℝ) * Real.log (z1 / d)
+      let L2 : ℕ → ℝ := fun n =>
+        ∑ d ∈ n.divisors.filter (fun d => (d : ℝ) ≤ z2),
+          (ArithmeticFunction.moebius d : ℝ) * Real.log (z2 / d)
+      have hexpand :
+          (∑ n ∈ Icc 2 m, Detector407.sieveCoefficient z1 z2 n ^ 2) =
+            ((∑ n ∈ Icc 2 m, L2 n * L2 n) - 2 * (∑ n ∈ Icc 2 m, L1 n * L2 n) +
+              (∑ n ∈ Icc 2 m, L1 n * L1 n)) / Real.log (z2 / z1) ^ 2 := by
+        have hpt : ∀ n ∈ Icc 2 m,
+            Detector407.sieveCoefficient z1 z2 n ^ 2 =
+              (L2 n * L2 n - 2 * (L1 n * L2 n) + L1 n * L1 n) / Real.log (z2 / z1) ^ 2 := by
+          intro n _
+          rw [sieveCoefficient_eq_log_diff_t348 hz1p hz n, div_pow]
+          congr 1
+          dsimp [L1, L2]
+          ring
+        rw [sum_congr rfl hpt, ← sum_div, sum_add_distrib, sum_sub_distrib, ← mul_sum]
+      have hb22 := (abs_le.mp (hbilin z2 z2 hz2 le_rfl m hzm)).2
+      have hb12 := (abs_le.mp (hbilin z1 z2 hz1 hz.le m hzm)).1
+      have hb11 := (abs_le.mp (hbilin z1 z1 hz1 le_rfl m (hz.le.trans hzm))).2
+      have hlog_sub : Real.log z2 - Real.log z1 = Real.log (z2 / z1) :=
+        (Real.log_div (by linarith) hz1p.ne').symm
+      have hmlog : (m : ℝ) * Real.log z2 - (m : ℝ) * Real.log z1 =
+          (m : ℝ) * Real.log (z2 / z1) := by
+        rw [← mul_sub, hlog_sub]
+      have hnum :
+          (∑ n ∈ Icc 2 m, L2 n * L2 n) - 2 * (∑ n ∈ Icc 2 m, L1 n * L2 n) +
+              (∑ n ∈ Icc 2 m, L1 n * L1 n) ≤
+            (m : ℝ) * Real.log (z2 / z1) + 4 * Cg * (m : ℝ) := by
+        dsimp [L1, L2]
+        linarith [hmlog, hb22, hb12, hb11]
+      rw [hexpand]
+      calc
+        ((∑ n ∈ Icc 2 m, L2 n * L2 n) - 2 * (∑ n ∈ Icc 2 m, L1 n * L2 n) +
+            (∑ n ∈ Icc 2 m, L1 n * L1 n)) / Real.log (z2 / z1) ^ 2
+            ≤ ((m : ℝ) * Real.log (z2 / z1) + 4 * Cg * (m : ℝ)) / Real.log (z2 / z1) ^ 2 :=
+              div_le_div_of_nonneg_right hnum (sq_nonneg _)
+        _ ≤ ((1 + 4 * Cg) * (m : ℝ)) / Real.log (z2 / z1) := by
+              rw [div_le_div_iff₀ (sq_pos_of_pos hlog21_pos) hlog21_pos]
+              have hmp : (0 : ℝ) ≤ m := Nat.cast_nonneg _
+              nlinarith [mul_nonneg hCg.le hmp]
+        _ ≤ C * (m : ℝ) / Real.log (z2 / z1) := by
+              gcongr
+              exact le_max_right _ _
+  refine ⟨C, hC, ?_⟩
+  intro z1 z2 hz1 hz m
+  have hz1p : 0 < z1 := by linarith
+  have hlog21_pos : 0 < Real.log (z2 / z1) := Real.log_pos ((one_lt_div hz1p).mpr hz)
+  by_cases hm1 : (m : ℝ) ≤ z1
+  · have hzero : (∑ n ∈ Icc 2 m, Detector407.sieveCoefficient z1 z2 n ^ 2) = 0 := by
+      apply sum_eq_zero
+      intro n hn
+      have hn2 := (mem_Icc.mp hn).1
+      have hnm := (mem_Icc.mp hn).2
+      have hnz1 : (n : ℝ) ≤ z1 := (Nat.cast_le.mpr hnm).trans hm1
+      rw [Detector407.sieveCoefficient_small hnz1, if_neg (by omega)]
+      norm_num
+    rw [hzero]
+    positivity
+  · have hzm : z1 < (m : ℝ) := lt_of_not_ge hm1
+    by_cases hm2 : z2 ≤ (m : ℝ)
+    · exact hmain z1 z2 hz1 hz m hm2
+    · have hmz2 : (m : ℝ) ≤ z2 := le_of_not_ge hm2
+      have hlogm1_pos : 0 < Real.log ((m : ℝ) / z1) :=
+        Real.log_pos ((one_lt_div hz1p).mpr hzm)
+      have hlog_le : Real.log ((m : ℝ) / z1) ≤ Real.log (z2 / z1) :=
+        Real.log_le_log (div_pos (by linarith) hz1p) (div_le_div_of_nonneg_right hmz2 hz1p.le)
+      have hsc :
+          (∑ n ∈ Icc 2 m, Detector407.sieveCoefficient z1 z2 n ^ 2) =
+            (Real.log ((m : ℝ) / z1) / Real.log (z2 / z1)) ^ 2 *
+              (∑ n ∈ Icc 2 m, Detector407.sieveCoefficient z1 (m : ℝ) n ^ 2) := by
+        rw [Finset.mul_sum]
+        apply sum_congr rfl
+        intro n hn
+        rw [sieveCoefficient_scale_t348 hz1 hzm hmz2 (mem_Icc.mp hn).1 (mem_Icc.mp hn).2, mul_pow]
+      rw [hsc]
+      calc
+        (Real.log ((m : ℝ) / z1) / Real.log (z2 / z1)) ^ 2 *
+            (∑ n ∈ Icc 2 m, Detector407.sieveCoefficient z1 (m : ℝ) n ^ 2)
+            ≤ (Real.log ((m : ℝ) / z1) / Real.log (z2 / z1)) ^ 2 *
+                (C * (m : ℝ) / Real.log ((m : ℝ) / z1)) := by
+              gcongr
+              exact hmain z1 (m : ℝ) hz1 hzm m le_rfl
+        _ = (Real.log ((m : ℝ) / z1) / Real.log (z2 / z1)) *
+              (C * (m : ℝ) / Real.log (z2 / z1)) := by
+              field_simp [hlogm1_pos.ne', hlog21_pos.ne']
+        _ ≤ 1 * (C * (m : ℝ) / Real.log (z2 / z1)) := by
+              gcongr
+              exact (div_le_one hlog21_pos).mpr hlog_le
+        _ = C * (m : ℝ) / Real.log (z2 / z1) := one_mul _
 
 private theorem reciprocal_energy_dyadic (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n)
     {G : ℝ} (hG : ∀ m : ℕ, (∑ n ∈ Icc 2 m, a n) ≤ G * m) :
