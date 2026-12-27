@@ -178,7 +178,7 @@ terms has remainder at most `0.085`: for `12 < t ≤ 13`, `ζ(1/2 + it) ≠ 0`. 
 theorem riemannZeta_critical_line_ne_zero_twelve_thirteen {t : ℝ} (ht0 : 12 < t)
     (ht : t ≤ 13) :
     riemannZeta (1 / 2 + t * I) ≠ 0 := by
-  sorry
+  exact LeanLab.HelfgottMajor.SplitGramLineBelowFirstZero.riemannZeta_critical_line_ne_zero_six_first_zero (by linarith) (by linarith)
 
 /-- LEAF: Gram, Acta Math. 27 1903, cited in Helfgott arXiv 1305.2897v4 Section 4.6 page 56
 through Platt's verification [Pla11], the range `(13, 14]` of the critical line. Class HARD:
