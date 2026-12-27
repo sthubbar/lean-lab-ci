@@ -39,7 +39,104 @@ theorem leaf_truncated_contour_shift (δ : ℝ) (s : ℂ) (r : ℝ)
       LeanLab.HelfgottMajor.Decomp639Contour.saddleIntegral δ s -
       ∫ x : ℝ in Set.Ioc (min (|s.im| / (2 * π * |δ|)) (5 / 4 * sqrt |s.im|)) (LeanLab.HelfgottMajor.Decomp639Contour.realEndpoint δ s.im),
         LeanLab.HelfgottMajor.Decomp639Contour.contourKernel δ s x := by
-  sorry
+  set X : ℝ := min (|s.im| / (2 * π * |δ|)) (5 / 4 * sqrt |s.im|) with hXdef
+  set b : ℝ := LeanLab.HelfgottMajor.Decomp639Contour.realEndpoint δ s.im with hbdef
+  have hτ : 0 < |s.im| := abs_pos.mpr (ne_of_gt hspos)
+  have hA : 0 < |s.im| / (2 * π * |δ|) := lt_of_lt_of_le hXpos (min_le_left _ _)
+  have hδ : δ ≠ 0 := by
+    intro h
+    rw [h] at hA
+    simp at hA
+  have hXpos' : 0 < X := hXpos
+  have hbpos : 0 < b := lt_of_lt_of_le hXpos' hXb
+  let f : ℝ → ℂ := fun x => LeanLab.HelfgottMajor.Decomp639Contour.contourKernel δ s x
+  have hf : MeasureTheory.IntegrableOn f (Set.Ioi (0 : ℝ)) := by
+    simpa only [f, LeanLab.HelfgottMajor.Decomp639Contour.contourKernel_real,
+      smul_eq_mul] using
+      LeanLab.HelfgottMajor.Decomp511b.twisted_mellin_integrable δ s hσ0
+  have hf1 : MeasureTheory.IntegrableOn f (Set.Ioc (0 : ℝ) X) :=
+    hf.mono_set (fun y hy => hy.1)
+  have hf2 : MeasureTheory.IntegrableOn f (Set.Ioc X b) :=
+    hf.mono_set (fun y hy => lt_trans hXpos' hy.1)
+  have hf3 : MeasureTheory.IntegrableOn f (Set.Ioi b) :=
+    hf.mono_set (fun y hy => lt_trans hbpos hy)
+  have hf12 : MeasureTheory.IntegrableOn f (Set.Ioc (0 : ℝ) X ∪ Set.Ioc X b) :=
+    hf.mono_set (fun y hy => by
+      rcases hy with hy | hy
+      · exact hy.1
+      · exact lt_trans hXpos' hy.1)
+  have hD12 : Disjoint (Set.Ioc (0 : ℝ) X) (Set.Ioc X b) :=
+    Set.disjoint_left.mpr (fun y hy1 hy2 => by
+      simp only [Set.mem_Ioc] at hy1 hy2
+      linarith [hy1.2, hy2.1])
+  have hD3 : Disjoint (Set.Ioc (0 : ℝ) X ∪ Set.Ioc X b) (Set.Ioi b) :=
+    Set.disjoint_left.mpr (fun y hy h3 => by
+      simp only [Set.mem_Ioi] at h3
+      rcases hy with hy | hy
+      · simp only [Set.mem_Ioc] at hy
+        linarith [h3, hy.2]
+      · simp only [Set.mem_Ioc] at hy
+        linarith [h3, hy.2])
+  have hU : Set.Ioi (0 : ℝ) = Set.Ioc (0 : ℝ) X ∪ Set.Ioc X b ∪ Set.Ioi b := by
+    ext y
+    constructor
+    · intro hy
+      rw [Set.mem_Ioi] at hy
+      by_cases hyX : y ≤ X
+      · left; left; exact ⟨hy, hyX⟩
+      · push_neg at hyX
+        by_cases hyb : y ≤ b
+        · left; right; exact ⟨hyX, hyb⟩
+        · right; push_neg at hyb; exact hyb
+    · intro hy
+      rcases hy with (hy | hy) | hy
+      · exact hy.1
+      · exact lt_trans hXpos' hy.1
+      · exact lt_trans hbpos hy
+  have hsplit_int : (∫ y in Set.Ioi (0 : ℝ), f y) =
+      (∫ y in Set.Ioc (0 : ℝ) X, f y) + (∫ y in Set.Ioc X b, f y) +
+        (∫ y in Set.Ioi b, f y) := by
+    rw [hU,
+      MeasureTheory.setIntegral_union hD3 measurableSet_Ioi hf12 hf3,
+      MeasureTheory.setIntegral_union hD12 measurableSet_Ioc hf1 hf2]
+  have hmellin : gaussianMellin δ s = ∫ x : ℝ in Set.Ioi (0 : ℝ), f x := by
+    simp only [f, SplitGaussian123.gaussianMellin, mellin, smul_eq_mul,
+      LeanLab.HelfgottMajor.Decomp639Contour.contourKernel_real]
+  have hshift := LeanLab.HelfgottMajor.Decomp639Contour.contour_shift_positive_re
+    δ s hσ0 hδ hτ
+  have hshift' : gaussianMellin δ s =
+      LeanLab.HelfgottMajor.Decomp639Contour.initialIntegral δ s +
+        LeanLab.HelfgottMajor.Decomp639Contour.saddleIntegral δ s +
+        (∫ x : ℝ in Set.Ioi b, f x) := by
+    rw [hshift]
+    congr 1
+    apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
+    intro x hx
+    exact (LeanLab.HelfgottMajor.Decomp639Contour.contourKernel_real δ s x).symm
+  have h1 : gaussianMellin δ s =
+      (∫ y in Set.Ioc (0 : ℝ) X, f y) + (∫ y in Set.Ioc X b, f y) +
+        (∫ y in Set.Ioi b, f y) := hmellin.trans hsplit_int
+  have h2 : (∫ y in Set.Ioc (0 : ℝ) X, f y) + (∫ y in Set.Ioc X b, f y) +
+        (∫ y in Set.Ioi b, f y) =
+      LeanLab.HelfgottMajor.Decomp639Contour.initialIntegral δ s +
+        LeanLab.HelfgottMajor.Decomp639Contour.saddleIntegral δ s +
+        (∫ y in Set.Ioi b, f y) := h1.symm.trans hshift'
+  have h3 := congrArg (fun z : ℂ => z - ∫ y in Set.Ioi b, f y) h2
+  simp only [add_sub_cancel_right] at h3
+  have hreal : (∫ y in Set.Ioc (0 : ℝ) X, f y) =
+      LeanLab.HelfgottMajor.Decomp639Contour.initialIntegral δ s +
+        LeanLab.HelfgottMajor.Decomp639Contour.saddleIntegral δ s -
+        (∫ y in Set.Ioc X b, f y) := by
+    rw [← h3]
+    ring
+  have hrealK : (∫ y in Set.Ioc (0 : ℝ) X, f y) =
+      ∫ x : ℝ in Set.Ioc (0 : ℝ) X,
+        (x : ℂ) ^ (s - 1) * ((exp (-x ^ 2 / 2) : ℂ) * LeanLab.HelfgottArcs.e (δ * x)) := by
+    apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioc
+    intro x hx
+    exact LeanLab.HelfgottMajor.Decomp639Contour.contourKernel_real δ s x
+  rw [← hrealK, hreal]
+  ring
 
 /-- LEAF. Step two of four: the initial ray remainder. The initial ray integral
 minus the rotated ray integral of length `r` is the signed difference of two truncated
