@@ -88,6 +88,17 @@ theorem leaf_case3_cutoff_margin (X H B ε z : ℝ) (hX : 1 < X) (hB : 0 < B)
   rw [le_div_iff₀ hden]
   exact hprod
 
+/-- The sealed dyadic budget fails for unrestricted positive epsilon. At
+X equal to exp three and epsilon twelve the square-root window exceeds
+512 while J to the eighth is at most nine to the eighth. -/
+theorem leaf_case3_dyadic_log_scale_universal_false_t12844 :
+    ¬ (∀ (X ε : ℝ), Real.exp 3 ≤ X → 0 < ε →
+      ∃ J : ℕ, ⌊Real.sqrt (windowY X ε)⌋₊ + 1 < 2 ^ J ∧
+        (J : ℝ) ^ 8 ≤ Real.log X ^ (16 : ℝ)) := by
+  intro h
+  rcases h (Real.exp 3) 12 le_rfl (by norm_num) with ⟨J, hJ, hJ8⟩
+  exact case3_dyadic_log_scale_counterexample ⟨J, hJ, hJ8⟩
+
 /-- LEAF: Dyadic count for the square window.  For X ≥ exp 3 and epsilon > 0
 there is a natural J with floor(sqrt(windowY X epsilon)) + 1 < 2 ^ J and
 (J : R) ^ 8 ≤ (log X) ^ 16, absorbing the eighth power of the dyadic loss
