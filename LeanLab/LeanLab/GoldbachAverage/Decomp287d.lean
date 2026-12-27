@@ -58,7 +58,7 @@ theorem bounded_window_variance : ∃ C : ℝ, 0 ≤ C ∧
     ∀ x h : ℝ, 2 ≤ x → 1 ≤ h → h ≤ 2 →
       (∫ t in x..(2 * x), (Chebyshev.psi (t + h) - Chebyshev.psi t - h) ^ 2) ≤
         C * x * Real.log x ^ 4 := by
-  sorry
+  exact _root_.LeanLab.GoldbachAverage.Decomp82.bounded_window_variance_proved_k7q2
 
 /-- The exact bhms_84 proposition follows from the two zero ranges and the remainder.
 CONDITIONAL ON the four OPEN leaves. -/

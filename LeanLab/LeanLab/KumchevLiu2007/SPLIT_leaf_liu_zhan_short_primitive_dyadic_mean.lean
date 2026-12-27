@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.Recut880_SPLIT_block_square_prime_vonMangoldt_ene
+import LeanLab.KumchevLiu2007.LiuZhanDensity904
 
 /-!
 Split of the short primitive dyadic square mean estimate. Each leaf is one
@@ -18,7 +19,7 @@ theorem leaf_liu_zhan_hybrid_height (B A : ℝ) :
       y ^ (71 / 120 : ℝ) < u → (q : ℝ) ≤ Real.log y ^ (B + 1) →
       ((q : ℝ) ^ 2 * (y / u * Real.log y ^ A)) ^ (12 / 5 : ℝ) ≤
         y ^ (119 / 120 : ℝ) := by
-  sorry
+  exact _root_.LeanLab.KumchevLiu2007.BlockSplit628.liu_zhan_hybrid_height B A
 
 /-- LEAF: the total count budget step. Under the height margin, the square of
 the modulus times the cutoff height is at most y, and the global zero count
@@ -27,7 +28,7 @@ theorem leaf_liu_zhan_total_count_budget (C : ℝ) (hC : 0 < C) :
     ∀ᶠ y : ℝ in Filter.atTop, ∀ Q : ℝ, 1 ≤ Q →
       Q ^ (12 / 5 : ℝ) ≤ y ^ (119 / 120 : ℝ) →
       Q ≤ y ∧ C * Q * Real.log Q ≤ y ^ (5 / 12 : ℝ) := by
-  sorry
+  exact _root_.LeanLab.KumchevLiu2007.BlockSplit628.liu_zhan_total_count_budget C hC
 
 /-- LEAF: the remainder scale step. In the short range the explicit formula
 remainder bound fits the short dyadic scale. -/
@@ -35,7 +36,7 @@ theorem leaf_liu_zhan_remainder_scale (B : ℝ) :
     ∀ᶠ y : ℝ in Filter.atTop, ∀ u : ℝ, y ^ (71 / 120 : ℝ) < u →
       Real.log y + Real.sqrt y / (y / u * Real.log y ^ (2 * B + 2)) * Real.log y ^ 2 ≤
         2 * (u / (Real.sqrt y * Real.log y ^ (2 * B))) := by
-  sorry
+  exact _root_.LeanLab.KumchevLiu2007.BlockSplit628.liu_zhan_remainder_scale B
 
 /-- LEAF: the weighted zero mass step. A logarithmic zero-free power below
 one, a total count below y to the 5 over 12 power, and the two density bounds
@@ -55,7 +56,7 @@ theorem leaf_liu_zhan_weighted_zero_mass (A B d c γ : ℝ)
         (∑ ρ ∈ Z.filter (fun ρ => σ ≤ ρ.re), (m ρ : ℝ)) ≤
           Real.log y ^ d * Q ^ (2 * (1 - σ) / σ)) →
       ∑ ρ ∈ Z, (m ρ : ℝ) * y ^ (ρ.re - 1) ≤ Real.log y ^ (-A) := by
-  sorry
+  exact _root_.LeanLab.KumchevLiu2007.BlockSplit628.liu_zhan_weighted_zero_mass A B d c γ hd hc hγ
 
 /-- LEAF: the mean square step. A uniform pointwise bound on the centered
 prefix plus its zero increments, together with a local count bound for the
@@ -74,7 +75,7 @@ theorem leaf_liu_zhan_dyadic_energy_le_zero_moment {y u T K R : ℝ}
     dyadicSquareEnergy y u c ≤ 2 * y * R ^ 2 +
       256 * u ^ 2 * K * (1 + Real.log (⌈2 * T⌉₊ + 1 : ℝ)) *
         ∑ ρ ∈ Z, (m ρ : ℝ) * (2 * y) ^ (ρ.re - 1) := by
-  sorry
+  exact _root_.LeanLab.KumchevLiu2007.BlockSplit628.dyadicSquareEnergy_le_zero_moment_and_remainder hy hu huy hK c Z m hZ hunit happrox
 
 /-- LEAF: the zero data step for primitive characters. For the centered
 von Mangoldt coefficient twisted by a primitive character in the short range,
