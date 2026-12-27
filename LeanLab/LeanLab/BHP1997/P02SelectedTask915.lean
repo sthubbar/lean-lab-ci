@@ -42,7 +42,40 @@ strict slack in the budget. The transfer uses only the scalar error bound. -/
 theorem leaf_strict_budget_of_log_error (f : ℝ → ℝ) {v B C : ℝ} (hv : v < B)
     (herr : ∀ᶠ x : ℝ in atTop, |f x - v / Real.log x| ≤ C * Real.log x ^ (-2 : ℝ)) :
     ∃ b : ℝ, b < B ∧ ∀ᶠ x : ℝ in atTop, f x ≤ b / Real.log x := by
-  sorry
+  have hgap : 0 < B - v := sub_pos.mpr hv
+  set b : ℝ := (v + B) / 2 with hbdef
+  have hbv : v < b := by rw [hbdef]; linarith
+  have hbB : b < B := by rw [hbdef]; linarith
+  have hba : 0 < b - v := sub_pos.mpr hbv
+  refine ⟨b, hbB, ?_⟩
+  have hlogtop : Tendsto (fun x : ℝ => Real.log x) atTop atTop := Real.tendsto_log_atTop
+  have hev_pos : ∀ᶠ x : ℝ in atTop, 0 < Real.log x :=
+    hlogtop.eventually (eventually_gt_atTop (0 : ℝ))
+  have hev_ge : ∀ᶠ x : ℝ in atTop, |C| / (b - v) ≤ Real.log x :=
+    hlogtop.eventually (eventually_ge_atTop (|C| / (b - v)))
+  filter_upwards [herr, hev_pos, hev_ge] with x hxherr hlogpos hlogge
+  have hle : f x - v / Real.log x ≤ C * Real.log x ^ (-2 : ℝ) := (abs_le.mp hxherr).2
+  have hce : C * Real.log x ^ (-2 : ℝ) ≤ |C| * Real.log x ^ (-2 : ℝ) :=
+    mul_le_mul_of_nonneg_right (le_abs_self C) (Real.rpow_pos_of_pos hlogpos _).le
+  have hC : |C| ≤ (b - v) * Real.log x := by
+    have htmp := (div_le_iff₀ hba).mp hlogge
+    linarith
+  have hrewrite : |C| * Real.log x ^ (-2 : ℝ) ≤ (b - v) / Real.log x := by
+    have hpow : Real.log x ^ (-2 : ℝ) = 1 / Real.log x ^ 2 := by
+      rw [show (-2 : ℝ) = -(2 : ℝ) by norm_num, Real.rpow_neg hlogpos.le,
+        Real.rpow_two, one_div]
+    rw [hpow, mul_one_div]
+    have hL2 : 0 < Real.log x ^ 2 := by positivity
+    rw [div_le_iff₀ hL2]
+    calc |C| ≤ (b - v) * Real.log x := hC
+      _ = (b - v) / Real.log x * Real.log x ^ 2 := by
+        field_simp [hlogpos.ne']
+  have hsum : f x ≤ v / Real.log x + (b - v) / Real.log x := by linarith
+  have hfinal : v / Real.log x + (b - v) / Real.log x = b / Real.log x := by
+    rw [← add_div]
+    ring_nf
+  rw [hfinal] at hsum
+  exact hsum
 
 /-- P0069 pages 32 to 41. The unchanged selected second and third term statement.
 The five integral bounds give the strict total budget. The principal cell
