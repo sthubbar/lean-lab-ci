@@ -123,4 +123,30 @@ theorem small_j_second_deriv {τ η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1 / 8) 
     (h4 : 4 * η ≤ τ) : τ / 2 ≤ 1 - 2 * η ∧ 1 - τ / 2 ≤ 1 - 2 * η := by
   constructor <;> linarith
 
+/-- BHP page 21, the derivative index in the proof of Lemma 6.
+At the lower length endpoint with unit height and modulus one, the displayed
+two-sided size condition selects exactly index one. -/
+theorem lower_endpoint_derivative_index {x ε : ℝ}
+    (hx : 1 < x) (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    let N := x ^ ε
+    N ≤ x ∧ N ≤ |(1 : ℝ)| ^ (1 / 2 : ℝ) * x ^ ε ∧
+      ∀ j : ℕ, (N ^ (-3 / 2 : ℝ) ≤ |(1 : ℝ)| * (1 : ℝ) ^ (2 * j) * N ^ (-(j : ℝ)) ∧
+        |(1 : ℝ)| * (1 : ℝ) ^ (2 * j) * N ^ (-(j : ℝ)) < N ^ (-1 / 2 : ℝ)) ↔ j = 1 := by
+  dsimp only
+  refine ⟨?_, by simp, ?_⟩
+  · simpa only [Real.rpow_one] using (Real.rpow_le_rpow_left_iff hx).2 hε1
+  intro j
+  have hN : 1 < x ^ ε := Real.one_lt_rpow hx hε
+  simp only [abs_one, one_pow, one_mul,
+    Real.rpow_le_rpow_left_iff hN, Real.rpow_lt_rpow_left_iff hN]
+  constructor
+  · rintro ⟨hlo, hhi⟩
+    by_contra hne
+    obtain rfl | hj := (show j = 0 ∨ 2 ≤ j by omega)
+    · norm_num at hhi
+    · have hj' : (2 : ℝ) ≤ j := by exact_mod_cast hj
+      linarith
+  · rintro rfl
+    norm_num
+
 end LeanLab.BHP1997.Lemma6
