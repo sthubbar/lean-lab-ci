@@ -35,7 +35,42 @@ theorem leaf_feed1122_high_j0_full_block_small (γ : ℝ) (h1 : 1 < γ) (h2 : γ
                 F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2|) →
               ‖∑ n ∈ feed1122_highFull N, eC ((b - a) * F γ n)‖ ≤
                 (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) := by
-  sorry
+  obtain ⟨δT, hδT, HT⟩ := feed1122_high_j0_theorem2_block γ h1 h2
+  refine ⟨min δT 1, lt_min hδT one_pos, fun δ hδ hδlt => ?_⟩
+  have hδT' : δ < δT := hδlt.trans_le (min_le_left _ _)
+  have hδ1 : δ ≤ 1 := (hδlt.trans_le (min_le_right _ _)).le
+  obtain ⟨κT, hκT, HT⟩ := HT δ hδ hδT'
+  refine ⟨κT, hκT, fun κ hκ hκle => ?_⟩
+  obtain ⟨NT, HT⟩ := HT κ hκ hκle
+  obtain ⟨NW, HW⟩ := phase_window_parameters γ δ κ h1 h2 hδ hδ1 hκ
+  refine ⟨max NT NW, fun N hN a ha b hb hoff => ?_⟩
+  have hNT : NT ≤ N := (le_max_left _ _).trans hN
+  have hNW : NW ≤ N := (le_max_right _ _).trans hN
+  obtain ⟨-, hE1, -, -, -, -, hW1, -, -⟩ := HW N hNW
+  have hEpos : 0 < calE γ κ N := Real.exp_pos _
+  have hFpos : 0 < F γ N := Real.exp_pos _
+  have hba : |b - a| ≤ 2 * calE γ κ N ^ (2 / 3 : ℝ) := by
+    simp only [oddDomain, Set.mem_inter_iff, Set.mem_Icc] at ha hb
+    rw [abs_le]
+    constructor <;> linarith [ha.2.1, ha.2.2, hb.2.1, hb.2.2]
+  have hlow : F γ N ^ (δ - 1) < |b - a| := by
+    have h0 := hoff 0 (by
+      simp only [Int.cast_zero, abs_zero]
+      exact Real.rpow_nonneg hEpos.le _)
+    simpa only [Int.cast_zero, zero_div, sub_zero] using h0
+  have hup : |b - a| ≤ 2 * F γ N ^ δ := by
+    have hWpos : 0 ≤ F γ N ^ δ := Real.rpow_nonneg hFpos.le _
+    linarith [hba, hW1]
+  have hmain := HT N hNT (b - a) hlow hup
+  have hreduce : calE γ κ N ^ (-2 : ℝ) ≤ calE γ κ N ^ (-(5 / 6) : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hE1.le (by norm_num)
+  calc
+    ‖∑ n ∈ feed1122_highFull N, eC ((b - a) * F γ n)‖
+        ≤ (N : ℝ) * calE γ κ N ^ (-2 : ℝ) := by
+          rw [feed1122_highFull]
+          exact hmain
+    _ ≤ (N : ℝ) * calE γ κ N ^ (-(5 / 6) : ℝ) :=
+        mul_le_mul_of_nonneg_left hreduce (Nat.cast_nonneg N)
 
 /-- LEAF: P0082 page 370 displays 40 and 41, parity removal: the sign twist
 `(-1) ^ nu n` with `nu n = ⌊F γ n⌋` is removed and the twisted sum over the high
