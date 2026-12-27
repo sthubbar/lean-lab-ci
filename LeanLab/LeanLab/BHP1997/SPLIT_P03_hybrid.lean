@@ -8,6 +8,7 @@ proved here with no sorry of its own.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp492b
+import LeanLab.BHP1997.SPLIT_leaf_unit_window_hybrid_count
 
 namespace LeanLab.BHP1997.SplitP03Hybrid
 
@@ -20,7 +21,8 @@ sixth. Below the Halasz threshold the Gram row bound of Montgomery page 68
 display 8.17 has no decay and the mean square of display 3.3 misses by V to the
 fourth over G squared F log squared, which is the open analytic input; above it
 the count follows from the tapered kernel, see
-`SplitDecomp513a829.unit_window_leaf_above_halasz_threshold`. -/
+`SplitDecomp513a829.unit_window_leaf_above_halasz_threshold`.
+CONDITIONAL on the six open leaves used by the task918 split. -/
 theorem leaf_unit_window_hybrid_count :
     ∀ B c1 c2 K : ℝ, 0 < c1 → c1 < c2 → 0 < K → ∃ C : ℝ, 0 < C ∧
       ∀ x F T V : ℝ, ∀ q : ℕ, ∀ S : Finset (ℝ × DirichletCharacter ℂ q),
@@ -36,7 +38,7 @@ theorem leaf_unit_window_hybrid_count :
           (q : ℝ) * Real.log x ^ 2 →
         (S.card : ℝ) ≤ C * Real.log x ^ 2 *
           (MeanSquareC165.energy a c1 c2 F ^ 3 * F * (q : ℝ) / V ^ 6) := by
-  sorry
+  exact UnitWindow918.unit_window_hybrid_count_split
 
 /-- Huxley page 166 display 2.9, unit subdivision of the symmetric height range.
 Every unit window obeys the window leaf, and 2T plus 1 windows cover the heights,

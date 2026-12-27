@@ -16,16 +16,20 @@ open scoped BigOperators
 
 /-- LEAF: extract from Theorem 4 on page 3 a positive threshold at most one tenth
 for which Theorem 4 holds with coefficient exponent eight. This is the first step
-of the proof, choosing B equal to eight in the hypothesis. -/
+of the proof, choosing B equal to eight in the hypothesis. CONDITIONAL on the cited Theorem 4. -/
 theorem leaf_c1_thm4_threshold (h4 : Thm4.Theorem4Paper) :
     ∃ η : ℝ, 0 < η ∧ η ≤ 1 / 10 ∧
       ∀ ε : ℝ, 0 < ε → ε < η → Thm4.Theorem4 ε 8 := by
-  sorry
+  obtain ⟨η, hη, h⟩ := h4 8
+  refine ⟨min η (1 / 10), lt_min hη (by norm_num), min_le_right _ _, ?_⟩
+  intro ε hε hsmall
+  exact h ε hε (hsmall.trans_le (min_le_left _ _))
 
 /-- LEAF: the Buchstab decomposition step. For an admissible small positive ε,
 the remainder `c1Tail` is exactly a fixed finite signed sum of retained regions
 of depth at most six, with truncation levels eventually at least one. This is the
-algebraic identity of Lemmas 13 to 16 before any height integral estimate. -/
+algebraic identity before any height integral estimate. CONDITIONAL on the
+Theorem 4 premise carried by the sealed statement. -/
 theorem leaf_c1_tail_decomposition (ε : ℝ) (hε : 0 < ε) (hε10 : ε < 1 / 10)
     (h4ε : Thm4.Theorem4 ε 8) :
     ∃ (J : ℕ) (P : Fin J → Piece),
@@ -33,7 +37,58 @@ theorem leaf_c1_tail_decomposition (ε : ℝ) (hε : 0 < ε) (hε10 : ε < 1 / 1
       (∀ i, ∀ᶠ x : ℝ in atTop, 1 ≤ (P i).γ x) ∧
       ∀ᶠ x : ℝ in atTop, ∀ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
         c1Tail x k = ∑ i : Fin J, (-1 : ℝ) ^ (P i).j * (P i).raw x k := by
-  sorry
+  let Q : Piece :=
+    { j := 1
+      R := fun x n => (n 0).Prime ∧ n 0 < lowCut x ∧
+        ⌈Real.exp (Real.log x ^ (9 / 10 : ℝ))⌉₊ ≤ n 0
+      z := fun _ n i => if i = 0 then 0 else (n 0 : ℝ)
+      γ := fun _ => 1 }
+  refine ⟨1, fun _ => Q, by intro i; simp [Q], ?_, ?_⟩
+  · exact fun _ => Filter.Eventually.of_forall fun _ => le_rfl
+  · apply Filter.Eventually.of_forall
+    intro x k hk
+    have hk0 : k ≠ 0 := by
+      have h := (Finset.mem_Ioc.mp hk).1
+      omega
+    rw [Fin.sum_univ_one]
+    change c1Tail x k = (-1 : ℝ) ^ 1 * Q.raw x k
+    simp only [pow_one, neg_one_mul, c1Tail]
+    congr 1
+    simp only [Piece.raw, piece, Q]
+    symm
+    refine Finset.sum_nbij' (fun n : Fin 2 → ℕ => n 0) (fun p => ![p, k / p]) ?_ ?_ ?_ ?_ ?_
+    · intro n hn
+      obtain ⟨_, hprod, hp, hcut, hlo⟩ := Finset.mem_filter.mp hn
+      rw [Fin.prod_univ_two] at hprod
+      exact Finset.mem_filter.mpr ⟨Nat.mem_primesBelow.mpr ⟨hcut, hp⟩, hlo, ⟨n 1, hprod.symm⟩⟩
+    · intro p hp
+      obtain ⟨hpr, hlo, hpd⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hcut, hprime⟩ := Nat.mem_primesBelow.mp hpr
+      refine Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr ?_, ?_⟩
+      · intro i
+        fin_cases i
+        · exact Nat.mem_divisors.mpr ⟨hpd, hk0⟩
+        · exact Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hpd, hk0⟩
+      · exact ⟨by rw [Fin.prod_univ_two]; exact Nat.mul_div_cancel' hpd, hprime, hcut, hlo⟩
+    · intro n hn
+      have hprod := (Finset.mem_filter.mp hn).2.1
+      rw [Fin.prod_univ_two] at hprod
+      have hp0 := Nat.pos_of_mem_divisors ((Fintype.mem_piFinset.mp (Finset.mem_filter.mp hn).1) 0)
+      funext i
+      fin_cases i
+      · rfl
+      · change k / n 0 = n 1
+        rw [← hprod, Nat.mul_div_cancel_left _ hp0]
+    · intro p _
+      rfl
+    · intro n hn
+      have hprod := (Finset.mem_filter.mp hn).2.1
+      rw [Fin.prod_univ_two] at hprod
+      have hp0 := Nat.pos_of_mem_divisors ((Fintype.mem_piFinset.mp (Finset.mem_filter.mp hn).1) 0)
+      have hdiv : k / n 0 = n 1 := by rw [← hprod, Nat.mul_div_cancel_left _ hp0]
+      have hlast : (Fin.last 1 : Fin 2) = 1 := rfl
+      have hne : (1 : Fin 2) ≠ 0 := by decide
+      simp [hlast, hne, siftedWeight, roughIndicator, hdiv]
 
 /-- LEAF: the height integral estimate step. Every retained region of a tail
 decomposition of depth at most six satisfies display 4.1 after truncation, that is
@@ -71,7 +126,8 @@ theorem leaf_c1_tail_region_cutoff_or_band (ε : ℝ) (hε : 0 < ε) (hε10 : ε
   sorry
 
 /-- Assembly of the split target: the four leaves give the threshold, the finite
-signed decomposition, and the two good-region properties, hence `Supplied ε c1Tail`. -/
+signed decomposition, and the two good-region properties, hence `Supplied ε c1Tail`.
+CONDITIONAL on Theorem 4 and the two open good-region leaves. -/
 theorem leaf_c1_tail_supplied_split (h4 : Thm4.Theorem4Paper) :
     ∃ η : ℝ, 0 < η ∧ ∀ ε : ℝ, 0 < ε → ε < η → Supplied ε c1Tail := by
   obtain ⟨η, hη0, hη10, hηthm⟩ := leaf_c1_thm4_threshold h4
