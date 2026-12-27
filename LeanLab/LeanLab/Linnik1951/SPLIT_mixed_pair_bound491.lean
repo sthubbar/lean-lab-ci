@@ -306,6 +306,56 @@ theorem mixed_mass_totient491 :
               ‖characterPrime280 χ N z‖) ≤
             C * (N : ℝ) * Real.log N ^ 6 /
               ((q.totient : ℝ) * Real.sqrt ((q : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ))) := by
+  classical
+  obtain ⟨P, hP, hmass⟩ := principal_mass435
+  refine' ⟨P, hP, _⟩
+  use 128
+  intro N hN q hq hqQ χ hχ
+  have hN3 : 3 ≤ N := by omega
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  set R : ℝ := (q : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ) with hR
+  set r : ℝ := 1 / R with hr
+  have hrpos : 0 < r := by positivity
+  have hrhalf : r ≤ 1 / 2 := by
+    have h₁ : (1 : ℝ) ≤ q := by exact_mod_cast hq
+    have h₂ : (2 : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ) := by
+      have h₃ : (128 : ℝ) ≤ N := by exact_mod_cast (show 128 ≤ N by omega)
+      have h₄ : (128 : ℝ) ^ (1 / 7 : ℝ) = 2 := by
+        rw [show (128 : ℝ) = 2 ^ (7 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
+        norm_num
+      have h₅ : (128 : ℝ) ^ (1 / 7 : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ) := by
+        apply Real.rpow_le_rpow (by norm_num : (0 : ℝ) ≤ 128)
+        <;> norm_num <;> linarith
+      linarith
+    have h₃ : (1 : ℝ) ≤ R := by
+      dsimp [R]
+      nlinarith
+    rw [hr]
+    have h₄ : 0 < R := by positivity
+    rw [div_le_iff₀ h₄]
+    nlinarith
+  -- The principal square mass is available unconditionally (principal_mass435).
+  have h_principal : (∫ z in -r..r, ‖characterPrime280 (1 : DirichletCharacter ℂ q) N z‖ ^ 2) ≤
+      P * ((N : ℝ) / Real.log N) := by
+    have hNeZero : NeZero q := ⟨by omega⟩
+    have hlog : 0 < Real.log N := by
+      apply Real.log_pos
+      linarith
+    have h₁ : (∫ z in -r..r, ‖characterPrime280 (1 : DirichletCharacter ℂ q) N z‖ ^ 2) ≤
+        P * ((N : ℝ) / Real.log N) := by
+      apply hmass N q hNeZero r hN3
+      <;> linarith
+    exact h₁
+  -- The nonprincipal square mass needs MellinBound280, which is derivable only from GRH
+  -- (mellin_bound280 requires hG : DERZ1997.GRH) and is not a hypothesis here. Unavailable.
+  have h_nonprincipal : (∫ z in -r..r, ‖characterPrime280 χ N z‖ ^ 2) ≤
+      P * ((N : ℝ) / Real.log N) := by sorry
+  -- Cauchy-Schwarz reduces the mixed mass to the geometric mean of the two square masses.
+  have h_cs : (∫ z in -r..r, ‖characterPrime280 (1 : DirichletCharacter ℂ q) N z‖ *
+        ‖characterPrime280 χ N z‖) ≤ Real.sqrt (h_principal * h_nonprincipal) := by sorry
+  -- That geometric-mean bound is C * N * log^6 N / sqrt R (mixed_mass491's bound); it lacks the
+  -- 1 / q.totient factor. Obtaining that factor is a quasi-GRH statement: a zero-free strip
+  -- Re s > 27/28 for every Dirichlet L-function, which is not known unconditionally. Out of reach.
   sorry
 
 /-- The signed pair estimate from equation 5.5 follows from the existing proof,
