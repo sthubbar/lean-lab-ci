@@ -68,7 +68,69 @@ theorem leaf_P11_termB_residue_above_theta_scale (A : ℝ) (hA : 2 ≤ A) :
           (∑ n ∈ intervalNumbers X H,
             ‖termB X (windowY X ε) H (Real.log X ^ B) n‖ ^ 2) ≤
             C * H * windowY X ε / Real.log X ^ (3 * A) := by
-  sorry
+  refine ⟨1, one_pos, ?_⟩
+  intro B hB ε hεlo hεhi
+  have hBpos : 0 < B := lt_of_lt_of_le zero_lt_one hB
+  have hεpos : 0 < ε := by linarith
+  have ho := (isLittleO_log_rpow_rpow_atTop (4 * B)
+    (by norm_num : (0 : ℝ) < 7 / 288)).bound one_pos
+  obtain ⟨X1, hX1⟩ := Filter.eventually_atTop.mp ho
+  refine ⟨1 / 24, by norm_num, 1, max X1 3, one_pos, by norm_num, ?_⟩
+  intro X H hX _hlo _hHX hHY _hH718 _hshort hθ hMle
+  have hX3 : 3 ≤ X := (le_max_right _ _).trans hX
+  have hXX1 : X1 ≤ X := (le_max_left _ _).trans hX
+  have hXpos : 0 < X := by linarith
+  have hX1' : 1 ≤ X := by linarith
+  have hLpos : 0 < Real.log X := Real.log_pos (by linarith)
+  have hL1 : 1 ≤ Real.log X := by
+    rw [Real.le_log_iff_exp_le hXpos]
+    exact Real.exp_one_lt_three.le.trans hX3
+  have hPpos : 0 < Real.log X ^ B := Real.rpow_pos_of_pos hLpos B
+  have hYpos : 0 < windowY X ε := Real.rpow_pos_of_pos hXpos _
+  have hY1 : 1 ≤ windowY X ε := Real.one_le_rpow hX1' (by linarith)
+  have hsmall : Real.log X ^ (4 * B) ≤ X ^ (7 / 288 : ℝ) := by
+    have h := hX1 X hXX1
+    simpa only [Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos hLpos _),
+      abs_of_pos (Real.rpow_pos_of_pos hXpos _), one_mul] using h
+  have hP4eq : (Real.log X ^ B) ^ (4 : ℕ) = Real.log X ^ (4 * B) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hLpos.le]
+    congr 1
+    ring
+  have hP4small : (Real.log X ^ B) ^ (4 : ℕ) ≤ X ^ (7 / 288 : ℝ) := by
+    rw [hP4eq]
+    exact hsmall
+  have hY24 : windowY X ε ^ (1 / 24 : ℝ) =
+      X ^ ((7 / 12 + ε / 2) * (1 / 24)) := by
+    unfold windowY
+    rw [← Real.rpow_mul hXpos.le]
+  have hXpow : X ^ (7 / 288 : ℝ) ≤ windowY X ε ^ (1 / 24 : ℝ) := by
+    rw [hY24]
+    exact Real.rpow_le_rpow_of_exponent_le hX1' (by nlinarith)
+  have hP4leY : (Real.log X ^ B) ^ (4 : ℕ) ≤ windowY X ε ^ (1 / 24 : ℝ) :=
+    hP4small.trans hXpow
+  have hinv : (windowY X ε ^ (1 / 24 : ℝ))⁻¹ ≤
+      ((Real.log X ^ B) ^ (4 : ℕ))⁻¹ :=
+    inv_anti₀ (pow_pos hPpos 4) hP4leY
+  have hYadd : windowY X ε ^ (3 / 4 : ℝ) =
+      windowY X ε ^ (17 / 24 : ℝ) * windowY X ε ^ (1 / 24 : ℝ) := by
+    rw [← Real.rpow_add hYpos]
+    norm_num
+  have hYrewrite : windowY X ε ^ (3 / 4 : ℝ) *
+      (windowY X ε ^ (1 / 24 : ℝ))⁻¹ = windowY X ε ^ (17 / 24 : ℝ) := by
+    rw [hYadd]
+    field_simp [ne_of_gt (Real.rpow_pos_of_pos hYpos _)]
+  have hbound : windowY X ε ^ (17 / 24 : ℝ) ≤
+      windowY X ε ^ (3 / 4 : ℝ) * (Real.log X ^ B) ^ (-4 : ℤ) := by
+    calc windowY X ε ^ (17 / 24 : ℝ)
+        = windowY X ε ^ (3 / 4 : ℝ) *
+            (windowY X ε ^ (1 / 24 : ℝ))⁻¹ := hYrewrite.symm
+      _ ≤ windowY X ε ^ (3 / 4 : ℝ) * ((Real.log X ^ B) ^ (4 : ℕ))⁻¹ :=
+          mul_le_mul_of_nonneg_left hinv (Real.rpow_nonneg hYpos.le _)
+      _ = windowY X ε ^ (3 / 4 : ℝ) * (Real.log X ^ B) ^ (-4 : ℤ) := by
+          rw [zpow_neg, zpow_ofNat]
+  have hθ' : H < windowY X ε ^ (17 / 24 : ℝ) := by
+    simpa only [show (2 / 3 : ℝ) + 1 / 24 = 17 / 24 by norm_num] using hθ
+  exact absurd (hθ'.trans_le hbound) (not_lt.mpr hMle)
 
 /-- Assembly of the termB residue mean square from the three block length
 regimes below, between and above the two scales, by a case split on H. -/
