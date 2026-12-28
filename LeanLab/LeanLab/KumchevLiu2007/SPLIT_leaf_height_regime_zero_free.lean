@@ -21,7 +21,15 @@ theorem leaf_height_regime_classical_zero_free :
 /-- LEAF. Positivity of the height term for real heights at least ten. -/
 theorem leaf_height_regime_height_term_pos (t : ℝ) (ht : 10 ≤ t) :
     0 < Real.log t ^ (2 / 3 : ℝ) * Real.log (Real.log t) ^ (1 / 3 : ℝ) := by
-  sorry
+  have ht0 : (0 : ℝ) < t := by linarith
+  have hlog10 : (1 : ℝ) < Real.log 10 := by
+    rw [← Real.log_exp 1]
+    exact Real.log_lt_log (Real.exp_pos _) (by linarith [Real.exp_one_lt_d9])
+  have hlogt : (1 : ℝ) < Real.log t :=
+    lt_of_lt_of_le hlog10 (Real.log_le_log (by norm_num) ht)
+  have hloglog : 0 < Real.log (Real.log t) := Real.log_pos hlogt
+  exact mul_pos (Real.rpow_pos_of_pos (by linarith) _)
+    (Real.rpow_pos_of_pos hloglog _)
 
 /-- LEAF. Doubling comparison for the denominator: when the modulus
 logarithm is at most the height term for a height at least ten, the sum of the
@@ -33,7 +41,7 @@ theorem leaf_height_regime_denominator_doubling (q : ℕ) [NeZero q] (t : ℝ)
     Real.log (2 * (q : ℝ)) +
       Real.log t ^ (2 / 3 : ℝ) * Real.log (Real.log t) ^ (1 / 3 : ℝ) ≤
       2 * (Real.log t ^ (2 / 3 : ℝ) * Real.log (Real.log t) ^ (1 / 3 : ℝ)) := by
-  sorry
+  linarith
 
 /-- LEAF. Gap comparison: when a positive sum of a modulus logarithm and a
 height term is at most twice a positive height term, a bound with gap
@@ -43,7 +51,12 @@ theorem leaf_height_regime_gap_comparison (c L H β : ℝ) (hc : 0 < c)
     (hH : 0 < H) (hLH : 0 < L + H) (hsum : L + H ≤ 2 * H)
     (hβ : β ≤ 1 - c / (L + H)) :
     β ≤ 1 - (c / 2) / H := by
-  sorry
+  have hle : (c / 2) / H ≤ c / (L + H) := by
+    have h := div_le_div_of_nonneg_left hc.le hLH hsum
+    have he : (c / 2) / H = c / (2 * H) := by rw [div_div]
+    rw [he]
+    exact h
+  linarith
 
 /-- Assembly of the height regime zero free statement from the classical zero
 free region, positivity of the height term, the denominator doubling
