@@ -467,12 +467,312 @@ theorem theorems567_of_not_GRH (hG : ¬ GRH) : Thm5J ∧ Thm6J ∧ Thm7J :=
   ⟨fun _ _ _ _ _ _ _ _ h => absurd h hG, fun _ _ _ _ _ _ _ _ h => absurd h hG,
     fun _ _ _ _ _ _ _ _ _ h => absurd h hG⟩
 
+/-- CONDITIONAL on `Lemma3J` and GRH. Summing the two reduced residue classes modulo 3 gives
+`|π(n) - li(n)| ≤ 2 q_G(n) √n log n + 1`, the prime 3 being the extra term.
+Auxiliary step for journal Lemma 11, p. 1228. -/
+theorem pi_sub_li_of_lemma3_t12972 (h3 : Lemma3J) (hG : GRH) (n : ℕ) (hn : (9 : ℝ) ≤ n) :
+    |((((range (n + 1)).filter Nat.Prime).card : ℕ) : ℝ) - liPV n| ≤
+      2 * (qG n * √(n : ℝ) * log n) + 1 := by
+  have hd : ((3 : ℕ) : ℝ) ≤ √(n : ℝ) := by
+    rw [le_sqrt (by norm_num) (by positivity)]
+    have : ((3 : ℕ) : ℝ) ^ 2 = 9 := by norm_num
+    rw [this]; exact hn
+  have h1 := h3 hG 3 1 n n le_rfl hd le_rfl (by decide)
+  have h2 := h3 hG 3 2 n n le_rfl hd le_rfl (by decide)
+  have hphi : ((3 : ℕ).totient : ℝ) = 2 := by
+    rw [Nat.totient_prime Nat.prime_three]; norm_num
+  simp only [Nat.floor_natCast, hphi] at h1 h2
+  have hn3 : 3 ≤ n := by exact_mod_cast (show (3 : ℝ) ≤ n by linarith)
+  have hsplit : ((range (n + 1)).filter Nat.Prime).card =
+      ((range (n + 1)).filter (fun p => p.Prime ∧ p % 3 = 1 % 3)).card +
+      ((range (n + 1)).filter (fun p => p.Prime ∧ p % 3 = 2 % 3)).card + 1 := by
+    have hA := card_filter_add_card_filter_not (s := (range (n + 1)).filter Nat.Prime)
+      (fun p => p % 3 = 1)
+    have hB := card_filter_add_card_filter_not
+      (s := ((range (n + 1)).filter Nat.Prime).filter (fun p => ¬ p % 3 = 1))
+      (fun p => p % 3 = 2)
+    have e1 : ((range (n + 1)).filter Nat.Prime).filter (fun p => p % 3 = 1) =
+        (range (n + 1)).filter (fun p => p.Prime ∧ p % 3 = 1 % 3) := by
+      rw [filter_filter]
+    have e2 : (((range (n + 1)).filter Nat.Prime).filter (fun p => ¬ p % 3 = 1)).filter
+        (fun p => p % 3 = 2) = (range (n + 1)).filter (fun p => p.Prime ∧ p % 3 = 2 % 3) := by
+      ext p; simp only [mem_filter]; constructor
+      · rintro ⟨⟨⟨a, b⟩, -⟩, c⟩; exact ⟨a, b, c⟩
+      · rintro ⟨a, b, c⟩; exact ⟨⟨⟨a, b⟩, by omega⟩, c⟩
+    have e0 : (((range (n + 1)).filter Nat.Prime).filter (fun p => ¬ p % 3 = 1)).filter
+        (fun p => ¬ p % 3 = 2) = {3} := by
+      ext p; simp only [mem_filter, mem_range, mem_singleton]; constructor
+      · rintro ⟨⟨⟨-, hp⟩, a⟩, b⟩
+        have : 3 ∣ p := by omega
+        exact ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 this).symm
+      · rintro rfl; exact ⟨⟨⟨by omega, Nat.prime_three⟩, by norm_num⟩, by norm_num⟩
+    rw [e1] at hA
+    rw [e2, e0, card_singleton] at hB
+    omega
+  rw [hsplit]
+  push_cast
+  obtain ⟨a1, b1⟩ := abs_le.1 h1
+  obtain ⟨a2, b2⟩ := abs_le.1 h2
+  rw [abs_le]
+  constructor <;> linarith
+
+/-- Derivative of the comparison function `t/log t + t/log² t + c t/log³ t`. -/
+theorem li_cmp_deriv_t12972 (c t : ℝ) (ht : 1 < t) :
+    HasDerivAt (fun s : ℝ => s / log s + s / log s ^ 2 + c * (s / log s ^ 3))
+      (1 / log t + (c - 2) / log t ^ 3 - 3 * c / log t ^ 4) t := by
+  have ht0 : t ≠ 0 := by linarith
+  have hl : log t ≠ 0 := (log_pos ht).ne'
+  have hL := hasDerivAt_log ht0
+  have hI := hasDerivAt_id t
+  have d1 := hI.div hL hl
+  have d2 := hI.div (hL.pow 2) (pow_ne_zero 2 hl)
+  have d3 := (hI.div (hL.pow 3) (pow_ne_zero 3 hl)).const_mul c
+  convert (d1.add d2).add d3 using 1
+  · rfl
+  · simp only [id_eq, Pi.pow_apply]
+    field_simp
+    ring
+
+/-- The change of `li` between `a` and `b` is bounded by the change of the comparison
+function whenever the derivatives compare. -/
+theorem li_cmp_t12972 (c a b : ℝ) (ha : 1 < a) (hab : a ≤ b) :
+    ((∀ t ∈ Set.Icc a b, (c - 2) / log t ^ 3 - 3 * c / log t ^ 4 ≤ 0) →
+      (b / log b + b / log b ^ 2 + c * (b / log b ^ 3)) -
+        (a / log a + a / log a ^ 2 + c * (a / log a ^ 3)) ≤ ∫ t in a..b, 1 / log t) ∧
+    ((∀ t ∈ Set.Icc a b, 0 ≤ (c - 2) / log t ^ 3 - 3 * c / log t ^ 4) →
+      (∫ t in a..b, 1 / log t) ≤
+        (b / log b + b / log b ^ 2 + c * (b / log b ^ 3)) -
+        (a / log a + a / log a ^ 2 + c * (a / log a ^ 3))) := by
+  have hmem : ∀ t ∈ Set.uIcc a b, t ∈ Set.Icc a b := fun t ht => by
+    rwa [Set.uIcc_of_le hab] at ht
+  have hc : ∀ t ∈ Set.uIcc a b, ContinuousAt log t := fun t ht =>
+    continuousAt_log (by linarith [(hmem t ht).1])
+  have hne : ∀ t ∈ Set.uIcc a b, log t ≠ 0 := fun t ht =>
+    (log_pos (by linarith [(hmem t ht).1])).ne'
+  have i1 : IntervalIntegrable (fun t : ℝ => 1 / log t) MeasureTheory.volume a b :=
+    (continuousOn_of_forall_continuousAt fun t ht =>
+      continuousAt_const.div (hc t ht) (hne t ht)).intervalIntegrable
+  have i2 : IntervalIntegrable (fun t : ℝ => 1 / log t + (c - 2) / log t ^ 3 - 3 * c / log t ^ 4)
+      MeasureTheory.volume a b :=
+    (continuousOn_of_forall_continuousAt fun t ht =>
+      ((continuousAt_const.div (hc t ht) (hne t ht)).add
+        (continuousAt_const.div ((hc t ht).pow 3) (pow_ne_zero 3 (hne t ht)))).sub
+        (continuousAt_const.div ((hc t ht).pow 4) (pow_ne_zero 4 (hne t ht)))).intervalIntegrable
+  have hF := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (f := fun s : ℝ => s / log s + s / log s ^ 2 + c * (s / log s ^ 3))
+    (fun t ht => li_cmp_deriv_t12972 c t (by linarith [(hmem t ht).1])) i2
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · rw [← hF]
+    exact intervalIntegral.integral_mono_on hab i2 i1 fun t ht => by linarith [h t ht]
+  · rw [← hF]
+    exact intervalIntegral.integral_mono_on hab i1 i2 fun t ht => by linarith [h t ht]
+
+/-- For `log x ≥ 3200`, `x/log x + x/log² x ≤ li x ≤ x/log x + x/log² x + 5 x/log³ x`.
+The bounds used in the proof of journal Lemma 11, p. 1228, with the upper slack 5. -/
+theorem li_bounds_t12972 (x : ℝ) (hx : 0 < x) (hL : 3200 ≤ log x) :
+    x / log x + x / log x ^ 2 ≤ liPV x ∧
+      liPV x ≤ x / log x + x / log x ^ 2 + 5 * (x / log x ^ 3) := by
+  set a := exp 10 with hadef
+  have ha0 : 0 < a := exp_pos _
+  have hla : log a = 10 := log_exp _
+  have ha2 : 2 ≤ a := by linarith [add_one_le_exp (10 : ℝ)]
+  have hax : a ≤ x := (le_log_iff_exp_le hx).1 (by linarith)
+  have hx2 : 2 ≤ x := ha2.trans hax
+  have hint : ∀ u v : ℝ, 2 ≤ u → u ≤ v →
+      IntervalIntegrable (fun t : ℝ => 1 / log t) MeasureTheory.volume u v := by
+    intro u v hu huv
+    apply ContinuousOn.intervalIntegrable
+    apply continuousOn_of_forall_continuousAt
+    intro t ht
+    rw [Set.uIcc_of_le huv] at ht
+    exact continuousAt_const.div (continuousAt_log (by linarith [ht.1]))
+      (log_pos (by linarith [ht.1])).ne'
+  have hsplit : liPV x = liPV 2 + (∫ t in (2 : ℝ)..a, 1 / log t) + ∫ t in a..x, 1 / log t := by
+    rw [liPV_eq_add hx2, ← intervalIntegral.integral_add_adjacent_intervals
+      (hint 2 a le_rfl ha2) (hint a x ha2 hax)]
+    ring
+  have hlo : ∀ t ∈ Set.Icc a x, 10 ≤ log t := fun t ht => by
+    rw [← hla]; exact log_le_log ha0 ht.1
+  have hlow := (li_cmp_t12972 2 a x (by linarith) hax).1 fun t ht => by
+    have := hlo t ht
+    have : 0 < log t ^ 4 := by positivity
+    simp only [sub_self, zero_div, zero_sub, neg_nonpos]; positivity
+  have hupp := (li_cmp_t12972 4 a x (by linarith) hax).2 fun t ht => by
+    have h10 := hlo t ht
+    have hp : 0 < log t := by linarith
+    have e : (4 - 2) / log t ^ 3 - 3 * 4 / log t ^ 4 = (2 * log t - 12) / log t ^ 4 := by
+      field_simp; ring
+    rw [e]; exact div_nonneg (by linarith) (by positivity)
+  rw [hla] at hlow hupp
+  have hpre0 : 0 ≤ ∫ t in (2 : ℝ)..a, 1 / log t :=
+    intervalIntegral.integral_nonneg ha2 fun t ht =>
+      (one_div_pos.2 (log_pos (by linarith [ht.1]))).le
+  have hpre1 : (∫ t in (2 : ℝ)..a, 1 / log t) ≤ 2 * a := by
+    have hm := intervalIntegral.integral_mono_on (g := fun _ : ℝ => (2 : ℝ)) ha2
+      (hint 2 a le_rfl ha2) intervalIntegrable_const fun t ht => by
+        have h2 : log 2 ≤ log t := log_le_log (by norm_num) ht.1
+        have : 0.5 ≤ log t := by linarith [log_two_gt_d9]
+        rw [div_le_iff₀ (by linarith)]; linarith
+    simp only [intervalIntegral.integral_const, smul_eq_mul] at hm
+    linarith
+  -- `3 a ≤ x / log³ x`
+  have hbig : 3 * a ≤ x / log x ^ 3 := by
+    have hL0 : 0 < log x := by linarith
+    have hE := Real.pow_div_factorial_le_exp (x := log x - 10) (by linarith) 5
+    have hx' : x = a * exp (log x - 10) := by rw [hadef, ← exp_add]; ring_nf; rw [exp_log hx]
+    norm_num [Nat.factorial] at hE
+    have h4 : 3 * log x ^ 3 ≤ exp (log x - 10) := by
+      have hm : log x / 2 ≤ log x - 10 := by linarith
+      have h5 : (log x / 2) ^ 5 ≤ (log x - 10) ^ 5 := pow_le_pow_left₀ (by positivity) hm 5
+      have hsq : (10 : ℝ) ^ 7 ≤ log x ^ 2 := by nlinarith
+      have h3 : 0 < log x ^ 3 := by positivity
+      have : 10 ^ 7 * log x ^ 3 ≤ log x ^ 2 * log x ^ 3 := mul_le_mul_of_nonneg_right hsq h3.le
+      have e5 : (log x / 2) ^ 5 = log x ^ 2 * log x ^ 3 / 32 := by ring
+      rw [e5] at h5
+      linarith
+    rw [le_div_iff₀ (by positivity)]
+    calc 3 * a * log x ^ 3 = a * (3 * log x ^ 3) := by ring
+      _ ≤ a * exp (log x - 10) := mul_le_mul_of_nonneg_left h4 ha0.le
+      _ = x := hx'.symm
+  obtain ⟨h20, h22⟩ := liPV_two_le
+  rw [hsplit]
+  constructor <;> linarith
+
+/-- CONDITIONAL on `Lemma3J` and GRH. For `log N ≥ 3200`, `|A|` differs from `li N` by at most
+`N/log³ N`. The prime count comes from Lemma 3 modulo 3 and `ω(N)` from `2^ω(N) ≤ N`.
+Auxiliary step for journal Lemma 11, p. 1228, and Theorem 5, p. 1229. -/
+theorem Aset_near_li_t12972 (h3 : Lemma3J) (hG : GRH) (n : ℕ)
+    (hL : 3200 ≤ log (n : ℝ)) :
+    liPV n - n / log n ^ 3 ≤ (U7153.Aset n).card ∧
+      ((U7153.Aset n).card : ℝ) ≤ liPV n + n / log n ^ 3 := by
+  have hn1 : (1 : ℝ) < n := (log_pos_iff (Nat.cast_nonneg n)).1 (by linarith)
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hnN : 0 < n := by exact_mod_cast hn0
+  have hL0 : 0 < log (n : ℝ) := by linarith
+  have h18 : (4e18 : ℝ) ≤ n := exp44_ge.trans ((le_log_iff_exp_le hn0).1 (by linarith))
+  have hpi := pi_sub_li_of_lemma3_t12972 h3 hG n (by linarith)
+  have hq := qG_le_all n h18
+  -- bookkeeping
+  have hcardA : (U7153.Aset n).card =
+      ((range (n + 1)).filter (fun p => p.Prime ∧ ¬ p ∣ n)).card := by
+    unfold U7153.Aset
+    apply card_image_of_injOn
+    intro p hp q hq' heq
+    have hp0 : p < n + 1 := mem_range.1 (mem_filter.1 hp).1
+    have hq0 : q < n + 1 := mem_range.1 (mem_filter.1 hq').1
+    change n - p = n - q at heq
+    omega
+  have hdiv : ((range (n + 1)).filter Nat.Prime).filter (fun p => p ∣ n) = n.primeFactors := by
+    ext p
+    simp only [mem_filter, mem_range, Nat.mem_primeFactors]
+    constructor
+    · rintro ⟨⟨-, hp⟩, hd⟩; exact ⟨hp, hd, hnN.ne'⟩
+    · rintro ⟨hp, hd, -⟩; exact ⟨⟨Nat.lt_succ_of_le (Nat.le_of_dvd hnN hd), hp⟩, hd⟩
+  have hsum := card_filter_add_card_filter_not (s := (range (n + 1)).filter Nat.Prime)
+    (fun p => p ∣ n)
+  rw [hdiv, filter_filter, ← hcardA] at hsum
+  have hsumR : ((U7153.Aset n).card : ℝ) + n.primeFactors.card =
+      (((range (n + 1)).filter Nat.Prime).card : ℝ) := by
+    rw [← hsum]; push_cast; ring
+  -- `ω(n) ≤ 2 log n`
+  have hω : (n.primeFactors.card : ℝ) ≤ 2 * log n := by
+    have h2 : 2 ^ n.primeFactors.card ≤ n := by
+      calc 2 ^ n.primeFactors.card = ∏ _p ∈ n.primeFactors, 2 := by rw [prod_const]
+        _ ≤ ∏ p ∈ n.primeFactors, p := prod_le_prod fun p hp =>
+            (Nat.prime_of_mem_primeFactors hp).two_le
+        _ ≤ n := Nat.le_of_dvd hnN (Nat.prod_primeFactors_dvd n)
+    have h2R : (2 : ℝ) ^ n.primeFactors.card ≤ n := by exact_mod_cast h2
+    have := log_le_log (by positivity) h2R
+    rw [log_pow] at this
+    have hc : (0 : ℝ) ≤ n.primeFactors.card := Nat.cast_nonneg _
+    nlinarith [log_two_gt_d9]
+  -- error budget
+  have hs0 : 0 < √(n : ℝ) := sqrt_pos.2 hn0
+  have hss : √(n : ℝ) * √(n : ℝ) = n := mul_self_sqrt hn0.le
+  have hS : 4 * log (n : ℝ) ^ 4 ≤ √(n : ℝ) := by
+    have he := Real.pow_div_factorial_le_exp (x := log (n : ℝ) / 2) (by positivity) 6
+    have hs : exp (log (n : ℝ) / 2) = √(n : ℝ) := by
+      rw [sqrt_eq_rpow, rpow_def_of_pos hn0]; congr 1; ring
+    rw [hs] at he
+    norm_num [Nat.factorial] at he
+    have h4 : 0 < log (n : ℝ) ^ 4 := by positivity
+    have h2 : (10 : ℝ) ^ 7 ≤ log n ^ 2 := by nlinarith
+    have := mul_le_mul_of_nonneg_right h2 h4.le
+    have e6 : (log (n : ℝ) / 2) ^ 6 = log n ^ 2 * log n ^ 4 / 64 := by ring
+    rw [e6] at he
+    linarith
+  have hbud : 3 * (√(n : ℝ) * log n) ≤ n / log n ^ 3 := by
+    rw [le_div_iff₀ (by positivity)]
+    calc 3 * (√(n : ℝ) * log n) * log n ^ 3 = √(n : ℝ) * (3 * log n ^ 4) := by ring
+      _ ≤ √(n : ℝ) * √(n : ℝ) := mul_le_mul_of_nonneg_left (by nlinarith) hs0.le
+      _ = n := hss
+  have hL4 : 4 ≤ log (n : ℝ) ^ 4 := by
+    calc (4 : ℝ) ≤ 2 ^ 4 := by norm_num
+      _ ≤ log n ^ 4 := pow_le_pow_left₀ (by norm_num) (by linarith) 4
+  have hs16 : 16 ≤ √(n : ℝ) := by linarith
+  have hsmall : 1 + 2 * log (n : ℝ) ≤ √(n : ℝ) * log n := by nlinarith
+  have hqe : qG n * √(n : ℝ) * log n ≤ √(n : ℝ) * log n := by
+    rw [mul_assoc]
+    exact mul_le_of_le_one_left (by positivity) (by linarith)
+  obtain ⟨hp1, hp2⟩ := abs_le.1 hpi
+  have hω0 : (0 : ℝ) ≤ n.primeFactors.card := Nat.cast_nonneg _
+  constructor <;> linarith
+
+/-- CONDITIONAL on `Lemma3J` and GRH. `N/log N ≤ |A|` for `log N ≥ 3200`, the range forced by
+display (19) of Theorem 5, pp. 1228 and 1229. -/
+theorem lower_card_of_lemma3_t12972 (h3 : Lemma3J) (hG : GRH) (n : ℕ)
+    (hL : 3200 ≤ log (n : ℝ)) : (n : ℝ) / log n ≤ (U7153.Aset n).card := by
+  have hn1 : (1 : ℝ) < n := (log_pos_iff (Nat.cast_nonneg n)).1 (by linarith)
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hL0 : 0 < log (n : ℝ) := by linarith
+  have hli1 := (li_bounds_t12972 n hn0 hL).1
+  have hlo := (Aset_near_li_t12972 h3 hG n hL).1
+  have c1 : (n : ℝ) / log n ^ 3 ≤ n / log n ^ 2 :=
+    div_le_div_of_nonneg_left hn0.le (by positivity) (pow_le_pow_right₀ (by linarith) (by norm_num))
+  linarith
+
+/-- CONDITIONAL on `Lemma3J` and GRH. Journal Lemma 11, p. 1228:
+`N/log N ≤ |A| ≤ (1 + 5·10⁻⁵) N/log N` for `N ≥ exp(exp 10)`. -/
+theorem lemma11_of_lemma3_t12972 (h3 : Lemma3J) (hG : GRH) (n : ℕ)
+    (hn : exp (exp 10) ≤ (n : ℝ)) :
+    (n : ℝ) / log n ≤ (U7153.Aset n).card ∧
+      ((U7153.Aset n).card : ℝ) ≤ (1 + 5e-5) * n / log n := by
+  have hn0 : (0 : ℝ) < n := (exp_pos _).trans_le hn
+  have h10 : (22000 : ℝ) ≤ exp 10 := by
+    have he : exp (10 : ℝ) = exp 1 ^ (10 : ℕ) := by rw [← exp_nat_mul]; norm_num
+    rw [he]
+    calc (22000 : ℝ) ≤ (2.718 : ℝ) ^ (10 : ℕ) := by norm_num
+      _ ≤ exp 1 ^ (10 : ℕ) := pow_le_pow_left₀ (by norm_num) (by linarith [exp_one_gt_d9]) _
+  have hL : 22000 ≤ log (n : ℝ) := h10.trans ((le_log_iff_exp_le hn0).2 hn)
+  have hL' : 3200 ≤ log (n : ℝ) := by linarith
+  have hL0 : 0 < log (n : ℝ) := by linarith
+  refine ⟨lower_card_of_lemma3_t12972 h3 hG n hL', ?_⟩
+  have hli2 := (li_bounds_t12972 n hn0 hL').2
+  have hhi := (Aset_near_li_t12972 h3 hG n hL').2
+  have e1 : (n : ℝ) / log n ^ 2 = (n / log n) * (1 / log n) := by field_simp
+  have e2 : (n : ℝ) / log n ^ 3 = (n / log n) * (1 / log n ^ 2) := by field_simp
+  have e3 : (1 + 5e-5) * (n : ℝ) / log n = (n / log n) * (1 + 5e-5) := by ring
+  have hM : 0 ≤ (n : ℝ) / log n := by positivity
+  have c2 : 1 / log (n : ℝ) + 6 * (1 / log n ^ 2) ≤ 5e-5 := by
+    have a1 : 1 / log (n : ℝ) ≤ 1 / 22000 := one_div_le_one_div_of_le (by norm_num) hL
+    have a2 : 1 / log (n : ℝ) ^ 2 ≤ 1 / 22000 ^ 2 :=
+      one_div_le_one_div_of_le (by norm_num) (pow_le_pow_left₀ (by norm_num) hL 2)
+    linarith
+  rw [e1, e2] at hli2
+  rw [e2] at hhi
+  rw [e3]
+  have m2 := mul_le_mul_of_nonneg_left c2 hM
+  linarith
+
 /-- **OPEN, deep**: the paper's Section 4 bilinear bound and Sections 5.1 to 5.3 derive
 Theorems 5, 6, 7 from GRH through Lemma 3, Lemma 7 and the linear sieve, with Lemmas 1, 2, 4,
 5, 8, 10 to 14. -/
 theorem theorems567_of_inputs (h3 : Lemma3J) (h7 : Lemma7J) : Thm5J ∧ Thm6J ∧ Thm7J := by
   by_cases hG : GRH
   · have _h3G := h3 hG
+    -- Lemma 11 of the journal follows from Lemma 3 alone.
+    have _h11 := lemma11_of_lemma3_t12972 h3 hG
+    have _hcard := lower_card_of_lemma3_t12972 h3 hG
     sorry
   · exact theorems567_of_not_GRH hG
 
@@ -517,6 +817,13 @@ theorem bsGRH_of_threshold (h : ChenThreshold13375) :
 #print axioms error_13375
 #print axioms chenThreshold13375_of_leaves
 #print axioms theorems567_of_not_GRH
+#print axioms pi_sub_li_of_lemma3_t12972
+#print axioms li_cmp_deriv_t12972
+#print axioms li_cmp_t12972
+#print axioms li_bounds_t12972
+#print axioms Aset_near_li_t12972
+#print axioms lower_card_of_lemma3_t12972
+#print axioms lemma11_of_lemma3_t12972
 #print axioms theorems567_of_inputs
 #print axioms chenThreshold13375_of_basic
 #print axioms omega_of_sqfree
