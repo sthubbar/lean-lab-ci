@@ -123,4 +123,70 @@ theorem leaf_kept_prefix_bound_F6475_false {ε : ℝ} (hε : 0 < ε) :
       _ < 1 * Y x := mul_lt_mul_of_pos_right hcut hY
       _ = Y x := one_mul _)
 
+/-- An independent refutation of `leaf_kept_prefix_bound_F6475` at `ε = 1 / 10 ^ 8`.
+The constant profiles `0` and `log Y` both satisfy the Lipschitz bound with `K = 0`,
+and their full window sums differ by the number of indices, which is at least `Y / 2`.
+Both sums cannot be within a reciprocal logarithmic fraction of `Y`. -/
+theorem kept_prefix_two_constants_false_t12990 :
+    ¬ (∀ {ε : ℝ} (_hε : 0 < ε) (_hε8 : ε ≤ 1 / 10 ^ 8)
+      (D : ℝ → ℕ → ℝ) (K : ℝ)
+      (_hLip : ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ m' ∈ rightInterval ε x,
+        |D x m - D x m'| ≤ K * |(m : ℝ) - m'| / x ^ (11 / 20 + ε)),
+      ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
+        |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+          (upperKept ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
+            C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
+  intro h
+  set ε : ℝ := 1 / 10 ^ 8 with hεdef
+  have hε : 0 < ε := by rw [hεdef]; norm_num
+  let Y := fun x : ℝ => x ^ (11 / 20 + ε)
+  let D₀ := fun (_x : ℝ) (_m : ℕ) => (0 : ℝ)
+  let D₁ := fun (x : ℝ) (_m : ℕ) => Real.log (Y x)
+  obtain ⟨C₀, h₀⟩ := h hε le_rfl D₀ 0 (fun x m _ m' _ => by simp [D₀]) 1 zero_lt_one
+  obtain ⟨C₁, h₁⟩ := h hε le_rfl D₁ 0 (fun x m _ m' _ => by simp [D₁]) 1 zero_lt_one
+  let T := max 2 (2 * (C₀ + C₁) + 1)
+  let x := max (max C₀ C₁) (Real.exp T)
+  have hxC₀ : C₀ ≤ x := (le_max_left _ _).trans (le_max_left _ _)
+  have hxC₁ : C₁ ≤ x := (le_max_right _ _).trans (le_max_left _ _)
+  have hx2 : Real.exp 2 ≤ x :=
+    (Real.exp_le_exp.mpr (le_max_left _ _)).trans (le_max_right _ _)
+  obtain ⟨hx, hlogY, _⟩ := upslack_logY_bounds hε hx2
+  have hlogx : T ≤ Real.log x := (Real.le_log_iff_exp_le hx).2 (le_max_right _ _)
+  have hY : 0 < Y x := Real.rpow_pos_of_pos hx _
+  have hY₂ : 2 ≤ Y x := by
+    have h' := Real.exp_le_exp.mpr hlogY
+    rw [Real.exp_log hY] at h'
+    exact ((by norm_num : (2 : ℝ) < 2.7182818283).trans Real.exp_one_gt_d9).le.trans h'
+  have hN : Y x / 2 ≤ ((rightInterval ε x).card : ℝ) := upper_norm_coeff_interval_card_ge hY₂
+  have hlogY₀ : Real.log (Y x) ≠ 0 := by
+    change 1 ≤ Real.log (Y x) at hlogY
+    linarith
+  have hf : (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ 2 * Y x) = rightInterval ε x :=
+    Finset.filter_eq_self.2 (fun _ hm => (upslack_del_mem_bounds hm).2.1)
+  have b₀ := h₀ x hxC₀ (2 * Y x) le_rfl
+  have b₁ := h₁ x hxC₁ (2 * Y x) le_rfl
+  change |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ 2 * Y x),
+    (upperKept ε (Y x) m - D₀ x m / Real.log (Y x))| ≤ C₀ * Y x * Real.log x ^ (-(1 : ℝ)) at b₀
+  change |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ 2 * Y x),
+    (upperKept ε (Y x) m - D₁ x m / Real.log (Y x))| ≤ C₁ * Y x * Real.log x ^ (-(1 : ℝ)) at b₁
+  rw [hf, Real.rpow_neg_one] at b₀ b₁
+  simp only [D₀, D₁, zero_div, sub_zero, div_self hlogY₀, Finset.sum_sub_distrib,
+    Finset.sum_const, nsmul_eq_mul, mul_one] at b₀ b₁
+  have hdiff : ((rightInterval ε x).card : ℝ) ≤ (C₀ + C₁) * Y x * (Real.log x)⁻¹ := by
+    have u₀ := (abs_le.mp b₀).2
+    have l₁ := (abs_le.mp b₁).1
+    linarith
+  have hpos : 0 < Real.log x := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 2)
+    ((le_max_left 2 (2 * (C₀ + C₁) + 1)).trans hlogx)
+  have hbig : 2 * (C₀ + C₁) + 1 ≤ Real.log x := (le_max_right _ _).trans hlogx
+  have hcut : (C₀ + C₁) * (Real.log x)⁻¹ < 1 / 2 := by
+    rw [← div_eq_mul_inv, div_lt_iff₀ hpos]
+    linarith
+  have hlt : (C₀ + C₁) * Y x * (Real.log x)⁻¹ < Y x / 2 := by
+    calc
+      (C₀ + C₁) * Y x * (Real.log x)⁻¹ = ((C₀ + C₁) * (Real.log x)⁻¹) * Y x := by ring
+      _ < (1 / 2) * Y x := mul_lt_mul_of_pos_right hcut hY
+      _ = Y x / 2 := by ring
+  linarith
+
 end LeanLab.BHP1997.DecompC165d
