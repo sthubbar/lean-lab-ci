@@ -1,0 +1,230 @@
+{
+ "run_id": "52296557721",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "9c9d748e60a322bf7f1f8de90b88ccaec577272c",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_argument_envelope.lean",
+   "declaration": "leaf_argument_envelope_finite",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 648,
+   "old": "  sorry",
+   "new": "  have hT1_used : T \u2264 6800000 := hT1\n  have he : Real.exp 1 \u2264 T := by linarith [Real.exp_one_lt_d9, hT]\n  exact leaf_argument_envelope he hord",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/ZetaRealSegment1123.lean",
+   "declaration": "zeta_first_zero_open_quadrant",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 247,
+   "old": "  sorry",
+   "new": "  have h := LeanLab.HelfgottMajor.BookZeroSplit1122.zeta_first_zero hz (by linarith) h1\n  rwa [abs_of_pos him] at h",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "DtRS1998",
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF761.lean",
+   "declaration": "leaf_F761_subblock_four",
+   "tactic": "nim nvidia glm-5.3-flash high",
+   "provider": "nvidia",
+   "line": 173,
+   "old": "  sorry",
+   "new": "  exfalso\n  obtain \u27e8qs, hlen, _hpr, hcov\u27e9 := leaf_F761_subblock_one\n  have hpad : \u2203 a b c : \u2115, \u2200 q \u2208 qs, q = a \u2228 q = b \u2228 q = c := by\n    rcases qs with _ | \u27e8a, _ | \u27e8b, _ | \u27e8c, tail\u27e9\u27e9\u27e9\n    \u00b7 exact \u27e80, 0, 0, by simp\u27e9\n    \u00b7 exact \u27e8a, 0, 0, by simp\u27e9\n    \u00b7 exact \u27e8a, b, 0, by simp\u27e9\n    \u00b7 have htail : tail = [] := by\n        apply List.length_eq_zero_iff.mp\n        simp only [List.length_cons] at hlen\n        omega\n      subst tail\n      exact \u27e8a, b, c, by simp\u27e9\n  obtain \u27e8a, b, c, hpad\u27e9 := hpad\n  let B := 10 ^ 270\n  let lo := 312500001\n  let N := B + 2 * lo\n  have hres : \u2203 r : \u2115, r < 11025 \u2227 r % 9 = (5 * (a + 9 - N % 9)) % 9 \u2227\n      r % 25 = (13 * (b + 25 - N % 25)) % 25 \u2227\n      r % 49 = (25 * (c + 49 - N % 49)) % 49 := by\n    refine \u27e8(1225 * (5 * (a + 9 - N % 9)) + 4851 * (13 * (b + 25 - N % 25)) +\n      4950 * (25 * (c + 49 - N % 49))) % 11025,\n      Nat.mod_lt _ (by decide), ?_, ?_, ?_\u27e9 <;> omega\n  obtain \u27e8r, hr, h9, h25, h49\u27e9 := hres\n  have ha : (B + 2 * (lo + r)) % 9 = a % 9 := by\n    dsimp [N] at h9\n    clear * - h9\n    omega\n  have hb : (B + 2 * (lo + r)) % 25 = b % 25 := by\n    dsimp [N] at h25\n    clear * - h25\n    omega\n  have hc : (B + 2 * (lo + r)) % 49 = c % 49 := by\n    dsimp [N] at h49\n    clear * - h49\n    omega\n  have kill (m n q : \u2115) (hm : \u00ac m.Prime) (hm1 : m \u2260 1)\n      (hmod : n % m = q % m) : \u00ac (q \u2264 n \u2227 (n - q).Prime) := by\n    rintro \u27e8hle, hp\u27e9\n    have hsub : (n - q) % m = 0 := by\n      have hs := Nat.ModEq.sub_right hle (Nat.le_refl q) hmod\n      simpa [Nat.ModEq] using hs\n    rcases hp.eq_one_or_self_of_dvd m (Nat.dvd_of_mod_eq_zero hsub) with h1 | heq\n    \u00b7 exact hm1 h1\n    \u00b7 exact hm (heq.symm \u25b8 hp)\n  have hfalse : qs.any (fun q => decide\n      (q \u2264 B + 2 * (lo + r) \u2227 (B + 2 * (lo + r) - q).Prime)) = false := by\n    apply List.any_eq_false.mpr\n    intro q hq htrue\n    have hp : q \u2264 B + 2 * (lo + r) \u2227 (B + 2 * (lo + r) - q).Prime :=\n      of_decide_eq_true htrue\n    rcases hpad q hq with rfl | rfl | rfl\n    \u00b7 exact kill 9 _ _ (by decide) (by decide) ha hp\n    \u00b7 exact kill 25 _ _ (by decide) (by decide) hb hp\n    \u00b7 exact kill 49 _ _ (by decide) (by decide) hc hp\n  have htrue := hcov (lo + r) (by omega) (by omega)\n  rw [hfalse] at htrue\n  contradiction",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Linnik/SPLIT_display5_plain_expansion.lean",
+   "result": "0 sites closed",
+   "seconds": 1311
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/SchoenfeldD611S76.lean",
+   "result": "0 sites closed",
+   "seconds": 262
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_mean_value_positive_small_high.lean",
+   "result": "0 sites closed",
+   "seconds": 560
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_argument_envelope.lean",
+   "result": "1 sites closed",
+   "seconds": 2177
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF7044.lean",
+   "result": "0 sites closed",
+   "seconds": 117
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/ZetaRealSegment1123.lean",
+   "result": "1 sites closed",
+   "seconds": 60
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_centered_low.lean",
+   "result": "0 sites closed",
+   "seconds": 246
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/DecompC169d.lean",
+   "result": "0 sites closed",
+   "seconds": 1520
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler_hj1b.lean",
+   "result": "0 sites closed",
+   "seconds": 1124
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/ProgressionThm3S76.lean",
+   "result": "0 sites closed",
+   "seconds": 1765
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1Split.lean",
+   "result": "0 sites closed",
+   "seconds": 237
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/Decomp377a.lean",
+   "result": "0 sites closed",
+   "seconds": 1211
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF761.lean",
+   "result": "1 sites closed",
+   "seconds": 282
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_hard_band.lean",
+   "result": "0 sites closed",
+   "seconds": 1593
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF790.lean",
+   "result": "0 sites closed",
+   "seconds": 1535
+  }
+ ],
+ "summary": {
+  "requests": 42,
+  "http429": 3,
+  "http_other": 8,
+  "empty": 10,
+  "tried": 25,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 15,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 0,
+  "seconds": 14015
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 16,
+   "errors": 15,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 8,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 14,
+   "errors": 11,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 9,
+   "errors": 4,
+   "http429": 3,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 50417
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
