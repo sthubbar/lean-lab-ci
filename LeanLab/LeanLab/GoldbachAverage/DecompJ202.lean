@@ -31,7 +31,22 @@ theorem corollary_extraction (g : ℝ → ℝ) (hg : Tendsto g atTop atTop)
       (∀ k, ∀ p ∈ P_seq k, Nat.Prime p) ∧
       (∀ k, ∀ᶠ x : ℝ in atTop, (count (P_seq k) x : ℝ) ≤ (g (X k) / 2) * Real.sqrt x) ∧
       (∀ k, ∀ᶠ x : ℝ in atTop, (badEven (P_seq k) x : ℝ) ≤ ε k * x) := by
-  sorry
+  choose κ P hκ hP hev using fun k => h_th3 (ε k) (hε k)
+  have hM : ∀ k, ∃ M : ℝ, ∀ y ≥ M, 2 * κ k ≤ g y := fun k =>
+    Filter.eventually_atTop.mp (tendsto_atTop.mp hg (2 * κ k))
+  choose M hM using hM
+  refine ⟨fun k => max (M k) ((k : ℝ) + 1), P, ?_, ?_, hP, ?_, ?_⟩
+  · intro k
+    exact lt_of_lt_of_le (by positivity) (le_max_right _ _)
+  · exact tendsto_atTop_mono (fun k => le_max_right _ _)
+      (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+  · intro k
+    filter_upwards [hev k] with x hx
+    have hg' := hM k _ (le_max_left (M k) ((k : ℝ) + 1))
+    exact hx.1.trans (mul_le_mul_of_nonneg_right (by linarith) (Real.sqrt_nonneg _))
+  · intro k
+    filter_upwards [hev k] with x hx
+    exact hx.2
 
 /-- LEAF. P0098 corollary to Theorem 3, page 163.
 Gluing the sets P_k along the cutoffs X_k yields a single set P satisfying the prime property

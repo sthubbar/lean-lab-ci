@@ -9,6 +9,7 @@ steps, and the assembly repeats the sealed statement binder for binder.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Recut884_T131DiscardedSplit1208
+import LeanLab.BHP1997.SPLIT_BHPS_leaf_initial_tapered_sifted_eq_rough
 
 namespace LeanLab.BHP1997.Recut884_T131DiscardedSplit1208
 
@@ -33,7 +34,7 @@ wherever lowerC1 x k is one and zero otherwise. -/
 theorem leaf_initial_tapered_sifted_eq_rough :
     ∀ᶠ x : ℝ in Filter.atTop, ∀ k ∈ dyadic x,
       (taperSift lowerC1) x k = bump ((k : ℝ) / x) * lowerC1 x k := by
-  sorry
+  exact LeanLab.BHP1997.OpusBHPS.leaf_initial_tapered_sifted_eq_rough_BHPS
 
 /-- LEAF: this is the positive height estimate for the principal character. It bounds the
 height integral of the tapered first rough term at half t by C x^(1/2) (log x)^(-A) for
