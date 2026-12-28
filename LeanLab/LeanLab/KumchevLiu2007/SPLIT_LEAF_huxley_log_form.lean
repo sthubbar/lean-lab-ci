@@ -9,6 +9,7 @@ and no new definition is added.
 -/
 import LeanLab.KumchevLiu2007.DecompF11632
 import LeanLab.PNTPort.StrongPNT.StrongPNT
+import LeanLab.Halupczok2012.ShortSWHuxley
 
 namespace LeanLab.KumchevLiu2007.F11632
 
@@ -17,6 +18,137 @@ open scoped BigOperators
 attribute [local instance] Classical.propDecidable
 
 open LeanLab.KumchevLiu2007.Task556a
+
+/-- CONDITIONAL on HuxleyPsiInterval: the short subrange x^(7/12+δ) ≤ h ≤ x^(3/4)
+follows from psi_interval_of_huxley at ε = δ/2 with N = x + h and Y = h. -/
+private lemma short_subrange_of_huxley_t13032 (δ A : ℝ) (hδ : 0 < δ) (hδ6 : δ < 1 / 6)
+    (hA : 0 < A)
+    (huxley : LeanLab.Halupczok2012.ShortSiegelWalfisz.HuxleyPsiInterval) :
+    ∃ (C_H x_H : ℝ), 0 < C_H ∧ 2 ≤ x_H ∧
+      ∀ (x h : ℝ), x_H ≤ x → x ^ (7 / 12 + δ) ≤ h → h ≤ x ^ (3 / 4 : ℝ) →
+        |Chebyshev.psi (x + h) - Chebyshev.psi x - h| ≤
+          C_H * h * Real.log x ^ (-A) := by
+  have hε : 0 < δ / 2 := half_pos hδ
+  obtain ⟨K, hK, hEv⟩ :=
+    LeanLab.Halupczok2012.ShortSiegelWalfisz.psi_interval_of_huxley huxley
+      (ε := δ / 2) (P := A) hε hA
+  obtain ⟨T, hT⟩ := Filter.eventually_atTop.mp hEv
+  let xthresh : ℝ := (2 : ℝ) ^ ((7 / 12 + δ / 2) / (δ / 2))
+  refine ⟨K, max (max T xthresh) 2, hK, ?_, ?_⟩
+  · norm_num
+  · intro x h hx hxδ hh34
+    rcases max_le_iff.mp hx with ⟨hxmax, hx2⟩
+    rcases max_le_iff.mp hxmax with ⟨hxT, hxbig⟩
+    have hx2' : (2 : ℝ) ≤ x := by linarith [hx2]
+    have hx1 : (1 : ℝ) ≤ x := by linarith
+    have hx0 : 0 < x := by linarith
+    have hh0 : 0 ≤ h := le_trans (Real.rpow_nonneg hx0.le _) hxδ
+    have hxpow : (2 : ℝ) ^ ((7 / 12 : ℝ) + δ / 2) ≤ x ^ (δ / 2) := by
+      have hxt0 : 0 ≤ xthresh := Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) _
+      have heq : xthresh ^ (δ / 2) = (2 : ℝ) ^ ((7 / 12 : ℝ) + δ / 2) := by
+        dsimp [xthresh]
+        rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+        field_simp [ne_of_gt hε]
+      have hxr := Real.rpow_le_rpow hxt0 hxbig (le_of_lt hε)
+      rwa [heq] at hxr
+    have hkey : (2 * x) ^ ((7 / 12 : ℝ) + δ / 2) ≤ x ^ (7 / 12 + δ) := by
+      rw [Real.mul_rpow (by norm_num) hx0.le]
+      have hstep : x ^ (δ / 2) * x ^ ((7 / 12 : ℝ) + δ / 2) = x ^ (7 / 12 + δ) := by
+        rw [← Real.rpow_add hx0]
+        ring_nf
+      calc (2 : ℝ) ^ ((7 / 12 : ℝ) + δ / 2) * x ^ ((7 / 12 : ℝ) + δ / 2)
+          ≤ x ^ (δ / 2) * x ^ ((7 / 12 : ℝ) + δ / 2) :=
+            mul_le_mul_of_nonneg_right hxpow (Real.rpow_nonneg hx0.le _)
+        _ = x ^ (7 / 12 + δ) := hstep
+    have hxle2x : x + h ≤ 2 * x := by
+      have hh34x : h ≤ x := by
+        calc h ≤ x ^ (3 / 4 : ℝ) := hh34
+          _ ≤ x ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num : (3 / 4 : ℝ) ≤ 1)
+          _ = x := Real.rpow_one x
+      linarith
+    have hthr : (x + h) ^ ((7 / 12 : ℝ) + δ / 2) ≤ h := by
+      calc (x + h) ^ ((7 / 12 : ℝ) + δ / 2)
+          ≤ (2 * x) ^ ((7 / 12 : ℝ) + δ / 2) :=
+            Real.rpow_le_rpow (by linarith : 0 ≤ x + h) hxle2x (by linarith [hδ] : 0 ≤ (7 / 12 : ℝ) + δ / 2)
+        _ ≤ x ^ (7 / 12 + δ) := hkey
+        _ ≤ h := hxδ
+    have hb := hT (x + h) (by linarith) h hthr (by linarith)
+    rw [show (x + h) - h = x from by ring] at hb
+    have hlogpos : 0 < Real.log x := Real.log_pos (by linarith : (1 : ℝ) < x)
+    have hlogle : Real.log x ≤ Real.log (x + h) := Real.log_le_log hx0 (by linarith)
+    have hpow : Real.log (x + h) ^ (-A) ≤ Real.log x ^ (-A) :=
+      Real.rpow_le_rpow_of_nonpos hlogpos hlogle (by linarith : -A ≤ 0)
+    calc |Chebyshev.psi (x + h) - Chebyshev.psi x - h|
+        ≤ K * h * Real.log (x + h) ^ (-A) := hb
+      _ ≤ K * h * Real.log x ^ (-A) :=
+          mul_le_mul_of_nonneg_left hpow (mul_nonneg hK.le hh0)
+
+/-- CONDITIONAL on HuxleyPsiInterval: the medium range x^(3/4) ≤ h ≤ x follows
+from psi_interval_of_huxley at ε = 1/13 with N = x + h and Y = h. -/
+private lemma medium_subrange_of_huxley_t13032 (A : ℝ) (hA : 0 < A)
+    (huxley : LeanLab.Halupczok2012.ShortSiegelWalfisz.HuxleyPsiInterval) :
+    ∃ (C_H x_H : ℝ), 0 < C_H ∧ 2 ≤ x_H ∧
+      ∀ (x h : ℝ), x_H ≤ x → x ^ (3 / 4 : ℝ) ≤ h → h ≤ x →
+        |Chebyshev.psi (x + h) - Chebyshev.psi x - h| ≤
+          C_H * h * Real.log x ^ (-A) := by
+  obtain ⟨K, hK, hEv⟩ :=
+    LeanLab.Halupczok2012.ShortSiegelWalfisz.psi_interval_of_huxley huxley
+      (ε := 1 / 13) (P := A) (by norm_num : (0 : ℝ) < 1 / 13) hA
+  obtain ⟨T, hT⟩ := Filter.eventually_atTop.mp hEv
+  refine ⟨K, max (max T (2 ^ 100)) 2, hK, ?_, ?_⟩
+  · norm_num
+  · intro x h hx hx34 hhx
+    rcases max_le_iff.mp hx with ⟨hxmax, hx2⟩
+    rcases max_le_iff.mp hxmax with ⟨hxT, hx100⟩
+    have hx2' : (2 : ℝ) ≤ x := by
+      have h2 : (2 : ℝ) ≤ 2 ^ (100 : ℕ) := by norm_num
+      exact h2.trans hx100
+    have hx1 : (1 : ℝ) ≤ x := by linarith
+    have hx0 : 0 < x := by linarith
+    have hα0 : 0 ≤ x ^ (3 / 4 : ℝ) := Real.rpow_nonneg hx0.le (3 / 4 : ℝ)
+    have hh0 : 0 ≤ h := hα0.trans hx34
+    have hkey : (2 * x) ^ ((7 / 12 : ℝ) + 1 / 13) ≤ x ^ ((3 / 4 : ℝ)) := by
+      have he1 : (2 : ℝ) ^ ((7 / 12 : ℝ) + 1 / 13) ≤ (2 : ℝ) ^ ((350 : ℝ) / 39) :=
+        Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+      have hbase : (2 : ℝ) ^ ((100 : ℝ)) ≤ x := by
+        rw [Real.rpow_ofNat 2 100]
+        exact hx100
+      have he2 : ((2 : ℝ) ^ ((100 : ℝ))) ^ ((7 : ℝ) / 78) = (2 : ℝ) ^ ((350 : ℝ) / 39) := by
+        rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ (2 : ℝ)) 100 ((7 : ℝ) / 78),
+          show (100 : ℝ) * (7 / 78) = 350 / 39 by norm_num]
+      have he3 : ((2 : ℝ) ^ ((100 : ℝ))) ^ ((7 : ℝ) / 78) ≤ x ^ ((7 : ℝ) / 78) :=
+        Real.rpow_le_rpow (Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) 100) hbase
+          (by norm_num)
+      have hstep4 : x ^ ((7 : ℝ) / 78) * x ^ ((7 / 12 : ℝ) + 1 / 13) =
+          x ^ ((3 / 4 : ℝ)) := by
+        rw [← Real.rpow_add hx0]
+        norm_num
+      calc (2 * x) ^ ((7 / 12 : ℝ) + 1 / 13)
+          = (2 : ℝ) ^ ((7 / 12 : ℝ) + 1 / 13) * x ^ ((7 / 12 : ℝ) + 1 / 13) :=
+            Real.mul_rpow (by norm_num) hx0.le
+        _ ≤ x ^ ((7 : ℝ) / 78) * x ^ ((7 / 12 : ℝ) + 1 / 13) :=
+            mul_le_mul_of_nonneg_right ((he1.trans he2.symm.le).trans he3)
+              (Real.rpow_nonneg hx0.le _)
+        _ = x ^ ((3 / 4 : ℝ)) := hstep4
+    have hxle2x : x + h ≤ 2 * x := by linarith
+    have hthr : (x + h) ^ ((7 / 12 : ℝ) + 1 / 13) ≤ h := by
+      have hstep1 : (x + h) ^ ((7 / 12 : ℝ) + 1 / 13) ≤
+          (2 * x) ^ ((7 / 12 : ℝ) + 1 / 13) :=
+        Real.rpow_le_rpow (by linarith : 0 ≤ x + h) hxle2x (by norm_num)
+      calc (x + h) ^ ((7 / 12 : ℝ) + 1 / 13)
+          ≤ (2 * x) ^ ((7 / 12 : ℝ) + 1 / 13) := hstep1
+        _ ≤ x ^ ((3 / 4 : ℝ)) := hkey
+        _ ≤ h := hx34
+    have hb := hT (x + h) (by linarith) h hthr (by linarith)
+    rw [show (x + h) - h = x from by ring] at hb
+    have hlogpos : 0 < Real.log x := Real.log_pos (by linarith : (1 : ℝ) < x)
+    have hlogle : Real.log x ≤ Real.log (x + h) := Real.log_le_log hx0 (by linarith)
+    have hpow : Real.log (x + h) ^ (-A) ≤ Real.log x ^ (-A) :=
+      Real.rpow_le_rpow_of_nonpos hlogpos hlogle (by linarith : -A ≤ 0)
+    calc |Chebyshev.psi (x + h) - Chebyshev.psi x - h|
+        ≤ K * h * Real.log (x + h) ^ (-A) := hb
+      _ ≤ K * h * Real.log x ^ (-A) :=
+          mul_le_mul_of_nonneg_left hpow (mul_nonneg hK.le hh0)
 
 /-- LEAF: Step 1, the short interval estimate restricted to the lower part of
 the length range.  For every 0 < δ < 1/6 and A > 0 there are C_H > 0 and
@@ -28,7 +160,9 @@ theorem LEAF_huxley_short_low_h (δ A : ℝ) (hδ : 0 < δ) (hδ6 : δ < 1 / 6)
     ∃ (C_H x_H : ℝ), 0 < C_H ∧ 2 ≤ x_H ∧
       ∀ (x h : ℝ), x_H ≤ x → x ^ (7 / 12 + δ) ≤ h → h ≤ x ^ (3 / 4 : ℝ) →
         |Chebyshev.psi (x + h) - Chebyshev.psi x - h| ≤ C_H * h * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨C, X, hC, hX, hbound⟩ :=
+    short_subrange_of_huxley_t13032 δ A hδ hδ6 hA sorry
+  exact ⟨C, X, hC, hX, hbound⟩
 
 private lemma two_le_exp_two_k7q2 : (2 : ℝ) ≤ Real.exp 2 := by
   have h := Real.add_one_le_exp 1
@@ -138,7 +272,9 @@ theorem LEAF_huxley_medium_h (A : ℝ) (hA : 0 < A) :
       ∀ (x h : ℝ), x_H ≤ x → x ^ (3 / 4 : ℝ) ≤ h →
         h * Real.log x ^ (2 : ℝ) ≤ x → h ≤ x →
         |Chebyshev.psi (x + h) - Chebyshev.psi x - h| ≤ C_H * h * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨C, X, hC, hX, hbound⟩ :=
+    medium_subrange_of_huxley_t13032 A hA sorry
+  exact ⟨C, X, hC, hX, fun x h hx hx34 _ hhx => hbound x h hx hx34 hhx⟩
 
 private lemma psi_error_abs_split (x h : ℝ) :
     |Chebyshev.psi (x + h) - Chebyshev.psi x - h| ≤
