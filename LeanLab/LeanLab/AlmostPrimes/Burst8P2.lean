@@ -233,6 +233,50 @@ theorem theorem42_lhs_nonneg (N : ℕ) (hX : X2v3 ≤ (N : ℝ)) :
   have hL : 0 ≤ Real.log (N : ℝ) := Real.log_natCast_nonneg N
   positivity
 
+open Classical in
+/-- HELPER, PROVED (FREE-nv-7 task12957). Reduction of the sifted set to primes: for a prime
+`p ≤ N` with `p ∤ N`, a prime `q` with `q ∣ N` and `q ∣ N - p` forces `q = p` and then
+`p ∣ N`, a contradiction, so the clause `¬ q ∣ N` in the sifting condition of `siftedSet` is
+vacuous on `setA N`. Hence `S(A, P(z))` counts exactly the primes `p ≤ N` with `p ∤ N` whose
+gap `N - p` has no prime factor below `z`. This shrinks the cited surface of
+`theorem42_bracket` to a lower bound for that prime count. -/
+theorem siftedSet_card_primes_t12957 (N : ℕ) (z : ℝ) :
+    (siftedSet N z).card =
+      (((range (N + 1)).filter (fun p => p.Prime ∧ ¬ p ∣ N)).filter
+        (fun p => ∀ q : ℕ, q.Prime → (q : ℝ) < z → ¬ q ∣ N - p)).card := by
+  classical
+  have hinj : Set.InjOn (fun p : ℕ => N - p)
+      ↑(((range (N + 1)).filter (fun p => p.Prime ∧ ¬ p ∣ N)).filter
+        (fun p => ∀ q : ℕ, q.Prime → (q : ℝ) < z → ¬ q ∣ N - p)) := by
+    intro p hp p' hp' h
+    simp only [mem_filter, mem_range, Finset.mem_coe] at hp hp'
+    have h' : N - p = N - p' := h
+    omega
+  have key : ∀ p : ℕ, p < N + 1 → p.Prime → ¬ p ∣ N →
+      ((∀ q : ℕ, q.Prime → (q : ℝ) < z → ¬ q ∣ N → ¬ q ∣ N - p) ↔
+        ∀ q : ℕ, q.Prime → (q : ℝ) < z → ¬ q ∣ N - p) := by
+    intro p hlt hpr hnd
+    constructor
+    · intro H q hq hqz hd
+      have hqN : q ∣ N := by by_contra h; exact H q hq hqz h hd
+      have hsum : N = (N - p) + p := by omega
+      rw [hsum] at hqN
+      have hqp : q ∣ p := (Nat.dvd_add_right hd).mp hqN
+      have hqeq : q = p := (Nat.prime_dvd_prime_iff_eq hq hpr).mp hqp
+      subst hqeq
+      exact hnd (by rw [hsum]; exact hqN)
+    · intro H q hq hqz _
+      exact H q hq hqz
+  have hpt : ∀ p ∈ (range (N + 1)).filter (fun p => p.Prime ∧ ¬ p ∣ N),
+      (∀ q : ℕ, q.Prime → (q : ℝ) < z → ¬ q ∣ N → ¬ q ∣ N - p) ↔
+        ∀ q : ℕ, q.Prime → (q : ℝ) < z → ¬ q ∣ N - p := by
+    intro p hp
+    rw [mem_filter, mem_range] at hp
+    obtain ⟨hlt, hpr, hnd⟩ := hp
+    exact key p hlt hpr hnd
+  unfold siftedSet setA
+  rw [Finset.filter_image, Finset.filter_congr hpt, Finset.card_image_of_injOn hinj]
+
 /-- LEAF: cited and deep. P0019, Theorem 4.2, p. 11 and 12, as evaluated in the proof of
 Theorem 1.3, p. 13, with (Y₀, α₁, α₂, C) = (7.9, 7, 2, 3.98), u₀ = 400, δ = 1.3, α = 0.25,
 M = 40, ε = 5.543 · 10^{-4}, C₁(ε) = 113, C₂(ε) = 114, ξ ≤ 801 and ε₁(X₂, δ) = 1/11.
@@ -248,7 +292,29 @@ theorem theorem42_bracket (hpar : ParamConditions43)
       5 * ((setA N).card : ℝ) * UN N / Real.log (N : ℝ) <
         ((siftedSet N ((N : ℝ) ^ ((1 : ℝ) / 40))).card : ℝ) := by
   intro N hE hX
-  -- BLOCKED 2026-11-25 FREE-nv-glm7 task3454 theorem42_bracket: OUT OF REACH: missing weighted linear sieve lower bound; own attempt error: "LeanLab/AlmostPrimes/Burst8P2.lean:254:2: error: linarith failed to find a contradiction".
+  -- Attempt 1, 2026-12-27 FREE-nv-7 task12957. Reduced the goal through the PROVED helper
+  -- `siftedSet_card_primes_t12957` to a lower bound for the count of primes p ≤ N, p ∤ N,
+  -- whose gap N - p has no prime factor below z = N^{1/40}.
+  rw [siftedSet_card_primes_t12957]
+  -- Attempt 2: union bound over the residue classes q < z with the lab's PROVED
+  -- Brun-Titchmarsh `brun_titchmarsh_ap_montgomery` (LeanLab.PNTPort.LargeSieve). Each class
+  -- contributes at most (N/q + 2 + 2Q²) q / (φ(q) log(Q + 1)), and summing needs
+  -- ∑_{q < z, q prime} 1/φ(q) ≤ log log z + C, a Mertens bound that is in neither Mathlib
+  -- nor this lab. Even granting it, the union bound loses the multiplicity factor about
+  -- 2 ∑_{q<z} 1/(q-1) ≈ 11 against the target margin 5 U_N / log N ≈ 0.0014: the
+  -- inclusion-exclusion cancellation of the lower-bound sieve is exactly what is missing.
+  -- Attempt 3: direct closure of the reduced goal. Lean error of the attempt:
+  -- "LeanLab/AlmostPrimes/Burst8P2.lean:305:2: error: linarith failed to find a contradiction".
+  -- BLOCKED 2026-12-27 FREE-nv-7 task12957 theorem42_bracket: OUT OF REACH: missing the
+  -- explicit weighted linear sieve lower bound, that is Theorem 4.2 of P0019 itself: a
+  -- Jurkat-Richert / Rosser-Iwaniec fundamental lemma with explicit remainder budget plus a
+  -- Bombieri-Vinogradov-quality distribution input at level about N^{1/2}. Searches run:
+  -- git grep over LeanLab for sieve, Brun-Titchmarsh, Jurkat, Richert, Mertens; the lab's
+  -- brun_titchmarsh_ap_montgomery, brun_titchmarsh_ap_cube, brun_titchmarsh_ap_pow are upper
+  -- bounds for single classes and cannot give the sifted-set lower bound; Loogle and
+  -- LeanSearch returned no sieve lower bound; Mathlib has no sieve theory and no Mertens
+  -- theorem; LeanLab/LeanLab/AlmostPrimeSums/CURRENT.md records the summed Jurkat-Richert
+  -- application as out of reach and no Brun or Selberg sieve in the lab or Mathlib.
   sorry
 
 /-- PROVED. X₂ ≥ 4 · 10^18 and ε ≤ 1/74. -/
