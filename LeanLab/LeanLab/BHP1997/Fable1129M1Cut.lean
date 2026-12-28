@@ -9,7 +9,7 @@ The paper proves display 5.2 for FULL sums over J. The lab needs it for every pr
 * `Full52 ε κ b`: display 5.2 for the full sum over J, with the lower end of the range of t
   at `exp(κ L^(1/3))`. The paper's display is `κ = 1`.
 * `LogBounded52 ε B b`: the pointwise bound `|b(m)| ≤ C L^B` on J.
-* LEAF `leaf_cut_inequality`: the truncation inequality for a real coefficient sequence on J,
+* PROVED `leaf_cut_inequality`: the truncation inequality for a real coefficient sequence on J,
   one fixed x. Pure harmonic analysis, no number theory.
 * PROVED `full52_mono`: a smaller κ is the stronger statement.
 * PROVED `log_rpow_exp_absorb` and `cut_arith`, and the assembly
@@ -21,6 +21,7 @@ smooth block around the cut carrying the oscillation `cos((T0 - L^10) log m)`.
 
 AI wrote the Lean code. Goldbach is open.
 -/
+import LeanLab.BHP1997.Fable1129M1CutProof
 import LeanLab.BHP1997.Fable1129M1Kept
 
 namespace LeanLab.BHP1997.Fable1129M1Cut
@@ -52,7 +53,7 @@ and 51 are bounded by a divisor function; a family bounded by 1, such as an indi
 def LogBounded52 (ε B : ℝ) (b : ℝ → ℕ → ℝ) : Prop :=
   ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ m ∈ rightInterval ε x, |b x m| ≤ C * Real.log x ^ B
 
-/-! ### The truncation LEAF
+/-! ### Truncation under display 5.2
 
 For real coefficients `c` on J with `|c| ≤ M` and a cut `i`, the 5.2 integral of the prefix
 polynomial over `T0 ≤ |t| ≤ Y`, `T0 = exp(L^(1/3))`, is at most
@@ -65,50 +66,6 @@ transform of the full one in the height; heights below `T0^(1/2)` are at distanc
 range of F cost `L F` near the diagonal and below it, and the square root term above it by
 the mean value theorem; heights above Y cost `M^2 L^2 / T2`. Checked by hand there, including
 the empty prefix `i = ⌊Y⌋`. -/
-
-/-- LEAF: the truncation step that the lab adds under display 5.2 of P0069 page 43; the
-paper's tool for sharp cuts is the truncated Perron formula of its page 22, Titchmarsh
-Lemma 3.12. Class HARD, pure harmonic analysis for one fixed x, no number theory: the prefix
-integral over `T0 ≤ |t| ≤ Y` is at most `K L^k (F + sqrt(F M^2 D)) + K M^2 D exp(-L^(1/3)/4)`,
-with F the full integral over `exp(L^(1/3)/2) ≤ |t| ≤ Y`, `D = Y / T2^2`, `|c| ≤ M` on J.
-See the section comment above and notes/fable-20261129/BHP1997-m1-cut.md. -/
-theorem leaf_cut_inequality {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
-    ∃ K k : ℝ, 0 ≤ K ∧ 0 ≤ k ∧ ∀ x : ℝ, K ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
-      ∀ (c : ℕ → ℝ) (M : ℝ), (∀ m ∈ rightInterval ε x, |c m| ≤ M) →
-      ∀ i ∈ Finset.Icc ⌊x ^ (11 / 20 + ε)⌋₊ ⌊2 * x ^ (11 / 20 + ε)⌋₊,
-      (∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (Real.log x ^ (1 / 3 : ℝ))),
-          ‖∑ m ∈ (rightInterval ε x).filter (fun m => m ≤ i), (c m : ℂ) *
-              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) +
-        (∫ t in (Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(x ^ (11 / 20 + ε)),
-          ‖∑ m ∈ (rightInterval ε x).filter (fun m => m ≤ i), (c m : ℂ) *
-              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
-        K * Real.log x ^ k *
-          (((∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (1 / 2 * Real.log x ^ (1 / 3 : ℝ))),
-              ‖∑ m ∈ rightInterval ε x, (c m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-                ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) +
-            (∫ t in (Real.exp (1 / 2 * Real.log x ^ (1 / 3 : ℝ)))..(x ^ (11 / 20 + ε)),
-              ‖∑ m ∈ rightInterval ε x, (c m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-                ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2))) +
-           Real.sqrt (((∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (1 / 2 * Real.log x ^ (1 / 3 : ℝ))),
-              ‖∑ m ∈ rightInterval ε x, (c m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-                ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) +
-            (∫ t in (Real.exp (1 / 2 * Real.log x ^ (1 / 3 : ℝ)))..(x ^ (11 / 20 + ε)),
-              ‖∑ m ∈ rightInterval ε x, (c m : ℂ) *
-                  (1 : DirichletCharacter ℂ q) (m : ZMod q) /
-                    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-                ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2))) *
-             (M ^ 2 * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2)))) +
-        K * (M ^ 2 * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2)) *
-          Real.exp (-(1 / 4) * Real.log x ^ (1 / 3 : ℝ)) := by
-  sorry
 
 /-- Page 43 display 5.2: one range of t shrinks when its lower end grows, because the integrand
 is nonnegative. Holds for any order of the three points. -/
@@ -267,7 +224,7 @@ theorem cut_arith {K k A B C1 Cb D l e IP IF M : ℝ} (hK : 0 ≤ K) (hk : 0 ≤
 /-- The cost of the sharp cut under display 5.2 of P0069 page 43. If the full sum over J
 satisfies display 5.2 on the wider range `exp(L^(1/3)/2) ≤ |t| ≤ Y` and the coefficients are
 at most a power of L, then every prefix satisfies display 5.2 on the paper's range
-`T0 ≤ |t| ≤ Y`, uniformly in the cut. CONDITIONAL ON the LEAF `leaf_cut_inequality`. With the
+`T0 ≤ |t| ≤ Y`, uniformly in the cut. Uses the proved cutoff inequality. With the
 paper's own range in the hypothesis, `Full52 ε 1 b`, the implication is false; see the notes. -/
 theorem prefix52_of_full52 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) {b : ℝ → ℕ → ℝ} {B : ℝ}
     (hB : 0 ≤ B) (hfull : Full52 ε (1 / 2) b) (hb : LogBounded52 ε B b) : Prefix52 ε b := by

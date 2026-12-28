@@ -14,8 +14,8 @@ AI wrote the Lean code. Goldbach is open.
 import LeanLab.BHP1997.Fable1129M1CutStepBounds
 
 namespace LeanLab.BHP1997.Fable1129M1CutNearProof
-open Classical Complex DecompC165b LowerShortC165 DQLeaf518Split Fable1129M1Split Fable1129M1Kept
-open Fable1129M1Cut Fable1129M1CutStepBounds
+open Classical Complex DecompC165b DQLeaf518Split Fable1129M1Split
+open Fable1129M1CutStepBounds
 open scoped BigOperators
 open MeasureTheory
 
