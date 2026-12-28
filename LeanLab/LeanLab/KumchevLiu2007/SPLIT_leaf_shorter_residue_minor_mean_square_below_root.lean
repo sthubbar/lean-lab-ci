@@ -50,7 +50,13 @@ theorem leaf_shorter_residue_minor_mean_square_below_root_sqrt_to_log (A : ℝ) 
           (∑ n ∈ intervalNumbers X H,
             ‖minorCoefficient X (windowY X ε) H (Real.log X ^ B) n‖ ^ 2) ≤
             C * H * windowY X ε / Real.log X ^ (3 * A) := by
-  sorry
+  obtain ⟨B0, hB0, h⟩ := leaf_shorter_residue_minor_mean_square_below_root A hA
+  refine ⟨B0, hB0, ?_⟩
+  intro B hB ε hlo hhi
+  obtain ⟨η, hη, C, X0, hC, hX0, h⟩ := h B hB ε hlo hhi
+  refine ⟨η, hη, C, X0, hC, hX0, ?_⟩
+  intro X H hX hlow hHX hHY hH718 hshort hθ hupper hroot hlog
+  exact h X H hX hlow hHX hHY hH718 hshort hθ hupper
 
 /-- LEAF: block length from one logarithm factor above the square root window
 scale up to the logarithm power boundary. The minor arc mean square inequality
