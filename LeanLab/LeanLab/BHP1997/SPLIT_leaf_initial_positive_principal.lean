@@ -22,6 +22,115 @@ set_option quotPrecheck false
 set_option quotPrecheck false in local notation "bump" =>
   (⟨3 / 8, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (9 / 8 : ℝ))
 
+/-- Page 32, display 4.24: the tapered initial rough coefficient is in
+the unit interval, so its individual Dirichlet summand has norm at most
+the reciprocal square root of its positive index. -/
+lemma initial_summand_norm_le_t12929 (x t : ℝ) {q k : ℕ}
+    (χ : DirichletCharacter ℂ q) (hk : 0 < k) :
+    ‖((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
+      (k : ℂ) ^ Thm4.half t‖ ≤ 1 / Real.sqrt (k : ℝ) := by
+  have hc0 : 0 ≤ lowerC1 x k := (roughIndicator_mem k (lowCut x)).1
+  have hc1 : lowerC1 x k ≤ 1 := (roughIndicator_mem k (lowCut x)).2
+  have hb0 : 0 ≤ bump ((k : ℝ) / x) := ContDiffBump.nonneg _
+  have hb1 : bump ((k : ℝ) / x) ≤ 1 := ContDiffBump.le_one _
+  have ha0 : 0 ≤ bump ((k : ℝ) / x) * lowerC1 x k := mul_nonneg hb0 hc0
+  have ha1 : bump ((k : ℝ) / x) * lowerC1 x k ≤ 1 := by
+    calc
+      _ ≤ 1 * lowerC1 x k := mul_le_mul_of_nonneg_right hb1 hc0
+      _ ≤ 1 := by simpa only [one_mul] using hc1
+  have hchar : (bump ((k : ℝ) / x) * lowerC1 x k) * ‖χ (k : ZMod q)‖ ≤ 1 := by
+    calc
+      _ ≤ 1 * ‖χ (k : ZMod q)‖ :=
+        mul_le_mul_of_nonneg_right ha1 (norm_nonneg _)
+      _ ≤ 1 := by simpa only [one_mul] using χ.norm_le_one (k : ZMod q)
+  rw [norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg ha0, Complex.norm_natCast_cpow_of_pos hk]
+  have hh : (Thm4.half t).re = (1 / 2 : ℝ) := by simp [Thm4.half]
+  rw [hh, ← Real.sqrt_eq_rpow]
+  exact div_le_div_of_nonneg_right hchar (Real.sqrt_nonneg _)
+
+/-- Page 32, display 4.24: taking absolute values gives the number of
+samples times the sum of reciprocal square roots on the index window.
+This bound does not assert a logarithmic saving. -/
+lemma initial_sample_absolute_bound_t12929 (x : ℝ) (a b : ℕ) {q : ℕ}
+    (χ : DirichletCharacter ℂ q) (S : Finset ℝ) :
+    (∑ t ∈ S,
+      ‖∑ k ∈ Finset.Ioc a b,
+        ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half t‖) ≤
+      (S.card : ℝ) * ∑ k ∈ Finset.Ioc a b, 1 / Real.sqrt (k : ℝ) := by
+  calc
+    _ ≤ ∑ t ∈ S, ∑ k ∈ Finset.Ioc a b,
+        ‖((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half t‖ :=
+      Finset.sum_le_sum fun t _ => norm_sum_le _ _
+    _ ≤ ∑ _t ∈ S, ∑ k ∈ Finset.Ioc a b, 1 / Real.sqrt (k : ℝ) := by
+      apply Finset.sum_le_sum
+      intro t ht
+      apply Finset.sum_le_sum
+      intro k hk
+      exact initial_summand_norm_le_t12929 x t χ
+        (lt_of_le_of_lt (Nat.zero_le a) (Finset.mem_Ioc.mp hk).1)
+    _ = _ := by simp only [Finset.sum_const, nsmul_eq_mul]
+
+/-- Page 32, display 4.24: if the modulus is below the roughness cutoff,
+the principal character is one on every nonzero rough coefficient. -/
+lemma initial_principal_coefficient_t12929 (x : ℝ) {q k : ℕ}
+    (hq : 1 ≤ q) (hcut : q < lowCut x) :
+    ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) *
+        (1 : DirichletCharacter ℂ q) (k : ZMod q) =
+      ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) := by
+  by_cases hk : k = 1 ∨ lowCut x ≤ k.minFac
+  · have hcop : k.Coprime q := by
+      rcases hk with hk | hk
+      · subst k
+        exact Nat.coprime_one_left q
+      · exact Nat.coprime_of_lt_minFac (by omega) (hcut.trans_le hk)
+    rw [MulChar.one_apply ((ZMod.isUnit_iff_coprime k q).mpr hcop), mul_one]
+  · have hc : lowerC1 x k = 0 := by simp [lowerC1, roughIndicator, hk]
+    simp [hc]
+
+/-- Page 32, display 4.24: every fixed logarithmic modulus bound is
+eventually smaller than the cutoff x to the power 11/90. -/
+lemma initial_log_modulus_below_cut_t12929 (A : ℝ) :
+    ∀ᶠ x : ℝ in atTop, ∀ q : ℕ,
+      (q : ℝ) ≤ Real.log x ^ A → q < lowCut x := by
+  have hsmall := (isLittleO_log_rpow_rpow_atTop A
+    (show (0 : ℝ) < 11 / 90 by norm_num)).bound
+      (show (0 : ℝ) < 1 / 2 by norm_num)
+  filter_upwards [hsmall, eventually_gt_atTop (1 : ℝ)] with x hx hx1 q hq
+  have hx0 : 0 < x := lt_trans zero_lt_one hx1
+  have hlog0 : 0 ≤ Real.log x := Real.log_nonneg hx1.le
+  have hp0 : 0 < x ^ (11 / 90 : ℝ) := Real.rpow_pos_of_pos hx0 _
+  have hp : Real.log x ^ A ≤ (1 / 2 : ℝ) * x ^ (11 / 90 : ℝ) := by
+    simpa only [Real.norm_eq_abs,
+      abs_of_nonneg (Real.rpow_nonneg hlog0 A), abs_of_nonneg hp0.le] using hx
+  have hceil : x ^ (11 / 90 : ℝ) ≤ (lowCut x : ℝ) := by
+    exact Nat.le_ceil _
+  have hlt : (q : ℝ) < (lowCut x : ℝ) := by linarith
+  exact_mod_cast hlt
+
+/-- Page 32, display 4.24: below the roughness cutoff the entire
+principal-character sample sum agrees with the untwisted sample sum. -/
+lemma initial_principal_sample_eq_t12929 (x : ℝ) (a b : ℕ) {q : ℕ}
+    (χ : DirichletCharacter ℂ q) (hq : 1 ≤ q) (hcut : q < lowCut x)
+    (hχ : χ = 1) (S : Finset ℝ) :
+    (∑ t ∈ S,
+      ‖∑ k ∈ Finset.Ioc a b,
+        ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
+          (k : ℂ) ^ Thm4.half t‖) =
+    ∑ t ∈ S,
+      ‖∑ k ∈ Finset.Ioc a b,
+        ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) /
+          (k : ℂ) ^ Thm4.half t‖ := by
+  subst χ
+  apply Finset.sum_congr rfl
+  intro t ht
+  congr 1
+  apply Finset.sum_congr rfl
+  intro k hk
+  rw [initial_principal_coefficient_t12929 x hq hcut]
+
 /-- LEAF: Step 1 of 4, the lower height band for the lower half of the dyadic
 index window. For principal characters of modulus at most `(log x)^A`, the
 sum over any well spaced finite set of heights between `exp((log x)^(1/3))`
@@ -40,6 +149,22 @@ theorem leaf_initial_positive_principal_low_first
             ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
               (k : ℂ) ^ Thm4.half t‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨Xq, hXq⟩ := eventually_atTop.mp (initial_log_modulus_below_cut_t12929 A)
+  suffices hunt : ∃ C X : ℝ, ∀ x : ℝ, X ≤ x → ∀ S : Finset ℝ,
+      (∀ t ∈ S, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ t ∧
+        t ≤ x ^ (1 / 4 : ℝ)) →
+      (∀ s ∈ S, ∀ t ∈ S, s ≠ t → 1 ≤ |s - t|) →
+      (∑ t ∈ S, ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊x⌋₊,
+        ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) /
+          (k : ℂ) ^ Thm4.half t‖) ≤
+        C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) by
+    obtain ⟨C, X, hbound⟩ := hunt
+    refine ⟨C, max X Xq, ?_⟩
+    intro x hx q hq hqA χ hχ S hS hsep
+    rw [initial_principal_sample_eq_t12929 x _ _ χ hq
+      (hXq x ((le_max_right _ _).trans hx) q hqA) hχ S]
+    exact hbound x ((le_max_left _ _).trans hx) S hS hsep
   sorry
 
 /-- LEAF: Step 2 of 4, the lower height band for the upper half of the dyadic
@@ -60,6 +185,22 @@ theorem leaf_initial_positive_principal_low_second
             ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
               (k : ℂ) ^ Thm4.half t‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨Xq, hXq⟩ := eventually_atTop.mp (initial_log_modulus_below_cut_t12929 A)
+  suffices hunt : ∃ C X : ℝ, ∀ x : ℝ, X ≤ x → ∀ S : Finset ℝ,
+      (∀ t ∈ S, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ t ∧
+        t ≤ x ^ (1 / 4 : ℝ)) →
+      (∀ s ∈ S, ∀ t ∈ S, s ≠ t → 1 ≤ |s - t|) →
+      (∑ t ∈ S, ‖∑ k ∈ Finset.Ioc ⌊x⌋₊ ⌊2 * x⌋₊,
+        ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) /
+          (k : ℂ) ^ Thm4.half t‖) ≤
+        C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) by
+    obtain ⟨C, X, hbound⟩ := hunt
+    refine ⟨C, max X Xq, ?_⟩
+    intro x hx q hq hqA χ hχ S hS hsep
+    rw [initial_principal_sample_eq_t12929 x _ _ χ hq
+      (hXq x ((le_max_right _ _).trans hx) q hqA) hχ S]
+    exact hbound x ((le_max_left _ _).trans hx) S hS hsep
   sorry
 
 /-- LEAF: Step 3 of 4, the upper height band for the lower half of the dyadic
@@ -80,6 +221,22 @@ theorem leaf_initial_positive_principal_high_first
             ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
               (k : ℂ) ^ Thm4.half t‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨Xq, hXq⟩ := eventually_atTop.mp (initial_log_modulus_below_cut_t12929 A)
+  suffices hunt : ∃ C X : ℝ, ∀ x : ℝ, X ≤ x → ∀ S : Finset ℝ,
+      (∀ t ∈ S, x ^ (1 / 4 : ℝ) ≤ t ∧
+        t ≤ x ^ (0.45 - 2 * ε / 3)) →
+      (∀ s ∈ S, ∀ t ∈ S, s ≠ t → 1 ≤ |s - t|) →
+      (∑ t ∈ S, ‖∑ k ∈ Finset.Ioc ⌊x / 2⌋₊ ⌊x⌋₊,
+        ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) /
+          (k : ℂ) ^ Thm4.half t‖) ≤
+        C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) by
+    obtain ⟨C, X, hbound⟩ := hunt
+    refine ⟨C, max X Xq, ?_⟩
+    intro x hx q hq hqA χ hχ S hS hsep
+    rw [initial_principal_sample_eq_t12929 x _ _ χ hq
+      (hXq x ((le_max_right _ _).trans hx) q hqA) hχ S]
+    exact hbound x ((le_max_left _ _).trans hx) S hS hsep
   sorry
 
 /-- LEAF: Step 4 of 4, the upper height band for the upper half of the dyadic
@@ -100,6 +257,22 @@ theorem leaf_initial_positive_principal_high_second
             ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
               (k : ℂ) ^ Thm4.half t‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨Xq, hXq⟩ := eventually_atTop.mp (initial_log_modulus_below_cut_t12929 A)
+  suffices hunt : ∃ C X : ℝ, ∀ x : ℝ, X ≤ x → ∀ S : Finset ℝ,
+      (∀ t ∈ S, x ^ (1 / 4 : ℝ) ≤ t ∧
+        t ≤ x ^ (0.45 - 2 * ε / 3)) →
+      (∀ s ∈ S, ∀ t ∈ S, s ≠ t → 1 ≤ |s - t|) →
+      (∑ t ∈ S, ‖∑ k ∈ Finset.Ioc ⌊x⌋₊ ⌊2 * x⌋₊,
+        ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) /
+          (k : ℂ) ^ Thm4.half t‖) ≤
+        C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) by
+    obtain ⟨C, X, hbound⟩ := hunt
+    refine ⟨C, max X Xq, ?_⟩
+    intro x hx q hq hqA χ hχ S hS hsep
+    rw [initial_principal_sample_eq_t12929 x _ _ χ hq
+      (hXq x ((le_max_right _ _).trans hx) q hqA) hχ S]
+    exact hbound x ((le_max_left _ _).trans hx) S hS hsep
   sorry
 
 /-- Splitting a sum over an index interval `Ioc a c` at an intermediate
