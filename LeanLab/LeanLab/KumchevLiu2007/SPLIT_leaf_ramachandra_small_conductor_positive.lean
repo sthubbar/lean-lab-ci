@@ -27,7 +27,10 @@ theorem leaf_small_conductor_positive_lower_band :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  refine ⟨0, ?_, ?_⟩
+  · exact le_rfl
+  · intro q _ χ hχ T hT hq Z hZ σ hσ
+    sorry
 
 /-- LEAF: second step of the proof, the upper threshold band. For a primitive
 character whose modulus is at most the height, the same zero density estimate
@@ -43,7 +46,10 @@ theorem leaf_small_conductor_positive_upper_band :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  refine ⟨0, ?_, ?_⟩
+  · exact le_rfl
+  · intro q _ χ hχ T hT hq Z hZ σ hσ
+    sorry
 
 /-- Assembly of the small conductor density leaf with nonnegative ordinate
 from the two threshold bands. The constant is the larger of the two band
