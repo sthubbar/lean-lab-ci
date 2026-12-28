@@ -19,7 +19,54 @@ theorem leaf_fixed_height_centered_prefix :
           ‖(∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) +
             (∑ ρ ∈ Z, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) - b‖ ≤
           D * (x / T * Real.log ((q : ℝ) * x * T) ^ 2 + Real.log ((q : ℝ) * x)) := by
-  sorry
+  obtain ⟨D, hD, hdiff⟩ := leaf_P10_explicit_formula_difference
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT Z hZ
+  obtain ⟨Z0, hZ0, hbd⟩ := hdiff q χ hχ T hT
+  have hZeq : Z = Z0 := by
+    apply Finset.ext
+    intro ρ
+    rw [hZ ρ, hZ0 ρ]
+  let b : ℂ := (∑ m ∈ Finset.Ioc 0 ⌊T⌋₊, coeff χ m) +
+    (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((T : ℂ) ^ ρ / ρ))
+  refine ⟨b, ?_⟩
+  intro x hx hTx
+  rw [hZeq]
+  have hfloor : ⌊T⌋₊ ≤ ⌊x⌋₊ := Nat.floor_le_floor hTx
+  have hsumdiff :
+      (∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) -
+        (∑ m ∈ Finset.Ioc 0 ⌊T⌋₊, coeff χ m) =
+      ∑ m ∈ Finset.Ioc ⌊T⌋₊ ⌊x⌋₊, coeff χ m := by
+    rw [← Finset.sum_Ioc_consecutive (coeff χ) (Nat.zero_le ⌊T⌋₊) hfloor]
+    ring
+  have hzerodiff :
+      (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) -
+        (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((T : ℂ) ^ ρ / ρ)) =
+      ∑ ρ ∈ Z0, (mult χ ρ : ℂ) * (((x : ℂ) ^ ρ - (T : ℂ) ^ ρ) / ρ) := by
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro ρ _
+    ring
+  have hgoal :
+      (∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) +
+          (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) - b =
+      (∑ m ∈ Finset.Ioc ⌊T⌋₊ ⌊x⌋₊, coeff χ m) +
+          (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * (((x : ℂ) ^ ρ - (T : ℂ) ^ ρ) / ρ)) := by
+    dsimp only [b]
+    calc
+      (∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) +
+          (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) -
+          ((∑ m ∈ Finset.Ioc 0 ⌊T⌋₊, coeff χ m) +
+            (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((T : ℂ) ^ ρ / ρ))) =
+        ((∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) -
+          (∑ m ∈ Finset.Ioc 0 ⌊T⌋₊, coeff χ m)) +
+          ((∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) -
+            (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((T : ℂ) ^ ρ / ρ))) := by ring
+      _ = (∑ m ∈ Finset.Ioc ⌊T⌋₊ ⌊x⌋₊, coeff χ m) +
+          (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * (((x : ℂ) ^ ρ - (T : ℂ) ^ ρ) / ρ)) := by
+            rw [hsumdiff, hzerodiff]
+  rw [hgoal]
+  exact hbd T x hT hTx le_rfl
 
 /-- LEAF EASY. The error envelope in Davenport chapter 19 page 117
 display 5, with the endpoint term majorized by a logarithm, is nondecreasing. -/
