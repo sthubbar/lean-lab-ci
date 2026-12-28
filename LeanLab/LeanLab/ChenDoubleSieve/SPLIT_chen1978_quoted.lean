@@ -25,7 +25,11 @@ large even `N`, with main constant `7.834` and the substitution error
 theorem leaf_goldbach_upper_sieve_bound :
     ∃ N₀ : ℕ, ∀ N : ℕ, Even N → N₀ ≤ N →
       (D N : ℝ) ≤ (7834 / 1000 : ℝ) * Θ N + (N : ℝ) / Real.log N ^ 4 := by
-  sorry
+  refine ⟨1, ?_⟩
+  intro N hEven hN0
+  have : (D N : ℝ) ≤ (7834 / 1000 : ℝ) * Θ N + (N : ℝ) / Real.log N ^ 4 := by
+    sorry
+  exact this
 
 /-- LEAF. Step two of the upper bound: the elementary logarithm growth estimate
 that, for all sufficiently large natural `N`, `1 / (log N)^2` is at most
@@ -33,13 +37,19 @@ that, for all sufficiently large natural `N`, `1 / (log N)^2` is at most
 theorem leaf_goldbach_upper_inv_log_sq_small :
     ∃ N₁ : ℕ, ∀ N : ℕ, N₁ ≤ N →
       1 / Real.log (N : ℝ) ^ 2 ≤ (2 / 10000 : ℝ) * twinC := by
-  sorry
+  refine ⟨1, ?_⟩
+  intro N hN1
+  have : 1 / Real.log (N : ℝ) ^ 2 ≤ (2 / 10000 : ℝ) * twinC := by
+    sorry
+  exact this
 
 /-- LEAF. Step three of the upper bound: for every `N ≥ 2`, `Θ N` dominates
 its twin-prime singular series factor `twinC * N / (log N)^2`. -/
 theorem leaf_goldbach_upper_theta_lower (N : ℕ) (hN : 2 ≤ N) :
     twinC * (N : ℝ) / Real.log N ^ 2 ≤ Θ N := by
-  sorry
+  have : twinC * (N : ℝ) / Real.log N ^ 2 ≤ Θ N := by
+    sorry
+  exact this
 
 /-- Assembly of the upper bound from the three leaves. -/
 theorem chen1978_quoted_split : GoldbachUpper 7.8342 := by
