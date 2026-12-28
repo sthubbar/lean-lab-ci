@@ -1,6 +1,7 @@
-import LeanLab.ExceptionalSet.Lemma9Proved1129
+import LeanLab.ExceptionalSet.State1539Core
 import LeanLab.ExceptionalSet.SubintervalSum745
 import LeanLab.ExceptionalSet.DyadicScale745
+import LeanLab.ExceptionalSet.UpJ200.Decomp539a
 
 /-!
 Localization on subintervals derived from Brüdern and Perelli Lemma 9.
@@ -30,7 +31,7 @@ theorem parity_interval_localizes (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
                 ∃ h : ℤ, |t - (h : ℝ) / 2| ≤ F γ N ^ (δ - 1) := by
   classical
   obtain ⟨d, hd, hgap⟩ := parity_gap_of_inputs
-    U1539.KaracubaSplit.lemma9_proved U1539.KaracubaSplit.lemma10_proved γ h1 h2
+    U1539.lemma9 U1539.lemma10 γ h1 h2
   refine ⟨min d 1, lt_min hd one_pos, fun δ hδ hδcap => ?_⟩
   have hδ1 : δ ≤ 1 := (hδcap.trans_le (min_le_right _ _)).le
   obtain ⟨k, hk, hgap⟩ := hgap (δ / 2) (by positivity)

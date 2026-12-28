@@ -1,16 +1,12 @@
 /-
 Split of the sealed statement `lemma9` of `LeanLab.ExceptionalSet.State1539`.
 
-The split statement `lemma9_split` below has the same type, `Lemma9`, and is proved from
-the LEAF theorems in this file with no `sorry` of its own.  The leaves are the two steps
-of the large-value argument recorded for this statement in the folder's PROGRESS.md
-(a smoothed parity cutoff and a truncated Fourier expansion, which together place a large
-value of `Phie` near a half-integer) and the elementary size comparisons that turn that
-placement into a bound for the integer `h`.
+The gap leaf projects the distance conclusion from the proved Lemma 9.
+The split theorem uses the full lemma from State1539Core.
 
 AI wrote the Lean code.  Binary Goldbach is open.
 -/
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.State1539Core
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -29,7 +25,13 @@ theorem leaf_gap_core :
       ∃ κ : ℝ, 0 < κ ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ α : ℝ,
         |α| ≤ F γ N ^ δ → N * calE γ κ N ^ (-(1 / 3 : ℝ)) < ‖Phie γ N α‖ →
         ∃ h : ℤ, |α - h / 2| ≤ F γ N ^ (δ - 1) := by
-  sorry
+  intro γ hγ₁ hγ₂
+  obtain ⟨δ₀, hδ₀, hgap⟩ := lemma9 γ hγ₁ hγ₂
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ?_⟩
+  obtain ⟨κ, hκ, N₀, hgap⟩ := hgap δ hδ hδsmall
+  refine ⟨κ, hκ, N₀, fun N hN α hα hlarge => ?_⟩
+  obtain ⟨h, _, hdist⟩ := hgap N hN α hα hlarge
+  exact ⟨h, hdist⟩
 
 /-! ### The size of the integer `h` -/
 
@@ -58,44 +60,9 @@ theorem leaf_gap_unit (γ : ℝ) (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1
 
 /-! ### Assembly -/
 
-/-- `lemma9` from the three leaves of this file. -/
+/-- The sealed Lemma 9 statement follows from the proved core theorem. -/
 theorem lemma9_split : Lemma9 := by
-  intro γ hγ₁ hγ₂
-  obtain ⟨δ₀, hδ₀pos, hδ₀⟩ := leaf_gap_core γ hγ₁ hγ₂
-  refine ⟨min δ₀ 1, lt_min hδ₀pos one_pos, ?_⟩
-  intro δ hδpos hδlt
-  have hδδ₀ : δ < δ₀ := lt_of_lt_of_le hδlt (min_le_left _ _)
-  have hδ₁ : δ ≤ 1 := le_of_lt (lt_of_lt_of_le hδlt (min_le_right _ _))
-  obtain ⟨κ, hκpos, N₀, hN₀⟩ := hδ₀ δ hδpos hδδ₀
-  obtain ⟨N₁, hN₁⟩ := leaf_height_domination γ hγ₁ hγ₂ δ κ hδpos hκpos
-  refine ⟨κ, hκpos, max N₀ (max N₁ 3), ?_⟩
-  intro N hN α hα hlarge
-  have hN₀' : N₀ ≤ N := le_trans (le_max_left _ _) hN
-  have hN₁' : N₁ ≤ N := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hN
-  have hN3 : 3 ≤ N := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hN
-  obtain ⟨h, hh⟩ := hN₀ N hN₀' α hα hlarge
-  have hdom : 2 * F γ N ^ δ + 2 ≤ calE γ κ N ^ (2 / 3 : ℝ) := hN₁ N hN₁'
-  have hunit : F γ N ^ (δ - 1) ≤ 1 := leaf_gap_unit γ δ hδpos hδ₁ N hN3
-  have hcast : ((|h| : ℤ) : ℝ) = |(h : ℝ)| := Int.cast_abs
-  have hstep : ((|h| : ℤ) : ℝ) ≤ 2 * |α| + 2 * |α - (h : ℝ) / 2| := by
-    rw [hcast]
-    have htwo : (h : ℝ) = 2 * α + -(2 * (α - (h : ℝ) / 2)) := by ring
-    calc |(h : ℝ)| = |2 * α + -(2 * (α - (h : ℝ) / 2))| := congrArg abs htwo
-      _ ≤ |2 * α| + |-(2 * (α - (h : ℝ) / 2))| := abs_add_le _ _
-      _ = 2 * |α| + 2 * |α - (h : ℝ) / 2| := by
-            rw [abs_neg, abs_mul, abs_mul]
-            norm_num
-  have hβ : 2 * |α - (h : ℝ) / 2| ≤ 2 * F γ N ^ (δ - 1) := by linarith
-  have hunit₂ : 2 * F γ N ^ (δ - 1) ≤ 2 := by linarith
-  have hα₂ : 2 * |α| ≤ 2 * F γ N ^ δ := by linarith
-  have hchain : ((|h| : ℤ) : ℝ) ≤ calE γ κ N ^ (2 / 3 : ℝ) := by
-    calc ((|h| : ℤ) : ℝ) ≤ 2 * |α| + 2 * |α - (h : ℝ) / 2| := hstep
-      _ ≤ 2 * F γ N ^ δ + 2 * F γ N ^ (δ - 1) := by linarith
-      _ ≤ 2 * F γ N ^ δ + 2 := by linarith
-      _ ≤ calE γ κ N ^ (2 / 3 : ℝ) := hdom
-  refine ⟨h, ?_, hh⟩
-  rw [← hcast]
-  exact hchain
+  exact lemma9
 
 end LeanLab.ExceptionalSet.U1539
 

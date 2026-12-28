@@ -39,7 +39,7 @@ open LeanLab.ExceptionalSet.Decomp553a
 notes suffices: `#{N/2 < n ≤ N : z₁ ≤ {F(n)} < z₂} ≤ (z₂ - z₁) N + C N ℰ_k^{-1}`.
 Transcribed from `Feed1122ParityCore.leaf_lemma4_unit_upper_of_Lemma4`
 (`SPLIT_s5_S5_09c_lemma4_unit_upper`), with the lab node `U1539.Lemma4` supplied by
-`KaracubaSplit.lemma4_proved`. -/
+`U1539.lemma4`. -/
 private theorem high_j1_lemma4_unit_upper (hL : U1539.Lemma4) (γ : ℝ) (h1 : 1 < γ)
     (h2 : γ < 3 / 2) :
     ∃ K : ℝ, 0 < K ∧ ∀ k : ℝ, 0 < k → k < K →
@@ -106,7 +106,7 @@ private theorem high_j1_parity_of_small_shifts (γ : ℝ) (h1 : 1 < γ) (h2 : γ
         ‖∑ n ∈ (s N).filter (fun n : ℕ => Even (nu γ n + j)), eC (t * (F γ n - j))‖ ≤
           (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) := by
   classical
-  obtain ⟨η, hη, hcount⟩ := high_j1_lemma4_unit_upper U1539.KaracubaSplit.lemma4_proved γ h1 h2
+  obtain ⟨η, hη, hcount⟩ := high_j1_lemma4_unit_upper U1539.lemma4 γ h1 h2
   refine ⟨η / 2, by positivity, fun κ hκ hκη => ?_⟩
   obtain ⟨B, _, Nc, hcount⟩ := hcount κ hκ (by linarith)
   have hlogLim : Tendsto (fun N : ℕ => log (N : ℝ)) atTop atTop :=
@@ -256,7 +256,7 @@ theorem leaf_high_j1_parity_shift (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
 the first `N` integers: for `F(N)^(δ-1) < |β| ≤ 2 F(N)^δ` the plain sum over `Ioc lo hi`
 with `hi ≤ N` is at most `N ℰ^{-2}`. Transcribed from
 `UnfilteredBlock745.unfiltered_interval_small`, which derives it from
-`Decomp467a.far_phase_of_karacuba` and `KaracubaSplit.lemma10_proved`. -/
+`Decomp467a.far_phase_of_karacuba` and `U1539.lemma10`. -/
 private theorem high_j1_unfiltered_interval_small (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →
       ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →
@@ -265,7 +265,7 @@ private theorem high_j1_unfiltered_interval_small (γ : ℝ) (h1 : 1 < γ) (h2 :
             F γ N ^ (δ - 1) < |β| → |β| ≤ 2 * F γ N ^ δ →
               ‖∑ n ∈ Finset.Ioc lo hi, eC (β * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-(2 : ℝ)) := by
   obtain ⟨d, hd, hsum⟩ := UpJ200.Decomp467a.far_phase_of_karacuba
-    U1539.KaracubaSplit.lemma10_proved γ h1 h2
+    U1539.lemma10 γ h1 h2
   refine ⟨min (4 * d) 1, lt_min (by positivity) one_pos, fun δ hδ hδcap => ?_⟩
   have hδ1 : δ ≤ 1 := (hδcap.trans_le (min_le_right _ _)).le
   obtain ⟨k, hk, hsum⟩ := hsum (δ / 4) (by positivity)

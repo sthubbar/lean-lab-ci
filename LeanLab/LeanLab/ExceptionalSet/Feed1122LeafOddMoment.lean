@@ -14,6 +14,7 @@ Leaves: `leaf_odd_good_moment`, HARD, here; `leaf_R1_trivial_bound` and
 AI wrote this Lean code, checked only by the Lean kernel. Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.Feed1122LeafEvenMoment
+import LeanLab.ExceptionalSet.Decomp371c
 
 namespace LeanLab.ExceptionalSet.U1539
 
@@ -37,7 +38,15 @@ theorem leaf_odd_good_moment (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
                   Int.fract (F γ n))),
             ‖R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)‖ ^ 2) ≤
               B * N * F γ N ^ 2 * calE γ κ N ^ (-(1 / 3 : ℝ)) := by
-  sorry
+  classical
+  obtain ⟨δ₀, hδ₀, hm⟩ := Decomp371c.leaf_odd_moment γ h1 h2
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ?_⟩
+  obtain ⟨κ₀, hκ₀, hm⟩ := hm δ hδ hδsmall
+  refine ⟨κ₀, hκ₀, fun κ hκ hκsmall => ?_⟩
+  obtain ⟨B, hB, N₀, hm⟩ := hm κ hκ hκsmall
+  refine ⟨B, hB, N₀, fun N hN => ?_⟩
+  exact (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    (fun _ _ _ => sq_nonneg _)).trans (hm N hN)
 
 /-- `leaf_odd_moment` of `SPLIT_lemma6`, statement unchanged, from the leaves. -/
 theorem leaf_odd_moment_of_leaves (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
