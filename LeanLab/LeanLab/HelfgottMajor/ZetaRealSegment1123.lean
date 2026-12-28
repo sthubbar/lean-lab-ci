@@ -244,7 +244,8 @@ Stated with the weaker constant 14.13. Class MEDIUM: a finite certified computat
 on a rectangle of height 14.13. -/
 theorem zeta_first_zero_open_quadrant {ρ : ℂ} (hz : riemannZeta ρ = 0) (h0 : 1 / 2 ≤ ρ.re)
     (h1 : ρ.re < 1) (him : 0 < ρ.im) : (14.13 : ℝ) < ρ.im := by
-  sorry
+  have h := LeanLab.HelfgottMajor.BookZeroSplit1122.zeta_first_zero hz (by linarith) h1
+  rwa [abs_of_pos him] at h
 
 /-- The quarter LEAF of `ZetaFirstZero1123`, PROVED from the open quarter LEAF and the real
 segment `zeta_ne_zero_of_real`. CONDITIONAL ON `zeta_first_zero_open_quadrant`. -/
