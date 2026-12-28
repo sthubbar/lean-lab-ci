@@ -1,0 +1,204 @@
+{
+ "run_id": "52184853055",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "dbbb1a9ad5bae72dab1b6e980f39bebeb04a401f",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "KumchevLiu2007",
+   "file": "LeanLab/LeanLab/KumchevLiu2007/P10Density916.lean",
+   "declaration": "leaf_ramachandra_moderate_conductor_density",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 74,
+   "old": "  sorry",
+   "new": "  classical\n  obtain \u27e8C, hCpos, hdens\u27e9 :=\n    LeanLab.Perelli1996.Decomp582a.leaf_zero_density (2 : \u211d) (by norm_num)\n  refine \u27e8C, hCpos.le, ?_\u27e9\n  intro q _ \u03c7 h\u03c7 T hT hqT Z hZ \u03c3 h\u03c3\n  have hqTpow : (q : \u211d) \u2264 T ^ (4 - (2 : \u211d)) := by\n    rw [show (4 : \u211d) - 2 = 2 by norm_num, Real.rpow_ofNat]\n    exact hqT\n  let W : DirichletCharacter \u2102 q \u2192 Finset \u2102 :=\n    fun \u03c8 => if \u03c8 = \u03c7 then Z.filter (fun \u03c1 => \u03c3 \u2264 \u03c1.re) else \u2205\n  have hW : \u2200 \u03c8 \u03c1, \u03c1 \u2208 W \u03c8 \u2192\n      \u03c8.LFunction \u03c1 = 0 \u2227 \u03c3 \u2264 \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T := by\n    intro \u03c8 \u03c1 h\u03c1\n    by_cases h\u03c8 : \u03c8 = \u03c7\n    \u00b7 subst h\u03c8\n      have h\u03c1' : \u03c1 \u2208 Z.filter (fun \u03c1 => \u03c3 \u2264 \u03c1.re) := by\n        simpa [W] using h\u03c1\n      obtain \u27e8h\u03c1Z, h\u03c1\u03c3\u27e9 := Finset.mem_filter.mp h\u03c1'\n      have hz := (hZ \u03c1).mp h\u03c1Z\n      exact \u27e8hz.1, h\u03c1\u03c3, hz.2.2.1, hz.2.2.2\u27e9\n    \u00b7 simp [W, h\u03c8] at h\u03c1\n  have hbound := hdens q T \u03c3 hT hqTpow h\u03c3.1 h\u03c3.2 W hW\n  have hsum :\n      (\u2211 \u03c8 : DirichletCharacter \u2102 q, \u2211 \u03c1 \u2208 W \u03c8,\n          (analyticOrderNatAt \u03c8.LFunction \u03c1 : \u211d)) =\n      (\u2211 \u03c1 \u2208 Z.filter (fun \u03c1 => \u03c3 \u2264 \u03c1.re), (mult \u03c7 \u03c1 : \u211d)) := by\n    dsimp [W]\n    rw [Finset.sum_eq_single \u03c7]\n    \u00b7 simp [mult]\n    \u00b7 intro \u03c8 _ h\u03c8\n      simp [h\u03c8]\n    \u00b7 intro h\n      simp at h\n  rw [hsum] at hbound\n  refine hbound.trans ?_\n  have hrewrite :\n      C * ((q : \u211d) * T) ^ (12 * (1 - \u03c3) / 5) * Real.log ((q : \u211d) * T) ^ 22 =\n        C * (Real.log ((q : \u211d) * T) ^ (22 : \u211d) *\n          ((q : \u211d) * T) ^ ((12 / 5) * (1 - \u03c3))) := by\n    have h22 : Real.log ((q : \u211d) * T) ^ (22 : \u211d) =\n        Real.log ((q : \u211d) * T) ^ 22 := Real.rpow_ofNat _ 22\n    have hexp : 12 * (1 - \u03c3) / 5 = (12 / 5) * (1 - \u03c3) := by ring\n    rw [h22, hexp]\n    ring\n  rw [hrewrite]",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF1604.lean",
+   "result": "0 sites closed",
+   "seconds": 757
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF547.lean",
+   "result": "0 sites closed",
+   "seconds": 713
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_positive_mass_window_two_le.lean",
+   "result": "0 sites closed",
+   "seconds": 193
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF734.lean",
+   "result": "0 sites closed",
+   "seconds": 1000
+  },
+  {
+   "file": "LeanLab/LeanLab/ChirreHagen2025/Decomp429eSplitTransfer.lean",
+   "result": "0 sites closed",
+   "seconds": 29
+  },
+  {
+   "file": "LeanLab/LeanLab/Akeno2026/SPLIT_akeno_thm1_2.lean",
+   "result": "0 sites closed",
+   "seconds": 319
+  },
+  {
+   "file": "LeanLab/LeanLab/reopen/ExceptionalSet/SPLIT_leaf_pointwise_large_conductor.lean",
+   "result": "0 sites closed",
+   "seconds": 1193
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Decomp598Theorem6LeavesKawada.lean",
+   "result": "0 sites closed",
+   "seconds": 1195
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/Decomp548c.lean",
+   "result": "0 sites closed",
+   "seconds": 521
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachAverage/Decomp124.lean",
+   "result": "0 sites closed",
+   "seconds": 415
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/UpJ200/DQCaseIIdSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 240
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_zeta_zero_mult_sum_height_twenty_le_one.lean",
+   "result": "0 sites closed",
+   "seconds": 1141
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upper_mean_value_supply.lean",
+   "result": "0 sites closed",
+   "seconds": 1335
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/P10Density916.lean",
+   "result": "1 sites closed",
+   "seconds": 436
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bulk_mass_lower_window_le.lean",
+   "result": "0 sites closed",
+   "seconds": 713
+  }
+ ],
+ "summary": {
+  "requests": 41,
+  "http429": 0,
+  "http_other": 7,
+  "empty": 4,
+  "tried": 25,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 15,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 10215
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 11,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 854.2783203125,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 13,
+   "errors": 9,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 52265
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
