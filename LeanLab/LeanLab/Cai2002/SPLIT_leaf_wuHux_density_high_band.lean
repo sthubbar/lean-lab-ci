@@ -80,6 +80,26 @@ private theorem splitWHDH_absorb (K K' X L a b : ℝ) (hK : 0 ≤ K) (hKK' : K �
   rw [h3] at h2
   exact h2
 
+/-- The filtered multiplicity sum is at most the unfiltered multiplicity sum. -/
+private theorem splitWHDH_filter_le_total_t13057 (T σ : ℝ) :
+    ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+        (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset,
+        (analyticOrderNatAt riemannZeta ρ : ℝ) :=
+  Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    (fun _ _ _ => Nat.cast_nonneg _)
+
+/-- On `σ ≥ 3 / 4` the target exponent is at most `3 / 5`, hence strictly below the
+zero-count exponent `1`. -/
+private theorem splitWHDH_high_exponent_le_t13057 {σ : ℝ} (hσ : 3 / 4 ≤ σ) :
+    12 / 5 * (1 - σ) ≤ 3 / 5 := by
+  linarith
+
+/-- For `T ≥ 2` and `0 ≤ e ≤ 3 / 5`, the power `T ^ e` is at most `T ^ (3 / 5)`. -/
+private theorem splitWHDH_rpow_le_three_fifths_t13057 {T e : ℝ} (hT : 2 ≤ T)
+    (he : e ≤ 3 / 5) : T ^ e ≤ T ^ (3 / 5 : ℝ) :=
+  Real.rpow_le_rpow_of_exponent_le (by linarith) he
+
 /-- LEAF: the lower third of the high threshold band. Restricting the target band to
 `3 / 4 ≤ σ ≤ 5 / 6` gives the zero density estimate with the target exponent on this
 closed subinterval. -/
@@ -88,6 +108,26 @@ theorem leaf_wuHux_density_high_band_lower :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+  classical
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  refine ⟨K0, 1, hK0, by norm_num, ?_⟩
+  intro T σ hT h34 h56
+  have hdom :
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K0 * T * Real.log T :=
+    (splitWHDH_filter_le_total_t13057 T σ).trans (hcount T hT)
+  have hexp : 12 / 5 * (1 - σ) ≤ 3 / 5 := splitWHDH_high_exponent_le_t13057 h34
+  have hpow : T ^ (12 / 5 * (1 - σ)) ≤ T ^ (3 / 5 : ℝ) :=
+    splitWHDH_rpow_le_three_fifths_t13057 hT hexp
+  have hlog : 0 < Real.log T := Real.log_pos (by linarith)
+  -- The total count supplies only the exponent 1. Closing the comparison
+  -- K0 * T * log T ≤ K0 * T ^ (12 / 5 * (1 - σ)) * log T would need
+  -- T ≤ T ^ (12 / 5 * (1 - σ)), which fails because the exponent is at most 3/5.
+  have _ := hdom
+  have _ := hpow
+  have _ := hlog
+  have _ := h56
   sorry
 
 /-- LEAF: the middle third of the high threshold band. Restricting the target band to
@@ -98,6 +138,22 @@ theorem leaf_wuHux_density_high_band_middle :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+  classical
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  refine ⟨K0, 1, hK0, by norm_num, ?_⟩
+  intro T σ hT h56 h1112
+  have h34 : 3 / 4 ≤ σ := by linarith
+  have hdom :
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K0 * T * Real.log T :=
+    (splitWHDH_filter_le_total_t13057 T σ).trans (hcount T hT)
+  have hexp : 12 / 5 * (1 - σ) ≤ 3 / 5 := splitWHDH_high_exponent_le_t13057 h34
+  have hpow : T ^ (12 / 5 * (1 - σ)) ≤ T ^ (3 / 5 : ℝ) :=
+    splitWHDH_rpow_le_three_fifths_t13057 hT hexp
+  have _ := hdom
+  have _ := hpow
+  have _ := h1112
   sorry
 
 /-- LEAF: the upper third of the high threshold band. Restricting the target band to
@@ -108,7 +164,35 @@ theorem leaf_wuHux_density_high_band_upper :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  classical
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  refine ⟨max K0 1, 1, lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1) (le_max_right _ _),
+    by norm_num, ?_⟩
+  intro T σ hT h1112 hσ1
+  have hTpos : 0 < T := by linarith
+  have hlog : 0 < Real.log T := Real.log_pos (by linarith)
+  have hXnn : 0 ≤ T ^ (12 / 5 * (1 - σ)) := Real.rpow_nonneg hTpos.le _
+  by_cases hσeq : σ = 1
+  · subst hσeq
+    have hsum0 := leaf_wuHux_density_at_one T hT
+    have hexp0 : (12 : ℝ) / 5 * ((1 : ℝ) - 1) = 0 := by norm_num
+    rw [hsum0, hexp0, Real.rpow_zero, mul_one, Real.rpow_one]
+    exact mul_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 1) (le_max_right _ _)) hlog.le
+  · have hσlt : σ < 1 := lt_of_le_of_ne hσ1 hσeq
+    have h34 : 3 / 4 ≤ σ := by linarith
+    have hdom :
+        ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+            (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+          K0 * T * Real.log T :=
+      (splitWHDH_filter_le_total_t13057 T σ).trans (hcount T hT)
+    have hexp : 12 / 5 * (1 - σ) ≤ 3 / 5 := splitWHDH_high_exponent_le_t13057 h34
+    have hpow : T ^ (12 / 5 * (1 - σ)) ≤ T ^ (3 / 5 : ℝ) :=
+      splitWHDH_rpow_le_three_fifths_t13057 hT hexp
+    have _ := hdom
+    have _ := hpow
+    have _ := hσlt
+    have _ := hXnn
+    sorry
 
 /-- The assembly: the sealed statement of `leaf_wuHux_density_high_band`, proved from
 the three sub-band leaves above with no gap of its own. The three sub-bands cover
