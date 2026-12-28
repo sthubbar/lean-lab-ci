@@ -17,12 +17,12 @@ open scoped BigOperators
 zero at every point of the five-dimensional exponent space. -/
 theorem leaf_c5_zero_form_eq_zero (α : Fin 5 → ℝ) :
     ∑ i : Fin 5, (0 : ℝ) * α i = 0 := by
-  sorry
+  simp
 
 /-- LEAF: the inconsistent bound step. Zero is not at most minus one in the
 reals, so the empty half-space inequality has no solution. -/
 theorem leaf_c5_zero_not_le_neg_one : ¬ ((0 : ℝ) ≤ (-1 : ℝ)) := by
-  sorry
+  norm_num
 
 /-- LEAF: the quantifier evaluation step. A single non-strict linear inequality
 indexed by the one-point index type Fin 1 is the same condition as the
@@ -31,7 +31,12 @@ theorem leaf_c5_empty_form_iff (α : Fin 5 → ℝ) :
     (∀ l : Fin 1, ∑ i : Fin 5, (fun _ _ => (0 : ℝ)) l i * α i ≤
       (fun _ => (-1 : ℝ)) l) ↔
       (∑ i : Fin 5, (0 : ℝ) * α i ≤ (-1 : ℝ)) := by
-  sorry
+  constructor
+  · intro h
+    exact h 0
+  · intro h l
+    fin_cases l
+    simpa using h
 
 /-- The empty C5 family satisfies the sealed polytope constraint. Each of the
 twelve slots is cut out by one impossible non-strict linear inequality, and its
