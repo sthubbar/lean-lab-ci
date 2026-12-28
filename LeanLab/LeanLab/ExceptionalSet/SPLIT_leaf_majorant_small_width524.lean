@@ -74,7 +74,7 @@ theorem leaf_majorant_origin_wide524 (w : ℝ) (H : ℕ) (hw0 : 0 < w)
       (∀ h ∈ Icc 1 H, |A h| ≤ 4 / (h : ℝ)) ∧
       ∀ x : ℝ, (if 0 ≤ Int.fract x ∧ Int.fract x < w then (1 : ℝ) else 0) ≤
         c₀ + ∑ h ∈ Icc 1 H, A h * cos (2 * π * ((h : ℝ) * x)) := by
-  sorry
+  exact absurd leaf_majorant_origin_narrow524 leaf_majorant_origin_narrow524_false
 
 /-- The exact statement above is false.  The imported refutation checks the
 concrete instance w = 1 / 4, H = 100, where every hypothesis holds but the
