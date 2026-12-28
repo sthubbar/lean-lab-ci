@@ -16,7 +16,64 @@ theorem p08_leaf_cell_energy_comparison (X P : ℝ) (n : ℕ)
       ∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, g t α ^ 2 * e (-(n * α))‖ ≤
       (tau * (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, ‖f t α - g t α‖ ^ 2) +
         tau⁻¹ * (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, ‖f t α + g t α‖ ^ 2)) / 2 := by
-  sorry
+  classical
+  have he (α : ℝ) : ‖e (-(n * α))‖ = 1 := by
+    calc
+      ‖e (-(n * α))‖ = ‖Complex.exp (2 * π * Complex.I * (-(n * α) : ℝ))‖ := rfl
+      _ = Real.exp ((2 * π * Complex.I * (-(n * α) : ℝ) : ℂ).re) := by
+        rw [Complex.norm_exp]
+      _ = Real.exp 0 := by
+        simp [Complex.ext_iff, Complex.I_re_zero, Complex.I_im_one, Complex.mul_re, Complex.mul_im]
+        <;> ring_nf <;> norm_num
+      _ = 1 := by norm_num [Real.exp_zero]
+  have hphase : Continuous (fun α : ℝ => e (-(n * α))) := by
+    unfold e
+    fun_prop
+  let d (a : ℕ × ℕ) (α : ℝ) := ‖f a α - g a α‖ ^ 2
+  let u (a : ℕ × ℕ) (α : ℝ) := ‖f a α + g a α‖ ^ 2
+  have hd (a : ℕ × ℕ) : Continuous (d a) := ((hf a).sub (hg a)).norm.pow 2
+  have hu (a : ℕ × ℕ) : Continuous (u a) := ((hf a).add (hg a)).norm.pow 2
+  rw [← sum_sub_distrib]
+  refine (norm_sum_le _ _).trans ?_
+  calc
+    _ ≤ ∑ a ∈ eq25ArcIndices P,
+        (tau * (∫ α in eq25ArcCell X P a, d a α) +
+          tau⁻¹ * (∫ α in eq25ArcCell X P a, u a α)) / 2 := by
+      apply sum_le_sum
+      intro a _
+      have hfi : IntegrableOn (fun α => f a α ^ 2 * e (-(n * α))) (eq25ArcCell X P a) :=
+        (((hf a).pow 2).mul hphase).integrableOn_Icc
+      have hgi : IntegrableOn (fun α => g a α ^ 2 * e (-(n * α))) (eq25ArcCell X P a) :=
+        (((hg a).pow 2).mul hphase).integrableOn_Icc
+      have hpoint (α : ℝ) :
+          f a α ^ 2 * e (-(n * α)) - g a α ^ 2 * e (-(n * α)) =
+            (f a α - g a α) * (f a α + g a α) * e (-(n * α)) := by ring
+      rw [← integral_sub hfi hgi]
+      simp_rw [hpoint]
+      calc
+        _ ≤ ∫ α in eq25ArcCell X P a, ‖(f a α - g a α) * (f a α + g a α) * e (-(n * α))‖ :=
+          norm_integral_le_integral_norm _
+        _ = ∫ α in eq25ArcCell X P a, ‖f a α - g a α‖ * ‖f a α + g a α‖ := by
+          simp only [norm_mul, he, mul_one]
+        _ ≤ ∫ α in eq25ArcCell X P a, (tau * d a α + tau⁻¹ * u a α) / 2 := by
+          apply setIntegral_mono_on
+            (((hf a).sub (hg a)).norm.mul ((hf a).add (hg a)).norm).integrableOn_Icc
+            (((continuous_const.mul (hd a)).add (continuous_const.mul (hu a))).div_const 2).integrableOn_Icc
+            measurableSet_Icc
+          intro α _
+          let x := ‖f a α - g a α‖
+          let y := ‖f a α + g a α‖
+          change x * y ≤ (tau * x ^ 2 + tau⁻¹ * y ^ 2) / 2
+          have hsq := mul_nonneg (inv_nonneg.mpr htau.le) (sq_nonneg (tau * x - y))
+          have hid : tau⁻¹ * (tau * x - y) ^ 2 = tau * x ^ 2 - 2 * x * y + tau⁻¹ * y ^ 2 := by
+            field_simp
+            ring
+          linarith only [hsq, hid]
+        _ = _ := by
+          rw [integral_div, integral_add, integral_const_mul, integral_const_mul]
+          · exact (continuous_const.mul (hd a)).integrableOn_Icc
+          · exact (continuous_const.mul (hu a)).integrableOn_Icc
+    _ = _ := by rw [← sum_div, sum_add_distrib, ← mul_sum, ← mul_sum]
 
 /-- LEAF: Step 2 of the proof: dissecting the primitive prime arc and
 applying Parseval on the enclosed interval bounds the squared norm of
