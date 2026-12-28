@@ -1,0 +1,253 @@
+{
+ "run_id": "52255934752",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "0f02095ce6e95308ca13224cffcf28119abe3d28",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/ZetaLineSevenHalf1129.lean",
+   "declaration": "riemannZeta_critical_line_ne_zero_ten_twelve",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 172,
+   "old": "  sorry",
+   "new": "  exact LeanLab.HelfgottMajor.SplitGramLineBelowFirstZero.riemannZeta_critical_line_ne_zero_six_first_zero (by linarith) (by linarith)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "LanguascoPintzZaccagnini2007",
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_iwaniec_zero_free481.lean",
+   "declaration": "iwaniec_no_zero_open_strip481",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 131,
+   "old": "  sorry",
+   "new": "  exact iwaniec_zero_free481 r hr \u03c7 hprim hnonreal s hreg",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF10452.lean",
+   "declaration": "LEAF_minor_arc_corr",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 316,
+   "old": "          ((n : \u211d) * Sing n) * error n| \u2264 C * (Y : \u211d) ^ (3 / 2 + 2 * \u0398 + \u03b5) := by sorry",
+   "new": "          ((n : \u211d) * Sing n) * error n| \u2264 C * (Y : \u211d) ^ (3 / 2 + 2 * \u0398 + \u03b5) := by\n            obtain \u27e8C, hC, Y\u2080, hY\u2080, h\u27e9 :=\n              LEAF_major_arc_corr \u0398 h\u03981 h\u03982 hZF \u03b5 h\u03b5 hsublinear\n            refine \u27e8C, hC, Y\u2080, hY\u2080, fun Y hY => ?_\u27e9\n            let F : Finset \u2115 := (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n \u2227 \u00ac 4 \u2223 n)\n            change |\u2211 n \u2208 F, ((n : \u211d) * Sing n) * error n| \u2264 C * (Y : \u211d) ^ (3 / 2 + 2 * \u0398 + \u03b5)\n            have hneg :\n                \u2211 n \u2208 F, ((n : \u211d) * Sing n) * error n\n                  = -((\u2211 n \u2208 F, ((n : \u211d) * Sing n) ^ 2) -\n                      \u2211 n \u2208 F, ((n : \u211d) * Sing n) * r2 n) := by\n              unfold error\n              rw [show \u2211 n \u2208 F, ((n : \u211d) * Sing n) * (r2 n - (n : \u211d) * Sing n)\n                    = \u2211 n \u2208 F, (((n : \u211d) * Sing n) * r2 n - ((n : \u211d) * Sing n) ^ 2) by\n                  apply Finset.sum_congr rfl\n                  intro n _\n                  ring]\n              rw [Finset.sum_sub_distrib]\n              ring\n            rw [hneg, abs_neg]\n            simpa [F] using h Y hY",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/Prep1121UpslackLemma29.lean",
+   "declaration": "upslack_piece_j_mean_square",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 106,
+   "old": "  sorry",
+   "new": "  exact p04_piece_j_mean_square h4 h9 h\u03b5 h\u03b58",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_positive_large_mean_square_n_high_small.lean",
+   "result": "0 sites closed",
+   "seconds": 329
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/ZetaLineSevenHalf1129.lean",
+   "result": "1 sites closed",
+   "seconds": 1476
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_book_zero_count_large_height_upper_tall_level_one_near_threshold_low.lean",
+   "result": "0 sites closed",
+   "seconds": 323
+  },
+  {
+   "file": "LeanLab/LeanLab/PlattTrudgian2014/Decomp125b.lean",
+   "result": "0 sites closed",
+   "seconds": 172
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/Decomp119.lean",
+   "result": "0 sites closed",
+   "seconds": 996
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp405b.lean",
+   "result": "0 sites closed",
+   "seconds": 135
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_mid_zero_count_small.lean",
+   "result": "0 sites closed",
+   "seconds": 85
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_iwaniec_zero_free481.lean",
+   "result": "1 sites closed",
+   "seconds": 205
+  },
+  {
+   "file": "LeanLab/LeanLab/BakerHarmanPintz1997/Decomp409b.lean",
+   "result": "0 sites closed",
+   "seconds": 1083
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_lower_block_mean_value.lean",
+   "result": "0 sites closed",
+   "seconds": 613
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_mixed_bound520.lean",
+   "result": "0 sites closed",
+   "seconds": 529
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF10452.lean",
+   "result": "1 sites closed",
+   "seconds": 156
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Prep1121UpslackLemma29.lean",
+   "result": "1 sites closed",
+   "seconds": 1103
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_LEAF_major84_d5_nonprincipal_remainder.lean",
+   "result": "0 sites closed",
+   "seconds": 1764
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_A23_initial_range.lean",
+   "result": "0 sites closed",
+   "seconds": 612
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/DecompJ228.lean",
+   "result": "0 sites closed",
+   "seconds": 210
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/Decomp431a.lean",
+   "result": "0 sites closed",
+   "seconds": 695
+  }
+ ],
+ "summary": {
+  "requests": 39,
+  "http429": 2,
+  "http_other": 7,
+  "empty": 4,
+  "tried": 25,
+  "compiled": 4,
+  "closed_sites": 4,
+  "closed_decls": 4,
+  "files": 17,
+  "declarations_closed": 4,
+  "sites": 4,
+  "skipped": 0,
+  "seconds": 10502
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 13,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 3,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1131.5509490966797,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 4,
+   "closed": 4,
+   "requests": 10,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 7,
+   "errors": 1,
+   "http429": 2,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 55897
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
