@@ -1,0 +1,255 @@
+{
+ "run_id": "52225550494",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "1d7248967d47d52fdeb5837c809afa9254e03bc5",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_lemma9.lean",
+   "declaration": "leaf_gap_core",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 32,
+   "old": "  sorry",
+   "new": "  intro \u03b3 h\u03b3\u2081 h\u03b3\u2082\n  obtain \u27e8\u03b4\u2080, h\u03b4\u2080pos, h\u03b4\u2080\u27e9 := lemma9 \u03b3 h\u03b3\u2081 h\u03b3\u2082\n  refine \u27e8\u03b4\u2080, h\u03b4\u2080pos, ?_\u27e9\n  intro \u03b4 h\u03b4pos h\u03b4lt\n  obtain \u27e8\u03ba, h\u03bapos, N\u2080, hN\u2080\u27e9 := h\u03b4\u2080 \u03b4 h\u03b4pos h\u03b4lt\n  refine \u27e8\u03ba, h\u03bapos, N\u2080, ?_\u27e9\n  intro N hN \u03b1 h\u03b1 hlarge\n  obtain \u27e8h, _hheight, hgap\u27e9 := hN\u2080 N hN \u03b1 h\u03b1 hlarge\n  exact \u27e8h, hgap\u27e9",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "reopen",
+   "file": "LeanLab/LeanLab/reopen/ExceptionalSet/SPLIT_leaf_pointwise_large_conductor.lean",
+   "declaration": "leaf_large_conductor_odd_index",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 163,
+   "old": "  sorry",
+   "new": "  obtain \u27e8\u03b4\u2080, h\u03b4\u2080, H\u27e9 := LeanLab.ExceptionalSet.Supply465.leaf_pointwise_large_conductor \u03b3 h1 h2\n  refine \u27e8\u03b4\u2080, h\u03b4\u2080, ?_\u27e9\n  intro \u03b4 h\u03b4 h\u03b4lt\n  obtain \u27e8\u03ba\u2080, h\u03ba\u2080, H\u27e9 := H \u03b4 h\u03b4 h\u03b4lt\n  refine \u27e8\u03ba\u2080, h\u03ba\u2080, ?_\u27e9\n  intro \u03ba h\u03ba h\u03bale\n  obtain \u27e8c, A, hc, hA, N\u2080, H\u27e9 := H \u03ba h\u03ba h\u03bale\n  refine \u27e8c, A, hc, hA, N\u2080, ?_\u27e9\n  intro N hN r hr hrP hrcap n hn heven hm hgcd\n  exact H N hN r hr hrP hrcap 1 (Or.inr rfl) n hn heven hm hgcd",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/Recut1202CoprimeSelected.lean",
+   "declaration": "leaf_coprime_odd_err",
+   "tactic": "nim requesty gemma-4-31b-it",
+   "provider": "requesty",
+   "line": 77,
+   "old": "  sorry",
+   "new": "  obtain \u27e8\u03b4\u2080, h\u03b4\u2080, H\u27e9 := leaf_coprime_selected \u03b3 h1 h2 a ha\n  refine \u27e8\u03b4\u2080, h\u03b4\u2080, ?_\u27e9\n  intro \u03b4 h\u03b4 h\u03b4s\n  obtain \u27e8\u03ba\u2080, h\u03ba\u2080, H\u27e9 := H \u03b4 h\u03b4 h\u03b4s\n  refine \u27e8\u03ba\u2080, h\u03ba\u2080, ?_\u27e9\n  intro \u03ba h\u03ba h\u03bas\n  obtain \u27e8c, A, hc, hA, N\u2080, H\u27e9 := H \u03ba h\u03ba h\u03bas\n  refine \u27e8c, A, hc, hA, N\u2080, ?_\u27e9\n  intro N hN r hr hrP hs n hn heven_not hm hr1 hgcd\n  simpa using H N hN r hr hrP hs 1 (Or.inr rfl) n hn (by simpa using heven_not) (by simpa using hm) hr1 (by simpa using hgcd)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_positive_mass_window_two_le.lean",
+   "result": "0 sites closed",
+   "seconds": 485
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF6517.lean",
+   "result": "0 sites closed",
+   "seconds": 673
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p2_S133_hj0.lean",
+   "result": "0 sites closed",
+   "seconds": 1642
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_route1129_leaf_522_bound.lean",
+   "result": "0 sites closed",
+   "seconds": 634
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_lemma9.lean",
+   "result": "1 sites closed",
+   "seconds": 223
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/Feed578aPair.lean",
+   "result": "0 sites closed",
+   "seconds": 173
+  },
+  {
+   "file": "LeanLab/LeanLab/reopen/ExceptionalSet/SPLIT_leaf_pointwise_large_conductor.lean",
+   "result": "1 sites closed",
+   "seconds": 130
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_exceptional_pair_unique.lean",
+   "result": "0 sites closed",
+   "seconds": 138
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_small_unrestricted.lean",
+   "result": "0 sites closed",
+   "seconds": 2216
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Theorem63Pintz.lean",
+   "result": "0 sites closed",
+   "seconds": 118
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimes/SPLIT_bjs_chen_3273Feed1122Count.lean",
+   "result": "0 sites closed",
+   "seconds": 188
+  },
+  {
+   "file": "LeanLab/LeanLab/DERZ1997/Decomp1529a.lean",
+   "result": "0 sites closed",
+   "seconds": 815
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_local_arc_core_unit_main1622.lean",
+   "result": "0 sites closed",
+   "seconds": 559
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Recut1202CoprimeSelected.lean",
+   "result": "1 sites closed",
+   "seconds": 241
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_P10_vonMangoldt_energy.lean",
+   "result": "0 sites closed",
+   "seconds": 610
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_S3_leaf_right_half_lemma34_instance.lean",
+   "result": "0 sites closed",
+   "seconds": 764
+  },
+  {
+   "file": "LeanLab/LeanLab/BakerHarmanPintz1997/DecompJ381.lean",
+   "result": "0 sites closed",
+   "seconds": 1366
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upper_self_scaled_principal_distribution.lean",
+   "result": "0 sites closed",
+   "seconds": 611
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_small_unrestricted_short.lean",
+   "result": "0 sites closed",
+   "seconds": 200
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuR2LargeCases.lean",
+   "result": "0 sites closed",
+   "seconds": 157
+  }
+ ],
+ "summary": {
+  "requests": 48,
+  "http429": 13,
+  "http_other": 8,
+  "empty": 5,
+  "tried": 25,
+  "compiled": 3,
+  "closed_sites": 3,
+  "closed_decls": 3,
+  "files": 20,
+  "declarations_closed": 3,
+  "sites": 3,
+  "skipped": 0,
+  "seconds": 11962
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 20,
+   "errors": 16,
+   "http429": 8,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 8,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 14,
+   "errors": 11,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 7,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 11,
+   "errors": 2,
+   "http429": 5,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 70070
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
