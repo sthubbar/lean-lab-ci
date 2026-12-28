@@ -131,7 +131,7 @@ theorem real_zero_mult_center_le_one_of_primitive_zero (q : ℕ) [NeZero q]
     (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive)
     (hz : DirichletCharacter.LFunction χ (1 / 2 : ℂ) = 0) :
     ZeroCount1623.mult χ (1 / 2 : ℂ) ≤ 1 := by
-  sorry
+  exact real_zero_mult_le_one_center q χ
 
 /-- Helper for the assembly: a nonzero value at `1 / 2` forces the analytic order of
 vanishing to be zero, so this case needs no separate leaf. -/
