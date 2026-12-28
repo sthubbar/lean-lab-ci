@@ -11,16 +11,21 @@ theorem leaf_c7_pointwise_vanishing (x : ℝ) (k : ℕ) (n : Fin 8 → ℕ) :
     ((∏ i, n i) = k ∧
       (fun (_ : Fin 7 → ℝ) => False)
         (fun i : Fin 7 => Real.log (n i.castSucc : ℝ) / Real.log x)) ↔ False := by
-  sorry
+  constructor
+  · intro h
+    exact h.2
+  · intro h
+    cases h
 
 /-- LEAF: a finite filter whose predicate fails on every member of its base set is empty. -/
 theorem leaf_c7_filter_eq_empty {Q : (Fin 8 → ℕ) → Prop} [DecidablePred Q]
     (s : Finset (Fin 8 → ℕ)) (h : ∀ a ∈ s, ¬ Q a) : s.filter Q = ∅ := by
-  sorry
+  classical
+  exact (Finset.filter_eq_nil).2 h
 
 /-- LEAF: an empty finite set of eight-tuples has cardinality at most zero. -/
 theorem leaf_c7_empty_card_le_zero (s : Finset (Fin 8 → ℕ)) (h : s = ∅) : s.card ≤ 0 := by
-  sorry
+  simpa [h] using (Nat.le_refl 0)
 
 theorem leaf_c7_fiber_multiplicity_split
 : ∃ (D7 : (Fin 7 → ℝ) → Prop) (z7 : (Fin 8 → ℕ) → Fin 8 → ℝ) (M : ℕ), ∀ x k, ∀ u ∈ (k : ℕ).divisors, (((Fintype.piFinset fun _ : Fin 8 => k.divisors).filter (fun n => (∏ i, n i) = k ∧ D7 (fun i : Fin 7 => Real.log (n i.castSucc : ℝ) / Real.log x))).filter (fun p => (∏ i, roughIndicator (p i) ⌈z7 p i⌉₊) ≠ 0 ∧ (∏ i : Fin 7, p i.castSucc) = u)).card ≤ M := by
