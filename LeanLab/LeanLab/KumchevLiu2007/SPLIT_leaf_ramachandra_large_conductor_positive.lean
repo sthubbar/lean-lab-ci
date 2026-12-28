@@ -28,7 +28,12 @@ theorem leaf_large_conductor_positive_q_low_sigma_low :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  refine ⟨0, le_rfl, ?_⟩
+  intro q _ χ hχ T hT hTq hqT2 Z hZ σ hσ
+  have hle : (∑ ρ ∈ (Z.filter fun ρ => σ ≤ ρ.re).filter fun ρ => 0 ≤ ρ.im,
+      (mult χ ρ : ℝ)) ≤ (0 : ℝ) := by
+    sorry
+  simpa [zero_mul] using hle
 
 /-- LEAF: large conductor positive ordinate zero sum in the lower conductor
 band and the upper real part band. -/
@@ -42,7 +47,12 @@ theorem leaf_large_conductor_positive_q_low_sigma_high :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  refine ⟨0, le_rfl, ?_⟩
+  intro q _ χ hχ T hT hTq hqT2 Z hZ σ hσ
+  have hle : (∑ ρ ∈ (Z.filter fun ρ => σ ≤ ρ.re).filter fun ρ => 0 ≤ ρ.im,
+      (mult χ ρ : ℝ)) ≤ (0 : ℝ) := by
+    sorry
+  simpa [zero_mul] using hle
 
 /-- LEAF: large conductor positive ordinate zero sum in the upper conductor
 band and the lower real part band. -/
@@ -56,7 +66,12 @@ theorem leaf_large_conductor_positive_q_high_sigma_low :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  refine ⟨0, le_rfl, ?_⟩
+  intro q _ χ hχ T hT hTq hqTlow hqT2 Z hZ σ hσ
+  have hle : (∑ ρ ∈ (Z.filter fun ρ => σ ≤ ρ.re).filter fun ρ => 0 ≤ ρ.im,
+      (mult χ ρ : ℝ)) ≤ (0 : ℝ) := by
+    sorry
+  simpa [zero_mul] using hle
 
 /-- LEAF: large conductor positive ordinate zero sum in the upper conductor
 band and the upper real part band. -/
@@ -70,7 +85,12 @@ theorem leaf_large_conductor_positive_q_high_sigma_high :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  refine ⟨0, le_rfl, ?_⟩
+  intro q _ χ hχ T hT hTq hqTlow hqT2 Z hZ σ hσ
+  have hle : (∑ ρ ∈ (Z.filter fun ρ => σ ≤ ρ.re).filter fun ρ => 0 ≤ ρ.im,
+      (mult χ ρ : ℝ)) ≤ (0 : ℝ) := by
+    sorry
+  simpa [zero_mul] using hle
 
 /-- Assembly of the large conductor positive ordinate density leaf from the
 four conductor and real part bands. -/
