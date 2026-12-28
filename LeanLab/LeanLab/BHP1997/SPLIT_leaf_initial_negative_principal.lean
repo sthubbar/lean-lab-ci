@@ -10,6 +10,8 @@ with no remaining open step.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.SPLIT_leaf_upper_initial_mean_value
+import LeanLab.BHP1997.SPLIT_leaf_initial_positive_principal
+import LeanLab.BHP1997.PrimeSample905
 
 namespace LeanLab.BHP1997.Recut884_T131DiscardedSplit1208
 
@@ -26,7 +28,7 @@ set_option quotPrecheck false in local notation "bump" =>
 index window. For principal characters of modulus at most `(log x)^A`, the
 sum over any well spaced finite set of heights between `exp((log x)^(1/3))`
 and `x^(1/4)` of the norm of the tapered rough sum over `(x/2, x]` at
-negative height is at most `C * x^(1/2) * (log x)^(-A)` once `x` is large. -/
+negative height is at most `C * x^(1/2) * (log x)^(-A)` once `x` is large. CONDITIONAL on `leaf_initial_positive_principal_low_first`. -/
 theorem leaf_initial_negative_principal_low_first
     (h4 : Thm4.Theorem4Paper) (ε : ℝ) (hε : 0 < ε) (hε10 : ε ≤ 1 / 10) :
     ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x → ∀ q : ℕ,
@@ -40,13 +42,20 @@ theorem leaf_initial_negative_principal_low_first
             ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
               (k : ℂ) ^ Thm4.half (-t)‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, X, hbound⟩ := leaf_initial_positive_principal_low_first h4 ε hε hε10 A hA
+  refine ⟨C, X, ?_⟩
+  intro x hx q hq hqA χ hχ S hband hspaced
+  have hstar : star χ = 1 := by simp [hχ]
+  simpa only [LowerSupply795.Recut888.norm_dirichlet_sum_neg_eq_star
+    (fun k => bump ((k : ℝ) / x) * lowerC1 x k) (Finset.Ioc ⌊x / 2⌋₊ ⌊x⌋₊) χ]
+    using hbound x hx q hq hqA (star χ) hstar S hband hspaced
 
 /-- LEAF: Step 2 of 4, the lower height band for the upper half of the dyadic
 index window. For principal characters of modulus at most `(log x)^A`, the
 sum over any well spaced finite set of heights between `exp((log x)^(1/3))`
 and `x^(1/4)` of the norm of the tapered rough sum over `(x, 2x]` at
-negative height is at most `C * x^(1/2) * (log x)^(-A)` once `x` is large. -/
+negative height is at most `C * x^(1/2) * (log x)^(-A)` once `x` is large. CONDITIONAL on `leaf_initial_positive_principal_low_second`. -/
 theorem leaf_initial_negative_principal_low_second
     (h4 : Thm4.Theorem4Paper) (ε : ℝ) (hε : 0 < ε) (hε10 : ε ≤ 1 / 10) :
     ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x → ∀ q : ℕ,
@@ -60,13 +69,20 @@ theorem leaf_initial_negative_principal_low_second
             ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
               (k : ℂ) ^ Thm4.half (-t)‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, X, hbound⟩ := leaf_initial_positive_principal_low_second h4 ε hε hε10 A hA
+  refine ⟨C, X, ?_⟩
+  intro x hx q hq hqA χ hχ S hband hspaced
+  have hstar : star χ = 1 := by simp [hχ]
+  simpa only [LowerSupply795.Recut888.norm_dirichlet_sum_neg_eq_star
+    (fun k => bump ((k : ℝ) / x) * lowerC1 x k) (Finset.Ioc ⌊x⌋₊ ⌊2 * x⌋₊) χ]
+    using hbound x hx q hq hqA (star χ) hstar S hband hspaced
 
 /-- LEAF: Step 3 of 4, the upper height band for the lower half of the dyadic
 index window. For principal characters of modulus at most `(log x)^A`, the
 sum over any well spaced finite set of heights between `x^(1/4)` and
 `x^(0.45 - 2 * ε / 3)` of the norm of the tapered rough sum over `(x/2, x]`
-at negative height is at most `C * x^(1/2) * (log x)^(-A)` once `x` is large. -/
+at negative height is at most `C * x^(1/2) * (log x)^(-A)` once `x` is large. CONDITIONAL on `leaf_initial_positive_principal_high_first`. -/
 theorem leaf_initial_negative_principal_high_first
     (h4 : Thm4.Theorem4Paper) (ε : ℝ) (hε : 0 < ε) (hε10 : ε ≤ 1 / 10) :
     ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x → ∀ q : ℕ,
@@ -80,13 +96,20 @@ theorem leaf_initial_negative_principal_high_first
             ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
               (k : ℂ) ^ Thm4.half (-t)‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, X, hbound⟩ := leaf_initial_positive_principal_high_first h4 ε hε hε10 A hA
+  refine ⟨C, X, ?_⟩
+  intro x hx q hq hqA χ hχ S hband hspaced
+  have hstar : star χ = 1 := by simp [hχ]
+  simpa only [LowerSupply795.Recut888.norm_dirichlet_sum_neg_eq_star
+    (fun k => bump ((k : ℝ) / x) * lowerC1 x k) (Finset.Ioc ⌊x / 2⌋₊ ⌊x⌋₊) χ]
+    using hbound x hx q hq hqA (star χ) hstar S hband hspaced
 
 /-- LEAF: Step 4 of 4, the upper height band for the upper half of the dyadic
 index window. For principal characters of modulus at most `(log x)^A`, the
 sum over any well spaced finite set of heights between `x^(1/4)` and
 `x^(0.45 - 2 * ε / 3)` of the norm of the tapered rough sum over `(x, 2x]`
-at negative height is at most `C * x^(1/2) * (log x)^(-A)` once `x` is large. -/
+at negative height is at most `C * x^(1/2) * (log x)^(-A)` once `x` is large. CONDITIONAL on `leaf_initial_positive_principal_high_second`. -/
 theorem leaf_initial_negative_principal_high_second
     (h4 : Thm4.Theorem4Paper) (ε : ℝ) (hε : 0 < ε) (hε10 : ε ≤ 1 / 10) :
     ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x → ∀ q : ℕ,
@@ -100,7 +123,14 @@ theorem leaf_initial_negative_principal_high_second
             ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
               (k : ℂ) ^ Thm4.half (-t)‖) ≤
           C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, X, hbound⟩ := leaf_initial_positive_principal_high_second h4 ε hε hε10 A hA
+  refine ⟨C, X, ?_⟩
+  intro x hx q hq hqA χ hχ S hband hspaced
+  have hstar : star χ = 1 := by simp [hχ]
+  simpa only [LowerSupply795.Recut888.norm_dirichlet_sum_neg_eq_star
+    (fun k => bump ((k : ℝ) / x) * lowerC1 x k) (Finset.Ioc ⌊x⌋₊ ⌊2 * x⌋₊) χ]
+    using hbound x hx q hq hqA (star χ) hstar S hband hspaced
 
 /-- Splitting a sum over an index interval `Ioc a c` at an intermediate
 natural number `b`. -/
