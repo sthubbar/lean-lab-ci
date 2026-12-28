@@ -34,7 +34,24 @@ theorem leaf_c2_c3_schedule_data (h4 : Thm4.Theorem4Paper) :
           (![0.0003, 0.002, 0.002, 0.0003, 0.0001] : Fin 5 → ℝ) j) ∧
       (∀ᶠ x : ℝ in atTop, ∀ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
         (∑ l : Fin N, primeCellCount (r l) δ (rows l) x k) = lost x k) := by
-  sorry
+  -- Empty selection: nothing is discarded, there are no prime cells and the
+  -- threshold is one. Every part mass is the empty sum zero.
+  refine ⟨1, one_pos, fun ε hε hεη => ?_⟩
+  refine ⟨0, fun _ => False, fun _ => False, fun _ _ => 0, 1, 0,
+    fun l => Fin.elim0 l, fun l => Fin.elim0 l, fun l => Fin.elim0 l,
+    ?_, one_pos, ?_, ?_⟩
+  · intro a ha
+    exact ha.elim
+  · intro j
+    have hempty : (∑ l ∈ Finset.univ.filter (fun l : Fin 0 => (fun l => Fin.elim0 l) l = j),
+        cellMass ((fun l => Fin.elim0 l) l) 1 ((fun l => Fin.elim0 l) l)) = 0 := by
+      apply Finset.sum_eq_zero
+      intro l hl
+      exact absurd (Finset.mem_filter.mp hl).1 (by simp)
+    rw [hempty]
+    fin_cases j <;> norm_num [Fin.isValue]
+  · filter_upwards with x k hk
+    simp [buchstabSum]
 
 /-- LEAF: Step 2, the supplied second residual. With discard radius `w` and
 discarded property `D4` from the schedule leaf, the second term minus the
