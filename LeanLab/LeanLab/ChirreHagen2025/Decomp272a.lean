@@ -1,21 +1,11 @@
 import LeanLab.ChirreHagen2025.SeriesBounds297
-import LeanLab.ChirreHagen2025.Statements
+import LeanLab.ChirreHagen2025.Decomp608d
 
 /-!
 P0075 page 5, equation 2.11 and its coefficient majorants.
 AI wrote this Lean code. Goldbach is open.
 -/
 namespace LeanLab.ChirreHagen2025.Decomp272a
-
-/-- P0075 page 5, the regular part of the Laurent expansion at one.
-The value at zero is the constant Laurent coefficient, Euler's constant. -/
-noncomputable def regularPart (z : ℂ) : ℂ :=
-  if z = 0 then (Real.eulerMascheroniConstant : ℂ) else riemannZeta (1 + z) - 1 / z
-
-/-- P0075 page 5, equation 2.11. The Taylor coefficient of the regular part.
-This is the paper's coefficient `(-1)^n * gamma_n / n!`. -/
-noncomputable def laurentCoeff (n : ℕ) : ℂ :=
-  iteratedDeriv n regularPart 0 / (Nat.factorial n : ℂ)
 
 /-- LEAF. P0075 page 5, equation 2.11 at s = 1 + it, with the pole removed.
 HasSum records convergence as well as the identity. -/
@@ -45,7 +35,7 @@ theorem laurent_coefficient_bounds :
     ‖laurentCoeff 0‖ ≤ (0.578 : ℝ) ∧
       ∀ n : ℕ, 1 ≤ n → ‖laurentCoeff n‖ ≤
         (if Even n then 4 else 2) / ((n : ℝ) * Real.pi ^ n) := by
-  sorry
+  exact Decomp608d.laurent_coefficient_bounds
 
 /-- LEAF. P0075 page 5, last display, summing the odd and even majorants.
 This is a real series estimate for any complex coefficients with the stated bounds.
@@ -84,7 +74,7 @@ theorem log_majorant_numeric :
   linarith
 
 /-- P0075 page 5. The exact statement of Decomp122.zeta_remainder.
-CONDITIONAL ON the four preceding leaves. -/
+The Taylor expansion and Berndt's coefficient bounds give the estimate. -/
 theorem zeta_remainder (t : ℝ) (ht : 0 < t) (htop : t ≤ 1 / 2) :
     ‖riemannZeta (1 + t * Complex.I) - 1 / (t * Complex.I)‖ ≤ 0.951 := by
   exact (laurent_log_majorant laurentCoeff _ t ht htop (laurent_series t ht htop)

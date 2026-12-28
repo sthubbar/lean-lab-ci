@@ -1,4 +1,6 @@
-import LeanLab.ChirreHagen2025.Decomp122b
+import LeanLab.ChirreHagen2025.BacklundBudget
+import LeanLab.ChirreHagen2025.Decomp358c
+import LeanLab.ChirreHagen2025.Decomp358d
 
 /-!
 P0075 page 3, equation 2.1 and its four termwise bounds.
@@ -238,25 +240,24 @@ theorem backlund_identity (σ t : ℝ) (hσ : 1 < σ) (hσtop : σ < 2)
   push_cast
   ring
 
-/-- LEAF. P0075 page 3, first display after equation 2.1.
-Triangle inequality and reference 11, Lemma 10 bound the finite Mangoldt sum. -/
+/-- P0075 page 3, first bound after equation 2.1.
+CONDITIONAL on the analytic large-range estimate for the real Mangoldt sum. -/
 theorem finite_mangoldt_bound (σ t : ℝ) (hσ : 1 < σ) (hσtop : σ < 2)
     (ht : 100 ≤ |t|) (N : ℕ) (hN : 74 ≤ N) :
     ‖∑ n ∈ Finset.Icc 1 (N - 1),
       (vonMangoldt n : ℂ) / (n : ℂ) ^ ((σ : ℂ) + t * Complex.I)‖ ≤
       Real.log ((N : ℝ) - 1) - Real.eulerMascheroniConstant +
         1.3 / Real.log ((N : ℝ) - 1) ^ 2 := by
-  sorry
+  exact Decomp358d.finite_mangoldt_bound σ t hσ hσtop ht N hN
 
-/-- LEAF. P0075 page 3, second term bound after equation 2.1.
-Use reference 19, Theorem 10. At prime powers take its left limit,
-which exists since the finite sum through N minus one is psi at N minus. -/
+/-- P0075 page 3, the second term after equation 2.1.
+CONDITIONAL on the Schoenfeld psi estimates for the left limit. -/
 theorem psi_boundary_bound (hRH : RiemannHypothesis) (σ t : ℝ)
     (hσ : 1 < σ) (hσtop : σ < 2) (ht : 100 ≤ |t|) (N : ℕ) (hN : 74 ≤ N) :
     ‖(((∑ n ∈ Finset.Icc 1 (N - 1), vonMangoldt n) - (N : ℝ) : ℝ) : ℂ) /
       (N : ℂ) ^ ((σ : ℂ) + t * Complex.I)‖ ≤
         Real.log (N : ℝ) ^ 2 / (8 * Real.pi * Real.sqrt (N : ℝ)) := by
-  sorry
+  exact Decomp358b.psi_boundary_bound hRH σ t hσ hσtop ht N hN
 
 /-- LEAF. P0075 page 3, the trivial bound stated after the finite sum bound.
 The numerator has norm at most one and the denominator has norm at least abs t. -/
@@ -276,9 +277,8 @@ theorem pole_term_bound (σ t : ℝ) (hσ : 1 < σ) (hσtop : σ < 2)
   exact (div_le_div_of_nonneg_right hnum (norm_nonneg _)).trans
     (one_div_le_one_div_of_le ht0 hden)
 
-/-- LEAF. P0075 page 3, the two displays bounding the last term of equation 2.1.
-Use the Schoenfeld psi bound and integrate its majorant. The factor 1.001
-bounds the ratio of the norm of sigma plus it to abs t. -/
+/-- P0075 page 3, the bound for the last term of equation 2.1.
+CONDITIONAL on the Schoenfeld psi estimates. -/
 theorem psi_tail_bound (hRH : RiemannHypothesis) (σ t : ℝ)
     (hσ : 1 < σ) (hσtop : σ < 2) (ht : 100 ≤ |t|) (N : ℕ) (hN : 74 ≤ N) :
     ‖((σ : ℂ) + t * Complex.I) *
@@ -286,7 +286,7 @@ theorem psi_tail_bound (hRH : RiemannHypothesis) (σ t : ℝ)
         (y : ℂ) ^ ((σ : ℂ) + t * Complex.I + 1)‖ ≤
       1.001 * |t| * (Real.log (N : ℝ) ^ 2 + 4 * Real.log (N : ℝ) + 8) /
         (4 * Real.pi * Real.sqrt (N : ℝ)) := by
-  sorry
+  exact Decomp358c.psi_tail_bound hRH σ t hσ hσtop ht N hN
 
 /-- P0075 page 3. The exact statement of Decomp122b.backlund_reduction.
 CONDITIONAL ON the five preceding leaves, including the cited quantitative inputs. -/

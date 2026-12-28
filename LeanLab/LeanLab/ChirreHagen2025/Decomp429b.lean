@@ -1,4 +1,4 @@
-import LeanLab.ChirreHagen2025.Decomp377a
+import LeanLab.ChirreHagen2025.SelbergPolynomial
 import LeanLab.PNTPort.ExplicitPsi1.TrivialLimit
 
 /-!

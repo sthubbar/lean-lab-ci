@@ -1,4 +1,5 @@
-import LeanLab.ChirreHagen2025.Additional122
+import LeanLab.ChirreHagen2025.Decomp429b
+import LeanLab.ChirreHagen2025.Decomp429c
 
 /-!
 P0075 pages 4 and 5, proof of Lemma 2.3, displays 2.8 to 2.10.
@@ -9,55 +10,16 @@ AI wrote this Lean code. Goldbach is open.
 namespace LeanLab.ChirreHagen2025.Decomp377a
 open MeasureTheory ArithmeticFunction
 
-/-- P0075 page 4, the Selberg weight at xy = T and log y = 2 times 1.278.
-Only positive indices at most T are used in the polynomial. -/
-noncomputable def selbergWeight (T : ℝ) (n : ℕ) : ℝ :=
-  if (n : ℝ) ≤ T / Real.exp (2 * 1.278) then 1
-  else Real.log (T / (n : ℝ)) / (2 * 1.278)
-
-/-- P0075 page 5 display 2.9, the polynomial with the selected parameters. -/
-noncomputable def polynomial (T t : ℝ) : ℂ :=
-  ∑ n ∈ Finset.Icc 1 ⌊T⌋₊,
-    ((vonMangoldt n * selbergWeight T n : ℝ) : ℂ) /
-      (n : ℂ) ^ ((1 : ℂ) + t * Complex.I)
-
-/-- P0075 page 5 display 2.8, continuity of the finite polynomial. -/
-theorem polynomial_continuous (T : ℝ) : Continuous (polynomial T) := by
-  unfold polynomial
-  apply continuous_finsetSum
-  intro n hn
-  have hn0 : (n : ℂ) ≠ 0 := by
-    have : 1 ≤ n := (Finset.mem_Icc.mp hn).1
-    exact_mod_cast (show n ≠ 0 by omega)
-  have he : Continuous (fun t : ℝ => (1 : ℂ) + t * Complex.I) := by fun_prop
-  exact continuous_const.div
-    (he.const_cpow (Or.inl hn0))
-    (fun t => Complex.cpow_ne_zero_iff.mpr (Or.inl hn0))
-
-/-- P0075 page 5 display 2.9, a safe elementary budget for the mean value input.
-Even a constant six in the weighted Mangoldt square sum leaves the printed
-minus 8000 term. This asserts no estimate for either arithmetic sum. -/
-theorem mean_value_budget (T A B : ℝ) (hT : 10000 ≤ T)
-    (hA : A ≤ 0.8053) (hB : B ≤ Real.log T ^ 2 / 2 + 6) :
-    (T - 10000 + 4.133) * A + 8.265 * B ≤
-      0.8053 * T + 4.1325 * Real.log T ^ 2 - 8000 := by
-  have ha := mul_le_mul_of_nonneg_left hA (show 0 ≤ T - 10000 + 4.133 by linarith)
-  have hb := mul_le_mul_of_nonneg_left hB (show (0 : ℝ) ≤ 8.265 by norm_num)
-  nlinarith
-
-/-- LEAF. P0075 page 5 display 2.9, mean square of the finite polynomial.
-The proof uses Proposition 2.11 on page 103 of the cited mean value source,
-then Lemma A.1 part 2 and Lemma A.2. There is no zeta error term here. -/
+/-- P0075 page 5 display 2.9, mean square of the finite polynomial.
+CONDITIONAL on the Appendix bounds used in the coefficient moments. -/
 theorem polynomial_mean_square (hRH : RiemannHypothesis) (T : ℝ)
     (hT : 4 * 10 ^ 13 ≤ T) :
     (∫ t in (10 ^ 4 : ℝ)..T, ‖polynomial T t‖ ^ 2) ≤
       0.8053 * T + 4.1325 * Real.log T ^ 2 - 8000 := by
-  sorry
+  exact Decomp429c.polynomial_mean_square hRH T hT
 
-/-- LEAF. P0075 pages 4 and 5, displays 2.7 and 2.10.
-The zero term uses Lemma 2.2 part 2. The two elementary terms contribute
-3.2 over t squared. The parameters are lambda = 1.278 and alpha = log T.
-This leaf controls only the error, not the polynomial mean square. -/
+/-- P0075 pages 4 and 5, displays 2.7 and 2.10.
+The checked pointwise Selberg bound gives the mean square of the remainder. -/
 theorem remainder_mean_square (hRH : RiemannHypothesis) (T : ℝ)
     (hT : 4 * 10 ^ 13 ≤ T) :
     IntervalIntegrable (fun t : ℝ =>
@@ -67,7 +29,7 @@ theorem remainder_mean_square (hRH : RiemannHypothesis) (T : ℝ)
       ‖deriv riemannZeta (1 + t * Complex.I) / riemannZeta (1 + t * Complex.I) +
         polynomial T t‖ ^ 2) ≤
       522.295 * Real.log T ^ 2 + 7 / 10 ^ 12 := by
-  sorry
+  exact Decomp429b.remainder_mean_square hRH T hT
 
 /-- P0075 page 5, the final logarithmic ratio decreases beyond the stated threshold. -/
 theorem logarithmic_ratio (T : ℝ) (hT : 4 * 10 ^ 13 ≤ T) :

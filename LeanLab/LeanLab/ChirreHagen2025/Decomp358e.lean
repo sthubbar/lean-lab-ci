@@ -1,4 +1,4 @@
-import LeanLab.ChirreHagen2025.Decomp272a
+import LeanLab.ChirreHagen2025.LaurentDefinitions
 
 /-!
 P0075 page 5 equation 2.11. Mathlib supplies the entire regular part of zeta
