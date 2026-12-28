@@ -132,7 +132,7 @@ if todo:
         lost = [m for m in dm if re.search(r"^- " + re.escape(m) + r"$", log, re.M)]; old = broken_before(lost)
         if lost and set(lost) <= old: rc = 0; rep(None, "already broken before this branch: " + ", ".join(sorted(old))[:400])
     rep(rc == 0, f"{len(dm)} files that import a changed definition build, exit {rc}" + ("" if rc == 0 else ": " + " | ".join([l for l in log.splitlines() if "error" in l][:3] or log.strip().splitlines()[-1:])[:400]))
-names = []
+names = []; late = []
 for f in leans:
     mod = "LeanLab." + f[len("LeanLab/LeanLab/"):-5].replace("/", ".")
     serial = os.environ.get("CHECK_SERIAL") == "1"
@@ -144,7 +144,10 @@ for f in leans:
     # with exit 137 on 7 GB. Lake 4.35 has no -j; LEAN_NUM_THREADS=1 builds one module at a time, single-threaded, tested 2026-10-29.
     if rc != 0 and not serial and re.search(r"\b137\b|Killed|out of memory|signal 9|SIGKILL", log):
         rc, log = sh(f"lake build {quote(mod)}", cwd="LeanLab", serial=True); log = "OOM retry, serial build. " + log
-    rep(rc == 0, f"lake build {mod} exit {rc}" + ("" if rc == 0 else ": " + log.strip().splitlines()[-1][:200] if log.strip() else ""))
+    # LATE BUILD, project thread 20261228: claude/opus-wave-wirb was refused because its first module, SchoenfeldThetaBlocksZ3v8, ran out of time twice, though a later
+    # module of the same branch that imports it then built. A module still out of time on CI is asked for once more after the others, when lake keeps what they built.
+    if rc == 124 and os.environ.get("CI"): late.append(mod)
+    else: rep(rc == 0, f"lake build {mod} exit {rc}" + ("" if rc == 0 else ": " + log.strip().splitlines()[-1][:200] if log.strip() else ""))
     ns = []; text = re.sub(r"/-.*?-/", "", read(f), flags=re.S)
     for line in text.splitlines():
         m = re.match(r"\s*namespace\s+(\S+)", line)
@@ -154,6 +157,9 @@ for f in leans:
         # job D4 20261225: a theorem after open X in, a second attribute or nonrec, and every def, was never sent to #print axioms
         m = re.match(r"\s*" + IN + r"(?:@\[[^\]]*\]\s*)*(" + MOD + r")(?:theorem|lemma|def|abbrev)\s+([^\s:({\[]+)", line)
         if m and "private" not in m.group(1): names.append((mod, m.group(2)[7:] if m.group(2).startswith("_root_.") else ".".join(ns + [m.group(2)])))
+for mod in late:
+    rc, log = sh(f"lake build {quote(mod)}", cwd="LeanLab", serial=os.environ.get("CHECK_SERIAL") == "1")
+    rep(rc == 0, f"lake build {mod} exit {rc}, asked again after the other modules" + ("" if rc == 0 else ": " + (log.strip().splitlines() or [""])[-1][:200]))
 if names:
     mods = sorted(set(m for m, _ in names))
     src = "\n".join(f"import {m}" for m in mods) + "\n" + "\n".join(f"#print axioms {n}" for _, n in names) + "\n"

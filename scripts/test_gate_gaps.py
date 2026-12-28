@@ -136,6 +136,16 @@ class Row9NoVerdict(Gate):
         self.commit(); self.git("push", "-q", "origin", "main"); self.git("checkout", "-q", "-B", "work"); self.new("theorem n2 : 1 = 1 := rfl"); real = shutil.which("lake")
         os.makedirs(self.t + "/bin"); p = self.t + "/bin/lake"; open(p, "w").write(f'#!/bin/sh\n[ "$1 $2" = "build LeanLab.T.N" ] && sleep 8\nexec {real} "$@"\n'); os.chmod(p, 0o755)
         self.env["HOME"] = self.t; self.env["PATH"] = self.t + "/bin:" + self.env["PATH"]; self.stopped("exit 124")
+    def late(self, *freeing):
+        """N runs out of time until one of the named modules was built, as SchoenfeldThetaBlocksZ3v8 did on 20261228."""
+        s = open(self.r + "/scripts/check_branch.sh").read(); self.git("checkout", "-q", "main"); self.write("scripts/check_branch.sh", s.replace("timeout=3600", "timeout=3"))
+        self.commit(); self.git("push", "-q", "origin", "main"); self.git("checkout", "-q", "-B", "work"); self.new("theorem n2 : 1 = 1 := rfl"); real = shutil.which("lake"); mark = self.t + "/built"
+        self.write(L + "P.lean", "namespace LeanLab.T\ntheorem p2 : 2 = 2 := rfl\nend LeanLab.T\n"); os.makedirs(self.t + "/bin"); p = self.t + "/bin/lake"
+        free = "".join(f'[ "$1 $2" = "build LeanLab.T.{m}" ] && touch {mark}\n' for m in freeing)
+        open(p, "w").write(f'#!/bin/sh\n{free}[ "$1 $2" = "build LeanLab.T.N" ] && [ ! -e {mark} ] && sleep 8\nexec {real} "$@"\n'); os.chmod(p, 0o755)
+        self.env["HOME"] = self.t; self.env["PATH"] = self.t + "/bin:" + self.env["PATH"]; self.env["CI"] = "true"
+    def test_late_build_passes_once_the_others_are_built(self): self.late("P"); self.passes()
+    def test_late_build_that_never_ends_is_refused(self): self.late(); self.stopped("FAIL lake build LeanLab.T.N exit 124, asked again")
 
 
 class Row5Definition(Gate):
