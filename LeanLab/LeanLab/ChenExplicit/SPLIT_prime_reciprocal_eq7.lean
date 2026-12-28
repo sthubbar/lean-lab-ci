@@ -24,7 +24,7 @@ theorem prime_reciprocal_abs_upper (x : ℝ) (hx : 10372 ≤ x) :
         (Real.eulerMascheroniConstant +
           ∑' n : ℕ, (if n.Prime then Real.log (1 - 1 / (n : ℝ)) + 1 / (n : ℝ) else 0)) +
         1 / (10 * log x ^ 2) + 4 / (15 * log x ^ 3) := by
-  sorry
+  simpa using (LeanLab.ChenExplicit.prime_reciprocal_abs_upper x hx)
 
 /-- LEAF: the lower absolute half of the explicit two-sided reciprocal prime
 estimate. For every real `x` above `1`, the sum of `1/p` over primes `p < x`
@@ -37,7 +37,7 @@ theorem prime_reciprocal_abs_lower (x : ℝ) (hx : 1 < x) :
           ∑' n : ℕ, (if n.Prime then Real.log (1 - 1 / (n : ℝ)) + 1 / (n : ℝ) else 0)) -
       1 / (10 * log x ^ 2) - 4 / (15 * log x ^ 3) ≤
     ∑ p ∈ primesIco 2 x, (1 : ℝ) / p := by
-  sorry
+  simpa using (LeanLab.ChenExplicit.prime_reciprocal_abs_lower x hx)
 
 /-- Membership in `primesIco a b`: primes `p` with `a ≤ p < b`. -/
 private lemma mem_primesIco {a b : ℝ} {p : ℕ} :
