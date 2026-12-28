@@ -1,7 +1,7 @@
 /-
 Supply for the weighted minor coefficient in P0029 page 27, display 7.8.
 Remove the full rational sum Poisson aliases with the proved arbitrary power bound.
-The centered continuous multiplier estimate remains OPEN with logarithm power five.
+The centered continuous multiplier estimate uses the cited Ramaré upper bound.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Decomp405a
@@ -99,10 +99,9 @@ theorem continuousWeighted_eq_integral405 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ)
   · have hh' : ¬ ¬ MajorArc X ((X : ℝ) ^ ϑ) α := hh
     simp [F, H, s, R, T, Set.indicator, hh']
 
-/-- LEAF. P0029 page 27, the bounded multiplier step in the minor part of 7.8.
-OPEN centered continuous rational multiplier estimate with logarithm power five.
-The full rational sum Poisson aliases are absent and have a separate proved bound.
-The exact remaining integral is given by continuousWeighted_eq_integral405. -/
+/-- P0029 page 27 display 7.8 for the centered continuous minor multiplier.
+The full discrete multiplier and its Poisson alias part each fit the budget.
+CONDITIONAL on Ramaré 2023 page 1 Theorem 1.1. -/
 theorem continuous_weighted_family405 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG : IsMajorWeight G)
     (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → ∀ η : ℝ, 0 < η → η ≤ 1 →
@@ -110,7 +109,28 @@ theorem continuous_weighted_family405 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG 
       ∑ N ∈ Finset.Icc 1 X, ‖continuousWeighted405 ϕ G X N ϑ η‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C, hC, hb⟩ := minor_weighted_family328 hϕ hG ϑ hϑ hϑ'
+  obtain ⟨D, hD, hd⟩ := minor_alias_family405 hϕ hG ϑ hϑ
+  refine ⟨2 * (C + 16 * D), by positivity, ?_⟩
+  intro X hX η hη hη1 hscale
+  let A (N : ℕ) : ℂ := aliasOn405 ϕ G X N ϑ η {α | ¬ MajorArc X ((X : ℝ) ^ ϑ) α}
+  let E (N : ℕ) : ℂ := minorWeighted328 ϕ G X N ϑ η
+  let F (N : ℕ) : ℂ := continuousWeighted405 ϕ G X N ϑ η
+  have hdiff (N : ℕ) : F N - E N = -A N := by
+    dsimp only [F, E, A, continuousWeighted405]
+    abel
+  have hsplit := coefficient_split328 (Finset.Icc 1 X) F E
+  simp only [hdiff, norm_neg] at hsplit
+  have ha := hd X hX η hη hscale
+  change (∑ N ∈ Finset.Icc 1 X, ‖A N‖ ^ 2) ≤ _ at ha
+  have hw := hb X hX η hη hη1 hscale
+  change (∑ N ∈ Finset.Icc 1 X, ‖E N‖ ^ 2) ≤ _ at hw
+  have hlog := mul_le_mul_of_nonneg_left (log_le_sixteen_log5_525 hX)
+    (by positivity : 0 ≤ D * (X : ℝ) ^ (-(2 / 5) : ℝ) * (X : ℝ) ^ 3)
+  have hplus : 0 ≤ 16 * D * ((X : ℝ) ^ ϑ)⁻¹ * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+    positivity
+  change (∑ N ∈ Finset.Icc 1 X, ‖F N‖ ^ 2) ≤ _
+  nlinarith only [hsplit, ha, hw, hlog, hplus]
 
 /-- Exact minor_weighted_family328 statement assembled from the continuous leaf and
 proved aliases. CONDITIONAL ON continuous_weighted_family405. -/

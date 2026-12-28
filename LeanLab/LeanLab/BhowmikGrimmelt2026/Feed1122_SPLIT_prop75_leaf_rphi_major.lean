@@ -8,13 +8,12 @@ With this `η` the three error terms of (7.8) become `R ^ (-1) + X ^ (-2/5) + η
 Lemma 7.3 needs `10 R ^ 2 ≤ η X`, which is `10 X ^ (2 ϑ) ≤ X ^ (1 - ϑ/4)`, true for large `X`
 exactly because `ϑ < 4/9`; the finitely many small `X` are absorbed in the constant.
 
-Inputs: `lemma73` of `Statements.lean`, the lab statement of Lemma 7.3, used as is and
-still OPEN there, so `leaf_rphi_major_of_leaves` is CONDITIONAL ON Lemma 7.3 only. The
-admissibility of `η` and the small `X` absorption are both proved here, so this file has no
-sorry of its own.
+The exact Lemma 7.3 proof in Lemma73Combined930 supplies the logarithm power five bound.
+This application is CONDITIONAL on Ramaré 2023 page 1 Theorem 1.1. The admissibility of eta
+and the small cutoff estimate are proved here.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.BhowmikGrimmelt2026.Statements
+import LeanLab.BhowmikGrimmelt2026.Lemma73Combined930
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -83,7 +82,7 @@ theorem leaf_rphi_major_of_leaves (ϕ G : ℝ → ℝ) (hϕ : IsPhi ϕ) (hG : Is
               (fun q => ((X : ℝ) ^ ϑ) ^ (-(1 / 4) : ℝ) * X * q / (X : ℝ) ^ ϑ) α *
             ee (-(N * α))‖ ^ 2 ≤
         C * ((X : ℝ) ^ (3 - ϑ) + (X : ℝ) ^ (13 / 5 : ℝ)) * Real.log X ^ 5 := by
-  obtain ⟨C₇, h₇⟩ := lemma73 ϕ G hϕ hG ϑ hϑ0 (by linarith)
+  obtain ⟨C₇, h₇⟩ := lemma73_combined930 ϕ G hϕ hG ϑ hϑ0 (by linarith)
   obtain ⟨X₀, hX₀⟩ := leaf_eta_admissible ϑ hϑ0 hϑ
   set F : ℕ → ℝ := fun X => ∑ N ∈ Finset.Icc 1 X,
         ‖(rphi ϕ N : ℂ) -

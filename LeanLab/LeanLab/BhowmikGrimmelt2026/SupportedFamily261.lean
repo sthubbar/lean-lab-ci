@@ -10,16 +10,17 @@ namespace LeanLab.BhowmikGrimmelt2026
 open MeasureTheory
 open scoped NNReal
 
-/-- A support bound for the smoothed sum improves the consecutive square energy. -/
-theorem supported_increment261 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
+/-- P0029 page 27 display 7.8. A bound on the multiplier times the smoothed sum
+controls the consecutive square energy. -/
+theorem weighted_product_increment930 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
     {M : ℝ} (hM : 0 ≤ M) (hbound : ∀ x, |ϕ x| ≤ M)
     {L : ℝ≥0} (hL : LipschitzWith L ϕ) {X N : ℕ} (hN : 2 ≤ N) (hNX : N ≤ X)
     {W : ℝ → ℂ} (hW : Measurable W) {B U : ℝ} (hB : 0 ≤ B) (hU : 0 ≤ U)
     (hWB : ∀ α, ‖W α‖ ≤ B)
-    (hsup : ∀ n ≤ X, ∀ α, W α ≠ 0 → ‖Sphi ϕ n α‖ ≤ U) :
+    (hsup : ∀ n ≤ X, ∀ α, ‖Sphi ϕ n α‖ * ‖W α‖ ≤ U) :
     (∫ α in (0 : ℝ)..1,
       ‖Sphi ϕ N α ^ 2 * W α - Sphi ϕ (N - 1) α ^ 2 * W α‖ ^ 2) ≤
-        24 * B ^ 2 * U ^ 2 * (L : ℝ) ^ 2 * Real.log N / N := by
+        24 * U ^ 2 * (L : ℝ) ^ 2 * Real.log N / N := by
   have hLp := (smoothed_multiplier_memLp261 hM hbound hW hB hWB N).sub
     (smoothed_multiplier_memLp261 hM hbound hW hB hWB (N - 1))
   have hi : IntervalIntegrable
@@ -31,36 +32,47 @@ theorem supported_increment261 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
     ((continuous_Sphi ϕ N).sub (continuous_Sphi ϕ (N - 1))).norm.pow 2
   have hpoint (α : ℝ) :
       ‖Sphi ϕ N α ^ 2 * W α - Sphi ϕ (N - 1) α ^ 2 * W α‖ ≤
-        (2 * B * U) * ‖Sphi ϕ N α - Sphi ϕ (N - 1) α‖ := by
-    by_cases hz : W α = 0
-    · simp only [hz, mul_zero, sub_self, norm_zero]
-      positivity
-    · rw [show Sphi ϕ N α ^ 2 * W α - Sphi ϕ (N - 1) α ^ 2 * W α =
-        (Sphi ϕ N α - Sphi ϕ (N - 1) α) *
-          (Sphi ϕ N α + Sphi ϕ (N - 1) α) * W α by ring,
-        norm_mul, norm_mul]
-      have hs : ‖Sphi ϕ N α + Sphi ϕ (N - 1) α‖ ≤ 2 * U := by
-        exact (norm_add_le _ _).trans (by
-          linarith [hsup N hNX α hz, hsup (N - 1) (by omega) α hz])
-      calc
-        _ ≤ ‖Sphi ϕ N α - Sphi ϕ (N - 1) α‖ * (2 * U) * B :=
-          mul_le_mul (mul_le_mul_of_nonneg_left hs (norm_nonneg _))
-            (hWB α) (norm_nonneg _) (by positivity)
-        _ = _ := by ring
+        (2 * U) * ‖Sphi ϕ N α - Sphi ϕ (N - 1) α‖ := by
+    rw [show Sphi ϕ N α ^ 2 * W α - Sphi ϕ (N - 1) α ^ 2 * W α =
+      (Sphi ϕ N α - Sphi ϕ (N - 1) α) *
+        ((Sphi ϕ N α + Sphi ϕ (N - 1) α) * W α) by ring,
+      norm_mul, norm_mul]
+    have hs : ‖Sphi ϕ N α + Sphi ϕ (N - 1) α‖ * ‖W α‖ ≤ 2 * U := by
+      refine (mul_le_mul_of_nonneg_right (norm_add_le _ _) (norm_nonneg _)).trans ?_
+      rw [add_mul]
+      linarith only [hsup N hNX α, hsup (N - 1) (by omega) α]
+    exact (mul_le_mul_of_nonneg_left hs (norm_nonneg _)).trans_eq (mul_comm _ _)
   calc
     _ ≤ ∫ α in (0 : ℝ)..1,
-        (2 * B * U) ^ 2 * ‖Sphi ϕ N α - Sphi ϕ (N - 1) α‖ ^ 2 := by
+        (2 * U) ^ 2 * ‖Sphi ϕ N α - Sphi ϕ (N - 1) α‖ ^ 2 := by
       apply intervalIntegral.integral_mono_on (by norm_num) hi
         ((continuous_const.mul hc).intervalIntegrable 0 1)
       intro α hα
       simpa only [Pi.mul_apply, mul_pow] using
         pow_le_pow_left₀ (norm_nonneg _) (hpoint α) 2
-    _ = (2 * B * U) ^ 2 *
+    _ = (2 * U) ^ 2 *
         ∫ α in (0 : ℝ)..1, ‖Sphi ϕ N α - Sphi ϕ (N - 1) α‖ ^ 2 :=
       intervalIntegral.integral_const_mul _ _
-    _ ≤ (2 * B * U) ^ 2 * (6 * (L : ℝ) ^ 2 * Real.log N / N) :=
+    _ ≤ (2 * U) ^ 2 * (6 * (L : ℝ) ^ 2 * Real.log N / N) :=
       mul_le_mul_of_nonneg_left (Sphi_increment_energy261 hϕ hL hN) (sq_nonneg _)
     _ = _ := by ring
+
+/-- A support bound for the smoothed sum improves the consecutive square energy. -/
+theorem supported_increment261 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
+    {M : ℝ} (hM : 0 ≤ M) (hbound : ∀ x, |ϕ x| ≤ M)
+    {L : ℝ≥0} (hL : LipschitzWith L ϕ) {X N : ℕ} (hN : 2 ≤ N) (hNX : N ≤ X)
+    {W : ℝ → ℂ} (hW : Measurable W) {B U : ℝ} (hB : 0 ≤ B) (hU : 0 ≤ U)
+    (hWB : ∀ α, ‖W α‖ ≤ B)
+    (hsup : ∀ n ≤ X, ∀ α, W α ≠ 0 → ‖Sphi ϕ n α‖ ≤ U) :
+    (∫ α in (0 : ℝ)..1,
+      ‖Sphi ϕ N α ^ 2 * W α - Sphi ϕ (N - 1) α ^ 2 * W α‖ ^ 2) ≤
+        24 * B ^ 2 * U ^ 2 * (L : ℝ) ^ 2 * Real.log N / N := by
+  have hproduct (n : ℕ) (hn : n ≤ X) (α : ℝ) : ‖Sphi ϕ n α‖ * ‖W α‖ ≤ B * U := by
+    by_cases hzero : W α = 0
+    · simpa [hzero] using mul_nonneg hB hU
+    exact (mul_le_mul (hsup n hn α hzero) (hWB α) (norm_nonneg _) hU).trans_eq (mul_comm _ _)
+  simpa only [mul_pow, mul_assoc] using
+    weighted_product_increment930 hϕ hM hbound hL hN hNX hW hB (mul_nonneg hB hU) hWB hproduct
 
 /-- The true smoothing family has a support sensitive second moment with an explicit log loss. -/
 theorem supported_family261 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
@@ -128,3 +140,5 @@ end LeanLab.BhowmikGrimmelt2026
 
 #print axioms LeanLab.BhowmikGrimmelt2026.supported_increment261
 #print axioms LeanLab.BhowmikGrimmelt2026.supported_family261
+
+#print axioms LeanLab.BhowmikGrimmelt2026.weighted_product_increment930

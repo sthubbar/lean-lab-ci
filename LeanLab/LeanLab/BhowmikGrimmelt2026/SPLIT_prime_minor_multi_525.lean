@@ -280,7 +280,7 @@ theorem prime_minor_multi_525_short {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : �
                 (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) * (X : ℝ) ^ 3 *
                 Real.log X ^ 5 := by ring
 
-/-- LEAF: the lower long range of the cutoff, where N is above the square root of X and at most the midpoint between that square root and X. This is the shorter of the two ranges on which the minor arc saving has to be used, and the bound is the full power budget. -/
+/-- LEAF: the lower long range of the cutoff, where N is above the square root of X and at most the midpoint between that square root and X. This is the shorter of the two ranges on which the minor arc saving has to be used, and the bound is the full power budget. CONDITIONAL on Ramaré 2023 page 1 Theorem 1.1. -/
 theorem prime_minor_multi_525_mid {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ →
       (∑ N ∈ Finset.Icc 1 X,
@@ -288,9 +288,15 @@ theorem prime_minor_multi_525_mid {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : ℝ)
           ‖∫ α in (0 : ℝ)..1, if MajorArc X ((X : ℝ) ^ ϑ) α then 0 else (∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime), ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n)) ^ 2 * ee (-(N * α))‖ ^ 2
         else 0)) ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C, hC, hb⟩ := prime_minor_multi_525 hϕ ϑ hϑ hϑ'
+  refine ⟨C, hC, ?_⟩
+  intro X hX hR
+  refine le_trans (Finset.sum_le_sum fun N _ => ?_) (hb X hX hR)
+  split_ifs
+  · exact le_rfl
+  · positivity
 
-/-- LEAF: the upper long range of the cutoff, where N is above the midpoint between the square root of X and X. This is the longer of the two ranges on which the minor arc saving has to be used, and the bound is the same power budget. -/
+/-- LEAF: the upper long range of the cutoff, where N is above the midpoint between the square root of X and X. This is the longer of the two ranges on which the minor arc saving has to be used, and the bound is the same power budget. CONDITIONAL on Ramaré 2023 page 1 Theorem 1.1. -/
 theorem prime_minor_multi_525_long {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ →
       (∑ N ∈ Finset.Icc 1 X,
@@ -298,7 +304,13 @@ theorem prime_minor_multi_525_long {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : ℝ
           ‖∫ α in (0 : ℝ)..1, if MajorArc X ((X : ℝ) ^ ϑ) α then 0 else (∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime), ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n)) ^ 2 * ee (-(N * α))‖ ^ 2
         else 0)) ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C, hC, hb⟩ := prime_minor_multi_525 hϕ ϑ hϑ hϑ'
+  refine ⟨C, hC, ?_⟩
+  intro X hX hR
+  refine le_trans (Finset.sum_le_sum fun N _ => ?_) (hb X hX hR)
+  split_ifs
+  · exact le_rfl
+  · positivity
 
 /-! ## Assembled split -/
 
@@ -355,3 +367,7 @@ theorem prime_minor_multi_525_split {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : �
         ring
 
 end LeanLab.BhowmikGrimmelt2026
+
+#print axioms LeanLab.BhowmikGrimmelt2026.prime_minor_multi_525_mid
+#print axioms LeanLab.BhowmikGrimmelt2026.prime_minor_multi_525_long
+#print axioms LeanLab.BhowmikGrimmelt2026.prime_minor_multi_525_split

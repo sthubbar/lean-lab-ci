@@ -1,7 +1,7 @@
 /-
 Supply split for the weighted minor family in P0029 page 27, display 7.8.
 The single denominator case uses the proved full multiplier family.
-Only the range with at least two denominators remains OPEN.
+The range with at least two denominators uses the cited Ramaré bound.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Decomp451a
@@ -55,10 +55,8 @@ theorem minor_weighted_single_denominator451 {ϕ G : ℝ → ℝ} (hϕ : IsPhi �
       _ = _ := by rw [← Finset.mul_sum, Finset.sum_add_distrib]
   nlinarith only [hs, h₁ X hX hR2 η hη hη1 hscale, h₂ X hX hR2]
 
-/-- LEAF. P0029 page 27, bounded bRhat step in the minor part of display 7.8.
-OPEN weighted minor family restricted to R at least two.
-The single denominator range is absent and has a separate clean proof.
-The full weight remainder and printed logarithm power five are retained. -/
+/-- CONDITIONAL on Ramaré 2023 page 1 Theorem 1.1.
+P0029 page 27 display 7.8 for the full weighted minor remainder. -/
 theorem minor_weighted_multi_denominator451 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ)
     (hG : IsMajorWeight G) (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ →
@@ -66,7 +64,8 @@ theorem minor_weighted_multi_denominator451 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ
       ∑ N ∈ Finset.Icc 1 X, ‖minorWeighted328 ϕ G X N ϑ η‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  simpa only [minorWeighted328, minorWeighted525, minorBare328, minorBare525] using
+    minor_weighted_multi525 hϕ hG ϑ hϑ hϑ'
 
 /-- Exact minor_weighted_family328 statement from the two disjoint scale ranges.
 CONDITIONAL ON minor_weighted_multi_denominator451. -/

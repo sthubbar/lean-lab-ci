@@ -13,12 +13,13 @@ display 4.8 at length m. Here:
   `vaughan_small_denominator84` from the PNTPort port of Vaughan's argument.
 * `vaughan_large_log2_feed1124`: the case q at least the length, PROVED, from the trivial
   bound `ssum_log_bound84`, since the square root of N q is then at least N.
-* `ssum_minor_log2_from_leaves`: the exact statement of `split_leaf_ssum_minor_log2`, PROVED
+* `ssum_minor_log2_from_leaves`: the exact statement of `split_leaf_ssum_minor_log2`, CONDITIONAL
   from the leaf and the two proved pieces.
 
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Minor84
+import LeanLab.BhowmikGrimmelt2026.VaughanLogSquared930
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -67,20 +68,16 @@ theorem vaughan_log2_trivial_range_t11815 {N q : ℕ} (hN : 2 ≤ N) (hq : 1 ≤
     _ ≤ _ := by nlinarith [sq_nonneg L, mul_nonneg h2 (sq_nonneg L),
       mul_nonneg (add_nonneg h1 h3) (sq_nonneg L)]
 
-/-- LEAF: P0029 page 16, Proposition 4.1, display 4.8, for denominators q at most the length N,
-with the logarithm power two in place of the printed power four. Class HARD. There is a
-nonnegative C such that for every N at least two, every reduced fraction a over q with q from
-one to N and the absolute value of alpha minus a over q below one over q squared, the modulus of
-S of length N at alpha is at most C times the sum of N over the square root of q, N to the four
-fifths and the square root of N q, times log N squared. This is the sufficient input recorded
-as folder QUESTION 2: the printed display 4.8 has power four, which the lab proves as
-`vaughan_small_denominator84`; power two is not printed in P0029. -/
+/-- CONDITIONAL on Ramaré 2023 page 1 Theorem 1.1.
+P0029 page 16 Proposition 4.1 display 4.8 supplies the rational approximation
+condition and the three power terms. The split proves the stronger logarithm
+power two estimate from the cited least common multiple bound. -/
 theorem leaf_vaughan_log2_feed1124 :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (N q : ℕ), 2 ≤ N → 1 ≤ q → q ≤ N → ∀ (a : ℤ), Int.gcd a q = 1 →
       ∀ α : ℝ, |α - a / q| < 1 / (q : ℝ) ^ 2 →
         ‖Ssum N α‖ ≤ C * (N / Real.sqrt q + (N : ℝ) ^ (4 / 5 : ℝ) + Real.sqrt (N * q)) *
           Real.log N ^ 2 := by
-  sorry
+  exact leaf_vaughan_log2_feed1124_from_split930
 
 /-- PROVED. P0029 page 16, display 4.8 in the trivial range: for q at least the length N the
 term the square root of N q is at least N, and the trivial bound N log N of
@@ -108,7 +105,7 @@ theorem vaughan_large_log2_feed1124 {N q : ℕ} (hN : 2 ≤ N) (hqN : N ≤ q) (
     _ ≤ _ := mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left hNB (by norm_num)) (by positivity)
 
-/-- The exact statement of `split_leaf_ssum_minor_log2`, PROVED from the leaf
+/-- The exact statement of `split_leaf_ssum_minor_log2`, CONDITIONAL on the leaf
 `leaf_vaughan_log2_feed1124`, the proved trivial range `vaughan_large_log2_feed1124`
 and the proved Dirichlet step `minor_dirichlet84`, along the route of `minor_partial_sum261`. -/
 theorem ssum_minor_log2_from_leaves :

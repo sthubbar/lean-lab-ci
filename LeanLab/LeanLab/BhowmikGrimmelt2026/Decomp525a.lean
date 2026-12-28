@@ -1,7 +1,7 @@
 /-
 Cycle free supply for P0029 pages 26 and 27, displays 7.7 and 7.8.
 Proof copies from tasks328 retain the exact changing smoothing scale.
-The remaining multi denominator estimates are OPEN.
+The major tail at multiple denominators remains OPEN. The minor estimates use the cited Ramaré bound.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.ApproximationError
@@ -10,6 +10,8 @@ import LeanLab.BhowmikGrimmelt2026.Farey
 import LeanLab.BhowmikGrimmelt2026.WeightedFamily261
 import LeanLab.BhowmikGrimmelt2026.PartialSums261
 import LeanLab.BhowmikGrimmelt2026.SharpSupported261
+import LeanLab.BhowmikGrimmelt2026.MinorLogFive930
+import LeanLab.BhowmikGrimmelt2026.UniformMinorWeight451
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -727,19 +729,46 @@ theorem major_tail_multi525 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG : IsMajorW
   sorry
 
 
-/-- LEAF. P0029 page 27, minor contribution in the proof of display 7.8.
-OPEN only for R at least two. The single denominator case is proved separately. -/
+/-- The bare minor family at all denominator scales in P0029 page 27 display 7.8.
+CONDITIONAL on Ramaré 2023 page 1 Theorem 1.1. -/
+theorem minor_bare_all_log5_930 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X →
+      ∑ N ∈ Finset.Icc 1 X, ‖minorBare525 ϕ X N ϑ‖ ^ 2 ≤
+        C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
+          (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+  classical
+  obtain ⟨C, hC, hb⟩ := minor_multiplier_log5_930 hϕ ϑ hϑ hϑ'
+  refine ⟨C, hC, ?_⟩
+  intro X hX
+  let W : ℝ → ℂ := fun α => if MajorArc X ((X : ℝ) ^ ϑ) α then 0 else 1
+  have hW : Measurable W :=
+    measurable_const.ite (measurableSet_majorArc84 X ((X : ℝ) ^ ϑ)) measurable_const
+  have hWB (α : ℝ) : ‖W α‖ ≤ (1 : ℝ) := by
+    by_cases hm : MajorArc X ((X : ℝ) ^ ϑ) α <;> simp [W, hm]
+  have hWmajor (α : ℝ) (hm : MajorArc X ((X : ℝ) ^ ϑ) α) : W α = 0 := by
+    simp [W, hm]
+  have heq (N : ℕ) :
+      (∫ α in (0 : ℝ)..1, Sphi ϕ N α ^ 2 * W α * ee (-(N * α))) =
+        minorBare525 ϕ X N ϑ := by
+    apply intervalIntegral.integral_congr
+    intro α hα
+    by_cases hm : MajorArc X ((X : ℝ) ^ ϑ) α <;> simp [W, minorBare525, hm]
+  simpa only [heq, one_pow, mul_one] using hb X hX 1 W zero_le_one hW hWB hWmajor
+
+/-- CONDITIONAL on Ramaré 2023 page 1 Theorem 1.1.
+P0029 page 27 display 7.8 at denominator scale at least two. -/
 theorem minor_bare_multi525 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
     (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ →
       ∑ N ∈ Finset.Icc 1 X, ‖minorBare525 ϕ X N ϑ‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C, hC, hb⟩ := minor_bare_all_log5_930 hϕ ϑ hϑ hϑ'
+  exact ⟨C, hC, fun X hX _ => hb X hX⟩
 
 
-/-- LEAF. P0029 page 27, minor contribution in the proof of display 7.8.
-OPEN only for R at least two. The single denominator case is proved separately. -/
+/-- CONDITIONAL on Ramaré 2023 page 1 Theorem 1.1.
+P0029 page 27 display 7.8. The actual discrete multiplier is bounded uniformly. -/
 theorem minor_weighted_multi525 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG : IsMajorWeight G)
     (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ → ∀ η : ℝ, 0 < η → η ≤ 1 →
@@ -747,7 +776,36 @@ theorem minor_weighted_multi525 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG : IsMa
       ∑ N ∈ Finset.Icc 1 X, ‖minorWeighted525 ϕ G X N ϑ η‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  classical
+  obtain ⟨C, hC, hb⟩ := minor_multiplier_log5_930 hϕ ϑ hϑ hϑ'
+  obtain ⟨D, hD, hd⟩ := bRhat_uniform451 hG
+  refine ⟨C * D ^ 2, by positivity, ?_⟩
+  intro X hX _ η hη _ hscale
+  let R : ℝ := (X : ℝ) ^ ϑ
+  have hX1 : (1 : ℝ) ≤ X := by exact_mod_cast (by omega : 1 ≤ X)
+  have hR1 : 1 ≤ R := Real.one_le_rpow hX1 hϑ.le
+  have hT (q : ℕ) (hq : q ∈ Finset.Icc 1 ⌊R⌋₊) : 0 < η * X * q / R := by
+    have hqp : (0 : ℝ) < q := by exact_mod_cast (Finset.mem_Icc.mp hq).1
+    positivity
+  let W : ℝ → ℂ := fun α => if MajorArc X R α then 0 else
+    -bRhat G R (fun q => η * X * q / R) α
+  have hW : Measurable W := measurable_const.ite (measurableSet_majorArc84 X R)
+    ((continuous_bRhat hG.supp hG.even R _ hT).neg.measurable)
+  have hWB (α : ℝ) : ‖W α‖ ≤ D := by
+    by_cases hm : MajorArc X R α
+    · simp only [W, if_pos hm, norm_zero]
+      exact hD.le
+    · simpa [W, hm] using hd X R η hR1 hη hscale α
+  have hWmajor (α : ℝ) (hm : MajorArc X R α) : W α = 0 := by
+    simp [W, hm]
+  have heq (N : ℕ) :
+      (∫ α in (0 : ℝ)..1, Sphi ϕ N α ^ 2 * W α * ee (-(N * α))) =
+        minorWeighted525 ϕ G X N ϑ η := by
+    rw [minorWeighted_eq_integral525 hG ϕ hX N ϑ hη, ← intervalIntegral.integral_neg]
+    apply intervalIntegral.integral_congr
+    intro α hα
+    by_cases hm : MajorArc X R α <;> simp [W, Set.indicator, R, hm] <;> ring
+  simpa only [heq] using hb X hX D W hD.le hW hWB hWmajor
 
 
 /-- The full major tail is CONDITIONAL ON the multi denominator leaf.
@@ -852,3 +910,8 @@ theorem minor_family_supply525 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG : IsMaj
     exact le_max_right _ _
 
 end LeanLab.BhowmikGrimmelt2026
+
+#print axioms LeanLab.BhowmikGrimmelt2026.minor_bare_all_log5_930
+#print axioms LeanLab.BhowmikGrimmelt2026.minor_bare_multi525
+#print axioms LeanLab.BhowmikGrimmelt2026.minor_weighted_multi525
+#print axioms LeanLab.BhowmikGrimmelt2026.minor_family_supply525

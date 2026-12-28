@@ -1,4 +1,5 @@
 import LeanLab.BhowmikGrimmelt2026.SPLIT_minor_bare_multi525
+import LeanLab.BhowmikGrimmelt2026.SPLIT_minor_bare_multi_denominator451
 
 
 namespace LeanLab.BhowmikGrimmelt2026
@@ -746,6 +747,14 @@ theorem not_nonprime_defect_log5_525 :
   linarith
 
 
+/-- The identical unrestricted defect for the earlier split is false.
+The same example with X equal to two to power 220 applies. -/
+theorem not_nonprime_defect_log5_451_930 :
+    ¬ (type_of% @nonprime_defect_log5_451) :=
+  not_nonprime_defect_log5_525
+
 end LeanLab.BhowmikGrimmelt2026
 
 #print axioms LeanLab.BhowmikGrimmelt2026.not_nonprime_defect_log5_525
+
+#print axioms LeanLab.BhowmikGrimmelt2026.not_nonprime_defect_log5_451_930

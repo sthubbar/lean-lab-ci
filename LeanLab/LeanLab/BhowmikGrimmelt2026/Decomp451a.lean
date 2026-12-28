@@ -1,7 +1,7 @@
 /-
 Supply split for the bare minor family in P0029 page 27, display 7.8.
 The single denominator range has the printed logarithm power five.
-Only the range with at least two denominators remains OPEN.
+The range with at least two denominators is conditional on the Vaughan estimate.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Decomp328b
@@ -75,17 +75,16 @@ theorem minor_bare_single_denominator451 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
       (X : ℝ) ^ (-(2 / 5) : ℝ)) * (X : ℝ) ^ 3)
   nlinarith only [hf X hX hR2, hh]
 
-/-- LEAF. P0029 page 27, minor fourth moment step in display 7.8.
-OPEN bare minor family restricted to R at least two.
-The single denominator range is absent and has a separate clean proof.
-The changing N smoothing and printed logarithm power five are retained. -/
+/-- CONDITIONAL on Ramaré 2023 page 1 Theorem 1.1 through the Vaughan estimate.
+P0029 page 27 display 7.8. Restrict the assembled bare family bound to
+denominator scale at least two. -/
 theorem minor_bare_multi_denominator451 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
     (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ →
       ∑ N ∈ Finset.Icc 1 X, ‖minorBare328 ϕ X N ϑ‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  simpa only [minorBare328, minorBare525] using minor_bare_multi525 hϕ ϑ hϑ hϑ'
 
 /-- Exact minor_bare_family328 statement from the two disjoint scale ranges.
 CONDITIONAL ON minor_bare_multi_denominator451. -/

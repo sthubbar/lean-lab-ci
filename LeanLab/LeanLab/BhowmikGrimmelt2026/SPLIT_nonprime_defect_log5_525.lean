@@ -21,6 +21,7 @@ spare.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.SPLIT_minor_bare_multi525
+import LeanLab.BhowmikGrimmelt2026.DefectPrimeCounterexample902
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -240,4 +241,12 @@ theorem nonprime_defect_log5_525_split {ϕ : ℝ → ℝ} {M : ℝ} (hM : 0 ≤ 
               mul_le_mul_of_nonneg_left hkey (by positivity)
           _ = 192 * M ^ 4 * (X : ℝ) ^ (13 / 5 : ℝ) * Real.log X ^ 5 := by ring
 
+/-- The bounded smoothing hypothesis in the higher power leaf is insufficient.
+The prime indicator at scale two to power 164 violates the sealed bound. -/
+theorem not_defect_higher_power_coefficient_525_930 :
+    ¬ (type_of% @defect_higher_power_coefficient_525) :=
+  not_higher_power_coefficient_literal930
+
 end LeanLab.BhowmikGrimmelt2026
+
+#print axioms LeanLab.BhowmikGrimmelt2026.not_defect_higher_power_coefficient_525_930
