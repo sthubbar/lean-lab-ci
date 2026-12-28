@@ -20,6 +20,197 @@ open Classical Complex Decomp132 DecompC165b
 open scoped BigOperators
 open MeasureTheory
 
+private theorem route1129_s_ne_zero_r8p3x (t : ℝ) :
+    (1 / 2 : ℂ) + (t : ℂ) * I ≠ 0 := by
+  intro h
+  have := congrArg Complex.re h
+  simp at this
+
+private theorem route1129_cont_cpow_r8p3x {b : ℝ} (hb : 0 < b) :
+    Continuous fun t : ℝ => (b : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) :=
+  Continuous.const_cpow (by fun_prop) (Or.inl (by exact_mod_cast hb.ne'))
+
+private theorem route1129_coeff_bound_r8p3x
+    {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (v : ℝ) {D : ℝ → ℕ → ℝ} {c : ℝ}
+    (hc : 0 < c) (hDc : ∀ x m, c ≤ D x m) {x : ℝ}
+    (hY2 : 2 ≤ x ^ (11 / 20 + ε)) {m : ℕ} (hm : m ∈ rightInterval ε x) :
+    ‖((upperNormCoeff ε (fun x m => v / D x m) x m : ℝ) : ℂ)‖ ≤
+      |v| / c * (1 + 18 + 18 ^ 2 + 18 ^ 3) := by
+  have hm1 : 1 ≤ m := by
+    have := (Finset.mem_Ioc.mp hm).1
+    omega
+  have hmY : (m : ℝ) ≤ 2 * x ^ (11 / 20 + ε) := by
+    have h2 := (Finset.mem_Ioc.mp hm).2
+    have h3 : (m : ℝ) ≤ (⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℝ) := by exact_mod_cast h2
+    have h4 : (⌊2 * x ^ (11 / 20 + ε)⌋₊ : ℝ) ≤ 2 * x ^ (11 / 20 + ε) :=
+      Nat.floor_le (by linarith)
+    linarith
+  have hraw := upper_raw_abs_le hε8 hY2 (by omega) hmY
+  have hD0 : (0 : ℝ) < D x m := lt_of_lt_of_le hc (hDc x m)
+  have hlam : |v / D x m| ≤ |v| / c := by
+    rw [abs_div, abs_of_pos hD0]
+    exact div_le_div_of_nonneg_left (abs_nonneg v) hc (hDc x m)
+  have hdef : upperNormCoeff ε (fun x m => v / D x m) x m =
+      (v / D x m) * upperRawWeight ε (x ^ (11 / 20 + ε)) m := by
+    unfold upperNormCoeff
+    rw [if_pos ⟨hY2, hm⟩]
+  rw [hdef, Complex.norm_real, Real.norm_eq_abs, abs_mul]
+  exact mul_le_mul hlam hraw (abs_nonneg _) (by positivity)
+
+private theorem route1129_dirichlet_mvt_weak_r8p3x :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : Finset ℕ) (a : ℕ → ℂ) (T : ℝ), 0 ≤ T →
+      (∀ n ∈ S, 1 ≤ n) →
+      ∫ t in (-T)..T, ‖∑ n ∈ S, a n * (n : ℂ) ^ (-((t : ℂ) * I))‖ ^ 2 ≤
+        C * ∑ n ∈ S, (T + n) * ‖a n‖ ^ 2 := by
+  obtain ⟨Cmv, hCmv⟩ := SPLITLeaf521MVT.leaf521_dirichlet_mvt_of_leaves
+  refine ⟨2 + |Cmv|, by positivity, fun S a T hT hS => ?_⟩
+  calc
+    ∫ t in (-T)..T, ‖∑ n ∈ S, a n * (n : ℂ) ^ (-((t : ℂ) * I))‖ ^ 2 ≤
+        ∑ n ∈ S, (2 * T + Cmv * n) * ‖a n‖ ^ 2 := hCmv S a T hT hS
+    _ ≤ ∑ n ∈ S, (2 + |Cmv|) * (T + n) * ‖a n‖ ^ 2 := by
+      apply Finset.sum_le_sum
+      intro n hn
+      apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+      have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg _
+      have hC0 : (0 : ℝ) ≤ |Cmv| := abs_nonneg _
+      have hle : Cmv * (n : ℝ) ≤ |Cmv| * n :=
+        mul_le_mul_of_nonneg_right (le_abs_self Cmv) hn0
+      nlinarith [mul_nonneg hC0 hT, mul_nonneg hC0 hn0]
+    _ = (2 + |Cmv|) * ∑ n ∈ S, (T + n) * ‖a n‖ ^ 2 := by
+      simp only [Finset.mul_sum, mul_assoc]
+
+private theorem route1129_upper_sq_sum_r8p3x
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (v : ℝ)
+    {D : ℝ → ℕ → ℝ} {c0 : ℝ} (hc : 0 < c0) (hDc : ∀ x m, c0 ≤ D x m) :
+    ∃ c C : ℝ, ∀ x : ℝ, C ≤ x →
+      ∑ m ∈ rightInterval ε x, (upperNormCoeff ε (fun x m => v / D x m) x m) ^ 2 ≤
+        C * x ^ (11 / 20 + ε) * Real.log x ^ c := by
+  let B : ℝ := |v| / c0 * (1 + 18 + 18 ^ 2 + 18 ^ 3)
+  refine ⟨0, max 4 (2 * B ^ 2), fun x hx => ?_⟩
+  have hx4 : (4 : ℝ) ≤ x := le_trans (le_max_left _ _) hx
+  have hY2 : 2 ≤ x ^ (11 / 20 + ε) := upper_Y_ge_two hε hx4
+  set Y : ℝ := x ^ (11 / 20 + ε) with hY
+  have hY0 : (0 : ℝ) < Y := by linarith
+  have hcoef : ∀ m ∈ rightInterval ε x,
+      (upperNormCoeff ε (fun x m => v / D x m) x m) ^ 2 ≤ B ^ 2 := by
+    intro m hm
+    have h := route1129_coeff_bound_r8p3x hε8 v hc hDc hY2 hm
+    rw [Complex.norm_real, Real.norm_eq_abs] at h
+    have hp : |upperNormCoeff ε (fun x m => v / D x m) x m| ^ 2 ≤ B ^ 2 := by
+      apply pow_le_pow_left₀ (abs_nonneg _) _ 2
+      simpa only [B] using h
+    simpa only [sq_abs] using hp
+  have hcard : (rightInterval ε x).card ≤ ⌊2 * Y⌋₊ := by
+    unfold rightInterval
+    rw [← hY, Nat.card_Ioc]
+    omega
+  have hcardR : ((rightInterval ε x).card : ℝ) ≤ 2 * Y := by
+    have h2 : (⌊2 * Y⌋₊ : ℝ) ≤ 2 * Y := Nat.floor_le (by linarith)
+    have h3 : ((rightInterval ε x).card : ℝ) ≤ (⌊2 * Y⌋₊ : ℝ) := by exact_mod_cast hcard
+    linarith
+  rw [Real.rpow_zero, mul_one]
+  calc
+    ∑ m ∈ rightInterval ε x, (upperNormCoeff ε (fun x m => v / D x m) x m) ^ 2
+        ≤ ∑ _m ∈ rightInterval ε x, B ^ 2 := Finset.sum_le_sum hcoef
+    _ = ((rightInterval ε x).card : ℝ) * B ^ 2 := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (2 * Y) * B ^ 2 := mul_le_mul_of_nonneg_right hcardR (sq_nonneg B)
+    _ = (2 * B ^ 2) * Y := by ring
+    _ ≤ max 4 (2 * B ^ 2) * Y :=
+      mul_le_mul_of_nonneg_right (le_max_right _ _) hY0.le
+
+private theorem route1129_upperG_mean_square_r8p3x
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (v : ℝ)
+    {D : ℝ → ℕ → ℝ} {c0 : ℝ} (hc : 0 < c0) (hDc : ∀ x m, c0 ≤ D x m) :
+    ∃ c C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, ∀ χ : DirichletCharacter ℂ q, ∀ T : ℝ, 0 ≤ T →
+      T ≤ x ^ (11 / 20 + ε) →
+      ∫ t in (-T)..T, ‖∑ m ∈ rightInterval ε x,
+          (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) * χ (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
+        C * x ^ (11 / 20 + ε) * Real.log x ^ c := by
+  obtain ⟨K, hK0, hK⟩ := route1129_dirichlet_mvt_weak_r8p3x
+  obtain ⟨c, C1, hC1⟩ := route1129_upper_sq_sum_r8p3x hε hε8 v hc hDc
+  refine ⟨c, max (max C1 1) ((2 * K) * C1), fun x hx q χ T hT0 hTY => ?_⟩
+  have hx1 : 1 ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
+  have hxC : C1 ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
+  set Y : ℝ := x ^ (11 / 20 + ε) with hY
+  have hY0 : 0 ≤ Y := Real.rpow_nonneg (by linarith) _
+  have hJ : ∀ m ∈ rightInterval ε x, Y < (m : ℝ) ∧ 1 ≤ m := by
+    intro m hm
+    unfold rightInterval at hm
+    rw [Finset.mem_Ioc] at hm
+    have h1 : Y < (⌊Y⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one Y
+    have h2 : ((⌊Y⌋₊ + 1 : ℕ) : ℝ) ≤ m := by exact_mod_cast hm.1
+    push_cast at h2
+    exact ⟨by linarith, by omega⟩
+  set a : ℕ → ℂ := fun m => (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) * χ (m : ZMod q) /
+    (m : ℂ) ^ (1 / 2 : ℂ) with ha
+  have hrw : ∀ t : ℝ, (∑ m ∈ rightInterval ε x,
+      (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) * χ (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) =
+      ∑ m ∈ rightInterval ε x, a m * (m : ℂ) ^ (-((t : ℂ) * I)) := by
+    intro t
+    refine Finset.sum_congr rfl fun m hm => ?_
+    have hm0 : (m : ℂ) ≠ 0 := by
+      have := (hJ m hm).2
+      exact_mod_cast (show m ≠ 0 by omega)
+    rw [ha, Complex.cpow_add _ _ hm0, Complex.cpow_neg]
+    have h1 : (m : ℂ) ^ (1 / 2 : ℂ) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hm0)
+    have h2 : (m : ℂ) ^ ((t : ℂ) * I) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hm0)
+    field_simp
+  have hint : ∫ t in (-T)..T, ‖∑ m ∈ rightInterval ε x,
+      (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) * χ (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 =
+      ∫ t in (-T)..T, ‖∑ m ∈ rightInterval ε x, a m * (m : ℂ) ^ (-((t : ℂ) * I))‖ ^ 2 := by
+    congr 1
+    funext t
+    rw [hrw t]
+  rw [hint]
+  have hmv := hK (rightInterval ε x) a T hT0 (fun m hm => (hJ m hm).2)
+  have hterm : ∀ m ∈ rightInterval ε x, (T + m) * ‖a m‖ ^ 2 ≤
+      2 * (upperNormCoeff ε (fun x m => v / D x m) x m) ^ 2 := by
+    intro m hm
+    obtain ⟨hYm, hm1⟩ := hJ m hm
+    have hmpos : (0 : ℝ) < m := by exact_mod_cast hm1
+    have hnorm : ‖a m‖ ^ 2 ≤ (upperNormCoeff ε (fun x m => v / D x m) x m) ^ 2 / m := by
+      have hc : ‖(m : ℂ) ^ (1 / 2 : ℂ)‖ = (m : ℝ) ^ (1 / 2 : ℝ) := by
+        rw [show (m : ℂ) = ((m : ℝ) : ℂ) by push_cast; rfl,
+          Complex.norm_cpow_eq_rpow_re_of_pos hmpos]
+        norm_num
+      have hcpos : 0 < (m : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_pos_of_pos hmpos _
+      have hsq : ((m : ℝ) ^ (1 / 2 : ℝ)) ^ 2 = m := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hmpos.le]; norm_num
+      have hχ : ‖χ (m : ZMod q)‖ ≤ 1 := DirichletCharacter.norm_le_one χ _
+      rw [ha]
+      simp only
+      rw [norm_div, norm_mul, hc, Complex.norm_real, Real.norm_eq_abs, div_pow, mul_pow, hsq]
+      apply div_le_div_of_nonneg_right _ hmpos.le
+      rw [← sq_abs (upperNormCoeff ε (fun x m => v / D x m) x m)]
+      have : ‖χ (m : ZMod q)‖ ^ 2 ≤ 1 := by
+        have h0 := norm_nonneg (χ (m : ZMod q))
+        nlinarith
+      nlinarith [sq_nonneg (|upperNormCoeff ε (fun x m => v / D x m) x m|)]
+    have hlin : T + m ≤ 2 * m := by linarith
+    have ha0 : 0 ≤ ‖a m‖ ^ 2 := sq_nonneg _
+    calc (T + m) * ‖a m‖ ^ 2 ≤ (2 * m) * ‖a m‖ ^ 2 :=
+          mul_le_mul_of_nonneg_right hlin ha0
+      _ ≤ (2 * m) * ((upperNormCoeff ε (fun x m => v / D x m) x m) ^ 2 / m) :=
+          mul_le_mul_of_nonneg_left hnorm (by positivity)
+      _ = 2 * (upperNormCoeff ε (fun x m => v / D x m) x m) ^ 2 := by field_simp
+  have hL : 0 ≤ Y * Real.log x ^ c :=
+    mul_nonneg hY0 (Real.rpow_nonneg (Real.log_nonneg hx1) _)
+  calc _ ≤ K * ∑ m ∈ rightInterval ε x, (T + m) * ‖a m‖ ^ 2 := hmv
+    _ ≤ K * ∑ m ∈ rightInterval ε x, 2 * (upperNormCoeff ε (fun x m => v / D x m) x m) ^ 2 :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum hterm) hK0
+    _ = (2 * K) * ∑ m ∈ rightInterval ε x, (upperNormCoeff ε (fun x m => v / D x m) x m) ^ 2 := by
+        rw [← Finset.mul_sum]; ring
+    _ ≤ (2 * K) * (C1 * Y * Real.log x ^ c) :=
+        mul_le_mul_of_nonneg_left (hC1 x hxC) (by positivity)
+    _ = ((2 * K) * C1) * (Y * Real.log x ^ c) := by ring
+    _ ≤ max (max C1 1) ((2 * K) * C1) * (Y * Real.log x ^ c) :=
+        mul_le_mul_of_nonneg_right (le_max_right _ _) hL
+    _ = max (max C1 1) ((2 * K) * C1) * Y * Real.log x ^ c := by ring
+
+
 /-- LEAF: the difference `W(y, z) - z H(y)` is one contour integral of `g * y^s * k(s)`
 with `k(t, z) = ((1 + z)^s - 1) / s - z` and `s = 1/2 + t I`: for a continuous `g`, a positive
 `y` and `0 ≤ z`, splitting `(y + y * z)^s = y^s * (1 + z)^s` for positive reals and using
@@ -34,7 +225,30 @@ theorem route1129_leaf_522_521_identity (g : ℝ → ℂ) (hg : Continuous g) (y
       ((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ t in (-T)..T, g t * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) *
         (((((1 + z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) - 1) /
           ((1 / 2 : ℂ) + (t : ℂ) * I) - (z : ℂ)) := by
-  sorry
+  have hyz : 0 < y + y * z := by positivity
+  have hs : Continuous fun t : ℝ => (1 / 2 : ℂ) + (t : ℂ) * I := by fun_prop
+  have hA : Continuous fun t : ℝ => g t *
+      ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+        (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I) :=
+    (hg.mul ((route1129_cont_cpow_r8p3x hyz).sub (route1129_cont_cpow_r8p3x hy))).div hs route1129_s_ne_zero_r8p3x
+  have hB : Continuous fun t : ℝ => g t * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) :=
+    hg.mul (route1129_cont_cpow_r8p3x hy)
+  have e1 : (z : ℂ) * (((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ t in (-T)..T,
+        g t * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) =
+      ((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ t in (-T)..T,
+        (z : ℂ) * (g t * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) := by
+    rw [intervalIntegral.integral_const_mul]; ring
+  have hB' : Continuous fun t : ℝ => (z : ℂ) * (g t * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) :=
+    continuous_const.mul hB
+  rw [e1, ← mul_sub, ← intervalIntegral.integral_sub (hA.intervalIntegrable (-T) T)
+      (hB'.intervalIntegrable (-T) T)]
+  congr 1
+  refine intervalIntegral.integral_congr fun t _ => ?_
+  have hsplit : (((y + y * z : ℝ)) : ℂ) = (y : ℂ) * (((1 + z : ℝ)) : ℂ) := by
+    push_cast; ring
+  rw [hsplit, Complex.mul_cpow_ofReal_nonneg hy.le (by linarith)]
+  have := route1129_s_ne_zero_r8p3x t
+  field_simp
 
 /-- LEAF: the second-difference kernel is quadratic near `z = 0`: for `0 ≤ z`, a nonzero
 complex number `s` with `‖s‖ * z ≤ 1`, the quantity `((1 + z)^s - 1) / s - z` has norm at most
@@ -42,7 +256,43 @@ complex number `s` with `‖s‖ * z ≤ 1`, the quantity `((1 + z)^s - 1) / s -
 theorem route1129_leaf_522_521_kernel (z : ℝ) (hz : 0 ≤ z) (s : ℂ) (hs : s ≠ 0)
     (hsz : ‖s‖ * z ≤ 1) :
     ‖((((1 + z : ℝ)) : ℂ) ^ s - 1) / s - (z : ℂ)‖ ≤ (‖s‖ + 1) * z ^ 2 := by
-  sorry
+  have h1z : (0 : ℝ) < 1 + z := by linarith
+  set ℓ : ℝ := Real.log (1 + z) with hℓ
+  have hℓ0 : 0 ≤ ℓ := Real.log_nonneg (by linarith)
+  have hℓz : ℓ ≤ z := by
+    have := Real.log_le_sub_one_of_pos h1z; linarith
+  have hzℓ : z - ℓ ≤ z ^ 2 := by
+    have h := Real.one_sub_inv_le_log_of_pos h1z
+    have : 1 - (1 + z)⁻¹ = z / (1 + z) := by field_simp; ring
+    rw [this] at h
+    have h2 : z - z / (1 + z) = z ^ 2 / (1 + z) := by field_simp; ring
+    have h3 : z ^ 2 / (1 + z) ≤ z ^ 2 := div_le_self (by positivity) (by linarith)
+    linarith
+  have hcp : (((1 + z : ℝ)) : ℂ) ^ s = cexp ((ℓ : ℂ) * s) := by
+    rw [cpow_def_of_ne_zero (by exact_mod_cast h1z.ne'), hℓ, ofReal_log h1z.le]
+  set w : ℂ := (ℓ : ℂ) * s with hw
+  have hsn : 0 < ‖s‖ := norm_pos_iff.mpr hs
+  have hwn : ‖w‖ = ℓ * ‖s‖ := by
+    rw [hw, norm_mul, Complex.norm_real, Real.norm_of_nonneg hℓ0]
+  have hw1 : ‖w‖ ≤ 1 := by
+    rw [hwn]; nlinarith
+  have hE := norm_exp_sub_one_sub_id_le hw1
+  have hsplit : (cexp w - 1) / s - (z : ℂ) = (cexp w - 1 - w) / s + ((ℓ : ℂ) - z) := by
+    rw [hw]; field_simp; ring
+  rw [hcp, hsplit]
+  calc ‖(cexp w - 1 - w) / s + ((ℓ : ℂ) - z)‖
+      ≤ ‖(cexp w - 1 - w) / s‖ + ‖((ℓ : ℂ) - z)‖ := norm_add_le _ _
+    _ ≤ ‖s‖ * z ^ 2 + z ^ 2 := by
+        gcongr
+        · rw [norm_div]
+          rw [div_le_iff₀ hsn]
+          calc ‖cexp w - 1 - w‖ ≤ ‖w‖ ^ 2 := hE
+            _ = ℓ ^ 2 * ‖s‖ ^ 2 := by rw [hwn]; ring
+            _ ≤ z ^ 2 * ‖s‖ ^ 2 := by gcongr
+            _ = ‖s‖ * z ^ 2 * ‖s‖ := by ring
+        · rw [← ofReal_sub, Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos (by linarith)]
+          linarith
+    _ = (‖s‖ + 1) * z ^ 2 := by ring
 
 /-- LEAF: the AM-GM integral step: if `g` and `F` are continuous on `[-T, T]`, `0 ≤ T`,
 `0 < lam`, `0 ≤ K`, `‖F t‖ ≤ K * ‖g t‖` on the interval and `∫_{-T}^T ‖g‖^2 ≤ M`, then
@@ -53,7 +303,32 @@ theorem route1129_leaf_522_521_amgm_integral (g F : ℝ → ℂ) (hg : Continuou
     (hKF : ∀ t ∈ Set.Icc (-T) T, ‖F t‖ ≤ K * ‖g t‖)
     (hM : ∫ t in (-T)..T, ‖g t‖ ^ 2 ≤ M) :
     ‖∫ t in (-T)..T, F t‖ ≤ K * (T * lam + M / (2 * lam)) := by
-  sorry
+  have hTT : -T ≤ T := by linarith
+  have hgi : IntervalIntegrable (fun t => ‖g t‖ ^ 2) volume (-T) T :=
+    ((hg.norm).pow 2).intervalIntegrable _ _
+  have h1 : ‖∫ t in (-T)..T, F t‖ ≤ ∫ t in (-T)..T, ‖F t‖ :=
+    intervalIntegral.norm_integral_le_integral_norm hTT
+  have h2 : ∫ t in (-T)..T, ‖F t‖ ≤
+      ∫ t in (-T)..T, (K * (lam / 2) + (K / (2 * lam)) * ‖g t‖ ^ 2) := by
+    apply intervalIntegral.integral_mono_on hTT (hF.norm.intervalIntegrable _ _)
+    · exact (continuous_const.add (continuous_const.mul ((hg.norm).pow 2))).intervalIntegrable _ _
+    intro t ht
+    have hpt := hKF t ht
+    have hsq : ‖g t‖ ≤ lam / 2 + ‖g t‖ ^ 2 / (2 * lam) := by
+      rw [div_add_div _ _ (by norm_num) (by positivity), le_div_iff₀ (by positivity)]
+      nlinarith [sq_nonneg (‖g t‖ - lam)]
+    calc ‖F t‖ ≤ K * ‖g t‖ := hpt
+      _ ≤ K * (lam / 2 + ‖g t‖ ^ 2 / (2 * lam)) := mul_le_mul_of_nonneg_left hsq hK
+      _ = K * (lam / 2) + (K / (2 * lam)) * ‖g t‖ ^ 2 := by ring
+  have h3 : ∫ t in (-T)..T, (K * (lam / 2) + (K / (2 * lam)) * ‖g t‖ ^ 2) =
+      (T - -T) * (K * (lam / 2)) + (K / (2 * lam)) * ∫ t in (-T)..T, ‖g t‖ ^ 2 := by
+    rw [intervalIntegral.integral_add intervalIntegrable_const (hgi.const_mul _),
+      intervalIntegral.integral_const, intervalIntegral.integral_const_mul, smul_eq_mul]
+  have h4 : (K / (2 * lam)) * ∫ t in (-T)..T, ‖g t‖ ^ 2 ≤ (K / (2 * lam)) * M :=
+    mul_le_mul_of_nonneg_left hM (by positivity)
+  calc ‖∫ t in (-T)..T, F t‖ ≤ _ := h1.trans (h2.trans_eq h3)
+    _ ≤ (T - -T) * (K * (lam / 2)) + (K / (2 * lam)) * M := by linarith
+    _ = K * (T * lam + M / (2 * lam)) := by field_simp; ring
 
 /-- LEAF: the contour bound for a generic integrand: if `g` is continuous, `0 < y`, `0 ≤ z`,
 `2 ≤ T`, `z ≤ 1 / T ^ 2` and `∫_{-T}^T ‖g t‖^2 ≤ M`, then, with `s = 1/2 + t I`,
@@ -65,7 +340,84 @@ theorem route1129_leaf_522_521_contour_bound (g : ℝ → ℂ) (hg : Continuous 
     ‖((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ t in (-T)..T, g t * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) *
         (((((1 + z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) - 1) /
           ((1 / 2 : ℂ) + (t : ℂ) * I) - (z : ℂ))‖ ≤ 2 * z * (y + M / 2) / Real.sqrt T := by
-  sorry
+  have hT0 : 0 < T := by linarith
+  have hsy : 0 < Real.sqrt y := Real.sqrt_pos.mpr hy
+  have hsT : 0 < Real.sqrt T := Real.sqrt_pos.mpr hT0
+  have hyy : Real.sqrt y ^ 2 = y := Real.sq_sqrt hy.le
+  have hTT : Real.sqrt T ^ 2 = T := Real.sq_sqrt hT0.le
+  have hzT2 : z * T ^ 2 ≤ 1 := by
+    rw [le_div_iff₀ (by positivity)] at hzT; linarith
+  set K : ℝ := Real.sqrt y * (T + 2) * z ^ 2 with hK
+  have hK0 : 0 ≤ K := by positivity
+  have hpt : ∀ t ∈ Set.Icc (-T) T, ‖g t * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) *
+      (((((1 + z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) - 1) /
+        ((1 / 2 : ℂ) + (t : ℂ) * I) - (z : ℂ))‖ ≤ K * ‖g t‖ := by
+    intro t ht
+    have hts : |t| ≤ T := abs_le.mpr ⟨ht.1, ht.2⟩
+    have hsn : ‖(1 / 2 : ℂ) + (t : ℂ) * I‖ ≤ T + 1 := by
+      calc ‖(1 / 2 : ℂ) + (t : ℂ) * I‖ ≤ ‖(1 / 2 : ℂ)‖ + ‖(t : ℂ) * I‖ := norm_add_le _ _
+        _ = 1 / 2 + |t| := by simp
+        _ ≤ T + 1 := by linarith
+    have hsz : ‖(1 / 2 : ℂ) + (t : ℂ) * I‖ * z ≤ 1 := by
+      calc ‖(1 / 2 : ℂ) + (t : ℂ) * I‖ * z ≤ (T + 1) * z := mul_le_mul_of_nonneg_right hsn hz
+        _ ≤ 1 := by nlinarith
+    have hk := route1129_leaf_522_521_kernel z hz _ (route1129_s_ne_zero_r8p3x t) hsz
+    have hy2 : ‖(y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ = Real.sqrt y := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos hy, Real.sqrt_eq_rpow]; simp
+    rw [norm_mul, norm_mul, hy2]
+    calc ‖g t‖ * Real.sqrt y * ‖(((((1 + z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) - 1) /
+          ((1 / 2 : ℂ) + (t : ℂ) * I) - (z : ℂ))‖
+        ≤ ‖g t‖ * Real.sqrt y * ((‖(1 / 2 : ℂ) + (t : ℂ) * I‖ + 1) * z ^ 2) :=
+          mul_le_mul_of_nonneg_left hk (by positivity)
+      _ ≤ ‖g t‖ * Real.sqrt y * ((T + 2) * z ^ 2) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          apply mul_le_mul_of_nonneg_right _ (by positivity)
+          linarith
+      _ = K * ‖g t‖ := by rw [hK]; ring
+  have hc : Continuous fun t : ℝ => g t * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) *
+      (((((1 + z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) - 1) /
+        ((1 / 2 : ℂ) + (t : ℂ) * I) - (z : ℂ)) := by
+    have h1z : (0 : ℝ) < 1 + z := by linarith
+    exact (hg.mul (route1129_cont_cpow_r8p3x hy)).mul ((((route1129_cont_cpow_r8p3x h1z).sub continuous_const).div
+      (by fun_prop) route1129_s_ne_zero_r8p3x).sub continuous_const)
+  have hlam : 0 < Real.sqrt y / Real.sqrt T := div_pos hsy hsT
+  have hA := route1129_leaf_522_521_amgm_integral g _ hg hc T (Real.sqrt y / Real.sqrt T) M K hT0.le hlam hK0 hpt hM
+  have hcn : ‖((2 * Real.pi : ℝ) : ℂ)⁻¹‖ ≤ 1 := by
+    rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+    apply inv_le_one_of_one_le₀
+    nlinarith [Real.pi_gt_three]
+  rw [norm_mul]
+  have hI0 : 0 ≤ ‖∫ t in (-T)..T, g t * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) *
+      (((((1 + z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) - 1) /
+        ((1 / 2 : ℂ) + (t : ℂ) * I) - (z : ℂ))‖ := norm_nonneg _
+  have hM0 : 0 ≤ M := le_trans (intervalIntegral.integral_nonneg (by linarith)
+    (fun t _ => by positivity)) hM
+  have heq : K * (T * (Real.sqrt y / Real.sqrt T) + M / (2 * (Real.sqrt y / Real.sqrt T))) =
+      (T + 2) * z ^ 2 * Real.sqrt T * (y + M / 2) := by
+    have halg : ∀ a b : ℝ, 0 < a → 0 < b → a * (b ^ 2 + 2) * z ^ 2 *
+        (b ^ 2 * (a / b) + M / (2 * (a / b))) = (b ^ 2 + 2) * z ^ 2 * b * (a ^ 2 + M / 2) := by
+      intro a b ha hb
+      field_simp
+    have := halg (Real.sqrt y) (Real.sqrt T) hsy hsT
+    rw [hTT, hyy] at this
+    rw [hK]; exact this
+  have hfin : (T + 2) * z ^ 2 * Real.sqrt T * (y + M / 2) ≤ 2 * z * (y + M / 2) / Real.sqrt T := by
+    rw [le_div_iff₀ hsT]
+    have hA0 : 0 ≤ y + M / 2 := by positivity
+    have : (T + 2) * z ^ 2 * Real.sqrt T * Real.sqrt T ≤ 2 * z := by
+      rw [mul_assoc _ (Real.sqrt T), ← sq, hTT]
+      have h1 : (T + 2) * z ^ 2 * T ≤ (2 * T) * z ^ 2 * T := by
+        apply mul_le_mul_of_nonneg_right _ hT0.le
+        apply mul_le_mul_of_nonneg_right _ (sq_nonneg z)
+        linarith
+      have h2 : (2 * T) * z ^ 2 * T = 2 * z * (z * T ^ 2) := by ring
+      have h3 : 2 * z * (z * T ^ 2) ≤ 2 * z * 1 := mul_le_mul_of_nonneg_left hzT2 (by linarith)
+      linarith
+    nlinarith
+  calc _ ≤ 1 * ‖∫ t in (-T)..T, g t * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) *
+      (((((1 + z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) - 1) /
+        ((1 / 2 : ℂ) + (t : ℂ) * I) - (z : ℂ))‖ := mul_le_mul_of_nonneg_right hcn hI0
+    _ ≤ _ := by rw [one_mul]; exact hA.trans (heq ▸ hfin)
 
 /-- LEAF: the mean square of the upper family on the critical line: there is `cG` and `CG`
 so that for every `x ≥ CG`, every `q ≥ 1` and every `0 ≤ T ≤ x^(11/20 + ε)`, the integral of
@@ -82,7 +434,8 @@ theorem route1129_leaf_522_521_mean_square {ε : ℝ} (hε : 0 < ε) (hε8 : ε 
             (1 : DirichletCharacter ℂ q) (m : ZMod q) /
             (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
         CG * x ^ (11 / 20 + ε) * Real.log x ^ cG := by
-  sorry
+  obtain ⟨cG, CG, hG⟩ := route1129_upperG_mean_square_r8p3x hε hε8 v hc hDc
+  exact ⟨cG, CG, fun x hx q hq T hT0 hTY => hG x hx q 1 T hT0 hTY⟩
 
 /-! ### Helpers for the assembly, all proved -/
 
