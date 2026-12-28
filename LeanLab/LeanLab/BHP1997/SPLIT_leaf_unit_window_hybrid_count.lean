@@ -1047,6 +1047,178 @@ theorem leaf_primitive_completion {d : ℕ} [NeZero d] (ψ : DirichletCharacter 
   field_simp [hd.ne']
   rfl
 
+/-- Möbius inversion over the divisors of a positive integer. PROVED helper. -/
+private theorem moebius_sum_q3v3p2 (k : ℕ) (hk : 0 < k) :
+    (∑ d ∈ k.divisors, (ArithmeticFunction.moebius d : ℂ)) = if k = 1 then 1 else 0 := by
+  have h := congrArg (fun g : ArithmeticFunction ℂ => g k)
+    (ArithmeticFunction.coe_moebius_mul_coe_zeta (R := ℂ))
+  rw [ArithmeticFunction.mul_apply] at h
+  simp only [ArithmeticFunction.intCoe_apply, ArithmeticFunction.natCoe_apply,
+    ArithmeticFunction.zeta_apply] at h
+  rw [Finset.sum_congr rfl (g := fun x => (ArithmeticFunction.moebius x.1 : ℂ)) (fun x hx => by
+    obtain ⟨h1, _⟩ := Nat.mem_divisorsAntidiagonal.mp hx
+    have hx2 : x.2 ≠ 0 := by
+      intro h0
+      rw [h0, mul_zero] at h1
+      exact hk.ne' h1.symm
+    rw [if_neg hx2]
+    simp)] at h
+  rw [Nat.sum_divisorsAntidiagonal (fun a _ => (ArithmeticFunction.moebius a : ℂ)),
+    ArithmeticFunction.one_apply] at h
+  exact h
+
+/-- Dividing a positive integer by two of its divisors is injective. PROVED
+helper. -/
+private theorem dvd_div_inj_q3v3p2 {N e d : ℕ} (hN : 0 < N) (he : e ∣ N) (hd : d ∣ N)
+    (h : N / e = N / d) : e = d := by
+  have he0 : e ≠ 0 := fun z => hN.ne' (Nat.eq_zero_of_zero_dvd (by rw [z] at he; exact he))
+  have hx : N / e ≠ 0 := Nat.div_ne_zero_iff.mpr ⟨he0, Nat.le_of_dvd hN he⟩
+  have h1 : e * (N / e) = N := Nat.mul_div_cancel' he
+  have h2 : d * (N / d) = N := Nat.mul_div_cancel' hd
+  have key : e * (N / d) = d * (N / d) := by
+    rw [← h, h1, h, h2]
+  have hd0 : d ≠ 0 := fun z => hN.ne' (Nat.eq_zero_of_zero_dvd (by rw [z] at hd; exact hd))
+  have hxd : N / d ≠ 0 := Nat.div_ne_zero_iff.mpr ⟨hd0, Nat.le_of_dvd hN hd⟩
+  exact (mul_left_inj' hxd).mp key
+
+/-- The divisor count of a positive integer is at most twice its square root,
+pairing each divisor with its quotient around the square root. PROVED helper. -/
+private theorem card_divisors_le_two_sqrt_q3v3p2 (N : ℕ) (hN : 0 < N) :
+    (N.divisors.card : ℝ) ≤ 2 * Real.sqrt (N : ℝ) := by
+  classical
+  let r : ℝ := Real.sqrt (N : ℝ)
+  have hr : 0 ≤ r := Real.sqrt_nonneg _
+  have hrpos : 0 < r := Real.sqrt_pos.mpr (by exact_mod_cast hN)
+  have hsq : r ^ 2 = (N : ℝ) := by
+    have := Real.sq_sqrt (Nat.cast_nonneg N)
+    exact_mod_cast this
+  have hpos : ∀ d ∈ N.divisors, 0 < d := by
+    intro d hd
+    rw [Nat.mem_divisors] at hd
+    rcases Nat.eq_zero_or_pos d with rfl | h
+    · exact absurd (Nat.eq_zero_of_zero_dvd hd.1) hN.ne'
+    · exact h
+  have hL : (N.divisors.filter (fun d : ℕ => (d : ℝ) ≤ r)).card ≤ r := by
+    have hsub : N.divisors.filter (fun d : ℕ => (d : ℝ) ≤ r) ⊆ Finset.Icc 1 ⌊r⌋₊ := by
+      intro d hd
+      rw [Finset.mem_filter] at hd
+      obtain ⟨hdmem, hd2⟩ := hd
+      rw [Finset.mem_Icc]
+      refine ⟨hpos d hdmem, (Nat.le_floor_iff hr).mpr (by exact_mod_cast hd2)⟩
+    calc
+      ((N.divisors.filter (fun d : ℕ => (d : ℝ) ≤ r)).card : ℝ) ≤
+          ((Finset.Icc 1 ⌊r⌋₊).card : ℝ) := by
+        exact_mod_cast Finset.card_le_card hsub
+      _ = ((⌊r⌋₊ : ℕ) : ℝ) := by
+        exact_mod_cast (show (Finset.Icc 1 ⌊r⌋₊).card = ⌊r⌋₊ by rw [Nat.card_Icc]; omega)
+      _ ≤ r := by exact_mod_cast Nat.floor_le hr
+  have hU : (N.divisors.filter (fun d : ℕ => r < (d : ℝ))).card ≤ r := by
+    have hinj : Set.InjOn (fun d : ℕ => N / d) (N.divisors.filter (fun d : ℕ => r < (d : ℝ))) := by
+      intro e he d hd h
+      simp only [Finset.mem_coe, Finset.mem_filter] at he hd
+      exact dvd_div_inj_q3v3p2 hN (Nat.mem_divisors.mp he.1).1 (Nat.mem_divisors.mp hd.1).1 h
+    have hmaps : ∀ m ∈ (N.divisors.filter (fun d : ℕ => r < (d : ℝ))).image (fun d : ℕ => N / d),
+        m ∈ Finset.Icc 1 ⌊r⌋₊ := by
+      intro m hm
+      rw [Finset.mem_image] at hm
+      obtain ⟨e, he, rfl⟩ := hm
+      rw [Finset.mem_filter] at he
+      obtain ⟨heN, he2⟩ := he
+      have he0 : 0 < e := hpos e heN
+      have heN' : e ∣ N := (Nat.mem_divisors.mp heN).1
+      have hdiv : 1 ≤ N / e := by
+        have := Nat.div_pos (Nat.le_of_dvd hN heN') he0
+        omega
+      have hmul : ((N / e : ℕ) : ℝ) * e = r ^ 2 := by
+        have hm : (N / e * e : ℕ) = N := by
+          rw [Nat.mul_comm]
+          exact Nat.mul_div_cancel' heN'
+        calc
+          ((N / e : ℕ) : ℝ) * e = ((N / e * e : ℕ) : ℝ) := by rw [Nat.cast_mul]
+          _ = (N : ℝ) := by exact_mod_cast hm
+          _ = r ^ 2 := hsq.symm
+      have hlt : ((N / e : ℕ) : ℝ) < r := by
+        by_contra h
+        push_neg at h
+        have h1 : r * e ≤ ((N / e : ℕ) : ℝ) * e :=
+          mul_le_mul_of_nonneg_right h (by exact_mod_cast le_of_lt he0)
+        rw [hmul] at h1
+        have hr1 : 0 < r := hrpos
+        have hpos2 : 0 < (e : ℝ) - r := by exact_mod_cast sub_pos.mpr he2
+        have hprod : 0 < ((e : ℝ) - r) * r := mul_pos hpos2 hr1
+        nlinarith
+      rw [Finset.mem_Icc]
+      refine ⟨hdiv, (Nat.le_floor_iff hr).mpr (by exact_mod_cast le_of_lt hlt)⟩
+    calc
+      ((N.divisors.filter (fun d : ℕ => r < (d : ℝ))).card : ℝ) =
+          (((N.divisors.filter (fun d : ℕ => r < (d : ℝ))).image (fun d : ℕ => N / d)).card : ℝ) := by
+        exact_mod_cast (Finset.card_image_of_injOn hinj).symm
+      _ ≤ ((Finset.Icc 1 ⌊r⌋₊).card : ℝ) := by
+        exact_mod_cast Finset.card_le_card hmaps
+      _ = ((⌊r⌋₊ : ℕ) : ℝ) := by
+        exact_mod_cast (show (Finset.Icc 1 ⌊r⌋₊).card = ⌊r⌋₊ by rw [Nat.card_Icc]; omega)
+      _ ≤ r := by exact_mod_cast Nat.floor_le hr
+  have hsplit : (N.divisors.card : ℝ) =
+      ((N.divisors.filter (fun d : ℕ => (d : ℝ) ≤ r)).card : ℝ) +
+        ((N.divisors.filter (fun d : ℕ => r < (d : ℝ))).card : ℝ) := by
+    have hnot : N.divisors.filter (fun d : ℕ => ¬ (d : ℝ) ≤ r) =
+        N.divisors.filter (fun d : ℕ => r < (d : ℝ)) := by
+      apply Finset.filter_congr
+      intro d _
+      exact not_le
+    have := Finset.card_filter_add_card_filter_not (s := N.divisors)
+      (p := fun d : ℕ => (d : ℝ) ≤ r)
+    rw [hnot] at this
+    exact_mod_cast this.symm
+  rw [hsplit]
+  linarith
+
+/-- A product of primes dividing a nonzero integer divides it. PROVED helper. -/
+private theorem prod_prime_subset_dvd_q3v3p2 (q : ℕ) (hq : q ≠ 0) (P : Finset ℕ)
+    (hP : P ⊆ q.primeFactors) : (∏ p ∈ P, p) ∣ q := by
+  have h := Nat.prod_primeFactors_pow_factorization (n := q) hq
+  have h1 : (∏ p ∈ P, p) = ∏ p ∈ q.primeFactors, (if p ∈ P then p else 1) := by
+    rw [← Finset.prod_subset hP (f := fun p => if p ∈ P then p else 1)
+      (fun x hx hxP => by simp [hxP])]
+    exact Finset.prod_congr rfl (fun p hp => by simp [hp])
+  rw [h1]
+  conv_rhs => rw [h]
+  apply Finset.prod_dvd_prod_of_dvd
+  intro p hp
+  by_cases hpP : p ∈ P
+  · simp only [hpP, ↓reduceIte]
+    have hpp : Nat.Prime p := Nat.prime_of_mem_primeFactors hp
+    have hf : 1 ≤ q.factorization p := (Nat.Prime.dvd_iff_one_le_factorization hpp hq).mp
+      (Nat.mem_primeFactors.mp hp).2.1
+    simpa [pow_one] using Nat.pow_dvd_pow p (show 1 ≤ q.factorization p by omega)
+  · simp [hpP]
+
+/-- Coprimality to the modulus splits into coprimality to the conductor and to the
+squarefree part of the quotient, the product of the primes dividing the modulus
+that do not divide the conductor. PROVED helper. -/
+private theorem coprime_decomposition_q3v3p2 (q d₀ : ℕ) (hd₀ : d₀ ∣ q) (hq : 0 < q) (n : ℤ) :
+    Nat.Coprime n.natAbs q ↔ Nat.Coprime n.natAbs d₀ ∧
+      Nat.Coprime n.natAbs (∏ p ∈ q.primeFactors.filter (fun p => ¬ p ∣ d₀), p) := by
+  have hN : (∏ p ∈ q.primeFactors.filter (fun p => ¬ p ∣ d₀), p) ∣ q :=
+    prod_prime_subset_dvd_q3v3p2 q hq.ne' _ (Finset.filter_subset (fun p : ℕ => ¬ p ∣ d₀) _)
+  constructor
+  · intro h
+    exact ⟨h.coprime_dvd_right hd₀, h.coprime_dvd_right hN⟩
+  · rintro ⟨h1, h2⟩
+    by_contra hnc
+    obtain ⟨p, hp, hpg⟩ := Nat.exists_prime_and_dvd
+      (fun hc => hnc (Nat.coprime_iff_gcd_eq_one.mpr hc))
+    have hpq : p ∣ q := Nat.dvd_trans hpg (Nat.gcd_dvd_right n.natAbs q)
+    have hpna : p ∣ n.natAbs := Nat.dvd_trans hpg (Nat.gcd_dvd_left n.natAbs q)
+    have hpm : p ∈ q.primeFactors := Nat.mem_primeFactors.mpr ⟨hp, hpq, hq.ne'⟩
+    by_cases hpd : p ∣ d₀
+    · exact (Nat.Prime.coprime_iff_not_dvd hp).mp (Nat.Coprime.of_dvd_left hpna h1) hpd
+    · have hpP : p ∈ q.primeFactors.filter (fun p => ¬ p ∣ d₀) :=
+        Finset.mem_filter.mpr ⟨hpm, hpd⟩
+      have hpN : p ∣ ∏ p ∈ q.primeFactors.filter (fun p => ¬ p ∣ d₀), p :=
+        Finset.dvd_prod_of_mem id hpP
+      exact (Nat.Prime.coprime_iff_not_dvd hp).mp
+        (Nat.Coprime.of_dvd_left hpN (Nat.coprime_comm.mpr h2)) hpna
 /-- LEAF. MEDIUM. BHP page 12, auxiliary conductor reduction.
 Expand the extra coprimality restriction by inclusion and exclusion.
 Pair the divisors of the conductor quotient around its square root. -/
@@ -1057,7 +1229,253 @@ theorem leaf_conductor_completion {q : ℕ} [NeZero q] (χ : DirichletCharacter 
       ∀ e : ℕ, 1 ≤ e →
         ‖∑' n : ℤ, f ((e : ℤ) * n) * ψ (n : ZMod d)‖ ≤ D * Real.sqrt (d : ℝ)) :
     ‖∑' n : ℤ, f n * χ (n : ZMod q)‖ ≤ 2 * D * Real.sqrt (q : ℝ) := by
-  sorry
+  classical
+  have hcopr : ∀ (n : ℤ) (m : ℕ), IsCoprime n (m : ℤ) ↔ Nat.Coprime n.natAbs m := by
+    intro n m
+    rw [Int.isCoprime_iff_nat_coprime]
+    simp
+  have hd₀q : χ.conductor ∣ q := χ.conductor_dvd_level
+  have hd₀0 : χ.conductor ≠ 0 := χ.conductor_ne_zero
+  have hinst : NeZero χ.conductor := ⟨hd₀0⟩
+  have hprim0 : χ.primitiveCharacter.IsPrimitive := χ.primitiveCharacter_isPrimitive
+  have hψne : χ.primitiveCharacter ≠ 1 := by
+    intro h1
+    apply hne
+    rw [← DirichletCharacter.changeLevel_primitiveCharacter χ, h1,
+      DirichletCharacter.changeLevel_one]
+  have hprim : ∀ e : ℕ, 1 ≤ e →
+      ‖∑' n : ℤ, f ((e : ℤ) * n) * χ.primitiveCharacter (n : ZMod χ.conductor)‖ ≤
+        D * Real.sqrt (χ.conductor : ℝ) :=
+    fun e he => @hprimitive χ.conductor hinst hd₀q χ.primitiveCharacter hprim0 hψne e he
+  have hchar : ∀ n : ℤ, IsCoprime n (q : ℤ) →
+      χ (n : ZMod q) = χ.primitiveCharacter (n : ZMod χ.conductor) := fun n hn =>
+    (DirichletCharacter.primitiveCharacter_apply_of_isCoprime χ hn).symm
+  let N : ℕ := ∏ p ∈ q.primeFactors.filter (fun p => ¬ p ∣ χ.conductor), p
+  have hNdvd : N ∣ q :=
+    prod_prime_subset_dvd_q3v3p2 q (NeZero.ne q) _ (Finset.filter_subset (fun p : ℕ => ¬ p ∣ χ.conductor) _)
+  have hNpos : 0 < N := by
+    apply Finset.prod_pos
+    intro p hp
+    exact (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1).pos
+  have hdecomp : ∀ n : ℤ, Nat.Coprime n.natAbs q ↔
+      Nat.Coprime n.natAbs χ.conductor ∧ Nat.Coprime n.natAbs N :=
+    fun n => coprime_decomposition_q3v3p2 q χ.conductor hd₀q (Nat.pos_of_ne_zero (NeZero.ne q)) n
+  -- Möbius inversion turns the coprimality indicator into a divisor sum
+  have hδN : ∀ n : ℤ, (if Nat.Coprime n.natAbs N then (1 : ℂ) else 0) =
+      ∑ t ∈ N.divisors.filter (fun t => t ∣ n.natAbs), (ArithmeticFunction.moebius t : ℂ) := by
+    intro n
+    have hgcd0 : n.natAbs.gcd N ≠ 0 := by
+      intro h
+      exact hNpos.ne' (Nat.eq_zero_of_zero_dvd
+        (by rw [← h]; exact Nat.gcd_dvd_right n.natAbs N))
+    have h1 : N.divisors.filter (fun t => t ∣ n.natAbs) = (n.natAbs.gcd N).divisors := by
+      ext t
+      rw [Finset.mem_filter, Nat.mem_divisors, Nat.mem_divisors]
+      constructor
+      · rintro ⟨⟨htN, _⟩, htn⟩
+        exact ⟨Nat.dvd_gcd htn htN, hgcd0⟩
+      · rintro ⟨htk, _⟩
+        obtain ⟨hm, hnn⟩ := Nat.dvd_gcd_iff.mp htk
+        exact ⟨⟨hnn, hNpos.ne'⟩, hm⟩
+    rw [h1, moebius_sum_q3v3p2 _ (Nat.pos_of_ne_zero hgcd0)]
+  -- the character equals the primitive character times the indicator
+  have hval : ∀ n : ℤ, f n * χ (n : ZMod q) =
+      f n * χ.primitiveCharacter (n : ZMod χ.conductor) *
+        (if Nat.Coprime n.natAbs N then (1 : ℂ) else 0) := by
+    intro n
+    by_cases hq' : Nat.Coprime n.natAbs q
+    · have h1 : IsCoprime n (q : ℤ) := (hcopr n q).mpr hq'
+      have hN1 : Nat.Coprime n.natAbs N := (hdecomp n).mp hq' |>.2
+      rw [hchar n h1, if_pos hN1, mul_one]
+    · have h0 : χ (n : ZMod q) = 0 := (DirichletCharacter.apply_eq_zero_iff χ n).mpr
+        (fun hc => hq' ((hcopr n q).mp hc))
+      by_cases hd : Nat.Coprime n.natAbs χ.conductor
+      · have hN0 : ¬ Nat.Coprime n.natAbs N := fun h => hq' ((hdecomp n).mpr ⟨hd, h⟩)
+        rw [h0, if_neg hN0]
+        simp
+      · have hψ0 : χ.primitiveCharacter (n : ZMod χ.conductor) = 0 :=
+          (DirichletCharacter.apply_eq_zero_iff χ.primitiveCharacter n).mpr
+            (fun hc => hd ((hcopr n χ.conductor).mp hc))
+        rw [h0, hψ0]
+        simp
+  have hfz : ∀ n ∉ hf.toFinset, f n = 0 := fun n hn =>
+    not_not.mp (fun h => hn ((hf.mem_toFinset).mpr (Function.mem_support.mpr h)))
+  have htsum : (∑' n : ℤ, f n * χ (n : ZMod q)) =
+      ∑ n ∈ hf.toFinset, f n * χ.primitiveCharacter (n : ZMod χ.conductor) *
+        (if Nat.Coprime n.natAbs N then (1 : ℂ) else 0) := by
+    rw [tsum_eq_sum (f := fun n : ℤ => f n * χ (n : ZMod q))
+      (fun n hn => by rw [hfz n hn, zero_mul])]
+    exact Finset.sum_congr rfl (fun n _ => hval n)
+  -- each divisor sum is a primitive-character sum with the stretched function
+  have hkey : ∀ t ∈ N.divisors,
+      ∑ n ∈ hf.toFinset.filter (fun n => t ∣ n.natAbs),
+        f n * χ.primitiveCharacter (n : ZMod χ.conductor) =
+      χ.primitiveCharacter ((t : ZMod χ.conductor)) *
+        ∑' m : ℤ, f ((t : ℤ) * m) * χ.primitiveCharacter (m : ZMod χ.conductor) := by
+    intro t ht
+    have ht0 : t ≠ 0 := fun z =>
+      hNpos.ne' (Nat.eq_zero_of_zero_dvd (by rw [z] at ht; exact (Nat.mem_divisors.mp ht).1))
+    have ht0' : ((t : ℤ)) ≠ 0 := by exact_mod_cast ht0
+    have hFinj : Function.Injective (fun m : ℤ => (t : ℤ) * m) :=
+      fun m1 m2 h => (mul_right_inj' ht0').mp h
+    let e : ℤ ↪ ℤ := ⟨fun m : ℤ => (t : ℤ) * m, hFinj⟩
+    let A' : Finset ℤ := hf.toFinset.filter (fun n : ℤ => t ∣ n.natAbs)
+    let Aₜ : Finset ℤ := A'.image (fun n : ℤ => n / (t : ℤ))
+    have himage : A' = Aₜ.map e := by
+      apply Finset.ext
+      intro a
+      constructor
+      · intro ha
+        rw [Finset.mem_map]
+        refine ⟨a / (t : ℤ), ?_, ?_⟩
+        · show a / (t : ℤ) ∈ A'.image (fun n : ℤ => n / (t : ℤ))
+          exact Finset.mem_image.mpr ⟨a, ha, rfl⟩
+        · have hd : (t : ℤ) ∣ a := Int.natCast_dvd.mpr (Finset.mem_filter.mp ha).2
+          show ((t : ℤ) * (a / (t : ℤ))) = a
+          rw [Int.mul_ediv_cancel' hd]
+      · intro ha
+        rw [Finset.mem_map] at ha
+        obtain ⟨m, hm, hme⟩ := ha
+        have hm' : m ∈ A'.image (fun n : ℤ => n / (t : ℤ)) := hm
+        obtain ⟨n, hn, hnm⟩ := Finset.mem_image.mp hm'
+        have hnA : n ∈ A' := hn
+        have hd : (t : ℤ) ∣ n := Int.natCast_dvd.mpr (Finset.mem_filter.mp hnA).2
+        have : (t : ℤ) * m = n := by
+          rw [← hnm]
+          simp [Int.mul_ediv_cancel' hd]
+        rw [← hme]
+        show ((t : ℤ) * m) ∈ A'
+        rw [this]
+        exact hnA
+    rw [show hf.toFinset.filter (fun n : ℤ => t ∣ n.natAbs) = A' from rfl, himage, Finset.sum_map]
+    have hcast : ∀ m : ℤ,
+        (((t : ℤ) * m : ℤ) : ZMod χ.conductor) =
+          ((t : ZMod χ.conductor) * (m : ZMod χ.conductor)) := by
+      intro m
+      push_cast [Int.cast_mul]
+      rfl
+    have hterm : ∀ m ∈ Aₜ,
+        f ((t : ℤ) * m) * χ.primitiveCharacter (((t : ℤ) * m : ℤ) : ZMod χ.conductor) =
+        χ.primitiveCharacter ((t : ZMod χ.conductor)) *
+          (f ((t : ℤ) * m) * χ.primitiveCharacter (m : ZMod χ.conductor)) := by
+      intro m _
+      rw [hcast m, map_mul]
+      ring
+    change (∑ m ∈ Aₜ, f ((t : ℤ) * m) * χ.primitiveCharacter (((t : ℤ) * m : ℤ) : ZMod χ.conductor)) = _
+    rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
+    have hfin : (∑ m ∈ Aₜ, f ((t : ℤ) * m) * χ.primitiveCharacter (m : ZMod χ.conductor)) =
+        ∑' m : ℤ, f ((t : ℤ) * m) * χ.primitiveCharacter (m : ZMod χ.conductor) := by
+      refine (tsum_eq_sum (s := Aₜ) (fun m hm => ?_)).symm
+      have hnot : (t : ℤ) * m ∉ hf.toFinset.filter (fun n : ℤ => t ∣ n.natAbs) := by
+        intro h
+        apply hm
+        show m ∈ A'.image (fun n : ℤ => n / (t : ℤ))
+        refine Finset.mem_image.mpr ⟨(t : ℤ) * m, h, ?_⟩
+        have hd : (t : ℤ) ∣ ((t : ℤ) * m) := dvd_mul_right _ _
+        exact mul_left_cancel₀ ht0' (Int.mul_ediv_cancel' hd)
+      have hnotA : (t : ℤ) * m ∉ hf.toFinset := fun h =>
+        hnot (Finset.mem_filter.mpr ⟨h, Int.natCast_dvd.mp (dvd_mul_right (t : ℤ) m)⟩)
+      rw [hfz _ hnotA]
+      simp
+    rw [hfin]
+  -- the double sum, then the triangle inequality
+  have htpos : ∀ t ∈ N.divisors, 0 < t := by
+    intro t ht
+    rcases Nat.eq_zero_or_pos t with rfl | h
+    · exact absurd (Nat.eq_zero_of_zero_dvd (Nat.mem_divisors.mp ht).1) hNpos.ne'
+    · exact h
+  calc
+    ‖∑' n : ℤ, f n * χ (n : ZMod q)‖ =
+        ‖∑ t ∈ N.divisors, χ.primitiveCharacter ((t : ZMod χ.conductor)) *
+          (∑' m : ℤ, f ((t : ℤ) * m) * χ.primitiveCharacter (m : ZMod χ.conductor)) *
+          (ArithmeticFunction.moebius t : ℂ)‖ := by
+      congr 1
+      rw [htsum]
+      have hexpand : ∀ n ∈ hf.toFinset,
+          f n * χ.primitiveCharacter (n : ZMod χ.conductor) *
+            (if Nat.Coprime n.natAbs N then (1 : ℂ) else 0) =
+          ∑ t ∈ N.divisors.filter (fun t => t ∣ n.natAbs),
+            f n * χ.primitiveCharacter (n : ZMod χ.conductor) *
+              (ArithmeticFunction.moebius t : ℂ) := by
+        intro n hn
+        rw [hδN n, Finset.mul_sum]
+      rw [Finset.sum_congr rfl hexpand]
+      have hswap : (∑ n ∈ hf.toFinset,
+          ∑ t ∈ N.divisors.filter (fun t => t ∣ n.natAbs),
+            f n * χ.primitiveCharacter (n : ZMod χ.conductor) *
+              (ArithmeticFunction.moebius t : ℂ)) =
+        ∑ t ∈ N.divisors,
+          ∑ n ∈ hf.toFinset.filter (fun n => t ∣ n.natAbs),
+            f n * χ.primitiveCharacter (n : ZMod χ.conductor) *
+              (ArithmeticFunction.moebius t : ℂ) := by
+        simp_rw [Finset.sum_filter]
+        rw [Finset.sum_comm]
+      rw [hswap]
+      refine Finset.sum_congr rfl fun t ht => ?_
+      rw [← Finset.sum_mul, hkey t ht]
+    _ ≤ ∑ t ∈ N.divisors, D * Real.sqrt (χ.conductor : ℝ) := by
+      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun t ht => ?_)
+      rw [norm_mul, norm_mul]
+      have hS := hprim t (htpos t ht)
+      have h1 : ‖χ.primitiveCharacter ((t : ZMod χ.conductor))‖ ≤ 1 :=
+        χ.primitiveCharacter.norm_le_one _
+      have h2 : ‖(ArithmeticFunction.moebius t : ℂ)‖ ≤ 1 := by
+        rw [Complex.norm_intCast, ← Int.cast_abs]
+        exact_mod_cast ArithmeticFunction.abs_moebius_le_one
+      calc
+        ‖χ.primitiveCharacter ((t : ZMod χ.conductor))‖ *
+            ‖∑' m : ℤ, f ((t : ℤ) * m) * χ.primitiveCharacter (m : ZMod χ.conductor)‖ *
+            ‖(ArithmeticFunction.moebius t : ℂ)‖ ≤
+            ‖χ.primitiveCharacter ((t : ZMod χ.conductor))‖ *
+              (D * Real.sqrt (χ.conductor : ℝ)) * ‖(ArithmeticFunction.moebius t : ℂ)‖ := by
+              gcongr
+        _ ≤ 1 * (D * Real.sqrt (χ.conductor : ℝ)) * 1 := by gcongr
+        _ = D * Real.sqrt (χ.conductor : ℝ) := by ring
+    _ = (N.divisors.card : ℝ) * (D * Real.sqrt (χ.conductor : ℝ)) := by
+      simp
+    _ ≤ 2 * Real.sqrt (N : ℝ) * (D * Real.sqrt (χ.conductor : ℝ)) := by
+      refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+      exact card_divisors_le_two_sqrt_q3v3p2 N hNpos
+    _ ≤ 2 * D * Real.sqrt (q : ℝ) := by
+      have hcd : Nat.Coprime χ.conductor N :=
+        Nat.Coprime.prod_right (fun p hp =>
+          Nat.coprime_comm.mpr ((Nat.Prime.coprime_iff_not_dvd
+            (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1)).mpr
+            (Finset.mem_filter.mp hp).2))
+      have hqd : (q / χ.conductor : ℕ) * χ.conductor = q := by
+        rw [Nat.mul_comm]
+        exact Nat.mul_div_cancel' hd₀q
+      have hprod : (q / χ.conductor : ℕ) * χ.conductor = q :=
+        (Nat.mul_comm _ _).trans (Nat.mul_div_cancel' hd₀q)
+      have hd : N ∣ χ.conductor * (q / χ.conductor) := by
+        rw [Nat.mul_div_cancel' hd₀q]
+        exact hNdvd
+      have hNqd : N ∣ q / χ.conductor :=
+        Nat.Coprime.dvd_of_dvd_mul_left (Nat.coprime_comm.mpr hcd) hd
+      have hqdiv : 0 < q / χ.conductor :=
+        Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne q)) hd₀q) (Nat.pos_of_ne_zero hd₀0)
+      have hNle : N ≤ q / χ.conductor := Nat.le_of_dvd hqdiv hNqd
+      have hs : Real.sqrt (N : ℝ) * Real.sqrt (χ.conductor : ℝ) ≤ Real.sqrt (q : ℝ) := by
+        calc
+          Real.sqrt (N : ℝ) * Real.sqrt (χ.conductor : ℝ) ≤
+              Real.sqrt ((q / χ.conductor : ℕ) : ℝ) * Real.sqrt (χ.conductor : ℝ) := by
+            refine mul_le_mul_of_nonneg_right ?_ (Real.sqrt_nonneg _)
+            exact Real.sqrt_le_sqrt (by exact_mod_cast hNle)
+          _ = Real.sqrt (((q / χ.conductor : ℕ) : ℝ) * (χ.conductor : ℝ)) := by
+            rw [Real.sqrt_mul (Nat.cast_nonneg _)]
+          _ = Real.sqrt (q : ℝ) := by
+            congr 1
+            calc
+              ((q / χ.conductor : ℕ) : ℝ) * (χ.conductor : ℝ) =
+                  ((χ.conductor * (q / χ.conductor) : ℕ) : ℝ) := by
+                push_cast [Nat.cast_mul]
+                ring
+              _ = (q : ℝ) := by exact_mod_cast Nat.mul_div_cancel' hd₀q
+      have hmain : 2 * Real.sqrt (N : ℝ) * (D * Real.sqrt (χ.conductor : ℝ)) ≤
+          (2 * D) * Real.sqrt (q : ℝ) := by
+        have := mul_le_mul_of_nonneg_left hs (show 0 ≤ 2 * D by positivity)
+        nlinarith
+      exact hmain
 
 /-- LEAF. MEDIUM. BHP page 12 and Montgomery page 64 Lemma 8.1.
 Apply finite weighted Halasz on the support of the smooth weight. Extend

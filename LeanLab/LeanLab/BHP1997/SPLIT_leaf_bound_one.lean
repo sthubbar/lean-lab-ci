@@ -1,0 +1,56 @@
+import LeanLab.BHP1997.DecompF12895
+
+open scoped BigOperators
+
+open scoped Classical
+
+/-- LEAF: conductor agreement on integers coprime to the modulus. -/
+theorem leaf_conductor_apply_coprime {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (n : ℤ) (h : IsCoprime n (q : ℤ)) :
+    χ (n : ZMod q) = χ.primitiveCharacter (n : ZMod χ.conductor) := by
+  sorry
+
+/-- LEAF: vanishing of the character on integers not coprime to the modulus. -/
+theorem leaf_conductor_apply_not_coprime {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (n : ℤ) (h : ¬ IsCoprime n (q : ℤ)) :
+    χ (n : ZMod q) = 0 := by
+  sorry
+
+/-- LEAF: the primitive case, where the hypothesis at the full modulus and e = 1 is the bound. -/
+theorem leaf_primitive_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1)
+    (f : ℤ → ℂ) (hf : (Function.support f).Finite) {D : ℝ} (hD : 0 ≤ D)
+    (hprimitive :
+      ∀ (d : ℕ) [NeZero d], d ∣ q → ∀ (ψ : DirichletCharacter ℂ d), ψ.IsPrimitive → ψ ≠ 1 →
+        ∀ e : ℕ, 1 ≤ e → ‖∑' n : ℤ, f ((e : ℤ) * n) * ψ (n : ZMod d)‖ ≤ D * Real.sqrt (d : ℝ))
+    (hprim : χ.IsPrimitive) :
+    ‖∑' n : ℤ, f n * χ (n : ZMod q)‖ ≤ D * Real.sqrt (q : ℝ) := by
+  sorry
+
+/-- LEAF: the nonprimitive case bound on the coprime filtered primitive sum. -/
+theorem leaf_filtered_primitive_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hne : χ ≠ 1) (f : ℤ → ℂ) (hf : (Function.support f).Finite) {D : ℝ} (hD : 0 ≤ D)
+    (hprimitive :
+      ∀ (d : ℕ) [NeZero d], d ∣ q → ∀ (ψ : DirichletCharacter ℂ d), ψ.IsPrimitive → ψ ≠ 1 →
+        ∀ e : ℕ, 1 ≤ e → ‖∑' n : ℤ, f ((e : ℤ) * n) * ψ (n : ZMod d)‖ ≤ D * Real.sqrt (d : ℝ))
+    (hnon : ¬ χ.IsPrimitive) :
+    ‖∑' n : ℤ, f n *
+      (if IsCoprime n (q : ℤ) then
+        χ.primitiveCharacter (n : ZMod χ.conductor) else 0)‖ ≤ D * Real.sqrt (q : ℝ) := by
+  sorry
+
+/-- Assembly of the conductor bound from the primitive and nonprimitive cases above. -/
+theorem leaf_bound_one_split {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1) (f : ℤ → ℂ) (hf : (Function.support f).Finite) {D : ℝ} (hD : 0 ≤ D) (hprimitive : ∀ (d : ℕ) [NeZero d], d ∣ q → ∀ (ψ : DirichletCharacter ℂ d), ψ.IsPrimitive → ψ ≠ 1 → ∀ e : ℕ, 1 ≤ e → ‖∑' n : ℤ, f ((e : ℤ) * n) * ψ (n : ZMod d)‖ ≤ D * Real.sqrt (d : ℝ)) : ‖∑' n : ℤ, f n * χ (n : ZMod q)‖ ≤ D * Real.sqrt (q : ℝ) := by
+  by_cases hprim : χ.IsPrimitive
+  · exact leaf_primitive_bound χ hne f hf hD hprimitive hprim
+  · have hrew :
+        (∑' n : ℤ, f n * χ (n : ZMod q)) =
+          ∑' n : ℤ, f n *
+            (if IsCoprime n (q : ℤ) then
+              χ.primitiveCharacter (n : ZMod χ.conductor) else 0) := by
+      apply tsum_congr
+      intro n
+      by_cases hc : IsCoprime n (q : ℤ)
+      · rw [if_pos hc, leaf_conductor_apply_coprime χ n hc]
+      · rw [if_neg hc, leaf_conductor_apply_not_coprime χ n hc]
+    rw [hrew]
+    exact leaf_filtered_primitive_bound χ hne f hf hD hprimitive hprim
