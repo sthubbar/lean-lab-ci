@@ -71,7 +71,51 @@ theorem leaf_ramachandra_moderate_conductor_density :
           (∑ ρ ∈ Z.filter (fun ρ => σ ≤ ρ.re), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  classical
+  obtain ⟨C, hCpos, hdens⟩ :=
+    LeanLab.Perelli1996.Decomp582a.leaf_zero_density (2 : ℝ) (by norm_num)
+  refine ⟨C, hCpos.le, ?_⟩
+  intro q _ χ hχ T hT hqT Z hZ σ hσ
+  have hqTpow : (q : ℝ) ≤ T ^ (4 - (2 : ℝ)) := by
+    rw [show (4 : ℝ) - 2 = 2 by norm_num, Real.rpow_ofNat]
+    exact hqT
+  let W : DirichletCharacter ℂ q → Finset ℂ :=
+    fun ψ => if ψ = χ then Z.filter (fun ρ => σ ≤ ρ.re) else ∅
+  have hW : ∀ ψ ρ, ρ ∈ W ψ →
+      ψ.LFunction ρ = 0 ∧ σ ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T := by
+    intro ψ ρ hρ
+    by_cases hψ : ψ = χ
+    · subst hψ
+      have hρ' : ρ ∈ Z.filter (fun ρ => σ ≤ ρ.re) := by
+        simpa [W] using hρ
+      obtain ⟨hρZ, hρσ⟩ := Finset.mem_filter.mp hρ'
+      have hz := (hZ ρ).mp hρZ
+      exact ⟨hz.1, hρσ, hz.2.2.1, hz.2.2.2⟩
+    · simp [W, hψ] at hρ
+  have hbound := hdens q T σ hT hqTpow hσ.1 hσ.2 W hW
+  have hsum :
+      (∑ ψ : DirichletCharacter ℂ q, ∑ ρ ∈ W ψ,
+          (analyticOrderNatAt ψ.LFunction ρ : ℝ)) =
+      (∑ ρ ∈ Z.filter (fun ρ => σ ≤ ρ.re), (mult χ ρ : ℝ)) := by
+    dsimp [W]
+    rw [Finset.sum_eq_single χ]
+    · simp [mult]
+    · intro ψ _ hψ
+      simp [hψ]
+    · intro h
+      simp at h
+  rw [hsum] at hbound
+  refine hbound.trans ?_
+  have hrewrite :
+      C * ((q : ℝ) * T) ^ (12 * (1 - σ) / 5) * Real.log ((q : ℝ) * T) ^ 22 =
+        C * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
+          ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
+    have h22 : Real.log ((q : ℝ) * T) ^ (22 : ℝ) =
+        Real.log ((q : ℝ) * T) ^ 22 := Real.rpow_ofNat _ 22
+    have hexp : 12 * (1 - σ) / 5 = (12 / 5) * (1 - σ) := by ring
+    rw [h22, hexp]
+    ring
+  rw [hrewrite]
 
 /-- LEAF CITED. Montgomery 1971 page 98 Theorem 12.1 display 12.10.
 Use the nonnegative contribution of one primitive character in the sum
