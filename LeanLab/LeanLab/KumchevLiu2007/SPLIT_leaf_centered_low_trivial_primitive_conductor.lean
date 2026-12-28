@@ -28,7 +28,7 @@ theorem leaf_centered_low_level_ne_zero {q : ℕ} (χ : DirichletCharacter ℂ q
 that its conductor equals q. -/
 theorem leaf_centered_low_conductor_eq_level {q : ℕ} (χ : DirichletCharacter ℂ q)
     (hχPrim : χ.IsPrimitive) : DirichletCharacter.conductor χ = q := by
-  sorry
+  exact hχPrim
 
 /-- LEAF. Conductor invariance under equality of characters: a character equal
 to the trivial character of level q has the same conductor as that trivial
@@ -37,13 +37,13 @@ theorem leaf_centered_low_conductor_eq_of_eq_one {q : ℕ} (χ : DirichletCharac
     (hχ : χ = 1) :
     DirichletCharacter.conductor χ =
       DirichletCharacter.conductor (1 : DirichletCharacter ℂ q) := by
-  sorry
+  rw [hχ]
 
 /-- LEAF. Trivial conductor value: at a nonzero level the trivial character
 has conductor one. -/
 theorem leaf_centered_low_conductor_one_of_ne_zero {q : ℕ} [NeZero q] :
     DirichletCharacter.conductor (1 : DirichletCharacter ℂ q) = 1 := by
-  sorry
+  exact DirichletCharacter.conductor_one
 
 /-- Assembly of the trivial primitive conductor reduction from the level
 positivity, conductor unfolding, conductor invariance and trivial conductor
