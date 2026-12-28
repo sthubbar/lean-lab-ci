@@ -20,7 +20,7 @@ threshold `η`; the assembly takes it as `1`. This is the threshold selection
 step of the schedule statement and carries no schedule data yet. -/
 theorem leaf_c2_c3_schedule_threshold (h4 : Thm4.Theorem4Paper) :
     ∃ η : ℝ, 0 < η := by
-  sorry
+  exact ⟨1, by norm_num⟩
 
 /-- LEAF: Step 2, the five strict part budgets for the zero cell assignment.
 Each of the five budget entries in the vector is strictly positive, so an empty
@@ -28,7 +28,8 @@ cell family has every part mass `0` strictly below its budget. -/
 theorem leaf_c2_c3_part_budget_positive :
     ∀ j : Fin 5,
       (0 : ℝ) < (![0.0003, 0.002, 0.002, 0.0003, 0.0001] : Fin 5 → ℝ) j := by
-  sorry
+  intro j
+  fin_cases j <;> norm_num [Fin.isValue]
 
 /-- LEAF: Step 3, the discarded depth four Buchstab sum vanishes for the empty
 discard property. For every `x` and `k`, the sum over tuples whose depth four
@@ -36,7 +37,8 @@ region predicate is `False` has no terms. -/
 theorem leaf_c2_c3_discard_sum4_zero :
     ∀ (x : ℝ) (k : ℕ),
       buchstabSum 4 (fun _ : (Fin 4 → ℝ) => False) lowerCut4 x k = 0 := by
-  sorry
+  intro x k
+  simp [buchstabSum]
 
 /-- LEAF: Step 4, the discarded depth six Buchstab sum vanishes for the empty
 discard property and every cutoff function `z6`. For every `x` and `k`, the sum
@@ -44,7 +46,8 @@ over tuples whose depth six region predicate is `False` has no terms. -/
 theorem leaf_c2_c3_discard_sum6_zero :
     ∀ (z6 : (Fin 7 → ℕ) → Fin 7 → ℝ) (x : ℝ) (k : ℕ),
       buchstabSum 6 (fun _ : (Fin 6 → ℝ) => False) z6 x k = 0 := by
-  sorry
+  intro z6 x k
+  simp [buchstabSum]
 
 /-- LEAF: Step 5, the prime cell identity on the reference window when the cell
 list is empty. If `N = 0` and the two discarded Buchstab sums vanish pointwise,
@@ -61,7 +64,9 @@ theorem leaf_c2_c3_prime_cell_identity_zero
     ∀ᶠ x : ℝ in atTop, ∀ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
       (∑ l : Fin N, primeCellCount (r l) δ (rows l) x k) =
         buchstabSum 4 D4 lowerCut4 x k + buchstabSum 6 D6 z6 x k := by
-  aesop
+  subst N
+  filter_upwards with x k hk
+  simp [hzero4 x k, hzero6 x k]
 
 /-- The sealed schedule data statement assembled from the five leaves. The
 threshold comes from `leaf_c2_c3_schedule_threshold`; the empty schedule has
