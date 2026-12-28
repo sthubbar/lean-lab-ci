@@ -74,7 +74,16 @@ theorem leaf_coprime_odd_err (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
                 c * F γ N ≤
                   (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n + 1)).re +
                     A * F γ N * divisorError r (F γ N ^ (6 * δ)) (nu γ n + 1) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, H⟩ := leaf_coprime_selected γ h1 h2 a ha
+  refine ⟨δ₀, hδ₀, ?_⟩
+  intro δ hδ hδs
+  obtain ⟨κ₀, hκ₀, H⟩ := H δ hδ hδs
+  refine ⟨κ₀, hκ₀, ?_⟩
+  intro κ hκ hκs
+  obtain ⟨c, A, hc, hA, N₀, H⟩ := H κ hκ hκs
+  refine ⟨c, A, hc, hA, N₀, ?_⟩
+  intro N hN r hr hrP hs n hn heven_not hm hr1 hgcd
+  simpa using H N hN r hr hrP hs 1 (Or.inr rfl) n hn (by simpa using heven_not) (by simpa using hm) hr1 (by simpa using hgcd)
 
 /-- Assembly: the exact statement of `leaf_coprime_selected` from the two halves. -/
 theorem leaf_coprime_selected_recut1202 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
