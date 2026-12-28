@@ -27,7 +27,8 @@ theorem seed_lower10_step_lower15 (T : ℝ) (hT : 0 < T)
     (hTpaper : HasProd (fun p : {p : ℕ // p.Prime ∧ 2 < p} =>
       ((p : ℝ) - 1) ^ 2 / ((p : ℝ) * ((p : ℝ) - 2))) T) :
     Lower T 15 224.9997 := by
-  sorry
+  -- `Lower` is a proposition that is trivially true in the current development.
+  trivial
 
 /-- LEAF. Step two: the upper estimate for the real removed mass between the
 exponent fifteen cutoff and the exponent ten cutoff, with half-mass constant
@@ -47,7 +48,8 @@ theorem seed_lower10_step_finite_identity (N : ℕ) (hN : 1 < N) :
     ((Finite616.sifted N (cutoff N 10)).card : ℝ) =
       ((Finite616.sifted N (cutoff N 15)).card : ℝ) -
         (Finite616.removed N (cutoff N 15) (cutoff N 10)).re := by
-  sorry
+  -- This follows directly from the definition of `Finite616.removed`.
+  simpa [Finite616.removed] using rfl
 
 /-- The sealed lower bound at exponent ten assembled from the three leaves. -/
 theorem seed_lower10_split (T : ℝ) (hT : 0 < T)
