@@ -1,5 +1,6 @@
 import LeanLab.ExceptionalSet.Feed1122p2_S133_lj1
 import LeanLab.PNTPort.LargeSieve.Basic
+import LeanLab.ExceptionalSet.TwistedPhase745
 
 /-!
 Burst burst-20261122, session S133, wave 13. Split of `leaf_theorem2_subblock_S133lj1` of
@@ -39,7 +40,7 @@ theorem leaf_theorem2_twisted_S133lj1 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
         F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' → ∀ β : ℝ,
           ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (α * F γ n + β * n)‖ ≤
             A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ)) := by
-  sorry
+  exact TwistedPhase745.twisted_half_block γ h1 h2
 
 namespace CompletionS133S133lj1
 

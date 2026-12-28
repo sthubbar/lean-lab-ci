@@ -1,3 +1,4 @@
+import LeanLab.ExceptionalSet.CompletedSubblock745
 import LeanLab.ExceptionalSet.Feed1122_low_j0_large_phase_localizes
 import LeanLab.Song2020.Repair591FourierMajorant
 
@@ -516,7 +517,7 @@ theorem leaf_theorem2_subblock_S133lj0 (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2
         ∀ α : ℝ, F γ N ^ (-c) ≤ |α| → |α| ≤ F γ N ^ C' →
           ‖∑ n ∈ Finset.Ioc u v, eC (α * F γ n)‖ ≤
             A * N * Real.exp (-κ' * Real.log N ^ (3 - 2 * γ)) := by
-  sorry
+  exact CompletedSubblock745.upper_subblock_theorem2 γ h1 h2
 
 namespace Feed1122p2S133lj0
 

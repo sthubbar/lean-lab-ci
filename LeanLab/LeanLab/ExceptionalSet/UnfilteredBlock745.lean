@@ -1,4 +1,4 @@
-import LeanLab.ExceptionalSet.Lemma9Proved1129
+import LeanLab.ExceptionalSet.State1539Core
 import LeanLab.ExceptionalSet.SubintervalSum745
 import LeanLab.ExceptionalSet.DyadicScale745
 import LeanLab.ExceptionalSet.ParityRemoval745
@@ -29,7 +29,7 @@ theorem unfiltered_interval_small (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
             F γ N ^ (δ - 1) < |β| → |β| ≤ 2 * F γ N ^ δ →
               ‖∑ n ∈ Ioc lo hi, eC (β * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-(2 : ℝ)) := by
   obtain ⟨d, hd, hsum⟩ := UpJ200.Decomp467a.far_phase_of_karacuba
-    U1539.KaracubaSplit.lemma10_proved γ h1 h2
+    U1539.lemma10 γ h1 h2
   refine ⟨min (4 * d) 1, lt_min (by positivity) one_pos, fun δ hδ hδcap => ?_⟩
   have hδ1 : δ ≤ 1 := (hδcap.trans_le (min_le_right _ _)).le
   obtain ⟨k, hk, hsum⟩ := hsum (δ / 4) (by positivity)

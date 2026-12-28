@@ -95,7 +95,7 @@ private theorem parity_removal_lemma4_unit_upper_inst_z3m9x (γ : ℝ) (h1 : 1 <
         (((Finset.Ioc (N / 2) N).filter
             (fun n : ℕ => z₁ ≤ Int.fract (F γ n) ∧ Int.fract (F γ n) < z₂)).card : ℝ) ≤
           (z₂ - z₁) * N + C * N * (calE γ k N)⁻¹ :=
-  parity_removal_lemma4_unit_upper_z3m9x U1539.KaracubaSplit.lemma4_proved γ h1 h2
+  parity_removal_lemma4_unit_upper_z3m9x U1539.lemma4 γ h1 h2
 
 private theorem unfiltered_interval_small_z3m9x (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →
@@ -105,7 +105,7 @@ private theorem unfiltered_interval_small_z3m9x (γ : ℝ) (h1 : 1 < γ) (h2 : �
             F γ N ^ (δ - 1) < |β| → |β| ≤ 2 * F γ N ^ δ →
               ‖∑ n ∈ Finset.Ioc lo hi, eC (β * F γ n)‖ ≤ (N : ℝ) * calE γ κ N ^ (-(2 : ℝ)) := by
   obtain ⟨d, hd, hsum⟩ := UpJ200.Decomp467a.far_phase_of_karacuba
-    U1539.KaracubaSplit.lemma10_proved γ h1 h2
+    U1539.lemma10 γ h1 h2
   refine ⟨min (4 * d) 1, lt_min (by positivity) one_pos, fun δ hδ hδcap => ?_⟩
   have hδ1 : δ ≤ 1 := (hδcap.trans_le (min_le_right _ _)).le
   obtain ⟨k, hk, hsum⟩ := hsum (δ / 4) (by positivity)

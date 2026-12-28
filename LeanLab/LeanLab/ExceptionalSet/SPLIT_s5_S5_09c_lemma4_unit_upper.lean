@@ -1,5 +1,5 @@
 import LeanLab.ExceptionalSet.SPLIT_feed1122_parity_removal_core
-import LeanLab.ExceptionalSet.State1539
+import LeanLab.ExceptionalSet.State1539Core
 
 /-!
 Split of `Feed1122ParityCore.leaf_lemma4_unit_upper`, the upper bound form of Lemma 4 at
@@ -16,8 +16,8 @@ at most `(z₂ - z₁) N`, and `exp(-κ̃ L) ≤ exp(-k L) = ℰ_k ^ (-1)` for `
 
 * `leaf_lemma4_unit_upper_of_Lemma4`, proved, takes `U1539.Lemma4` as a hypothesis, so it is
   CONDITIONAL ON that input and uses no sorry.
-* `leaf_lemma4_unit_upper_of_leaves`, the leaf statement verbatim, is CONDITIONAL ON the open
-  node `U1539.lemma4` of `State1539`, which has its own split in `SPLIT_lemma4`.
+* `leaf_lemma4_unit_upper_of_leaves` uses the proved `U1539.lemma4`
+  from `State1539Core`.
 
 So the HARD leaf of the parity core is no longer a separate node: it rests on the lab's one
 Lemma 4 node. No new sorry and no new definition. No existing file is edited.

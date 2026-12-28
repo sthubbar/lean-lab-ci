@@ -1,6 +1,6 @@
 import LeanLab.ExceptionalSet.AffinePhase553
 import LeanLab.ExceptionalSet.DyadicScale745
-import LeanLab.ExceptionalSet.Lemma9Proved1129
+import LeanLab.ExceptionalSet.State1539Core
 
 /-!
 Linear twists of the Brüdern and Perelli exponential sum.
@@ -49,7 +49,7 @@ theorem twisted_double_block (γ c C : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2)
     have : (1 - c) * (1 / (1 - θ) - 1 / (1 - θ / 2)) < 2 := by nlinarith
     nlinarith
   obtain ⟨B, d, hB, hd, hK⟩ := AffinePhase553.bound_affine_twist_of_lemma10
-    KaracubaSplit.lemma10_proved θ (θ / 2) (3 / 4) (deltaK c θ)
+    U1539.lemma10 θ (θ / 2) (3 / 4) (deltaK c θ)
     hδ0 hδ1 (by linarith) (by linarith) (by linarith) (by norm_num)
   obtain ⟨-, -, -, -, -, h16a, h16b⟩ := section8_derivative_inputs
   obtain ⟨N₀, hN₀⟩ := classMembership_of_leaves h16a h16b γ c C θ

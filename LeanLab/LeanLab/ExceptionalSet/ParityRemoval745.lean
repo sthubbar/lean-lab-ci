@@ -1,5 +1,5 @@
 import LeanLab.ExceptionalSet.FourierCutoff553
-import LeanLab.ExceptionalSet.Lemma9Proved1129
+import LeanLab.ExceptionalSet.State1539Core
 import LeanLab.ExceptionalSet.SPLIT_s5_S5_09c_lemma4_unit_upper
 import LeanLab.ExceptionalSet.Feed1122_high_j0_large_phase_strip
 import LeanLab.ExceptionalSet.Feed1122_high_j1_off_lattice_block_small
@@ -23,7 +23,7 @@ open LeanLab.ExceptionalSet.Decomp553a (blockPhase)
 /-- The unit frequency upper discrepancy bound from Lemma 4. -/
 theorem lemma4_unit_upper :
     type_of% @Feed1122ParityCore.leaf_lemma4_unit_upper :=
-  Feed1122ParityCore.leaf_lemma4_unit_upper_of_Lemma4 U1539.KaracubaSplit.lemma4_proved
+  Feed1122ParityCore.leaf_lemma4_unit_upper_of_Lemma4 U1539.lemma4
 
 /-- Small unfiltered shifted sums bound the parity sum on any subset of
 the upper half. A dyadic discrepancy estimate counts the smoothing error. -/
