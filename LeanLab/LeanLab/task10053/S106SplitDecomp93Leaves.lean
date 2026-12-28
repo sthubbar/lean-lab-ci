@@ -1,5 +1,6 @@
 import LeanLab.RieselVaughan1983.WeightedLower93
 import LeanLab.RieselVaughan1983.S143SplitLemma3
+import LeanLab.task10053.S106SplitDecomp93HauxQ4z7m
 
 /-! Sharper constant inputs for the page 47 brackets of Riesel and Vaughan 1983,
 split out of `RieselVaughan1983/S106SplitDecomp93.lean` by the task10053 repair.
@@ -2672,7 +2673,25 @@ theorem Ctw_upper_sharp_le : Ctw ≤ 132032364 / 10 ^ 8 := by
 
 /-- LEAF: page 47 display 2.8, sharper upper bound H(-1/3) <= 251.01274 for the A8 bracket.
 The true value is H(-1/3) = 251.01273. MEDIUM for Open Math OS. -/
-theorem H_neg_third_upper_sharp_le : H (-(1 / 3 : ℝ)) ≤ 25101274 / 10 ^ 5 := by sorry
+theorem H_neg_third_upper_sharp_le : H (-(1 / 3 : ℝ)) ≤ 25101274 / 10 ^ 5 := by
+  -- Sharp bound through the helper module: head product below 65536 by a kernel-checked
+  -- integer ceiling fold, tail by Euler tables for zeta at 4/3, 5/3, 2, 7/3.
+  have h1 : ∀ M : ℕ, 65536 ≤ M → ∑ n ∈ Finset.range M, mass n ≤ _ := fun M hM =>
+    (LeanLab.RieselVaughan1983.S106SplitDecomp93.HSharp.sum_mass_le_prod_q4z7m M).trans
+      (LeanLab.RieselVaughan1983.S106SplitDecomp93.HSharp.H_prod_le_q4z7m M hM)
+  have h2 : (∑' n : ℕ, mass n) ≤ _ :=
+    le_of_tendsto mass_summable.hasSum.tendsto_sum_nat (Filter.eventually_atTop.2 ⟨65536, h1⟩)
+  have h3 := mul_le_mul_of_nonneg_left
+    (a := (((246856252154497982 : ℕ) : ℝ)) / ((10 ^ 15 : ℕ) : ℝ))
+    LeanLab.RieselVaughan1983.S106SplitDecomp93.HSharp.H_exp_le_q4z7m
+    (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+  have h6 : (∑' n : ℕ, mass n) ≤ 25101274 / 10 ^ 5 := by
+    refine h2.trans (h3.trans ?_)
+    have hc : (((25101274 / 10 ^ 5 : ℚ)) : ℝ) = 25101274 / 10 ^ 5 := by
+      simp only [Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat]
+    rw [← hc]
+    exact LeanLab.RieselVaughan1983.S106SplitDecomp93.HSharp.H_final_q4z7m
+  simpa only [H, neg_neg, mass] using h6
 
 lemma rpow_inv_le_of_le_pow {x c : ℝ} {n : ℕ} (hn : n ≠ 0) (hx : 0 ≤ x) (hc : 0 ≤ c)
     (h : x ≤ c ^ n) : x ^ ((n : ℝ)⁻¹) ≤ c := by
