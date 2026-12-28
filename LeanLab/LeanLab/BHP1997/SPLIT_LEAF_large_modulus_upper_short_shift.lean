@@ -246,7 +246,13 @@ theorem LEAF_upper_short_shift_large_modulus_low_shift
                   Thm2.delta χ * v0 / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ :=
+    (LEAF_large_modulus_upper_short_shift (ω := ω) (B := B) (ε := ε) (v0 := v0)
+      (b0 := b0) (E := E) h4 h9 hω hz hε hε8 hbd hchar hcard A hA)
+  refine ⟨C, ?_⟩
+  intro x hx q hq hqQ hqA hq2A hq3 z hzlo hzup hzCell hzQuarter hzhalf
+  exact hC x hx q hq hqQ hqA hq3 z hzlo hzup hzCell hzhalf
 
 /-- LEAF 4 of 4. Step: prove the target mean-square bound in the large-modulus,
 high-shift cell (log x)^(2A) < q ≤ Q and 1/4 ≤ z. Both parameters are restricted
