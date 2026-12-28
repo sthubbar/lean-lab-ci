@@ -15,29 +15,6 @@ import LeanLab.BS2022GRH.SchoenfeldXiS70
 import LeanLab.BS2022GRH.SchoenfeldCount883
 import LeanLab.BS2022GRH.SchoenfeldThetaLast887
 import LeanLab.BS2022GRH.SchoenfeldThetaBlocksZ3v8
-import LeanLab.BS2022GRH.Block68Z3v8
-import LeanLab.BS2022GRH.Block69Z3v8
-import LeanLab.BS2022GRH.Block70Z3v8
-import LeanLab.BS2022GRH.Block71Z3v8
-import LeanLab.BS2022GRH.Block72Z3v8
-import LeanLab.BS2022GRH.Block73Z3v8
-import LeanLab.BS2022GRH.Block74Z3v8
-import LeanLab.BS2022GRH.Block75Z3v8
-import LeanLab.BS2022GRH.Block76Z3v8
-import LeanLab.BS2022GRH.Block77Z3v8
-import LeanLab.BS2022GRH.Block78Z3v8
-import LeanLab.BS2022GRH.Block79Z3v8
-import LeanLab.BS2022GRH.Block80Z3v8
-import LeanLab.BS2022GRH.Block81Z3v8
-import LeanLab.BS2022GRH.Block82Z3v8
-import LeanLab.BS2022GRH.Block83Z3v8
-import LeanLab.BS2022GRH.Block84Z3v8
-import LeanLab.BS2022GRH.Block85Z3v8
-import LeanLab.BS2022GRH.Block86Z3v8
-import LeanLab.BS2022GRH.Block87Z3v8
-import LeanLab.BS2022GRH.Block88Z3v8
-import LeanLab.BS2022GRH.Block89Z3v8
-import LeanLab.BS2022GRH.Block90Z3v8
 
 namespace LeanLab.BS2022GRH.SchoenfeldXiBlocksS76
 open Real Finset LeanLab.BS2022GRH.PaperInputs148 LeanLab.BS2022GRH
