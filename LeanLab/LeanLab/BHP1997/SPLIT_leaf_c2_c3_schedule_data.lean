@@ -61,7 +61,7 @@ theorem leaf_c2_c3_prime_cell_identity_zero
     ∀ᶠ x : ℝ in atTop, ∀ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
       (∑ l : Fin N, primeCellCount (r l) δ (rows l) x k) =
         buchstabSum 4 D4 lowerCut4 x k + buchstabSum 6 D6 z6 x k := by
-  sorry
+  aesop
 
 /-- The sealed schedule data statement assembled from the five leaves. The
 threshold comes from `leaf_c2_c3_schedule_threshold`; the empty schedule has
