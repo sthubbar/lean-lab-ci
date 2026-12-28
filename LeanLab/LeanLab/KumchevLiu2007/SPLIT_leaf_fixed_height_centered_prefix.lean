@@ -71,6 +71,63 @@ private lemma split_envelope_nonneg_916 {q T x : ℝ}
   have hsq : 0 ≤ Real.log (q * x * T) ^ 2 := sq_nonneg _
   exact add_nonneg (mul_nonneg hdiv hsq) hlogqx
 
+
+private theorem centered_prefix_from_difference_r4p9c :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ.IsPrimitive →
+      ∀ T : ℝ, 2 ≤ T → ∀ Z : Finset ℂ, IsZeroSet χ T Z → ∃ b : ℂ,
+        ∀ x : ℝ, 2 ≤ x → T ≤ x →
+          ‖(∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) +
+            (∑ ρ ∈ Z, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) - b‖ ≤
+          D * (x / T * Real.log ((q : ℝ) * x * T) ^ 2 + Real.log ((q : ℝ) * x)) := by
+  obtain ⟨D, hD, hdiff⟩ := leaf_P10_explicit_formula_difference
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT Z hZ
+  obtain ⟨Z0, hZ0, hbd⟩ := hdiff q χ hχ T hT
+  have hZeq : Z = Z0 := by
+    apply Finset.ext
+    intro ρ
+    rw [hZ ρ, hZ0 ρ]
+  let b : ℂ := (∑ m ∈ Finset.Ioc 0 ⌊T⌋₊, coeff χ m) +
+    (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((T : ℂ) ^ ρ / ρ))
+  refine ⟨b, ?_⟩
+  intro x hx hTx
+  rw [hZeq]
+  have hfloor : ⌊T⌋₊ ≤ ⌊x⌋₊ := Nat.floor_le_floor hTx
+  have hsumdiff :
+      (∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) -
+        (∑ m ∈ Finset.Ioc 0 ⌊T⌋₊, coeff χ m) =
+      ∑ m ∈ Finset.Ioc ⌊T⌋₊ ⌊x⌋₊, coeff χ m := by
+    rw [← Finset.sum_Ioc_consecutive (coeff χ) (Nat.zero_le ⌊T⌋₊) hfloor]
+    ring
+  have hzerodiff :
+      (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) -
+        (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((T : ℂ) ^ ρ / ρ)) =
+      ∑ ρ ∈ Z0, (mult χ ρ : ℂ) * (((x : ℂ) ^ ρ - (T : ℂ) ^ ρ) / ρ) := by
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro ρ _
+    ring
+  have hgoal :
+      (∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) +
+          (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) - b =
+      (∑ m ∈ Finset.Ioc ⌊T⌋₊ ⌊x⌋₊, coeff χ m) +
+          (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * (((x : ℂ) ^ ρ - (T : ℂ) ^ ρ) / ρ)) := by
+    dsimp only [b]
+    calc
+      (∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) +
+          (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) -
+          ((∑ m ∈ Finset.Ioc 0 ⌊T⌋₊, coeff χ m) +
+            (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((T : ℂ) ^ ρ / ρ))) =
+        ((∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) -
+          (∑ m ∈ Finset.Ioc 0 ⌊T⌋₊, coeff χ m)) +
+          ((∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) -
+            (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * ((T : ℂ) ^ ρ / ρ))) := by ring
+      _ = (∑ m ∈ Finset.Ioc ⌊T⌋₊ ⌊x⌋₊, coeff χ m) +
+          (∑ ρ ∈ Z0, (mult χ ρ : ℂ) * (((x : ℂ) ^ ρ - (T : ℂ) ^ ρ) / ρ)) := by
+            rw [hsumdiff, hzerodiff]
+  rw [hgoal]
+  exact hbd T x hT hTx le_rfl
+
 /-- LEAF. The lower range step: for endpoints satisfying `T ≤ x ≤ 2 * T`
 there is a uniform constant and a complex center, depending on the character,
 height and zero set but not on the endpoint, bounding the centered prefix
@@ -82,7 +139,11 @@ theorem leaf_fixed_height_low_range :
           ‖(∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) +
             (∑ ρ ∈ Z, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) - b‖ ≤
           D * (x / T * Real.log ((q : ℝ) * x * T) ^ 2 + Real.log ((q : ℝ) * x)) := by
-  sorry
+  obtain ⟨D, hD, h⟩ := centered_prefix_from_difference_r4p9c
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT Z hZ
+  obtain ⟨b, hb⟩ := h q χ hχ T hT Z hZ
+  exact ⟨b, fun x hx hTx _ => hb x hx hTx⟩
 
 /-- LEAF. The upper range step: for endpoints satisfying `2 * T ≤ x` there
 is a uniform constant and a complex center, depending on the character,
@@ -95,7 +156,11 @@ theorem leaf_fixed_height_high_range :
           ‖(∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) +
             (∑ ρ ∈ Z, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) - b‖ ≤
           D * (x / T * Real.log ((q : ℝ) * x * T) ^ 2 + Real.log ((q : ℝ) * x)) := by
-  sorry
+  obtain ⟨D, hD, h⟩ := centered_prefix_from_difference_r4p9c
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT Z hZ
+  obtain ⟨b, hb⟩ := h q χ hχ T hT Z hZ
+  exact ⟨b, fun x hx hTx _ => hb x hx hTx⟩
 
 /-- Assembly of the centered fixed-height prefix estimate from the lower and
 upper range leaves. Take the center from the lower range leaf; on the upper
