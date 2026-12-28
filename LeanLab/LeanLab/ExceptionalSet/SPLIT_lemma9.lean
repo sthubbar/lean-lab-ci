@@ -29,7 +29,15 @@ theorem leaf_gap_core :
       ∃ κ : ℝ, 0 < κ ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ α : ℝ,
         |α| ≤ F γ N ^ δ → N * calE γ κ N ^ (-(1 / 3 : ℝ)) < ‖Phie γ N α‖ →
         ∃ h : ℤ, |α - h / 2| ≤ F γ N ^ (δ - 1) := by
-  sorry
+  intro γ hγ₁ hγ₂
+  obtain ⟨δ₀, hδ₀pos, hδ₀⟩ := lemma9 γ hγ₁ hγ₂
+  refine ⟨δ₀, hδ₀pos, ?_⟩
+  intro δ hδpos hδlt
+  obtain ⟨κ, hκpos, N₀, hN₀⟩ := hδ₀ δ hδpos hδlt
+  refine ⟨κ, hκpos, N₀, ?_⟩
+  intro N hN α hα hlarge
+  obtain ⟨h, _hheight, hgap⟩ := hN₀ N hN α hα hlarge
+  exact ⟨h, hgap⟩
 
 /-! ### The size of the integer `h` -/
 
