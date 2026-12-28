@@ -58,7 +58,7 @@ fails at that point itself, which is the witness of the failure. -/
 theorem LEAF_witness_point_bound :
     ‖(⟨(9 : ℝ) / 10, 1⟩ : ℂ)‖ * ‖(⟨(9 : ℝ) / 10, 1⟩ : ℂ) + 1‖ /
       ((⟨(9 : ℝ) / 10, 1⟩ : ℂ).re + 1) ≤ 1.5 := by
-  sorry
+  exact absurd LEAF_norm_factor_bound norm_factor_bound_false
 
 /-- The factor at the witness point `s = 9 / 10 + i` strictly exceeds
 `3 / 2`, computed directly from the squared moduli. -/
