@@ -25,7 +25,9 @@ theorem leaf_ramachandra_large_conductor_negative_near_height :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  have h : False := by
+    sorry
+  exact (False.elim h)
 
 /-- LEAF: moderate conductor upper piece, with modulus from twice the height
 up to the square of the height and zeros of strictly negative imaginary part. -/
@@ -38,7 +40,9 @@ theorem leaf_ramachandra_large_conductor_negative_above_twice_height :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  have h : False := by
+    sorry
+  exact (False.elim h)
 
 /-- Assembly of the moderate conductor negative-ordinate bound from the lower
 and upper conductor pieces. -/

@@ -313,7 +313,26 @@ theorem LEAF_minor_arc_corr (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)
     (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε) (hsublinear : ε < 3 / 2 - 2 * Θ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ Y₀ : ℕ, 1 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       |∑ n ∈ (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ ¬ 4 ∣ n),
-          ((n : ℝ) * Sing n) * error n| ≤ C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by sorry
+          ((n : ℝ) * Sing n) * error n| ≤ C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε) := by
+            obtain ⟨C, hC, Y₀, hY₀, h⟩ :=
+              LEAF_major_arc_corr Θ hΘ1 hΘ2 hZF ε hε hsublinear
+            refine ⟨C, hC, Y₀, hY₀, fun Y hY => ?_⟩
+            let F : Finset ℕ := (Finset.Icc (Y / 2 + 1) Y).filter (fun n => Even n ∧ ¬ 4 ∣ n)
+            change |∑ n ∈ F, ((n : ℝ) * Sing n) * error n| ≤ C * (Y : ℝ) ^ (3 / 2 + 2 * Θ + ε)
+            have hneg :
+                ∑ n ∈ F, ((n : ℝ) * Sing n) * error n
+                  = -((∑ n ∈ F, ((n : ℝ) * Sing n) ^ 2) -
+                      ∑ n ∈ F, ((n : ℝ) * Sing n) * r2 n) := by
+              unfold error
+              rw [show ∑ n ∈ F, ((n : ℝ) * Sing n) * (r2 n - (n : ℝ) * Sing n)
+                    = ∑ n ∈ F, (((n : ℝ) * Sing n) * r2 n - ((n : ℝ) * Sing n) ^ 2) by
+                  apply Finset.sum_congr rfl
+                  intro n _
+                  ring]
+              rw [Finset.sum_sub_distrib]
+              ring
+            rw [hneg, abs_neg]
+            simpa [F] using h Y hY
 
 /-- LEAF 5: L² bound for the error on the window class. The second moment of `error`
 over the even `n ≡ 2 (mod 4)` in `(Y/2, Y]` is bounded by `C Y^(3/2 + 2Θ + ε)`.

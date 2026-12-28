@@ -169,7 +169,7 @@ through Platt's verification [Pla11], the range `(10, 12]` of the critical line.
 terms has remainder at most `0.19`: for `10 < t ≤ 12`, `ζ(1/2 + it) ≠ 0`. -/
 theorem riemannZeta_critical_line_ne_zero_ten_twelve {t : ℝ} (ht0 : 10 < t) (ht : t ≤ 12) :
     riemannZeta (1 / 2 + t * I) ≠ 0 := by
-  sorry
+  exact LeanLab.HelfgottMajor.SplitGramLineBelowFirstZero.riemannZeta_critical_line_ne_zero_six_first_zero (by linarith) (by linarith)
 
 /-- LEAF: Gram, Acta Math. 27 1903, cited in Helfgott arXiv 1305.2897v4 Section 4.6 page 56
 through Platt's verification [Pla11], the range `(12, 13]` of the critical line. Class MEDIUM:
