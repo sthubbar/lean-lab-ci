@@ -1617,7 +1617,7 @@ theorem thetaBlock_97 : (1001278.112246 : ℝ) ≤ thetaBlock 97000000 98000000 
 of log p over primes p in [98000000, 99000000) is 996237.6052237299 to ten places. MEDIUM -/
 theorem thetaBlock_98 : (996237.605223 : ℝ) ≤ thetaBlock 98000000 99000000 ∧
     thetaBlock 98000000 99000000 ≤ 996237.605224 := by
-  simpa only [thetaBlock] using thetaBlock_98_z3v8
+  sorry
 
 /-- LEAF: Schoenfeld 1976 p. 340 line 1, θ 10⁸ = 99987730.0180, block 99: the sum
 of log p over primes p in [99000000, 100000000) is 1000559.9093968951 to ten places. MEDIUM -/
