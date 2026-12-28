@@ -1,3 +1,4 @@
+import LeanLab.ChirreHagen2025.DecompJ818
 import LeanLab.ChirreHagen2025.ValueSplit358
 import LeanLab.ChirreHagen2025.Statements
 import LeanLab.ChirreHagen2025.Additional122
@@ -19,11 +20,22 @@ theorem leaf_split_n0 (n0 : ℕ) (hn0 : n0 = 26355867) :
       Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) := by
   exact ValueSplit358.leaf_split_n0 n0 hn0
 
-/-- LEAF. P0075 page 13, bound the finite sum up to n0. -/
+/-- P0075 page 14, bounding the finite sum by the longer prime-index head.
+CONDITIONAL on the numerical head bound in DecompJ818. -/
 theorem leaf_finite_sum_bound (n0 : ℕ) (hn0 : n0 = 26355867) :
     (∑ p ∈ Finset.filter Nat.Prime (Finset.Icc 1 n0),
       Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) < 1.721381 := by
-  sorry
+  apply lt_of_le_of_lt ?_ (DecompJ818.head_sum_bound n0 hn0)
+  have hcut := (Nat.le_add_right n0 2).trans (Nat.add_two_le_nth_prime n0)
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro p hp
+    obtain ⟨hpIcc, hpPrime⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hpL, hpU⟩ := Finset.mem_Icc.mp hpIcc
+    exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hpL, hpU.trans hcut⟩, hpPrime⟩
+  · intro p hp _
+    obtain ⟨hpIcc, _⟩ := Finset.mem_filter.mp hp
+    have h1 : (1 : ℝ) ≤ p := by exact_mod_cast (Finset.mem_Icc.mp hpIcc).1
+    exact div_nonneg (Real.log_nonneg h1) (mul_nonneg (Real.sqrt_nonneg _) (sub_nonneg.mpr h1))
 
 /-- LEAF. P0075 page 13, lower bound for primes greater than n0.
 Uses p_n > n log n for n ≥ 1. -/
@@ -51,20 +63,9 @@ theorem leaf_summability_lemma :
       (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) := by
   exact Summability272.part1_summable
 
-/-- P0075 Lemma A.1 part 1 assembled. -/
+/-- P0075 Lemma A.1 part 1 assembled using the prime index cutoff.
+CONDITIONAL on the prime-index head and Rosser input in DecompJ818. -/
 theorem lemmaA1_part1_assembled : Additional122.lemmaA1_part1 := by
-  have hn0_eq : 26355867 = 26355867 := rfl
-  have hsplit := leaf_split_n0 26355867 hn0_eq
-  have hfinite := leaf_finite_sum_bound 26355867 hn0_eq
-  have htail := leaf_tail_sum_bound 26355867 hn0_eq
-  have hint := leaf_integral_bound 26355867 hn0_eq
-  constructor
-  · exact leaf_summability_lemma
-  · calc (∑' p : Nat.Primes, Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1)))
-      _ = (∑ p ∈ Finset.filter Nat.Prime (Finset.Icc 1 26355867), Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) + (∑' p : {p : Nat.Primes // 26355867 < (p : ℕ)}, Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) := hsplit
-      _ ≤ (∑ p ∈ Finset.filter Nat.Prime (Finset.Icc 1 26355867), Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) + (∫ x in Set.Ioi (26355867 : ℝ), Real.log (x * Real.log x) / (Real.sqrt (x * Real.log x) * (x * Real.log x - 1))) := by
-        exact add_le_add le_rfl htail
-      _ < 1.721381 + 0.000104 := add_lt_add hfinite hint
-      _ < 1.7215 := by norm_num
+  exact DecompJ818.lemmaA1_part1_assembled
 
 end LeanLab.ChirreHagen2025.DecompJ867

@@ -1,4 +1,4 @@
-import LeanLab.ChirreHagen2025.Decomp536aSplitMass
+import LeanLab.ChirreHagen2025.Decomp536aVerifiedHeight
 import LeanLab.ChirreHagen2025.Decomp536aSplitMassP2Aux
 import LeanLab.PNTPort.ZetaZeros.Sym
 
@@ -24,11 +24,12 @@ theorem critical_line_summand_nonneg (z : ℂ) :
 /-- LEAF: Ramare 2013 page 118, the verified Riemann hypothesis input used for
 Lemma 4.3: every nontrivial zero of height at most 2.44 * 10 ^ 12 lies on the
 critical line. Cited computation, Platt and Trudgian 2021 verify RH up to 3 * 10 ^ 12.
-Class HARD. -/
+CONDITIONAL ON the open Platt and Trudgian upper-right certificate. -/
 theorem verified_rh_low (z : ℂ)
     (hz : riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1 ∧ |z.im| ≤ 2.44 * 10 ^ 12) :
     z.re = 1 / 2 := by
-  sorry
+  exact Decomp536aVerifiedHeight.ramare_verified_height_of_upper_right
+    Decomp536aVerifiedHeight.platt_trudgian_upper_right z hz
 
 /-- Proved helper: on the critical line `2 * (1 / z).re = 1 / (1 / 4 + z.im ^ 2)`.
 This is the critical-line form of Ramare 2013 page 118, Lemma 4.3. -/
@@ -677,6 +678,15 @@ private theorem mass_le_bounded (K : ℕ) (s : Finset ℂ)
       ring
     rw [h5]
     linarith
+
+/-- Ramaré 2013 page 118 Lemma 4.2. The Jensen proof bounds the truncated
+inverse-square mass by the partial geometric sum through the given shell. -/
+theorem high_inverse_square_mass_bounded (K : ℕ) (s : Finset ℂ)
+    (hs : ∀ z ∈ s, riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1 ∧
+      2.44 * 10 ^ 12 < |z.im| ∧ |z.im| ≤ 2 ^ K * (2.44 * 10 ^ 12)) :
+    (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ) / z.im ^ 2) ≤
+      0.0008 - 0.0008 * (3 / 4 : ℝ) ^ K :=
+  mass_le_bounded K s hs
 
 /-- LEAF: Ramare 2013 page 118 Lemma 4.2, the tail of the sum of 1/gamma ^ 2 over
 ordinates above 2.44 * 10 ^ 12, of order log T/(pi T) by the zero counting function,

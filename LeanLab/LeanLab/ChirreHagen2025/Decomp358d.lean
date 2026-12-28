@@ -1,5 +1,4 @@
 import LeanLab.ChirreHagen2025.Decomp391b
-import LeanLab.ChirreHagen2025.Decomp272c
 
 /-!
 P0075 page 3 first bound after equation 2.1.

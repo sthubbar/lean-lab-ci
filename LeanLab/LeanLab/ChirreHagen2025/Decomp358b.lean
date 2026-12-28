@@ -1,4 +1,6 @@
-import LeanLab.ChirreHagen2025.Decomp272c
+import LeanLab.ChirreHagen2025.SchoenfeldFinite
+import LeanLab.ChirreHagen2025.SchoenfeldUpper
+import LeanLab.BS2022GRH.SchoenfeldThetaBounds887
 
 /-!
 P0075 page 3 boundary estimate after equation 2.1.
@@ -8,37 +10,61 @@ AI wrote this Lean code. Goldbach is open.
 namespace LeanLab.ChirreHagen2025.Decomp358b
 open MeasureTheory ArithmeticFunction Filter Topology
 
-/-- LEAF. Schoenfeld 1976 page 339 proof of Theorem 10 equation 6.2.
-Below exp 16 the proof uses Rosser and Schoenfeld's tables and Gram's table,
-without RH. The range starts strictly above 73.2 as needed by P0075 page 3. -/
+/-- Schoenfeld 1976 page 339, proof of Theorem 10 equation 6.2.
+The finite check treats ordinates below 1400. CONDITIONAL on the cited
+Büthe theta estimates in the continuation from 1400. -/
 theorem schoenfeld_psi_small (y : ℝ) (hy : 73.2 < y) (hytop : y < Real.exp 16) :
     |Chebyshev.psi y - y| ≤ Real.sqrt y * Real.log y ^ 2 / (8 * Real.pi) := by
-  sorry
+  by_cases hsmall : y < 1400
+  · exact SchoenfeldFinite.schoenfeld_psi_through_1400 y hy hsmall
+  have hy1400 : 1400 ≤ y := le_of_not_gt hsmall
+  have hy0 : 0 < y := by linarith
+  have hy8 : y ≤ (10 : ℝ) ^ 8 := by
+    have h16 : Real.exp 16 ≤ (10 : ℝ) ^ 8 := by
+      rw [show (16 : ℝ) = ↑(16 : ℕ) * 1 by norm_num, Real.exp_nat_mul]
+      exact (pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_three.le 16).trans (by norm_num)
+    exact hytop.le.trans h16
+  have hRoot1 : 1 ≤ Real.sqrt y := by
+    apply (Real.le_sqrt (by norm_num) hy0.le).2
+    norm_num
+    linarith
+  have hRoot19 : Real.sqrt y ≤ (1e19 : ℝ) := by
+    apply (Real.sqrt_le_iff).2
+    constructor
+    · norm_num
+    · norm_num at hy8 ⊢
+      linarith
+  have hθroot := LeanLab.BS2022GRH.ThetaInputs224.theta_buthe_1e19
+    (Real.sqrt y) hRoot1 hRoot19
+  have hθ := LeanLab.BS2022GRH.SchoenfeldThetaBounds887.thm18_of_buthe
+    LeanLab.BS2022GRH.ThetaLeavesS63.buthe2018_display16
+    LeanLab.BS2022GRH.ThetaInputs224.theta_buthe_1e19 y hy0 hy8
+  have hgap := SchoenfeldFinite.psi_sub_theta_before_exp16 y hy1400 hytop
+    (by linarith [Real.sqrt_nonneg (Real.sqrt y)])
+  have hlog : 7.2 ≤ Real.log y := by
+    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 1400) hy1400
+    have hq := Real.one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 175 / 128)
+    rw [show (1400 : ℝ) = 2 ^ 10 * (175 / 128) by norm_num,
+      Real.log_mul (by norm_num) (by norm_num), Real.log_pow] at h
+    norm_num at h hq
+    linarith [Real.log_two_gt_d9]
+  have hcoeff : (2.05282 : ℝ) ≤ Real.log y ^ 2 / (8 * Real.pi) := by
+    apply (le_div_iff₀ (by positivity)).2
+    have hlog2 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 7.2) hlog 2
+    linarith [Real.pi_lt_d4]
+  have hscale := mul_le_mul_of_nonneg_left hcoeff (Real.sqrt_nonneg y)
+  rw [← mul_div_assoc] at hscale
+  rw [abs_le]
+  constructor
+  · nlinarith [hθ.1, Chebyshev.theta_le_psi y]
+  · nlinarith [hθ.2, hgap, Real.sqrt_nonneg y]
 
-/-- LEAF. Schoenfeld 1976 pages 337 to 339 proof of Theorem 10 equation 6.2.
-Above exp 16 the zero-sum argument gives the RH estimate.
-This is the analytic range and contains no finite range extension. -/
+/-- Schoenfeld 1976 pages 337 to 339, proof of Theorem 10 equation 6.2.
+CONDITIONAL on the cited estimates in display 6.11. -/
 theorem schoenfeld_psi_large (hRH : RiemannHypothesis) (y : ℝ)
     (hy : Real.exp 16 ≤ y) :
     |Chebyshev.psi y - y| ≤ Real.sqrt y * Real.log y ^ 2 / (8 * Real.pi) := by
-  have h₁ : 0 < y := by linarith [Real.exp_pos 16, hy]
-  have h₂ : (16 : ℝ) ≤ Real.log y := by
-    have h₃ : Real.log (Real.exp 16) = 16 := by rw [Real.log_exp]
-    have h₄ : Real.log (Real.exp 16) ≤ Real.log y := Real.log_le_log (Real.exp_pos 16) hy
-    linarith
-  -- Attempted analytic route (Schoenfeld 1976, Thm 10 (6.2)): under RH,
-  -- ψ(y) = y − Σ_ρ y^ρ/ρ − log(2π) − ½ log(1 − y^{−2}), and RH gives
-  -- Σ_ρ √y/|ρ| ≤ (√y (log y)²)/(8π) for y ≥ e^16.
-  -- None of these ingredients exists in Mathlib:
-  -- * no theorem in Mathlib mentions `RiemannHypothesis` except its definition
-  --   (Mathlib.NumberTheory.LSeries.RiemannZeta, line 185),
-  -- * `Chebyshev.psi` has only elementary bounds (`psi_le`, `psi_le_const_mul_self`,
-  --   `abs_psi_sub_theta_le_sqrt_mul_log`; LeanSearch/Loogle return no RH-dependent bound),
-  -- * ζ(0) = -1/2 (`riemannZeta_zero`) and the trivial zeros −2·(n+1) are excluded from
-  --   `RiemannHypothesis`, so there is no vacuous proof via ζ(0) = 0.
-  -- The required explicit formula for ψ and the sharp zero-sum estimate with constant
-  -- 1/(8π) are missing results; see the BLOCKED entry in PROGRESS.md.
-  sorry
+  exact SchoenfeldUpper.psi_error_of_exp16 hRH y hy
 
 /-- Schoenfeld 1976 page 337 Theorem 10 equation 6.2.
 CONDITIONAL ON its separate finite and analytic range leaves. -/

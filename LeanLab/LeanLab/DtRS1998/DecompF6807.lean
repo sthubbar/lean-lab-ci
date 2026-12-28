@@ -8,7 +8,7 @@ assembly selects the unique window containing the input.
 
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.DtRS1998.Table2Band200Leaves
+import LeanLab.DtRS1998.Table2Band200Data
 
 namespace LeanLab.DtRS1998.Table2Band200
 

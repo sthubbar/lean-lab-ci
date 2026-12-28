@@ -1,4 +1,4 @@
-import LeanLab.ChirreHagen2025.Statements
+import LeanLab.ChirreHagen2025.Decomp272c
 
 /-!
 Decomposition of P0075 Lemma 2.1, pages 2 and 3.
@@ -6,22 +6,14 @@ AI wrote this Lean code. Goldbach is open.
 -/
 namespace LeanLab.ChirreHagen2025.Decomp122b
 
-/-- P0075 page 3, the bound obtained by adding the four terms of equation 2.1. -/
-noncomputable def backlundRhs (u N : ℝ) : ℝ :=
-  Real.log (N - 1) +
-    1.001 * u * (Real.log N ^ 2 + 4 * Real.log N + 8) / (4 * Real.pi * Real.sqrt N) -
-    Real.eulerMascheroniConstant + 1.3 / Real.log (N - 1) ^ 2 + 1 / u +
-    Real.log N ^ 2 / (8 * Real.pi * Real.sqrt N)
-
-/-- LEAF. P0075 page 3, equation 2.1 and the next five displays.
-Uses reference 11, Lemma 10 and reference 19, Theorem 10.
-At integer prime powers the boundary term is interpreted by its left limit. -/
+/-- P0075 page 3, equation 2.1 and the next five displays.
+CONDITIONAL on the quantitative Mangoldt and Schoenfeld inputs in Decomp272c. -/
 theorem backlund_reduction (hRH : RiemannHypothesis) (σ t : ℝ)
     (hσ : 1 < σ) (hσtop : σ < 2) (ht : 100 ≤ |t|)
     (N : ℕ) (hN : 74 ≤ N) :
     ‖deriv riemannZeta (σ + t * Complex.I) / riemannZeta (σ + t * Complex.I)‖ ≤
       backlundRhs |t| N := by
-  sorry
+  exact Decomp272c.backlund_reduction hRH σ t hσ hσtop ht N hN
 
 /-- LEAF. P0075 page 3, choose N = floor of |t| to the fourth power plus one. -/
 theorem backlund_numeric (u : ℝ) (hu : 100 ≤ u) :

@@ -8,7 +8,7 @@ the whole range.
 
 AI wrote this Lean code. Binary Goldbach is open.
 -/
-import LeanLab.DtRS1998.Table2Band200Leaves
+import LeanLab.DtRS1998.Table2Band200Data
 
 namespace LeanLab.DtRS1998.DecompF6730
 

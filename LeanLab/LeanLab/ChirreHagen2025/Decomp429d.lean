@@ -1,3 +1,4 @@
+import LeanLab.ChirreHagen2025.Decomp377a
 import LeanLab.ChirreHagen2025.Decomp429a
 import LeanLab.ChirreHagen2025.Decomp429b
 import LeanLab.ChirreHagen2025.Decomp429c

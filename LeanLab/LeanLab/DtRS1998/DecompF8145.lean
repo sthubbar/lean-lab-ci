@@ -6,7 +6,7 @@ page 214, row log10 B = 200. The chunk covers even offsets 550000000 through
 2000000 each.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.DtRS1998.Table2Band200Leaves
+import LeanLab.DtRS1998.Table2Band200Data
 
 namespace LeanLab.DtRS1998.DecompF8145
 

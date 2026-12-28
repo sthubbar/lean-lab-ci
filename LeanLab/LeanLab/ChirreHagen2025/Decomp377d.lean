@@ -1500,6 +1500,42 @@ private lemma planck_weight_integrableOn :
   rw [← hsplit]
   exact hlow.union hhigh
 
+/-- Chandee Appendix page 12, the lower comparison for the real Binet remainder
+when the imaginary part is nonzero. -/
+theorem binetRemainder_lower_of_im_ne_zero (z : ℂ) (hz : (1 / 4 : ℝ) ≤ z.re)
+    (hb : z.im ≠ 0) : -(1 / (48 * z.re * |z.im|)) ≤ binetRemainder z := by
+  have ha : 0 < z.re := by linarith
+  have habs : 0 < |z.im| := abs_pos.mpr hb
+  let c : ℝ := 4 * z.re * |z.im|
+  have hc : 0 < c := by dsimp [c]; positivity
+  have hmaj : IntegrableOn
+      (fun u : ℝ => -(1 / c) * (2 * u / (Real.exp (2 * Real.pi * u) - 1)))
+      (Set.Ioi 0) := planck_weight_integrableOn.const_mul _
+  have hInt : (∫ u : ℝ in Set.Ioi 0, -(1 / c) * (2 * u / (Real.exp (2 * Real.pi * u) - 1)))
+      ≤ binetRemainder z := by
+    rw [binetRemainder]
+    refine integral_mono_ae hmaj (integrableOn_binetKernel z hz) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+    have hu0 : 0 < u := hu
+    let d : ℝ := u ^ 2 + z.re ^ 2 - z.im ^ 2
+    let E : ℝ := Real.exp (2 * Real.pi * u) - 1
+    let M : ℝ := d ^ 2 + 4 * z.re ^ 2 * z.im ^ 2
+    have hE : 0 < E := exp_two_pi_pos hu0
+    have hM : 0 < M := by dsimp [M]; positivity
+    have hquad : d * c ≤ M := by
+      dsimp only [c, M]
+      nlinarith [sq_nonneg (d - 2 * z.re * |z.im|), sq_abs z.im]
+    change -(1 / c) * (2 * u / E) ≤ -(2 * u * d) / (M * E)
+    rw [show -(1 / c) * (2 * u / E) = -(2 * u / (c * E)) by field_simp,
+      neg_div, neg_le_neg_iff, div_le_div_iff₀ (mul_pos hM hE) (mul_pos hc hE)]
+    have hmul := mul_le_mul_of_nonneg_left hquad (mul_nonneg (by positivity : 0 ≤ 2 * u) hE.le)
+    convert hmul using 1 <;> ring
+  rw [integral_const_mul, integral_two_mul_div_exp_sub_one] at hInt
+  convert hInt using 1
+  dsimp [c]
+  field_simp
+  ring
+
 private lemma planck_weight_le_exp {u : ℝ} (hu : 1 ≤ u) :
     2 * u / (Real.exp (2 * Real.pi * u) - 1)
       ≤ 8 / (Real.pi * Real.exp 1) * Real.exp (-(3 * Real.pi / 2) * u) := by

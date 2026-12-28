@@ -1,3 +1,4 @@
+import LeanLab.ChirreHagen2025.Decomp391a
 import LeanLab.ChirreHagen2025.Decomp429e
 import LeanLab.PNTPort.StrongPNT.MediumPNT
 
@@ -821,15 +822,22 @@ theorem mangoldt_partial_summation_identity (x : ℝ) (hx : 100000 ≤ x) :
   rw [hxx]
   linarith
 
-/-- LEAF: Ramare 2013 pages 118 to 120, equation 5.1 and the estimates after it,
-the explicit formula bound for the tail integral: the low verified zeros give
-0.047/sqrt x, the constant term log 2 pi gives log(2 pi)/x up to 0.0001/x from the
-trivial zeros, and the remaining zeros give zeroTailError x. Class HARD. -/
+/-- Ramaré 2013 pages 118 to 120, the tail in equation 5.1.
+The corrected explicit formula supplies the identity. CONDITIONAL on
+Decomp391a.zero_sum_bound, whose quantitative zero estimate remains open. -/
 theorem tail_integral_explicit_bound (x : ℝ) (hx : 100000 ≤ x) :
     -(∫ t in Set.Ioi x, (Chebyshev.psi t - t) / t ^ 2) ≤
       0.047 / Real.sqrt x + (Real.log (2 * Real.pi) + 0.0001) / x +
         zeroTailError x := by
-  sorry
+  have hpartial := mangoldt_partial_summation_identity x hx
+  have hexplicit := (Decomp391a.weighted_explicit_formula x hx).2
+  have hzero := Decomp391a.zero_sum_bound x hx
+  have hre := Complex.re_le_norm (-(∑' ρ, Decomp391a.zeroTerm x ρ))
+  simp only [Complex.neg_re, norm_neg] at hre
+  have htrivial := Decomp391a.remainder_integral_le x (by linarith)
+  have hconstant : Real.log (2 * Real.pi) / x ≤ (Real.log (2 * Real.pi) + 0.0001) / x :=
+    div_le_div_of_nonneg_right (by linarith) (by linarith)
+  linarith only [hpartial, hexplicit, hzero, hre, htrivial, hconstant]
 
 /-- Exact parent statement `Decomp429e.mangoldt_psi_transfer`.
 CONDITIONAL ON the two LEAFs above. -/

@@ -1,3 +1,4 @@
+import LeanLab.ChirreHagen2025.Decomp377a
 import LeanLab.ChirreHagen2025.Additional122
 import LeanLab.ChirreHagen2025.MeanSquare122
 import LeanLab.ChirreHagen2025.Pointwise297
@@ -19,12 +20,13 @@ theorem leaf_integrand_bound : RiemannHypothesis → ∀ t : ℝ, 10 ^ 4 ≤ t �
   -- CONDITIONAL ON Decomp122b.backlund_reduction through Pointwise297.
   exact Pointwise297.leaf_integrand_bound
 
-/-- LEAF sorry. P0075 pages 4 and 5. Integration step up to T. -/
+/-- P0075 pages 4 and 5, integration up to T.
+CONDITIONAL on the two mean-square inputs for the main term and remainder. -/
 theorem leaf_integration_step : RiemannHypothesis → ∀ T : ℝ, 4 * 10 ^ 13 ≤ T →
   (∫ t in (10 ^ 4 : ℝ)..T,
     ‖deriv riemannZeta (1 + t * Complex.I) / riemannZeta (1 + t * Complex.I)‖ ^ 2)
     ≤ 0.8056 * T := by
-  sorry
+  exact Decomp377a.leaf_integration_step
 
 /-- P0075 Lemma 2.3, pages 4 and 5. Assembled from the leaf lemmas. -/
 theorem lemma2_3_assembled : lemma2_3 := by

@@ -1,4 +1,4 @@
-import LeanLab.ChirreHagen2025.Decomp377a
+import LeanLab.ChirreHagen2025.SelbergPolynomial
 import LeanLab.ChirreHagen2025.DecompJ611
 import LeanLab.ChirreHagen2025.PrimePowers272
 import LeanLab.ChirreHagen2025.FinitePrimePowers272
