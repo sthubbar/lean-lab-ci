@@ -27,7 +27,38 @@ theorem leaf_explicit_error_mono {q T x x' : ℝ}
     (hq : 1 ≤ q) (hT : 2 ≤ T) (hx : 2 ≤ x) (hxx' : x ≤ x') :
     x / T * Real.log (q * x * T) ^ 2 + Real.log (q * x) ≤
       x' / T * Real.log (q * x' * T) ^ 2 + Real.log (q * x') := by
-  sorry
+  have hq0 : 0 < q := by linarith
+  have hT0 : 0 < T := by linarith
+  have hx0 : 0 < x := by linarith
+  have hx'0 : 0 < x' := lt_of_lt_of_le hx0 hxx'
+  have hqx0 : 0 < q * x := mul_pos hq0 hx0
+  have hqx'0 : 0 < q * x' := mul_pos hq0 hx'0
+  have hqxT0 : 0 < q * x * T := mul_pos hqx0 hT0
+  have hqx'T0 : 0 < q * x' * T := mul_pos hqx'0 hT0
+  have hqx2 : (2 : ℝ) ≤ q * x := by
+    have h := mul_le_mul hq hx (by norm_num : (0 : ℝ) ≤ 2) (by linarith : (0 : ℝ) ≤ q)
+    simpa using h
+  have hqxT4 : (4 : ℝ) ≤ q * x * T := by
+    have h := mul_le_mul hqx2 hT (by norm_num : (0 : ℝ) ≤ 2) (by linarith : (0 : ℝ) ≤ q * x)
+    have hshape : q * x * T = (q * x) * T := by ring
+    rw [hshape]
+    nlinarith [h]
+  have hmul_le : q * x * T ≤ q * x' * T := by
+    have h1 : q * x ≤ q * x' := mul_le_mul_of_nonneg_left hxx' hq0.le
+    exact mul_le_mul_of_nonneg_right h1 hT0.le
+  have hlog_le : Real.log (q * x * T) ≤ Real.log (q * x' * T) :=
+    Real.log_le_log hqxT0 hmul_le
+  have hlog_nonneg : 0 ≤ Real.log (q * x * T) := Real.log_nonneg (by linarith)
+  have hlog2_le : Real.log (q * x * T) ^ 2 ≤ Real.log (q * x' * T) ^ 2 :=
+    pow_le_pow_left₀ hlog_nonneg hlog_le 2
+  have hdiv_le : x / T ≤ x' / T := div_le_div_of_nonneg_right hxx' hT0.le
+  have hterm_le :
+      x / T * Real.log (q * x * T) ^ 2 ≤ x' / T * Real.log (q * x' * T) ^ 2 :=
+    mul_le_mul hdiv_le hlog2_le (sq_nonneg _) (div_nonneg hx'0.le hT0.le)
+  have hqx_le : q * x ≤ q * x' := mul_le_mul_of_nonneg_left hxx' hq0.le
+  have hlogq_le : Real.log (q * x) ≤ Real.log (q * x') :=
+    Real.log_le_log hqx0 hqx_le
+  exact add_le_add hterm_le hlogq_le
 
 /-- CONDITIONAL on the fixed-height prefix formula and the monotonicity of
 its error envelope. Subtract the two prefixes at the same height and with
