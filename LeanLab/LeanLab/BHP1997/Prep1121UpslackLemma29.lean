@@ -103,7 +103,7 @@ theorem upslack_piece_j_mean_square
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((upperJ ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_piece_j_mean_square h4 h9 hε hε8
 
 /-- LEAF: P0069 page 53 with Lemma 33 on page 48, case 5.13, the triangle R or the parallelograms P1, P2, for each kept term of k_m, those for which Lemma 33 applies to some arrangement of the variables, giving 5.1 and 5.2 on page 43, and then Lemma 29 on page 43
 for the characters of F = E_q^c minus the principal character, where the `delta chi` term is zero.
