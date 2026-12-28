@@ -68,6 +68,21 @@ theorem leaf_trivial_char_sum_filter_sum_le_Icc
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
     (fun _ _ _ => norm_nonneg _)
 
+/-- At f = M = l = 1, z = 2 and h = 1 the inner filter selects only n = 3, so the inner sum
+has norm log 3, which exceeds the proposed bound f = 1. -/
+lemma leaf_trivial_char_sum_inner_filter_singleton_three_t13003 :
+    (Finset.range (⌊(2 : ℝ) + 1⌋₊ + 1)).filter (fun n : ℕ =>
+        (2 : ℝ) < ((1 * n : ℕ) : ℝ) ∧ ((1 * n : ℕ) : ℝ) ≤ 2 + 1 ∧ n.Coprime 1) = {3} := by
+  ext n
+  simp only [mem_filter, mem_range, mem_singleton, one_mul]
+  constructor
+  · rintro ⟨_, hlow, hupp⟩
+    have hlow' : 2 < n := by exact_mod_cast hlow
+    have hupp' : n ≤ 2 + 1 := by exact_mod_cast hupp.1
+    omega
+  · rintro rfl
+    norm_num
+
 /-- LEAF: the fourth step is the pointwise estimate bounding the inner von Mangoldt sum
 twisted by a character by the modulus. -/
 theorem leaf_trivial_char_sum_inner_le_f
