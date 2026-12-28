@@ -1,6 +1,6 @@
 /-
 P0069 Baker Harman Pintz 1997, page 43 display 5.2. CLOUD S5, burst fable-20261129, step
-m1-cutsplit, stacked on Fable1129M1Cut.lean.
+m1-cutsplit.
 
 The next layer under the LEAF `Fable1129M1Cut.leaf_cut_inequality`. The sharp cut
 `1[m ≤ i]` is replaced by the truncated Dirichlet integral. Because the multiplier
@@ -15,21 +15,51 @@ E with `c(m) (1[m ≤ i] - 1/2 - cutWeight (Y^3) N m)`, `N = i + 1/2`. No princi
 integral and no measurability question is left in the assembly.
 
 * LEAF `leaf_cut_main_near`: display 5.2 for Hnear, shifts of the height up to `T0/2`.
-* LEAF `leaf_cut_main_far`: display 5.2 for Hfar, shifts from `T0/2` to `Y^3`.
+* PROVED `leaf_cut_main_far`: display 5.2 for Hfar, shifts from `T0/2` to `Y^3`.
 * PROVED `dirichlet_integral`, the truncated Dirichlet discontinuous integral with error
   `1/(U |a|)`, from the lab port `PNTPort.Perron.abs_sineIntegral_sub_pi_div_two_le`.
 * PROVED `cut_error`: display 5.2 for E, at most `(288 + e^8) M^2 D exp(-L^(1/3)/4)`.
 * PROVED from the two LEAFs: `cut_main`, and `leaf_cut_inequality_of_steps`, the exact type
   of the parent.
 
-AI wrote the Lean code. Goldbach is open.
+The far estimate uses the proved middle and top shifts. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Fable1129M1Cut
+import LeanLab.BHP1997.Fable1129M1CutFar
 import LeanLab.BHP1997.Fable1129M1CutNearProof
 import LeanLab.PNTPort.Perron.Cutoff
 
+namespace LeanLab.BHP1997.Fable1129M1Cut
+open Complex DQLeaf518Split Fable1129M1Split MeasureTheory
+open scoped BigOperators
+
+/-- Page 43 display 5.2: one range of t shrinks when its lower end grows, because the integrand
+is nonnegative. Holds for any order of the three points. -/
+theorem range52_mono (S : Finset ℕ) (c : ℕ → ℂ) {T Y a a' : ℝ} (hT : 0 < T) (haa : a ≤ a') :
+    (∫ t in (-Y)..(-a'), ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+        (T ^ 2 + t ^ 2)) +
+      (∫ t in a'..Y, ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+        (T ^ 2 + t ^ 2)) ≤
+    (∫ t in (-Y)..(-a), ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+        (T ^ 2 + t ^ 2)) +
+      (∫ t in a..Y, ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+        (T ^ 2 + t ^ 2)) := by
+  have hc : Continuous (fun t : ℝ => ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+      (T ^ 2 + t ^ 2)) :=
+    Continuous.div ((dirichlet_poly_continuous S c).norm.pow 2) (by fun_prop)
+      fun t => by positivity
+  have hi : ∀ u v : ℝ, IntervalIntegrable (fun t : ℝ =>
+      ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2))
+      volume u v := fun u v => hc.intervalIntegrable u v
+  have h1 := intervalIntegral.integral_add_adjacent_intervals (hi a a') (hi a' Y)
+  have h2 := intervalIntegral.integral_add_adjacent_intervals (hi (-Y) (-a')) (hi (-a') (-a))
+  have n1 := integral52_nonneg S c T haa
+  have n2 := integral52_nonneg S c T (neg_le_neg haa)
+  linarith
+
+end LeanLab.BHP1997.Fable1129M1Cut
+
 namespace LeanLab.BHP1997.Fable1129M1CutSteps
-open Classical Complex DecompC165b LowerShortC165 DQLeaf518Split Fable1129M1Split Fable1129M1Kept
+open Classical Complex DecompC165b DQLeaf518Split Fable1129M1Split
 open Fable1129M1Cut
 open scoped BigOperators
 open MeasureTheory
@@ -69,70 +99,6 @@ theorem exp_cuberoot_le_Y {ε x : ℝ} (hε : 0 < ε) (hx : Real.exp 8 ≤ x) :
     nlinarith [mul_nonneg ht0 ht0, mul_nonneg ht0 (mul_nonneg ht0 ht0)]
   rw [Real.rpow_def_of_pos hx0]
   exact Real.exp_le_exp.mpr hs
-
-/-- The sine integral in the variable of the truncated Dirichlet integral: `∫_0^U sin(ua) du/u = Si(aU)`. Montgomery Vaughan, Multiplicative Number Theory I, Section 5.1. -/
-theorem sin_div_integral_eq {U a : ℝ} (hU : 0 ≤ U) :
-    (∫ u in (0 : ℝ)..U, Real.sin (u * a) / u) = LeanLab.PNTPort.Perron.sineIntegral (a * U) := by
-  have h1 : (∫ u in (0 : ℝ)..U, Real.sin (u * a) / u) =
-      ∫ u in (0 : ℝ)..U, a * Real.sinc (a * u) := by
-    refine intervalIntegral.integral_congr_ae (Filter.Eventually.of_forall fun u hu => ?_)
-    have hu0 : u ≠ 0 := by
-      intro h0
-      rw [h0] at hu
-      rw [Set.uIoc_of_le hU] at hu; exact lt_irrefl _ hu.1
-    rw [div_eq_iff hu0, LeanLab.PNTPort.Perron.mul_sinc_mul_mul, mul_comm]
-  rw [h1, intervalIntegral.integral_const_mul]
-  have h := intervalIntegral.smul_integral_comp_mul_left (a := 0) (b := U) Real.sinc a
-  rw [smul_eq_mul] at h
-  rw [h, LeanLab.PNTPort.Perron.sineIntegral, mul_zero]
-
-/-- The sine integral is odd. -/
-theorem sineIntegral_neg (z : ℝ) : LeanLab.PNTPort.Perron.sineIntegral (-z) =
-    -LeanLab.PNTPort.Perron.sineIntegral z := by
-  unfold LeanLab.PNTPort.Perron.sineIntegral
-  have h := intervalIntegral.integral_comp_neg (a := 0) (b := z) Real.sinc
-  simp only [Real.sinc_neg, neg_zero] at h
-  rw [h]; exact intervalIntegral.integral_symm _ _
-
-/-- The truncated Dirichlet discontinuous integral, Titchmarsh, The Theory of the Riemann Zeta
-Function, Lemma 3.12, and Montgomery Vaughan, Multiplicative Number Theory I, Section 5.1:
-`(1/π) ∫_0^U sin(ua) du/u` is `1/2` for `a > 0` and `-1/2` for `a < 0` up to `1/(U |a|)`. -/
-theorem dirichlet_integral {U a : ℝ} (hU : 0 < U) (ha : a ≠ 0) :
-    |(1 / Real.pi) * (∫ u in (0 : ℝ)..U, Real.sin (u * a) / u) -
-      (if 0 < a then 1 / 2 else -(1 / 2))| ≤ 1 / (U * |a|) := by
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have hpi3 : 3 < Real.pi := Real.pi_gt_three
-  rw [sin_div_integral_eq hU.le]
-  have key : ∀ z : ℝ, 0 < z →
-      |1 / Real.pi * (LeanLab.PNTPort.Perron.sineIntegral z - Real.pi / 2)| ≤ 1 / z := by
-    intro z hz
-    have hb := LeanLab.PNTPort.Perron.abs_sineIntegral_sub_pi_div_two_le hz
-    rw [abs_mul, abs_of_pos (by positivity : 0 < 1 / Real.pi)]
-    calc 1 / Real.pi * |LeanLab.PNTPort.Perron.sineIntegral z - Real.pi / 2|
-        ≤ 1 / Real.pi * (3 / z) := mul_le_mul_of_nonneg_left hb (by positivity)
-      _ = 3 / Real.pi * (1 / z) := by ring
-      _ ≤ 1 * (1 / z) := mul_le_mul_of_nonneg_right
-          (by rw [div_le_one hpi]; exact hpi3.le) (by positivity)
-      _ = 1 / z := one_mul _
-  rcases lt_or_gt_of_ne ha with h | h
-  · rw [if_neg (not_lt.mpr h.le), abs_of_neg h]
-    have hz : 0 < -a * U := mul_pos (neg_pos.mpr h) hU
-    have hk := key _ hz
-    have e : 1 / Real.pi * LeanLab.PNTPort.Perron.sineIntegral (a * U) - -(1 / 2) =
-        -(1 / Real.pi * (LeanLab.PNTPort.Perron.sineIntegral (-a * U) - Real.pi / 2)) := by
-      rw [show -a * U = -(a * U) by ring, sineIntegral_neg]
-      field_simp
-      ring
-    rw [e, abs_neg, show U * -a = -a * U by ring]
-    exact hk
-  · rw [if_pos h, abs_of_pos h]
-    have hz : 0 < a * U := mul_pos h hU
-    have hk := key _ hz
-    have e : 1 / Real.pi * LeanLab.PNTPort.Perron.sineIntegral (a * U) - 1 / 2 =
-        1 / Real.pi * (LeanLab.PNTPort.Perron.sineIntegral (a * U) - Real.pi / 2) := by
-      field_simp
-    rw [e, show U * a = a * U by ring]
-    exact hk
 
 /-- For the cut at `N = i + 1/2` of P0069 page 43 display 5.2 and integers `m, i ≤ 2Y`:
 `|log(N/m)| ≥ 1/(6Y)`, positive exactly when `m ≤ i`. -/
@@ -400,7 +366,10 @@ theorem leaf_cut_main_far {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
              (M ^ 2 * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2)))) +
         K * (M ^ 2 * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2)) *
           Real.exp (-(1 / 4) * Real.log x ^ (1 / 3 : ℝ)) := by
-  sorry
+  exact Fable1129M1CutFar.leaf_cut_main_far_of_steps hε hε8
+
+example : type_of% @Fable1129M1CutFar.leaf_cut_main_far_of_steps =
+    type_of% @leaf_cut_main_far := rfl
 
 /-- The prefix polynomial is half the full one plus the main piece plus the error piece, at
 every height. The lab's form of the truncated Perron step of P0069 page 22 for the prefix of
@@ -609,7 +578,7 @@ theorem steps_arith {IP IG IH IE F MD l k e K1 K3 E0 : ℝ} (h3 : IP ≤ 3 * (IG
 /-- The truncation inequality `Fable1129M1Cut.leaf_cut_inequality` under display 5.2 of P0069
 page 43, from the steps `cut_main` and `cut_error`: the prefix polynomial is
 `G/2 + H + E` at every height, so its 5.2 integral is at most three times the sum of the three.
-Same type as the parent LEAF. CONDITIONAL ON the two LEAFs `leaf_cut_main_near` and `leaf_cut_main_far`. -/
+Same type as the parent. It uses the proved near and far estimates. -/
 theorem leaf_cut_inequality_of_steps {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
     ∃ K k : ℝ, 0 ≤ K ∧ 0 ≤ k ∧ ∀ x : ℝ, K ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
       ∀ (c : ℕ → ℝ) (M : ℝ), (∀ m ∈ rightInterval ε x, |c m| ≤ M) →
@@ -693,7 +662,5 @@ theorem leaf_cut_inequality_of_steps {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 
   have hH := hmain x hxK1 q hq hqs c M hc i hi
   have hE := herr x hxK3 q hq hqs c M hc i hi
   exact steps_arith h3 hG hF hl1 hk hK1 hK3 (Real.exp_pos 8).le hD (Real.exp_pos _).le hH hE
-
-example : type_of% @leaf_cut_inequality_of_steps = type_of% @leaf_cut_inequality := rfl
 
 end LeanLab.BHP1997.Fable1129M1CutSteps

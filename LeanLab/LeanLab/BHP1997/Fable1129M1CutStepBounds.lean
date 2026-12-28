@@ -2,12 +2,11 @@
 Shared algebraic bounds for the physical cutoff in P0069 display 5.2, page 43.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Fable1129M1Cut
+import LeanLab.BHP1997.Fable1129M1CutCore
 import LeanLab.PNTPort.Perron.Cutoff
 
 namespace LeanLab.BHP1997.Fable1129M1CutStepBounds
-open Classical Complex DecompC165b LowerShortC165 DQLeaf518Split Fable1129M1Split Fable1129M1Kept
-open Fable1129M1Cut
+open Classical Complex DecompC165b DQLeaf518Split Fable1129M1Split
 open scoped BigOperators
 open MeasureTheory
 
@@ -221,3 +220,73 @@ theorem main_arith {IH Z In If F MD l k1 k2 e K1 K2 E0 : ℝ} (h3 : IH ≤ 3 * (
   nlinarith
 
 end LeanLab.BHP1997.Fable1129M1CutStepBounds
+
+namespace LeanLab.BHP1997.Fable1129M1CutSteps
+
+open MeasureTheory
+
+/-- The sine integral in the variable of the truncated Dirichlet integral: `∫_0^U sin(ua) du/u = Si(aU)`. Montgomery Vaughan, Multiplicative Number Theory I, Section 5.1. -/
+theorem sin_div_integral_eq {U a : ℝ} (hU : 0 ≤ U) :
+    (∫ u in (0 : ℝ)..U, Real.sin (u * a) / u) = LeanLab.PNTPort.Perron.sineIntegral (a * U) := by
+  have h1 : (∫ u in (0 : ℝ)..U, Real.sin (u * a) / u) =
+      ∫ u in (0 : ℝ)..U, a * Real.sinc (a * u) := by
+    refine intervalIntegral.integral_congr_ae (Filter.Eventually.of_forall fun u hu => ?_)
+    have hu0 : u ≠ 0 := by
+      intro h0
+      rw [h0] at hu
+      rw [Set.uIoc_of_le hU] at hu; exact lt_irrefl _ hu.1
+    rw [div_eq_iff hu0, LeanLab.PNTPort.Perron.mul_sinc_mul_mul, mul_comm]
+  rw [h1, intervalIntegral.integral_const_mul]
+  have h := intervalIntegral.smul_integral_comp_mul_left (a := 0) (b := U) Real.sinc a
+  rw [smul_eq_mul] at h
+  rw [h, LeanLab.PNTPort.Perron.sineIntegral, mul_zero]
+
+/-- The sine integral is odd. -/
+theorem sineIntegral_neg (z : ℝ) : LeanLab.PNTPort.Perron.sineIntegral (-z) =
+    -LeanLab.PNTPort.Perron.sineIntegral z := by
+  unfold LeanLab.PNTPort.Perron.sineIntegral
+  have h := intervalIntegral.integral_comp_neg (a := 0) (b := z) Real.sinc
+  simp only [Real.sinc_neg, neg_zero] at h
+  rw [h]; exact intervalIntegral.integral_symm _ _
+
+/-- The truncated Dirichlet discontinuous integral, Titchmarsh, The Theory of the Riemann Zeta
+Function, Lemma 3.12, and Montgomery Vaughan, Multiplicative Number Theory I, Section 5.1:
+`(1/π) ∫_0^U sin(ua) du/u` is `1/2` for `a > 0` and `-1/2` for `a < 0` up to `1/(U |a|)`. -/
+theorem dirichlet_integral {U a : ℝ} (hU : 0 < U) (ha : a ≠ 0) :
+    |(1 / Real.pi) * (∫ u in (0 : ℝ)..U, Real.sin (u * a) / u) -
+      (if 0 < a then 1 / 2 else -(1 / 2))| ≤ 1 / (U * |a|) := by
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hpi3 : 3 < Real.pi := Real.pi_gt_three
+  rw [sin_div_integral_eq hU.le]
+  have key : ∀ z : ℝ, 0 < z →
+      |1 / Real.pi * (LeanLab.PNTPort.Perron.sineIntegral z - Real.pi / 2)| ≤ 1 / z := by
+    intro z hz
+    have hb := LeanLab.PNTPort.Perron.abs_sineIntegral_sub_pi_div_two_le hz
+    rw [abs_mul, abs_of_pos (by positivity : 0 < 1 / Real.pi)]
+    calc 1 / Real.pi * |LeanLab.PNTPort.Perron.sineIntegral z - Real.pi / 2|
+        ≤ 1 / Real.pi * (3 / z) := mul_le_mul_of_nonneg_left hb (by positivity)
+      _ = 3 / Real.pi * (1 / z) := by ring
+      _ ≤ 1 * (1 / z) := mul_le_mul_of_nonneg_right
+          (by rw [div_le_one hpi]; exact hpi3.le) (by positivity)
+      _ = 1 / z := one_mul _
+  rcases lt_or_gt_of_ne ha with h | h
+  · rw [if_neg (not_lt.mpr h.le), abs_of_neg h]
+    have hz : 0 < -a * U := mul_pos (neg_pos.mpr h) hU
+    have hk := key _ hz
+    have e : 1 / Real.pi * LeanLab.PNTPort.Perron.sineIntegral (a * U) - -(1 / 2) =
+        -(1 / Real.pi * (LeanLab.PNTPort.Perron.sineIntegral (-a * U) - Real.pi / 2)) := by
+      rw [show -a * U = -(a * U) by ring, sineIntegral_neg]
+      field_simp
+      ring
+    rw [e, abs_neg, show U * -a = -a * U by ring]
+    exact hk
+  · rw [if_pos h, abs_of_pos h]
+    have hz : 0 < a * U := mul_pos h hU
+    have hk := key _ hz
+    have e : 1 / Real.pi * LeanLab.PNTPort.Perron.sineIntegral (a * U) - 1 / 2 =
+        1 / Real.pi * (LeanLab.PNTPort.Perron.sineIntegral (a * U) - Real.pi / 2) := by
+      field_simp
+    rw [e, show U * a = a * U by ring]
+    exact hk
+
+end LeanLab.BHP1997.Fable1129M1CutSteps

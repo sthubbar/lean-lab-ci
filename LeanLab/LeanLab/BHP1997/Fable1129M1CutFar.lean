@@ -1,6 +1,6 @@
 /-
 P0069 Baker Harman Pintz 1997, page 43 display 5.2. CLOUD S5, burst fable-20261129, step
-m1-cutfar, stacked on Fable1129M1CutSteps.lean.
+m1-cutfar.
 
 The next layer under the LEAF `Fable1129M1CutSteps.leaf_cut_main_far`, the far piece of the
 lab truncation under display 5.2: the polynomial with the multiplier
@@ -16,13 +16,14 @@ algebra:
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Fable1129M1CutSteps
+import LeanLab.BHP1997.Fable1129M1CutStepBounds
 import LeanLab.BHP1997.Task792FarTop
 import LeanLab.BHP1997.Fable1129DirichletMvtWeak
 
 namespace LeanLab.BHP1997.Fable1129M1CutFar
-open Classical Complex DecompC165b LowerShortC165 DQLeaf518Split Fable1129M1Split Fable1129M1Kept
-open Fable1129M1Cut Fable1129M1CutSteps
+open Classical Complex DecompC165b DQLeaf518Split Fable1129M1Split
+open Fable1129M1CutSteps (dirichlet_integral)
+open Fable1129M1CutStepBounds (cutWeight exp_cuberoot_le_Y int52_three int52_zero main_arith)
 open scoped BigOperators
 open MeasureTheory
 
@@ -976,7 +977,7 @@ theorem leaf_far_top {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
 
 /-- The far piece of the truncation under display 5.2 of P0069 page 43 from its middle and
 top shifts. Same type as the parent LEAF `Fable1129M1CutSteps.leaf_cut_main_far`.
-CONDITIONAL ON the two LEAFs `leaf_far_mid` and `leaf_far_top`. -/
+Uses the proved middle and top estimates. -/
 theorem leaf_cut_main_far_of_steps {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
     ∃ K k : ℝ, 0 ≤ K ∧ 0 ≤ k ∧ ∀ x : ℝ, K ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
       ∀ (c : ℕ → ℝ) (M : ℝ), (∀ m ∈ rightInterval ε x, |c m| ≤ M) →
@@ -1047,8 +1048,5 @@ theorem leaf_cut_main_far_of_steps {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 
   have hf := htop x hxK2 q hq hqs c M hc i hi
   exact main_arith h3 (int52_zero _ _ _ _) hF hl1 hk1 hk2 hK1 hK2 (Real.exp_pos 8).le hD
     (Real.exp_pos _).le hn hf
-
-example : type_of% @leaf_cut_main_far_of_steps =
-    type_of% @Fable1129M1CutSteps.leaf_cut_main_far := rfl
 
 end LeanLab.BHP1997.Fable1129M1CutFar
