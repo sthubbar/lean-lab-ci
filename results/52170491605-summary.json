@@ -1,0 +1,12 @@
+{
+ "run_id": "52170491605",
+ "shards_reported": 6,
+ "files": 1532,
+ "declarations_closed": 2,
+ "sites": 2,
+ "skipped": 677,
+ "closed": [
+  "LeanLab/LeanLab/ExceptionalSet/SPLIT_LEAF_major84_d4_case2_principal.lean LEAF_major84_d4_case2_principal_moduli by aesop",
+  "LeanLab/LeanLab/ExceptionalSet/SPLIT_LEAF_major84_d4_case2_principal.lean LEAF_major84_d4_case2_principal_residue by norm_num"
+ ]
+}
