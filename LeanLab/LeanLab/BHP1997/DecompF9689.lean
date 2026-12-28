@@ -286,6 +286,389 @@ private lemma f9689_log_inv_variation {A B : ℕ} (hA : 2 ≤ A) (hAB : A ≤ B)
         have h1 : (0 : ℝ) ≤ (Real.log (A : ℝ))⁻¹ := inv_nonneg.mpr hAlog.le
         linarith
 
+/-- P0069 page 20, Lemma 5. Norm of one bare von Mangoldt term on the critical line. -/
+theorem norm_bare_vonMangoldt_t12925 (t : ℝ) {n : ℕ} (hn : 0 < n) :
+    ‖((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) /
+        (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ =
+      ArithmeticFunction.vonMangoldt n / Real.sqrt (n : ℝ) := by
+  rw [norm_div, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg,
+    Complex.norm_natCast_cpow_of_pos hn, Real.sqrt_eq_rpow]
+  congr 2
+  simp
+
+/-- P0069 page 20, Lemma 5. The nonprime von Mangoldt mass of a dyadic window,
+weighted by the reciprocal square root of the lower endpoint. -/
+theorem nonprime_mass_t12925 {N N' : ℝ} (hN : 1 ≤ N) (hNN' : N ≤ N') (hN'2 : N' ≤ 2 * N) :
+    ∑ n ∈ (Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊).filter (fun n => ¬ n.Prime),
+        ArithmeticFunction.vonMangoldt n / Real.sqrt N ≤
+      2 * Real.sqrt 2 * Real.log (2 * N) := by
+  have hN0 : 0 < N := zero_lt_one.trans_le hN
+  have hN'1 : 1 ≤ N' := hN.trans hNN'
+  have hs : 0 < Real.sqrt N := Real.sqrt_pos.mpr hN0
+  set B := ⌊N'⌋₊
+  have hB1 : (1 : ℝ) ≤ (B : ℝ) := by
+    exact_mod_cast (Nat.le_floor (by exact_mod_cast hN'1 : ((1 : ℕ) : ℝ) ≤ N') : 1 ≤ B)
+  have hB2 : (B : ℝ) ≤ 2 * N := (Nat.floor_le (by linarith)).trans hN'2
+  rw [← Finset.sum_div, div_le_iff₀ hs]
+  calc
+    _ ≤ Chebyshev.psi (B : ℝ) - Chebyshev.theta (B : ℝ) := by
+      rw [Chebyshev.psi_sub_theta_eq_sum_not_prime (B : ℝ), Nat.floor_natCast]
+      refine Finset.sum_le_sum_of_subset_of_nonneg ?_
+        (fun n _ _ => ArithmeticFunction.vonMangoldt_nonneg)
+      intro n hn
+      obtain ⟨hnI, hnP⟩ := Finset.mem_filter.mp hn
+      obtain ⟨h1, h2⟩ := Finset.mem_Ioc.mp hnI
+      exact Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨lt_of_le_of_lt (Nat.zero_le _) h1, h2⟩, hnP⟩
+    _ ≤ 2 * Real.sqrt (B : ℝ) * Real.log (B : ℝ) := Chebyshev.psi_sub_theta_le hB1
+    _ ≤ 2 * Real.sqrt (2 * N) * Real.log (2 * N) :=
+      mul_le_mul (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hB2) zero_le_two)
+        (Real.log_le_log (by linarith) hB2) (Real.log_nonneg hB1) (by positivity)
+    _ = _ := by
+      rw [Real.sqrt_mul zero_le_two]
+      ring
+
+/-- P0069 page 20, Lemma 5. Each bare von Mangoldt term in the window is at most
+its weight divided by the square root of the lower endpoint. -/
+theorem norm_bare_vonMangoldt_le_t12925 (t : ℝ) {N : ℝ} (hN : 0 < N) {n : ℕ}
+    (hn : N < (n : ℝ)) :
+    ‖((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) /
+        (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+      ArithmeticFunction.vonMangoldt n / Real.sqrt N := by
+  rw [norm_bare_vonMangoldt_t12925 t (Nat.cast_pos.mp (hN.trans hn))]
+  exact div_le_div_of_nonneg_left ArithmeticFunction.vonMangoldt_nonneg
+    (Real.sqrt_pos.mpr hN) (Real.sqrt_le_sqrt hn.le)
+
+/-- P0069 page 20, Lemma 5. Removing the principal character from the von Mangoldt
+polynomial costs only the primes dividing the modulus and the nonprime mass. -/
+theorem vonMangoldt_principal_difference_t12925 {q : ℕ} (hq : 0 < q) {N N' : ℝ}
+    (hN : 1 ≤ N) (hNN' : N ≤ N') (hN'2 : N' ≤ 2 * N) (t : ℝ) :
+    ‖(∑ n ∈ Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊,
+        ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) *
+          (1 : DirichletCharacter ℂ q) (n : ZMod q) /
+          (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) -
+      ∑ n ∈ Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊,
+        ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) /
+          (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+      (q.primeFactors.card : ℝ) * (Real.log (2 * N) / Real.sqrt N) +
+        2 * Real.sqrt 2 * Real.log (2 * N) := by
+  have hN0 : 0 < N := zero_lt_one.trans_le hN
+  let S := Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊
+  let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * I
+  let f (n : ℕ) : ℂ := ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) / (n : ℂ) ^ s
+  have hmem : ∀ n ∈ S, N < (n : ℝ) ∧ (n : ℝ) ≤ 2 * N := by
+    intro n hn
+    obtain ⟨h1, h2⟩ := Finset.mem_Ioc.mp hn
+    exact ⟨(Nat.floor_lt hN0.le).mp h1,
+      ((Nat.cast_le.mpr h2).trans (Nat.floor_le (hN0.le.trans hNN'))).trans hN'2⟩
+  have hdiff : (∑ n ∈ S, ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) *
+        (1 : DirichletCharacter ℂ q) (n : ZMod q) / (n : ℂ) ^ s) - ∑ n ∈ S, f n =
+      -∑ n ∈ S.filter (fun n => ¬ n.Coprime q), f n := by
+    rw [← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    by_cases hc : n.Coprime q
+    · simp [hc, f, MulChar.one_apply ((ZMod.isUnit_iff_coprime n q).mpr hc)]
+    · have hnu : ¬ IsUnit (n : ZMod q) := fun h => hc ((ZMod.isUnit_iff_coprime n q).mp h)
+      simp [hc, f, MulChar.map_nonunit _ hnu]
+  change ‖(∑ n ∈ S, _) - ∑ n ∈ S, f n‖ ≤ _
+  rw [hdiff, norm_neg]
+  let P := S.filter (fun n => n.Prime ∧ n ∣ q)
+  let R := S.filter (fun n => ¬ n.Prime)
+  have hsub : S.filter (fun n => ¬ n.Coprime q) ⊆ P ∪ R := by
+    intro n hn
+    obtain ⟨hnS, hc⟩ := Finset.mem_filter.mp hn
+    rw [Finset.mem_union]
+    by_cases hp : n.Prime
+    · exact Or.inl (Finset.mem_filter.mpr ⟨hnS, hp, hp.dvd_iff_not_coprime.mpr hc⟩)
+    · exact Or.inr (Finset.mem_filter.mpr ⟨hnS, hp⟩)
+  have hdisj : Disjoint P R := Finset.disjoint_left.mpr fun n h1 h2 =>
+    (Finset.mem_filter.mp h2).2 (Finset.mem_filter.mp h1).2.1
+  have hP : ∑ n ∈ P, ArithmeticFunction.vonMangoldt n / Real.sqrt N ≤
+      (q.primeFactors.card : ℝ) * (Real.log (2 * N) / Real.sqrt N) := by
+    have hcard : P.card ≤ q.primeFactors.card := Finset.card_le_card fun n hn => by
+      obtain ⟨_, hp, hd⟩ := Finset.mem_filter.mp hn
+      exact hp.mem_primeFactors hd hq.ne'
+    calc
+      _ ≤ ∑ _n ∈ P, Real.log (2 * N) / Real.sqrt N := by
+        refine Finset.sum_le_sum fun n hn => ?_
+        obtain ⟨h1, h2⟩ := hmem n (Finset.mem_filter.mp hn).1
+        exact div_le_div_of_nonneg_right
+          (ArithmeticFunction.vonMangoldt_le_log.trans (Real.log_le_log (hN0.trans h1) h2))
+          (Real.sqrt_nonneg _)
+      _ ≤ _ := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+        exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard)
+          (div_nonneg (Real.log_nonneg (by linarith)) (Real.sqrt_nonneg _))
+  calc
+    _ ≤ ∑ n ∈ S.filter (fun n => ¬ n.Coprime q), ‖f n‖ := norm_sum_le _ _
+    _ ≤ ∑ n ∈ S.filter (fun n => ¬ n.Coprime q),
+          ArithmeticFunction.vonMangoldt n / Real.sqrt N :=
+      Finset.sum_le_sum fun n hn =>
+        norm_bare_vonMangoldt_le_t12925 t hN0 (hmem n (Finset.mem_filter.mp hn).1).1
+    _ ≤ ∑ n ∈ P ∪ R, ArithmeticFunction.vonMangoldt n / Real.sqrt N :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub fun n _ _ =>
+        div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.sqrt_nonneg _)
+    _ = (∑ n ∈ P, ArithmeticFunction.vonMangoldt n / Real.sqrt N) +
+          ∑ n ∈ R, ArithmeticFunction.vonMangoldt n / Real.sqrt N := Finset.sum_union hdisj
+    _ ≤ _ := add_le_add hP (nonprime_mass_t12925 hN hNN' hN'2)
+
+/-- P0069 page 20, Lemma 5. The bare von Mangoldt polynomial differs from the
+logarithmically weighted prime polynomial by at most the nonprime mass. -/
+theorem vonMangoldt_sub_prime_t12925 {N N' : ℝ} (hN : 1 ≤ N) (hNN' : N ≤ N')
+    (hN'2 : N' ≤ 2 * N) (t : ℝ) :
+    ‖(∑ n ∈ Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊,
+        ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) /
+          (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) -
+      ∑ p ∈ (Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊).filter Nat.Prime,
+        (Real.log p : ℂ) / (p : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+      2 * Real.sqrt 2 * Real.log (2 * N) := by
+  have hN0 : 0 < N := zero_lt_one.trans_le hN
+  let S := Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊
+  let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * I
+  let f (n : ℕ) : ℂ := ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) / (n : ℂ) ^ s
+  have hsplit : (∑ n ∈ S, f n) -
+      ∑ p ∈ S.filter Nat.Prime, (Real.log p : ℂ) / (p : ℂ) ^ s =
+      ∑ n ∈ S.filter (fun n => ¬ n.Prime), f n := by
+    rw [← Finset.sum_filter_add_sum_filter_not S Nat.Prime f]
+    have hp : ∑ p ∈ S.filter Nat.Prime, f p =
+        ∑ p ∈ S.filter Nat.Prime, (Real.log p : ℂ) / (p : ℂ) ^ s :=
+      Finset.sum_congr rfl fun p hp => by
+        simp only [f, ArithmeticFunction.vonMangoldt_apply_prime (Finset.mem_filter.mp hp).2]
+    rw [hp]
+    ring
+  change ‖(∑ n ∈ S, f n) - ∑ p ∈ S.filter Nat.Prime, _‖ ≤ _
+  rw [hsplit]
+  calc
+    _ ≤ ∑ n ∈ S.filter (fun n => ¬ n.Prime), ‖f n‖ := norm_sum_le _ _
+    _ ≤ ∑ n ∈ S.filter (fun n => ¬ n.Prime),
+          ArithmeticFunction.vonMangoldt n / Real.sqrt N :=
+      Finset.sum_le_sum fun n hn => norm_bare_vonMangoldt_le_t12925 t hN0
+        ((Nat.floor_lt hN0.le).mp (Finset.mem_Ioc.mp (Finset.mem_filter.mp hn).1).1)
+    _ ≤ _ := nonprime_mass_t12925 hN hNN' hN'2
+
+/-- P0069 page 20, Lemma 5. At the rough scale, a quadratic logarithmic error is
+absorbed by the square root of the window length times the contour decay. -/
+theorem quadratic_log_absorbed_t12925 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
+    ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ N : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ N →
+      N ≤ 2 * x ^ (11 / 20 + ε) →
+      100 ≤ Real.log x ∧ Real.exp 1 ≤ N ∧ Real.log (2 * N) ≤ 3 * Real.log x ∧
+        100 * Real.log x ^ 2 ≤
+          N ^ (1 / 2 : ℝ) * Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) := by
+  have hlarge : Filter.Tendsto (fun x : ℝ => Real.exp (Real.log x ^ (9 / 10 : ℝ)))
+      Filter.atTop Filter.atTop :=
+    Real.tendsto_exp_atTop.comp ((tendsto_rpow_atTop (by norm_num)).comp Real.tendsto_log_atTop)
+  have hsmall : Filter.Tendsto (fun x : ℝ => Real.log x ^ (4 / 5 : ℝ))
+      Filter.atTop Filter.atTop :=
+    (tendsto_rpow_atTop (by norm_num)).comp Real.tendsto_log_atTop
+  obtain ⟨C, hC⟩ := Filter.eventually_atTop.mp
+    ((s208_rough_threshold_dominates 3 0 (show (0 : ℝ) < 1 / 4 by norm_num)).and
+      ((hlarge.eventually_ge_atTop (Real.exp 1)).and
+        ((hsmall.eventually_ge_atTop (4 : ℝ)).and
+          (Real.tendsto_log_atTop.eventually_ge_atTop (100 : ℝ)))))
+  refine ⟨max 1 C, fun x hx N hN hNY => ?_⟩
+  have hx1 : 1 ≤ x := (le_max_left _ _).trans hx
+  have hx0 : 0 < x := zero_lt_one.trans_le hx1
+  obtain ⟨hdom, hE, h4, hL⟩ := hC x ((le_max_right _ _).trans hx)
+  set L := Real.log x
+  have hL0 : 0 < L := by linarith
+  have hN1 : Real.exp 1 ≤ N := hE.trans hN
+  have hN0 : 0 < N := (Real.exp_pos _).trans_le hN1
+  simp only [zero_mul, Real.exp_zero, mul_one] at hdom
+  refine ⟨hL, hN1, ?_, ?_⟩
+  · have hY0 : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx0 _
+    have h4Y : 2 * N ≤ 4 * x ^ (11 / 20 + ε) := by linarith
+    have hlog4 : Real.log 4 ≤ 4 := Real.log_le_self (by norm_num)
+    calc
+      _ ≤ Real.log (4 * x ^ (11 / 20 + ε)) := Real.log_le_log (by positivity) h4Y
+      _ = Real.log 4 + (11 / 20 + ε) * L := by
+        rw [Real.log_mul (by norm_num) hY0.ne', Real.log_rpow hx0]
+      _ ≤ 4 + 1 * L := add_le_add hlog4 (mul_le_mul_of_nonneg_right (by linarith) hL0.le)
+      _ ≤ 3 * L := by linarith
+  · have hsplit : L ^ (9 / 10 : ℝ) = L ^ (4 / 5 : ℝ) * L ^ (1 / 10 : ℝ) := by
+      rw [← Real.rpow_add hL0]
+      norm_num
+    have h10 : L ^ (1 / 10 : ℝ) ≤ 1 / 4 * L ^ (9 / 10 : ℝ) := by
+      rw [hsplit]
+      have := mul_le_mul_of_nonneg_right h4 (Real.rpow_nonneg hL0.le (1 / 10 : ℝ))
+      linarith
+    have hroot : Real.exp (1 / 2 * L ^ (9 / 10 : ℝ)) ≤ N ^ (1 / 2 : ℝ) := by
+      rw [Real.rpow_def_of_pos hN0]
+      apply Real.exp_le_exp.mpr
+      have := Real.log_le_log (Real.exp_pos _) hN
+      rw [Real.log_exp] at this
+      linarith
+    have h3 : L ^ (3 : ℝ) = L * L ^ 2 := by
+      rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+      ring
+    calc
+      100 * L ^ 2 ≤ L * L ^ 2 := mul_le_mul_of_nonneg_right hL (sq_nonneg _)
+      _ = L ^ (3 : ℝ) := h3.symm
+      _ ≤ Real.exp (1 / 4 * L ^ (9 / 10 : ℝ)) := hdom
+      _ ≤ Real.exp (1 / 2 * L ^ (9 / 10 : ℝ) + -(L ^ (1 / 10 : ℝ))) :=
+        Real.exp_le_exp.mpr (by linarith)
+      _ = Real.exp (1 / 2 * L ^ (9 / 10 : ℝ)) * Real.exp (-(L ^ (1 / 10 : ℝ))) :=
+        Real.exp_add _ _
+      _ ≤ _ := mul_le_mul_of_nonneg_right hroot (Real.exp_pos _).le
+
+/-- P0069 page 20, Lemma 5. The principal character correction for the von Mangoldt
+polynomial is bounded by the square root of the window length times the contour decay. -/
+theorem vonMangoldt_difference_saving_t12925 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
+    ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      ∀ N N' : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ N → N ≤ N' → N' ≤ 2 * N →
+        N ≤ 2 * x ^ (11 / 20 + ε) → ∀ t : ℝ,
+        ‖(∑ n ∈ Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊,
+            ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) *
+              (1 : DirichletCharacter ℂ q) (n : ZMod q) /
+              (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) -
+          ∑ n ∈ Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊,
+            ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) /
+              (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+          N ^ (1 / 2 : ℝ) * Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) := by
+  obtain ⟨C, hC⟩ := quadratic_log_absorbed_t12925 hε hε8
+  refine ⟨max 1 C, fun x hx q hq hqQ N N' hN hNN' hN'2 hNY t => ?_⟩
+  have hx1 : 1 ≤ x := (le_max_left _ _).trans hx
+  obtain ⟨hL, hNe, hlogN, habs⟩ := hC x ((le_max_right _ _).trans hx) N hN hNY
+  set L := Real.log x
+  have hL0 : 0 ≤ L := by linarith
+  have hN1 : 1 ≤ N := (Real.one_le_exp zero_le_one).trans hNe
+  have hY : 1 ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx1 (by linarith)
+  have hqX : (q : ℝ) ≤ x := (Nat.cast_le.mpr hqQ).trans <|
+    (S64LowExcCharNP.sieveQ_le_sixteenth hY).trans (by
+      rw [← Real.rpow_mul (zero_le_one.trans hx1)]
+      calc
+        _ ≤ x ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+        _ = _ := Real.rpow_one _)
+  have hlog2 : (1 / 2 : ℝ) ≤ Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have hcard : (q.primeFactors.card : ℝ) ≤ 2 * L := by
+    refine (s208_primeFactors_card_le_log hq).trans ?_
+    rw [div_le_iff₀ (by linarith)]
+    have := Real.log_le_log (Nat.cast_pos.mpr hq) hqX
+    nlinarith
+  have hs1 : 1 ≤ Real.sqrt N := Real.one_le_sqrt.mpr hN1
+  have hlogN0 : 0 ≤ Real.log (2 * N) := Real.log_nonneg (by linarith)
+  have hterm : Real.log (2 * N) / Real.sqrt N ≤ 3 * L :=
+    (div_le_self hlogN0 hs1).trans hlogN
+  have hsq2 : Real.sqrt 2 ≤ 2 := (Real.sqrt_le_iff).mpr (by norm_num)
+  refine (vonMangoldt_principal_difference_t12925 hq hN1 hNN' hN'2 t).trans (le_trans ?_ habs)
+  calc
+    _ ≤ 2 * L * (3 * L) + 2 * 2 * (3 * L) :=
+      add_le_add (mul_le_mul hcard hterm (div_nonneg hlogN0 (Real.sqrt_nonneg _)) (by linarith))
+        (mul_le_mul (by linarith) hlogN hlogN0 (by norm_num))
+    _ ≤ 100 * L ^ 2 := by nlinarith
+
+/-- P0069 page 20, Lemma 5. Below the square root logarithm height cutoff the strong
+prime number theorem bounds the logarithmically weighted prime polynomial. -/
+theorem theta_twist_low_band_t12925 :
+    ∃ b : ℝ, 0 < b ∧ ∃ K X : ℝ, 0 ≤ K ∧ ∀ x : ℝ, X ≤ x →
+      ∀ N N' : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ N → N ≤ N' → N' ≤ 2 * N →
+      ∀ t : ℝ, 1 ≤ |t| → |t| ≤ Real.exp (b * Real.log x ^ (9 / 20 : ℝ)) →
+        ‖∑ p ∈ (Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊).filter Nat.Prime,
+          (Real.log p : ℂ) / (p : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+          K * N ^ (1 / 2 : ℝ) / |t| := by
+  obtain ⟨c, C, hc, hC, htheta⟩ := s208_theta_root_log_error
+  let b := c / 2
+  have hb : 0 < b := half_pos hc
+  have hlarge : Filter.Tendsto (fun x : ℝ => Real.exp (Real.log x ^ (9 / 10 : ℝ)))
+      Filter.atTop Filter.atTop :=
+    Real.tendsto_exp_atTop.comp ((tendsto_rpow_atTop (by norm_num)).comp Real.tendsto_log_atTop)
+  obtain ⟨X, hX⟩ := Filter.eventually_atTop.mp (hlarge.eventually_ge_atTop (Real.exp 1))
+  refine ⟨b, hb, 3 + 8 * C, max 1 X, by positivity, ?_⟩
+  intro x hx N N' hN hNN' hN'2 t htl htu
+  have hx1 : 1 ≤ x := (le_max_left _ _).trans hx
+  have hL0 : 0 ≤ Real.log x := Real.log_nonneg hx1
+  have hNe : Real.exp 1 ≤ N := (hX x ((le_max_right _ _).trans hx)).trans hN
+  have hN0 : 0 < N := (Real.exp_pos _).trans_le hNe
+  have ht : 0 < |t| := zero_lt_one.trans_le htl
+  let M := Real.log x ^ (9 / 20 : ℝ)
+  let E := C * Real.exp (-(2 * b) * M)
+  have hE : 0 ≤ E := by positivity
+  have hlocal : ∀ y ∈ Set.Icc N N', |Chebyshev.theta y - y| ≤ E * y := by
+    intro y hy
+    have hey := hNe.trans hy.1
+    have hy0 := (Real.exp_pos _).trans_le hey
+    have hlog := Real.log_le_log (Real.exp_pos _) (hN.trans hy.1)
+    rw [Real.log_exp] at hlog
+    have hM : M ≤ Real.sqrt (Real.log y) := by
+      refine le_trans (le_of_eq ?_) (Real.sqrt_le_sqrt hlog)
+      rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hL0]
+      norm_num [M]
+    have he : Real.exp (-c * Real.sqrt (Real.log y)) ≤ Real.exp (-(2 * b) * M) := by
+      apply Real.exp_le_exp.mpr
+      have h := mul_le_mul_of_nonneg_left hM hc.le
+      dsimp [b]
+      linarith
+    exact (htheta y hey).trans ((mul_le_mul_of_nonneg_left he (mul_nonneg hC hy0.le)).trans_eq
+      (by dsimp [E]; ring))
+  have hEt : E * |t| ≤ C / |t| := by
+    apply (le_div_iff₀ ht).mpr
+    calc
+      _ = E * |t| ^ 2 := by ring
+      _ ≤ E * Real.exp (b * M) ^ 2 :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ht.le htu 2) hE
+      _ = C * Real.exp (-(2 * b) * M + (b * M + b * M)) := by
+        rw [Real.exp_add, Real.exp_add]
+        dsimp [E]
+        ring
+      _ = _ := by
+        rw [show -(2 * b) * M + (b * M + b * M) = 0 by ring, Real.exp_zero, mul_one]
+  have hbudget : E * (3 + |t|) ≤ 4 * (C / |t|) := by
+    calc
+      _ ≤ E * (4 * |t|) := mul_le_mul_of_nonneg_left (by linarith) hE
+      _ = 4 * (E * |t|) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hEt (by norm_num)
+  calc
+    _ ≤ _ := s208_theta_twist_le hN0 hNN' hN'2 (abs_pos.mp ht) hE hlocal
+    _ ≤ 3 * N ^ (1 / 2 : ℝ) / |t| + 2 * (4 * (C / |t|)) * N ^ (1 / 2 : ℝ) :=
+      add_le_add le_rfl (by
+        simpa only [mul_assoc] using mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hbudget zero_le_two) (Real.rpow_nonneg hN0.le _))
+    _ = _ := by ring
+
+/-- P0069 page 20, Lemma 5. In the lower height band the bare von Mangoldt polynomial
+has the contour decay and the reciprocal height decay. -/
+theorem vonMangoldt_low_band_t12925 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
+    ∃ b : ℝ, 0 < b ∧ ∃ K X : ℝ, 0 ≤ K ∧ ∀ x : ℝ, X ≤ x →
+      ∀ N N' : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ N → N ≤ N' → N' ≤ 2 * N →
+        N ≤ 2 * x ^ (11 / 20 + ε) →
+      ∀ t : ℝ, 1 ≤ |t| → |t| ≤ Real.exp (b * Real.log x ^ (9 / 20 : ℝ)) →
+        ‖∑ n ∈ Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊,
+          ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) /
+            (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+          K * N ^ (1 / 2 : ℝ) *
+            (Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) + 1 / |t|) := by
+  obtain ⟨b, hb, K, X, hK, hX⟩ := theta_twist_low_band_t12925
+  obtain ⟨Y, hY⟩ := quadratic_log_absorbed_t12925 hε hε8
+  refine ⟨b, hb, K + 1, max X Y, by positivity, ?_⟩
+  intro x hx N N' hN hNN' hN'2 hNY t htl htu
+  obtain ⟨hL, hNe, hlogN, habs⟩ := hY x ((le_max_right _ _).trans hx) N hN hNY
+  have hN1 : 1 ≤ N := (Real.one_le_exp zero_le_one).trans hNe
+  have hsq2 : Real.sqrt 2 ≤ 2 := (Real.sqrt_le_iff).mpr (by norm_num)
+  have hnon : 2 * Real.sqrt 2 * Real.log (2 * N) ≤
+      N ^ (1 / 2 : ℝ) * Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) := by
+    refine le_trans ?_ habs
+    calc
+      _ ≤ 2 * 2 * (3 * Real.log x) :=
+        mul_le_mul (by linarith) hlogN (Real.log_nonneg (by linarith)) (by norm_num)
+      _ ≤ _ := by nlinarith
+  have hprime := hX x ((le_max_left _ _).trans hx) N N' hN hNN' hN'2 t htl htu
+  have hroot : 0 ≤ N ^ (1 / 2 : ℝ) := Real.rpow_nonneg (by linarith) _
+  have hexp : 0 ≤ Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) := (Real.exp_pos _).le
+  have hinv : 0 ≤ 1 / |t| := by positivity
+  calc
+    _ ≤ _ := norm_le_norm_add_norm_sub' _ _
+    _ ≤ K * N ^ (1 / 2 : ℝ) / |t| +
+          N ^ (1 / 2 : ℝ) * Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) :=
+      add_le_add hprime ((vonMangoldt_sub_prime_t12925 hN1 hNN' hN'2 t).trans hnon)
+    _ = N ^ (1 / 2 : ℝ) * (K * (1 / |t|) + Real.exp (-(Real.log x ^ (1 / 10 : ℝ)))) := by
+      ring
+    _ ≤ N ^ (1 / 2 : ℝ) * ((K + 1) * (1 / |t|) +
+          (K + 1) * Real.exp (-(Real.log x ^ (1 / 10 : ℝ)))) := by
+      apply mul_le_mul_of_nonneg_left _ hroot
+      apply add_le_add
+      · exact mul_le_mul_of_nonneg_right (by linarith) hinv
+      · exact le_mul_of_one_le_left hexp (by linarith)
+    _ = _ := by ring
+
 /-- LEAF: The contour estimate for the von Mangoldt polynomial. On every interval `(N, N']`
 with `N' ≤ 2N`, its critical-line norm is bounded by `N^(1/2)` times every negative power of
 `Real.log x`, uniformly in the modulus and height ranges. The lower cutoff on `N` supplies the
@@ -306,42 +689,63 @@ theorem LEAF_f9689_vonMangoldt_contour {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 
   obtain ⟨L₀, hL₀⟩ := Filter.eventually_atTop.mp
     (f11051_eventually_exp_neg_rpow_le A' (1 / 10) 1 (by norm_num) zero_lt_one)
   obtain ⟨Cₜ, hCₜ⟩ := f11051_height_log_saving A'
-  suffices hcontour : ∃ D C₀ : ℝ, 0 ≤ D ∧
-      ∀ x : ℝ, C₀ ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
-        ∀ N N' : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ N →
-          N < N' → N' ≤ 2 * N → N ≤ 2 * x ^ (11 / 20 + ε) →
-        ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| →
-          |t| ≤ x ^ (11 / 20 + ε) →
-          ‖∑ n ∈ (Finset.range (⌊N'⌋₊ + 1)).filter
-                (fun n : ℕ => N < (n : ℝ) ∧ (n : ℝ) ≤ N'),
-              ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) *
-                (1 : DirichletCharacter ℂ q) (n : ZMod q) /
-                (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
-            D * N ^ (1 / 2 : ℝ) *
-              (Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) + 1 / |t|) by
-    obtain ⟨D, C₀, hD, hcontour⟩ := hcontour
-    refine ⟨2 * D, max C₀ (max Cₜ (Real.exp (max L₀ 1))), ?_⟩
+  obtain ⟨b, hb, K₁, X₁, hK₁, hlow⟩ := vonMangoldt_low_band_t12925 hε hε8
+  obtain ⟨X₂, hdiff⟩ := vonMangoldt_difference_saving_t12925 hε hε8
+  -- The remaining input is the contour shift of P0069 page 20 for the bare polynomial
+  -- above the height band reached by the strong prime number theorem.
+  suffices hhigh : ∃ K₂ X₃ : ℝ, 0 ≤ K₂ ∧ ∀ x : ℝ, X₃ ≤ x →
+      ∀ N N' : ℝ, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ N →
+        N < N' → N' ≤ 2 * N → N ≤ 2 * x ^ (11 / 20 + ε) →
+      ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| →
+        Real.exp (b * Real.log x ^ (9 / 20 : ℝ)) < |t| →
+        |t| ≤ x ^ (11 / 20 + ε) →
+        ‖∑ n ∈ Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊,
+          ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) /
+            (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+          K₂ * N ^ (1 / 2 : ℝ) * Real.log x ^ (-A') by
+    obtain ⟨K₂, X₃, hK₂, hhigh⟩ := hhigh
+    refine ⟨2 * K₁ + K₂ + 1,
+      max (Real.exp (max L₀ 1)) (max Cₜ (max X₁ (max X₂ X₃))), ?_⟩
     intro x hx q hq hqQ N N' hN hNN' hN'2 hNY t ht₀ htY
-    have hx₀ : C₀ ≤ x := (le_max_left _ _).trans hx
-    have hxₜ : Cₜ ≤ x := (le_max_left _ _).trans ((le_max_right _ _).trans hx)
-    have hxexp : Real.exp (max L₀ 1) ≤ x :=
-      (le_max_right _ _).trans ((le_max_right _ _).trans hx)
+    have hxexp : Real.exp (max L₀ 1) ≤ x := (le_max_left _ _).trans hx
+    have hx₀ := (le_max_right _ _).trans hx
+    have hxₜ : Cₜ ≤ x := (le_max_left _ _).trans hx₀
+    have hxX := (le_max_right _ _).trans hx₀
+    have hxY := (le_max_right _ _).trans hxX
     have hlog : max L₀ 1 ≤ Real.log x := by
       simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos _) hxexp
+    have hL1 : 1 ≤ Real.log x := (le_max_right _ _).trans hlog
+    have hL0 : 0 ≤ Real.log x := zero_le_one.trans hL1
     have hvertical : Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) ≤ Real.log x ^ (-A') := by
-      simpa only [one_mul] using
-        (hL₀ (Real.log x) ((le_max_left L₀ 1).trans hlog)).2
+      simpa only [one_mul] using (hL₀ (Real.log x) ((le_max_left L₀ 1).trans hlog)).2
     have hresidue : 1 / |t| ≤ Real.log x ^ (-A') := hCₜ x hxₜ t ht₀
-    have hNpos : 0 < N := (Real.exp_pos _).trans_le hN
-    have hfactor : 0 ≤ D * N ^ (1 / 2 : ℝ) :=
-      mul_nonneg hD (Real.rpow_nonneg hNpos.le _)
+    have hN0 : 0 ≤ N := ((Real.exp_pos _).trans_le hN).le
+    have ht1 : 1 ≤ |t| := (Real.one_le_exp (Real.rpow_nonneg hL0 _)).trans ht₀
+    have hroot : 0 ≤ N ^ (1 / 2 : ℝ) := Real.rpow_nonneg hN0 _
+    have hsave : 0 ≤ Real.log x ^ (-A') := Real.rpow_nonneg hL0 _
+    rw [f9689_sum_filter_eq_Ioc N N' hN0 (hN0.trans hNN'.le)]
+    have hbare : ‖∑ n ∈ Finset.Ioc ⌊N⌋₊ ⌊N'⌋₊,
+        ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) /
+          (n : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
+        (2 * K₁ + K₂) * N ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by
+      by_cases hband : |t| ≤ Real.exp (b * Real.log x ^ (9 / 20 : ℝ))
+      · calc
+          _ ≤ _ := hlow x ((le_max_left _ _).trans hxX) N N' hN hNN'.le hN'2 hNY t ht1 hband
+          _ ≤ K₁ * N ^ (1 / 2 : ℝ) * (2 * Real.log x ^ (-A')) :=
+            mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hK₁ hroot)
+          _ = 2 * K₁ * N ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by ring
+          _ ≤ _ := mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_right (by linarith) hroot) hsave
+      · exact (hhigh x ((le_max_right _ _).trans hxY) N N' hN hNN' hN'2 hNY t ht₀
+          (lt_of_not_ge hband) htY).trans
+          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) hroot) hsave)
+    have hcorr := hdiff x ((le_max_left _ _).trans hxY) q hq hqQ N N' hN hNN'.le hN'2 hNY t
     calc
-      _ ≤ D * N ^ (1 / 2 : ℝ) *
-          (Real.exp (-(Real.log x ^ (1 / 10 : ℝ))) + 1 / |t|) :=
-        hcontour x hx₀ q hq hqQ N N' hN hNN' hN'2 hNY t ht₀ htY
-      _ ≤ D * N ^ (1 / 2 : ℝ) * (2 * Real.log x ^ (-A')) :=
-        mul_le_mul_of_nonneg_left (by linarith) hfactor
-      _ = (2 * D) * N ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by ring
+      _ ≤ _ := norm_le_norm_add_norm_sub' _ _
+      _ ≤ (2 * K₁ + K₂) * N ^ (1 / 2 : ℝ) * Real.log x ^ (-A') +
+            N ^ (1 / 2 : ℝ) * Real.log x ^ (-A') :=
+        add_le_add hbare (hcorr.trans (mul_le_mul_of_nonneg_left hvertical hroot))
+      _ = _ := by ring
   sorry
 
 /-- LEAF: Removal of higher prime powers and partial summation in the logarithmic weight. If the

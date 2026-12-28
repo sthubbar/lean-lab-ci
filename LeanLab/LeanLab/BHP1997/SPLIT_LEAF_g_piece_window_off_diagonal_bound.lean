@@ -504,6 +504,133 @@ theorem LEAF_g_piece_window_square_bound_lower
         rw [hX2]
         nlinarith [mul_nonneg hyz (show 0 ≤ X / 2 by positivity)]
 
+/-- Above `2 X` the moving window contains no index of `rightInterval`, so the
+square integral of the window sum over `[2 X, 3 X]` vanishes. -/
+theorem window_upper_zero_integral_t12941
+    (ε x : ℝ) (hx : 4 ≤ x) {q : ℕ} (χ : DirichletCharacter ℂ q)
+    {X z : ℝ} (hX : X = x ^ (11 / 20 + ε)) :
+    ∫ u in (2 * X)..(3 * X),
+      ‖∑ m ∈ (rightInterval ε x).filter
+          (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z),
+        ((upperG ε X m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 = 0 := by
+  classical
+  have hXpos : 0 < X := by
+    rw [hX]
+    exact Real.rpow_pos_of_pos (by linarith) _
+  have h23 : 2 * X ≤ 3 * X := by linarith
+  apply intervalIntegral.integral_zero_ae
+  filter_upwards with u hu
+  have hu2 : 2 * X < u := by
+    rw [Set.uIoc_of_le h23] at hu
+    exact hu.1
+  have hsum0 : (∑ m ∈ (rightInterval ε x).filter
+      (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z),
+      ((upperG ε X m : ℝ) : ℂ) * χ (m : ZMod q)) = 0 := by
+    apply Finset.sum_eq_zero
+    intro m hm
+    exfalso
+    simp only [Finset.mem_filter, rightInterval, Finset.mem_Ioc] at hm
+    obtain ⟨⟨_, hm2⟩, hmu, _⟩ := hm
+    rw [← hX] at hm2
+    have hmle : (m : ℝ) ≤ 2 * X :=
+      (by exact_mod_cast hm2 : (m : ℝ) ≤ (⌊2 * X⌋₊ : ℝ)).trans (Nat.floor_le (by linarith))
+    linarith
+  simp [hsum0]
+
+/-- A finite set of naturals inside the real interval `[u, u + u z]` has at most
+`u z + 1` elements. -/
+theorem window_card_le_t12941 (S : Finset ℕ) {u z : ℝ} (hu : 0 ≤ u) (hz : 0 ≤ z) :
+    ((S.filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z)).card : ℝ) ≤ u * z + 1 := by
+  have hsub : S.filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z) ⊆
+      Finset.Icc ⌈u⌉₊ ⌊u + u * z⌋₊ := by
+    intro m hm
+    obtain ⟨_, h1, h2⟩ := Finset.mem_filter.mp hm
+    exact Finset.mem_Icc.mpr ⟨Nat.ceil_le.mpr h1, Nat.le_floor h2⟩
+  have hcard := Finset.card_le_card hsub
+  rw [Nat.card_Icc] at hcard
+  have hcardR : ((S.filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z)).card : ℝ) ≤
+      ((⌊u + u * z⌋₊ + 1 - ⌈u⌉₊ : ℕ) : ℝ) := by exact_mod_cast hcard
+  have huz : 0 ≤ u * z := mul_nonneg hu hz
+  refine hcardR.trans ?_
+  rcases le_or_gt ⌈u⌉₊ (⌊u + u * z⌋₊ + 1) with h | h
+  · rw [Nat.cast_sub h]
+    push_cast
+    have h1 : (⌊u + u * z⌋₊ : ℝ) ≤ u + u * z := Nat.floor_le (by linarith)
+    have h2 : u ≤ (⌈u⌉₊ : ℝ) := Nat.le_ceil u
+    linarith
+  · rw [Nat.sub_eq_zero_of_le h.le]
+    push_cast
+    linarith
+
+/-- Crude bound on `[X, 2 X]`: the square integral of the window sum is at most
+`(2 X z + 1) ^ 2 * X`. -/
+theorem window_upper_crude_bound_t12941
+    (ε x : ℝ) (hx : 4 ≤ x) {q : ℕ} (χ : DirichletCharacter ℂ q)
+    {X z : ℝ} (hX : X = x ^ (11 / 20 + ε)) (hz : 0 ≤ z) :
+    ∫ u in X..(2 * X),
+      ‖∑ m ∈ (rightInterval ε x).filter
+          (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z),
+        ((upperG ε X m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤ (2 * X * z + 1) ^ 2 * X := by
+  classical
+  have hXpos : 0 < X := by
+    rw [hX]
+    exact Real.rpow_pos_of_pos (by linarith) _
+  have h12 : X ≤ 2 * X := by linarith
+  let c : ℕ → ℂ := fun m => ((upperG ε X m : ℝ) : ℂ) * χ (m : ZMod q)
+  let f : ℝ → ℝ := fun u => ‖∑ m ∈ (rightInterval ε x).filter
+      (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z), c m‖ ^ 2
+  change ∫ u in X..(2 * X), f u ≤ (2 * X * z + 1) ^ 2 * X
+  have hpt : ∀ u ∈ Set.Icc X (2 * X), f u ≤ (2 * X * z + 1) ^ 2 := by
+    intro u hu
+    have hu0 : 0 ≤ u := hXpos.le.trans hu.1
+    have h1 := g_piece_window_sum_sq_le_card_sq_F9994 ε X χ
+      ((rightInterval ε x).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z))
+    have h2 := window_card_le_t12941 (rightInterval ε x) hu0 hz
+    have h3 : u * z + 1 ≤ 2 * X * z + 1 := by
+      have := mul_le_mul_of_nonneg_right hu.2 hz
+      linarith
+    exact h1.trans (pow_le_pow_left₀ (Nat.cast_nonneg _) (h2.trans h3) 2)
+  have hmono := intervalIntegral.integral_mono_on h12
+    (upslack_window_integrable (rightInterval ε x) c z X (2 * X))
+    intervalIntegrable_const hpt
+  rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
+  calc ∫ u in X..(2 * X), f u ≤ (2 * X - X) * (2 * X * z + 1) ^ 2 := hmono
+    _ = (2 * X * z + 1) ^ 2 * X := by ring
+
+/-- CONDITIONAL on the lower bound `hsum` for the sum over nonprincipal characters.
+If the square integrals of the window sums over all nonprincipal characters
+modulo `q` add up to more than `(φ q - 1) * 2 X`, then some nonprincipal
+character has a square integral above `2 X`. -/
+theorem window_upper_exists_char_t12941
+    (ε x : ℝ) {q : ℕ} [NeZero q] {X z : ℝ}
+    (hsum : ((q.totient : ℝ) - 1) * (2 * X) <
+      ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).erase 1,
+        ∫ u in X..(3 * X),
+          ‖∑ m ∈ (rightInterval ε x).filter
+              (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z),
+            ((upperG ε X m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2) :
+    ∃ χ : DirichletCharacter ℂ q, χ ≠ 1 ∧ 2 * X <
+      ∫ u in X..(3 * X),
+        ‖∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z),
+          ((upperG ε X m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 := by
+  classical
+  by_contra hcon
+  push Not at hcon
+  have hc : Fintype.card (DirichletCharacter ℂ q) = q.totient := by
+    rw [← Nat.card_eq_fintype_card]
+    exact DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q
+  have hpos : 1 ≤ q.totient := Nat.totient_pos.mpr (NeZero.pos q)
+  have hcard : (((Finset.univ : Finset (DirichletCharacter ℂ q)).erase 1).card : ℝ) =
+      (q.totient : ℝ) - 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, hc, Nat.cast_sub hpos]
+    simp
+  have hle := Finset.sum_le_card_nsmul
+    ((Finset.univ : Finset (DirichletCharacter ℂ q)).erase 1) _ (2 * X)
+    (fun χ hχ => hcon χ (Finset.ne_of_mem_erase hχ))
+  rw [nsmul_eq_mul, hcard] at hle
+  linarith
+
 /-- LEAF 5 of 5. Step: on the upper half of the integration range, the square
 integral of the moving window sum is bounded by the first-power window factor
 times the length of that half. -/
@@ -518,7 +645,31 @@ theorem LEAF_g_piece_window_square_bound_upper
           (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z),
         ((upperG ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2
       ≤ (y * z + 1) * (3 * x ^ (11 / 20 + ε) - x ^ (11 / 20 + ε)) := by
-  sorry
+  classical
+  set X : ℝ := x ^ (11 / 20 + ε) with hXdef
+  have hXpos : 0 < X := by
+    rw [hXdef]
+    exact Real.rpow_pos_of_pos (by linarith) _
+  let c : ℕ → ℂ := fun m => ((upperG ε X m : ℝ) : ℂ) * χ (m : ZMod q)
+  let f : ℝ → ℝ := fun u => ‖∑ m ∈ (rightInterval ε x).filter
+      (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z), c m‖ ^ 2
+  change ∫ u in X..(3 * X), f u ≤ (y * z + 1) * (3 * X - X)
+  have hsplit : ∫ u in X..(3 * X), f u = (∫ u in X..(2 * X), f u) + ∫ u in (2 * X)..(3 * X), f u :=
+    (intervalIntegral.integral_add_adjacent_intervals
+      (upslack_window_integrable (rightInterval ε x) c z X (2 * X))
+      (upslack_window_integrable (rightInterval ε x) c z (2 * X) (3 * X))).symm
+  have hzero : ∫ u in (2 * X)..(3 * X), f u = 0 :=
+    window_upper_zero_integral_t12941 ε x hx χ hXdef
+  have hcrude : ∫ u in X..(2 * X), f u ≤ (2 * X * z + 1) ^ 2 * X :=
+    window_upper_crude_bound_t12941 ε x hx χ hXdef hz
+  have hrhs : 2 * X ≤ (y * z + 1) * (3 * X - X) := by
+    have hyz : 0 ≤ y * z := mul_nonneg hy hz
+    nlinarith [mul_nonneg hyz hXpos.le]
+  rw [hsplit, hzero, add_zero]
+  -- The crude bound is far above `2 X`, and the outer `y` may be `0`.
+  have hmain : ∫ u in X..(2 * X), f u ≤ 2 * X := by
+    sorry
+  exact hmain.trans hrhs
 
 /-- A constant on a measurable moving-window predicate is interval integrable. -/
 private lemma window_ite_intervalIntegrable {P : ℝ → Prop} [DecidablePred P]
