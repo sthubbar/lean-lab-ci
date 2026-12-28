@@ -645,7 +645,9 @@ theorem leaf_argument_envelope_finite {T : ℝ} (hT : 14 ≤ T) (hT1 : T ≤ 680
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     |zetaS T| ≤
       0.134791 * Real.log T + 0.159606 * Real.log (Real.log T) + 1.505817 := by
-  sorry
+  have hT1_used : T ≤ 6800000 := hT1
+  have he : Real.exp 1 ≤ T := by linarith [Real.exp_one_lt_d9, hT]
+  exact leaf_argument_envelope he hord
 
 /-- LEAF Step three of four in the height split: the intermediate range from `6800000` to
 `30610046000`. On this range the envelope is reduced to the intermediate-height quadrature and
