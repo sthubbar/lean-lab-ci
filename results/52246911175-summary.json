@@ -1,0 +1,17 @@
+{
+ "run_id": "52246911175",
+ "shards_reported": 8,
+ "files": 2051,
+ "declarations_closed": 7,
+ "sites": 7,
+ "skipped": 757,
+ "closed": [
+  "LeanLab/LeanLab/BHP1997/SPLIT_leaf_c7_fiber_multiplicity.lean leaf_c7_empty_card_le_zero by aesop",
+  "LeanLab/LeanLab/BHP1997/SPLIT_leaf_c7_fiber_multiplicity.lean leaf_c7_filter_eq_empty by aesop",
+  "LeanLab/LeanLab/BHP1997/SPLIT_leaf_c7_fiber_multiplicity.lean leaf_c7_pointwise_vanishing by norm_num",
+  "LeanLab/LeanLab/BHP1997/SPLIT_leaf_c2_c3_schedule_data.lean leaf_c2_c3_prime_cell_identity_zero by aesop",
+  "LeanLab/LeanLab/BHP1997/SPLIT_leaf_c5_polytope_family.lean leaf_c5_empty_form_iff by norm_num",
+  "LeanLab/LeanLab/BHP1997/SPLIT_leaf_c5_polytope_family.lean leaf_c5_zero_form_eq_zero by norm_num",
+  "LeanLab/LeanLab/BHP1997/SPLIT_leaf_c5_polytope_family.lean leaf_c5_zero_not_le_neg_one by norm_num"
+ ]
+}
