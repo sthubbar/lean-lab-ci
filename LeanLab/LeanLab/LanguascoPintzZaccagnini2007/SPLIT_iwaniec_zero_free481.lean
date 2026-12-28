@@ -128,7 +128,7 @@ theorem iwaniec_no_zero_open_strip481 (r : ℕ) (hr : 1 ≤ r) (χ : DirichletCh
     (hprim : χ.IsPrimitive) (hnonreal : ∃ a, (χ a).im ≠ 0) {s : ℂ}
     (hlt : s.re < 1) (hpos : 0 < s.re)
     (hreg : 1 - 1 / iwaniecDenom481 r s.im < s.re) : Lfun481 χ s ≠ 0 := by
-  sorry
+  exact iwaniec_zero_free481 r hr χ hprim hnonreal s hreg
 
 /-- The region edge sits at nonnegative real part, which is the only place the
 denominator bound of step one is needed. -/
