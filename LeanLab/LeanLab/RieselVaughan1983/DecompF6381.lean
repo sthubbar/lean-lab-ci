@@ -1,6 +1,7 @@
 import LeanLab.RieselVaughan1983.Decomp93
 import LeanLab.RieselVaughan1983.Lemma4From393
 import LeanLab.RieselVaughan1983.DecompF6381AuxV9n4c
+import LeanLab.task10053.S106SplitDecomp93Leaves
 
 /-! Split of the weighted lower leaf `Decomp93.weighted_lower`.
 Riesel and Vaughan 1983, Ark. Mat. 21, page 53 Lemma 4 and page 54,
@@ -2900,8 +2901,10 @@ private theorem bracket_A8_upper_of_sharp_8553
 /-- LEAF: page 47 equation 2.22, the upper bracket A8(3/2) ≤ 9310077/1000.
 Only the upper side is used. Strictly easier than the target: a numeric inequality
 about the constant A8(3/2). -/
-theorem leaf_A8_upper : A8 (3 / 2) ≤ (9310077 / 1000 : ℝ) := by
-  sorry
+theorem leaf_A8_upper : A8 (3 / 2) ≤ (9310077 / 1000 : ℝ) :=
+  bracket_A8_upper_of_sharp_8553
+    LeanLab.RieselVaughan1983.S106SplitDecomp93.Ctw_upper_sharp_le
+    LeanLab.RieselVaughan1983.S106SplitDecomp93.H_neg_third_upper_sharp_le
 
 private theorem bracket_A9_upper_of_sharp_8553
     (h : A3 ≤ 602347635 / 10 ^ 8) :
