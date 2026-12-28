@@ -96,3 +96,35 @@ theorem bigC_rounding396 :
   norm_num [bigC]
 
 end LeanLab.LZPowersOfTwo
+
+namespace LeanLab.LZPowersOfTwo.Burst4Split
+
+/-- P0079 page 6, proof of Lemma 4: `C = 2 B (1 + A(1))` with Chen's `B = 3.9171`, page 6,
+and the bound `A(1) < 0.2792521041` of display (22), page 5. -/
+def bigCSharpB4 : ℝ := 2 * 3.9171 * (1 + 0.2792521041)
+
+/-- The printed `C = 10.0219168340` of (4) is strictly above `2 · 3.9171 · 1.2792521041`. -/
+theorem bigCSharp_lt_bigC : bigCSharpB4 < bigC := by
+  norm_num [bigCSharpB4, bigC]
+
+theorem bigCSharp_pos : 0 < bigCSharpB4 := by
+  norm_num [bigCSharpB4]
+
+end LeanLab.LZPowersOfTwo.Burst4Split
+
+namespace LeanLab.LZPowersOfTwo.Burst8P2
+
+/-- P0079 page 5, display (21): `c0 = ∏_{p > 2} (1 - 1/(p-1)^2)`. -/
+def twinC0 : ℝ :=
+  ∏' p : {p : ℕ // p.Prime ∧ 2 < p}, (1 - 1 / ((p.1 : ℝ) - 1) ^ 2)
+
+/-- P0079 page 5 after (21): the singular series `𝔖(n) = 2 c0 𝔖'(n)`. -/
+def singS (n : ℕ) : ℝ := 2 * twinC0 * Sprime n
+
+/-- P0079 page 5: `S(1, L) = ∑_{m ≠ 0} r_{1,1}(m) 𝔖(m)`, written as the sum over the
+representing pairs `m = 2^u - 2^v`, `1 ≤ u, v ≤ L`, `u ≠ v`; `𝔖` of a negative `m` is read
+through `|m|`, as `𝔖'` depends only on the odd prime factors. -/
+def S1 (N : ℕ) : ℝ :=
+  ∑ u ∈ Icc 1 N, ∑ v ∈ (Icc 1 N).erase u, singS ((2 : ℤ) ^ u - 2 ^ v).natAbs
+
+end LeanLab.LZPowersOfTwo.Burst8P2

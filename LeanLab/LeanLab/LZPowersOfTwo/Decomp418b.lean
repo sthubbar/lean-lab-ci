@@ -4,7 +4,6 @@ AI wrote this Lean code. Goldbach is open.
 -/
 import LeanLab.LZPowersOfTwo.Decomp418d
 import LeanLab.LZPowersOfTwo.Decomp396b
-import LeanLab.LZPowersOfTwo.Decomp396a
 
 open Real Finset MeasureTheory Filter
 noncomputable section

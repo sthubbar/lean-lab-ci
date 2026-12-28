@@ -15,7 +15,10 @@ Everything else, the Fourier identity (23), the lattice reduction (24) and (25),
 diagonal (26), the off-diagonal reduction (27) and the multiplicativity step before (28),
 is PROVED below.
 -/
-import LeanLab.LZPowersOfTwo.Burst4Split
+import LeanLab.LZPowersOfTwo.ArcGeometry353
+import LeanLab.LZPowersOfTwo.Arithmetic293
+import LeanLab.LZPowersOfTwo.Burst9KP
+import LeanLab.LZPowersOfTwo.PrimeMoment353
 import LeanLab.LZPowersOfTwo.Burst8PNT
 
 open Real Finset MeasureTheory Filter
@@ -35,19 +38,6 @@ def twinZ (ε X : ℝ) (n : ℕ) : ℝ :=
   ∑ p ∈ boxP ε X, ∑ p' ∈ (range (⌊X⌋₊ + 1)).filter (fun p' : ℕ => p'.Prime),
     if (p' : ℤ) - p = 2 * n then log p * log p' else 0
 
-/-- P0079 page 5, display (21): `c0 = ∏_{p > 2} (1 - 1/(p-1)^2)`. -/
-def twinC0 : ℝ :=
-  ∏' p : {p : ℕ // p.Prime ∧ 2 < p}, (1 - 1 / ((p.1 : ℝ) - 1) ^ 2)
-
-/-- P0079 page 5 after (21): the singular series `𝔖(n) = 2 c0 𝔖'(n)`. -/
-def singS (n : ℕ) : ℝ := 2 * twinC0 * Sprime n
-
-/-- P0079 page 5: `S(1, L) = ∑_{m ≠ 0} r_{1,1}(m) 𝔖(m)`, written as the sum over the
-representing pairs `m = 2^u - 2^v`, `1 ≤ u, v ≤ L`, `u ≠ v`; `𝔖` of a negative `m` is read
-through `|m|`, as `𝔖'` depends only on the odd prime factors. -/
-def S1 (N : ℕ) : ℝ :=
-  ∑ u ∈ Icc 1 N, ∑ v ∈ (Icc 1 N).erase u, singS ((2 : ℤ) ^ u - 2 ^ v).natAbs
-
 /-! ### The three cited inputs -/
 
 /-- LEAF: CITED. P0079 page 6, Lemma 3 (Bombieri and Davenport [1], Theorem 2), with
@@ -61,11 +51,12 @@ theorem chen_lemma3_p2 (ε : ℝ) (hε : 0 < ε) (hε' : ε < 1) :
 
 /-- LEAF: CITED. P0079 page 5, Lemma 1 (Khalfalah and Pintz [10], Theorem 2) for `k = 1`,
 together with the numerical bound (22), `A(1) < 0.2792521041`. The limit is taken along
-integers `L`, which the real limit of the paper implies. -/
+integers `L`, which the real limit of the paper implies.
+CONDITIONAL ON kp_mean_leaf_p3. -/
 theorem khalfalah_pintz_lemma1_p2 :
     ∃ A : ℝ, Tendsto (fun N : ℕ => S1 N / (2 * (N : ℝ) ^ 2) - 1) atTop (nhds A) ∧
       A < 0.2792521041 := by
-  sorry
+  exact LeanLab.LZPowersOfTwo.Burst9Table.khalfalah_pintz_lemma1_p3
 
 /-- The prime number theorem in the form `θ(x) ~ x`, used on page 7 for display (26).
 PROVED in `Burst8PNT.lean` from the lab's already closed port `MediumPNT`. -/

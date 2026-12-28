@@ -2,7 +2,7 @@
 The exact J2 and J3 decomposition of P0079 page 9, display 33.
 AI wrote this Lean code. Goldbach is open.
 -/
-import LeanLab.LZPowersOfTwo.Decomp353b
+import LeanLab.LZPowersOfTwo.ModelFourier353
 
 open Real Finset MeasureTheory Filter
 noncomputable section

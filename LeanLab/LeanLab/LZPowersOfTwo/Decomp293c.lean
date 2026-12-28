@@ -4,6 +4,7 @@ AI wrote this Lean code. Goldbach is open.
 This file does not discharge the endpoint QUESTION.
 -/
 import LeanLab.LZPowersOfTwo.Decomp293b
+import LeanLab.LZPowersOfTwo.Decomp418b
 
 open Real Finset MeasureTheory Filter
 
@@ -31,7 +32,7 @@ theorem count_bound_at_margin293 (ν : ℝ) (s : ℕ) (l1 l2 : ℝ) (μ : ℕ �
   have hε1 : ε < 1 := by
     have hd : 1 / (8 * l1) < (1 : ℝ) := (div_lt_one (by positivity)).mpr (by linarith)
     exact hε'.trans hd
-  have Hmajor := major_lower293 s l1 l2 μ γ η ε hs h1 h2 hr hμ hη hε hε'
+  have Hmajor := major_lower418 s l1 l2 μ γ η ε hs h1 h2 hr hμ hη hε hε'
   have Hminor := minor_upper293 ν s l1 l2 μ γ η ε hs h1 h2 hr hi hc hμ r1 r2
     hr1 hr2 hη hη1 hη2 hε hε' (gap / 4) (by positivity)
   have Htrivial := trivial_small293 s l1 l2 μ γ η ε hs (by linarith) (by linarith)

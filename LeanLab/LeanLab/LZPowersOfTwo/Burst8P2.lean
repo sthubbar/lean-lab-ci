@@ -14,7 +14,7 @@ The proofs below are copies of the existing folder proofs of Decomp418c, Decomp4
 Decomp418b and Burst4Split, with only the names of the replaced inputs changed. The theorem
 is CONDITIONAL ON the cited outside inputs listed in research/burst-20261112/LZPowersOfTwo-p2.md.
 -/
-import LeanLab.LZPowersOfTwo.Burst8Lemma4
+import LeanLab.LZPowersOfTwo.Burst4Split
 import LeanLab.LZPowersOfTwo.Burst8Gallagher
 import LeanLab.LZPowersOfTwo.Burst8MinorBad
 

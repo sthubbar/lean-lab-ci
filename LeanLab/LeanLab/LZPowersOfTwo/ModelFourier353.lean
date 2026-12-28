@@ -8,6 +8,30 @@ open Real Finset MeasureTheory Filter
 noncomputable section
 namespace LeanLab.LZPowersOfTwo
 
+/-- P0079 page 9, display 32. The continuous model for the prime sum. -/
+def continuousPrime353 (ε X α : ℝ) : ℂ :=
+  ∫ t in (ε * X)..X, character293 (t * α)
+
+/-- P0079 page 9, display 33. The integrand of J1 replaces both prime sums
+by their continuous models and keeps the power sums and the kernel. -/
+def majorModel353 (s : ℕ) (l1 l2 : ℝ) (μ : ℕ → ℝ) (γ η ε X α : ℝ) : ℂ :=
+  continuousPrime353 ε X (l1 * α) * continuousPrime353 ε X (l2 * α) *
+    (∏ i : Fin s, powerSum293 (cutoff293 s μ ε X) (μ i * α)) *
+    character293 (γ * α) * kernel293 η α
+
+/-- P0079 page 9, display 33. The intermediate model replaces only the
+second prime sum by its continuous model. -/
+def mixedModel375 (s : ℕ) (l1 l2 : ℝ) (μ : ℕ → ℝ) (γ η ε X α : ℝ) : ℂ :=
+  primeSum293 ε X (l1 * α) * continuousPrime353 ε X (l2 * α) *
+    (∏ i : Fin s, powerSum293 (cutoff293 s μ ε X) (μ i * α)) *
+    character293 (γ * α) * kernel293 η α
+
+/-- P0079 page 9, display 32. The continuous prime model is continuous. -/
+theorem continuousPrime_continuous396 (ε X : ℝ) : Continuous (continuousPrime353 ε X) := by
+  apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+  unfold Function.uncurry character293
+  fun_prop
+
 set_option maxHeartbeats 800000 in
 /-- P0079 page 10, the identity defining J after display 36.
 The full-line integral of two continuous box transforms against the kernel

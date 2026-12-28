@@ -3,6 +3,7 @@ P0079 pages 8 to 9, a one-prime truncated second moment for the J2 input.
 AI wrote this Lean code. Goldbach is open.
 -/
 import LeanLab.LZPowersOfTwo.ModelMoment418
+import LeanLab.LZPowersOfTwo.Burst8Gallagher
 import LeanLab.LZPowersOfTwo.WeightedMajor418
 
 open Real Finset MeasureTheory Filter
@@ -13,13 +14,14 @@ namespace LeanLab.LZPowersOfTwo
 estimate before display 36. The truncated squared norm of S minus U is
 little o of X divided by log X. The written Selberg bound gives arbitrary logarithmic saving.
 Saffari Vaughan Section 6, pages 24 to 25, proves the cited variance input.
-This leaf has one prime sum, one integer sum, and no power sums or shift. -/
+This leaf has one prime sum, one integer sum, and no power sums or shift.
+CONDITIONAL ON saffari_vaughan_lemma7_p2. -/
 theorem prime_integer_l2_small418 (ε l : ℝ) (hl : l ≠ 0)
     (hε : 0 < ε) (hε' : ε < 1) :
     ∀ δ : ℝ, 0 < δ → ∀ᶠ X : ℝ in atTop,
       (∫ α in major293 X,
         ‖primeSum293 ε X (l * α) - discretePrime396 ε X (l * α)‖ ^ 2) ≤ δ * X / log X := by
-  sorry
+  exact Burst8P2.prime_integer_l2_small_p3 ε l hl hε hε'
 
 set_option maxHeartbeats 800000 in
 /-- P0079 page 9, the J2 estimate after display 35.

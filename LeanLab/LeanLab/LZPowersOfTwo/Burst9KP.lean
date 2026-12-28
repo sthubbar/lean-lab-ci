@@ -4,7 +4,7 @@ Paper: P0079 A. Languasco and A. Zaccagnini, "On a Diophantine problem with two 
 s powers of two", arXiv 0811.3663v2, 2 Apr 2009, page 5, Lemma 1 and display (22).
 Cited source: A. Khalfalah and J. Pintz, "On the representation of Goldbach numbers by a
 bounded number of powers of two", Elementare und analytische Zahlentheorie, Schr. Wiss. Ges.
-Goethe Univ. Frankfurt 20, Steiner 2006, pages 129 to 142, Theorem 2. No copy was reachable.
+Goethe Univ. Frankfurt 20, Steiner 2006, pages 129 to 142, Theorem 2. The lab now has a copy.
 AI wrote this Lean code. Binary Goldbach is OPEN; this file says nothing about it.
 
 `S(1, L) = ∑_{m ≠ 0} r_{1,1}(m) 𝔖(m)` is reduced here, by a finite and PROVED computation,
@@ -18,7 +18,8 @@ to the singular series along the numbers `2^d - 1`:
   CONDITIONAL ON the one LEAF `kp_mean_leaf_p3`, the mean value of `𝔖'(2^d - 1)` with
   `A(1) = c0 ν - 1 < 0.2792521041`.
 -/
-import LeanLab.LZPowersOfTwo.Burst8Lemma4
+import LeanLab.LZPowersOfTwo.PairedMoment396
+import LeanLab.Romanov.HMean
 
 open Real Finset Filter
 noncomputable section
@@ -239,6 +240,66 @@ theorem cesaro_p3 (F : ℕ → ℝ) (ν : ℝ)
   apply this.congr'
   filter_upwards [eventually_ge_atTop 1] with N hN
   rw [hsplit N hN]
+
+/-- Khalfalah and Pintz, page 132, Theorem 1 for one power of two.
+The prime product agrees with the Heath-Brown and Puchta weight. -/
+theorem sprime_eq_hbp_weight (n : ℕ) :
+    Sprime n = (LeanLab.HeathBrownPuchta.Lemma8Const.h n : ℝ) := by
+  unfold Sprime LeanLab.HeathBrownPuchta.Lemma8Const.h
+  rw [Rat.cast_prod]
+  have hfilters : n.primeFactors.filter (fun p => 2 < p) =
+      n.primeFactors.filter (fun p => p ≠ 2) := by
+    ext p
+    simp only [Finset.mem_filter]
+    constructor
+    · exact fun hp => ⟨hp.1, ne_of_gt hp.2⟩
+    · exact fun hp => ⟨hp.1, lt_of_le_of_ne (Nat.prime_of_mem_primeFactors hp.1).two_le
+        (Ne.symm hp.2)⟩
+  rw [hfilters]
+  simp only [Rat.cast_div, Rat.cast_sub, Rat.cast_natCast, Rat.cast_one, Rat.cast_ofNat]
+
+/-- Khalfalah and Pintz, page 132, Theorem 1 for one power of two.
+The Mersenne mean exists and equals the convergent Heath-Brown and Puchta series. -/
+theorem kp_mean_limit :
+    Tendsto (fun n : ℕ => kpF n / n) atTop (nhds LeanLab.HeathBrownPuchta.Lemma8Const.C2) := by
+  let C := 16 * log 2 * exp 27
+  have hdecay : Tendsto (fun n : ℕ => C / sqrt (n : ℝ)) atTop (nhds 0) :=
+    Tendsto.div_atTop tendsto_const_nhds (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  filter_upwards [hdecay.eventually (gt_mem_nhds hε), eventually_ge_atTop 1] with n hn h1
+  have hn0 : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hroot : 0 < sqrt (n : ℝ) := sqrt_pos.mpr hn0
+  have herror := LeanLab.Romanov.hbp_h_mean_error n
+  simp only [kpF, sprime_eq_hbp_weight, Real.dist_eq]
+  have he :
+      (∑ j ∈ Icc 1 n, (LeanLab.HeathBrownPuchta.Lemma8Const.h (2 ^ j - 1) : ℝ)) / n -
+        LeanLab.HeathBrownPuchta.Lemma8Const.C2 =
+      ((∑ j ∈ Icc 1 n, (LeanLab.HeathBrownPuchta.Lemma8Const.h (2 ^ j - 1) : ℝ)) -
+        LeanLab.HeathBrownPuchta.Lemma8Const.C2 * n) / n := by
+    field_simp
+  rw [he, abs_div, abs_of_pos hn0]
+  have hbound := div_le_div_of_nonneg_right herror hn0.le
+  apply lt_of_le_of_lt (hbound.trans_eq ?_) hn
+  dsimp [C]
+  rw [div_eq_div_iff hn0.ne' hroot.ne']
+  rw [mul_assoc, Real.mul_self_sqrt hn0.le]
+
+/-- P0079 page 5, Lemma 1 and display 22. The mean leaf is equivalent to
+the sharp numerical estimate for the convergent series. -/
+theorem kp_mean_leaf_iff_numerical :
+    (∃ ν : ℝ, Tendsto (fun n : ℕ => kpF n / n) atTop (nhds ν) ∧
+      twinC0 * ν - 1 < 0.2792521041) ↔
+        twinC0 * LeanLab.HeathBrownPuchta.Lemma8Const.C2 - 1 < 0.2792521041 := by
+  constructor
+  · rintro ⟨ν, hν, hb⟩
+    rwa [← tendsto_nhds_unique hν kp_mean_limit]
+  · exact fun hb => ⟨_, kp_mean_limit, hb⟩
+
+/-- The Heath-Brown and Puchta coarse cap and the elementary factor at 3
+give a cap above the numerical threshold in P0079 page 5, display 22. -/
+theorem kp_coarse_cap_above_target :
+    (0.2792521041 : ℝ) < (2 / 3) * (22141 / 10000) - 1 := by norm_num
 
 /-- LEAF: CITED. P0079 page 5, Lemma 1 for `k = 1` (Khalfalah and Pintz [10], Theorem 2)
 with the numerical bound (22), in the form left after the PROVED evaluation `S1_eq_p3` of

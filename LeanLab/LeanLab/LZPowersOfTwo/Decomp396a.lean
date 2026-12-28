@@ -3,17 +3,12 @@ P0079 page 9, display 33 and the two replacement errors.
 AI wrote this Lean code. Goldbach is open.
 -/
 import LeanLab.LZPowersOfTwo.Decomp353b
+import LeanLab.LZPowersOfTwo.Decomp375b
 import LeanLab.LZPowersOfTwo.Decomp396c
 
 open Real Finset MeasureTheory Filter
 noncomputable section
 namespace LeanLab.LZPowersOfTwo
-
-/-- P0079 page 9, display 32. The continuous prime model is continuous. -/
-theorem continuousPrime_continuous396 (ε X : ℝ) : Continuous (continuousPrime353 ε X) := by
-  apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-  unfold Function.uncurry character293
-  fun_prop
 
 /-- P0079 page 9, display 33. The intermediate product replaces only the
 second prime sum by its continuous model. -/

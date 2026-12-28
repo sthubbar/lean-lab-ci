@@ -2,7 +2,7 @@
 P0079 pages 6 to 7 and 11, the paired moment input for the ordinary minor arc.
 AI wrote this Lean code. Goldbach is open.
 -/
-import LeanLab.LZPowersOfTwo.PairedMoment396
+import LeanLab.LZPowersOfTwo.Burst8Lemma4
 import LeanLab.LZPowersOfTwo.Arithmetic293
 import LeanLab.LZPowersOfTwo.ArcGeometry353
 
@@ -14,7 +14,8 @@ namespace LeanLab.LZPowersOfTwo
 The one-pair second moment has coefficient log 2 plus C Sprime q.
 The epsilon log 2 slack absorbs the stated O of eta X L remainder.
 This leaf contains no other prime factor and no minor-arc decomposition.
-Parsell pages 368 to 369 give the cited earlier counting proof with its older constant. -/
+Parsell pages 368 to 369 give the cited earlier counting proof with its older constant.
+CONDITIONAL ON chen_lemma3_p2 and kp_mean_leaf_p3. -/
 theorem paired_second_moment396 (s : ℕ) (μ : ℕ → ℝ) (l m η ε : ℝ)
     (hM : 0 < ∑ i : Fin s, |μ i|) (hl : l ≠ 0) (hm : m ≠ 0)
     (r : ℚ) (hr : (r : ℝ) = l / m) (hη : 0 < η) (hη' : η < |l / r.num|)
@@ -22,7 +23,14 @@ theorem paired_second_moment396 (s : ℕ) (μ : ℕ → ℝ) (l m η ε : ℝ)
     ∀ᶠ X : ℝ in atTop,
       (∫ α : ℝ, pairedMoment396 l m (cutoff293 s μ ε X) η ε X α) ≤
         (log 2 + bigC * Sprime r.den) * η * X * (cutoff293 s μ ε X) ^ 2 := by
-  sorry
+  have hsharp := Burst8P2.paired_second_moment_p2 s μ l m η ε hM hl hm r hr hη hη' hε hε'
+  filter_upwards [hsharp, eventually_ge_atTop (0 : ℝ)] with X hX hX0
+  have hC : log 2 + Burst4Split.bigCSharpB4 * Sprime r.den ≤ log 2 + bigC * Sprime r.den := by
+    have h := mul_le_mul_of_nonneg_right Burst4Split.bigCSharp_lt_bigC.le
+      (Sprime_pos293 r.den).le
+    linarith only [h]
+  exact hX.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC hη.le) hX0) (sq_nonneg _))
 
 /-- P0079 page 11, display 41. CONDITIONAL ON paired_second_moment396.
 This is the exact minor_good353 statement. Weighted Cauchy Schwarz and

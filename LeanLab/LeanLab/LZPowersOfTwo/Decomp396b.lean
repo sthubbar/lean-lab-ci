@@ -2,7 +2,6 @@
 P0079 page 10, displays 36 and 37, full model and truncation.
 AI wrote this Lean code. Goldbach is open.
 -/
-import LeanLab.LZPowersOfTwo.Decomp375c
 import LeanLab.LZPowersOfTwo.FullModel396
 import LeanLab.LZPowersOfTwo.ModelTail396
 

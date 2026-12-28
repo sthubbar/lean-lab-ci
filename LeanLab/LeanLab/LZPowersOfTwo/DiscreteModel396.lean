@@ -2,7 +2,7 @@
 P0079 page 9, the discrete intermediary in the written J3 proof.
 AI wrote this Lean code. Goldbach is open.
 -/
-import LeanLab.LZPowersOfTwo.Decomp375b
+import LeanLab.LZPowersOfTwo.ModelFourier353
 
 open Real Finset MeasureTheory Filter
 noncomputable section

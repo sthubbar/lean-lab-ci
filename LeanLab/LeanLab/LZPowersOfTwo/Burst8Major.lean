@@ -12,17 +12,14 @@ proved here with no open step of its own from two cited outside inputs:
 The substitution `β = λα`, the choice `Y = |λ| P / X`, `P = X^{1/3}`, of page 9, and the
 final comparison with `X / log X` are PROVED.
 -/
-import LeanLab.LZPowersOfTwo.Decomp418c
+import LeanLab.LZPowersOfTwo.ModelMoment418
+import LeanLab.LZPowersOfTwo.SaffariVaughan927
 
 open Real Finset MeasureTheory Filter Asymptotics
 noncomputable section
 namespace LeanLab.LZPowersOfTwo.Burst8P2
 
 open LeanLab.LZPowersOfTwo
-
-/-- P0079 page 8, display (31): the Selberg integral `J(X, h) = ∫_{εX}^{X} (θ(x+h) - θ(x) - h)^2 dx`. -/
-def selbergJ (ε X h : ℝ) : ℝ :=
-  ∫ x in (ε * X)..X, (Chebyshev.theta (x + h) - Chebyshev.theta x - h) ^ 2
 
 /-- LEAF: CITED. P0079 page 8, Lemma 6 (Gallagher [5], Lemma 1, in the form of
 Bruedern, Cook and Perelli [2], Lemma 1): for `1/X ≤ Y ≤ 1/2`,
@@ -33,14 +30,14 @@ theorem gallagher_lemma6_p2 (ε : ℝ) (hε : 0 < ε) (hε' : ε < 1) :
         C * (log X / Y + Y ^ 2 * X + Y ^ 2 * selbergJ ε X (1 / Y)) := by
   sorry
 
-/-- LEAF: CITED. P0079 page 8, Lemma 7 (Saffari and Vaughan [24], section 6): for every
-`A > 0` there is `B > 0` with `J(X, h) ≪_ε h^2 X / (log X)^A` uniformly for
-`h ≥ X^{1/6} (log X)^B`; here also `h ≤ X`, which only weakens the cited statement. -/
+/-- P0079 page 8, Lemma 7, at the logarithmic endpoint. CONDITIONAL ON
+the imported Perelli and Huxley estimates, the Cai large-height zero-free
+region and SaffariVaughan927.truncated_psi_formula. -/
 theorem saffari_vaughan_lemma7_p2 (ε : ℝ) (hε : 0 < ε) (hε' : ε < 1) (A : ℝ) (hA : 0 < A) :
     ∃ B : ℝ, 0 < B ∧ ∃ C : ℝ, 0 < C ∧ ∀ᶠ X : ℝ in atTop, ∀ h : ℝ,
       X ^ ((1 : ℝ) / 6) * (log X) ^ B ≤ h → h ≤ X →
         selbergJ ε X h ≤ C * h ^ 2 * X / (log X) ^ A := by
-  sorry
+  exact SaffariVaughan927.saffari_vaughan_lemma7_p2_split ε hε hε' A hA
 
 /-- P0079 page 9: the substitution `β = λα` on a symmetric interval. PROVED. -/
 theorem symm_subst_p2 (f : ℝ → ℝ) (l R : ℝ) (hl : l ≠ 0) (hR : 0 ≤ R) :

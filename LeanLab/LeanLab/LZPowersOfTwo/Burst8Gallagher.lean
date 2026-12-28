@@ -107,6 +107,26 @@ theorem gallagher_identity_p2 (T : Finset ℕ) (a : ℕ → ℝ) (h : ℝ) (hh :
   push_cast
   rfl
 
+/-- P0079 page 8, Lemma 6. The full-length Gallagher kernel has no
+uniform positive lower bound on the open frequency interval. -/
+theorem full_window_kernel_no_positive_floor {Y : ℝ} (hY : 0 < Y) :
+    ¬ ∃ c : ℝ, 0 < c ∧ ∀ α ∈ Set.Ioo (-Y) Y,
+        c ≤ Real.sinc (Real.pi * (1 / Y) * α) ^ 2 := by
+  rintro ⟨c, hc, hfloor⟩
+  have hcont : Continuous (fun α : ℝ => Real.sinc (Real.pi * (1 / Y) * α) ^ 2) :=
+    (Real.continuous_sinc.comp (continuous_const.mul continuous_id)).pow 2
+  have hclosed : IsClosed {α : ℝ | c ≤ Real.sinc (Real.pi * (1 / Y) * α) ^ 2} :=
+    isClosed_le continuous_const hcont
+  have hYcl : Y ∈ closure (Set.Ioo (-Y) Y) := by
+    rw [closure_Ioo (by linarith : -Y ≠ Y)]
+    exact ⟨by linarith, le_rfl⟩
+  have hy : c ≤ Real.sinc (Real.pi * (1 / Y) * Y) ^ 2 :=
+    closure_minimal hfloor hclosed hYcl
+  rw [show Real.pi * (1 / Y) * Y = Real.pi by field_simp,
+    Real.sinc_of_ne_zero Real.pi_ne_zero, Real.sin_pi] at hy
+  norm_num at hy
+  exact (not_le_of_gt hc) hy
+
 /-- `sinc t ≥ 2/π` for `|t| ≤ π/2` (Jordan's inequality). -/
 theorem sinc_ge_p2 (t : ℝ) (ht : |t| ≤ π / 2) : 2 / π ≤ Real.sinc t := by
   rcases eq_or_ne t 0 with h0 | h0

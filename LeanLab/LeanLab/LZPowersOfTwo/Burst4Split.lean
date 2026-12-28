@@ -26,6 +26,7 @@ Sorry leaves the final theorem depends on:
 Everything else is proved here or in earlier folder files.
 -/
 import LeanLab.LZPowersOfTwo.Decomp418e
+import LeanLab.LZPowersOfTwo.Burst8Lemma4
 
 open Real Finset MeasureTheory Filter
 noncomputable section
@@ -34,17 +35,6 @@ namespace LeanLab.LZPowersOfTwo.Burst4Split
 open LeanLab.LZPowersOfTwo
 
 /-! ### The constant of display (28) -/
-
-/-- P0079 page 6, proof of Lemma 4: `C = 2 B (1 + A(1))` with Chen's `B = 3.9171`, page 6,
-and the bound `A(1) < 0.2792521041` of display (22), page 5. -/
-def bigCSharpB4 : ℝ := 2 * 3.9171 * (1 + 0.2792521041)
-
-/-- The printed `C = 10.0219168340` of (4) is strictly above `2 · 3.9171 · 1.2792521041`. -/
-theorem bigCSharp_lt_bigC : bigCSharpB4 < bigC := by
-  norm_num [bigCSharpB4, bigC]
-
-theorem bigCSharp_pos : 0 < bigCSharpB4 := by
-  norm_num [bigCSharpB4]
 
 /-- (4) with the constant of display (28) in place of the printed `C`. -/
 def CqSharpB4 (q1 q2 : ℕ) : ℝ :=
@@ -83,7 +73,8 @@ displays (25) to (28): the diagonal (26) gives `(1 - ε) log 2 · η X L²` plus
 `2 B (1 + A(1)) S'(q) η X L²` for large `X` with `A(1) < 0.2792521041`.
 The `ε log 2` slack absorbs the `O(η X L)` remainder. This is the same statement as the
 existing folder leaf `paired_second_moment396` except that the constant is the one of
-display (28) instead of its printed rounding `C = 10.0219168340`. -/
+display (28) instead of its printed rounding `C = 10.0219168340`.
+CONDITIONAL ON chen_lemma3_p2 and kp_mean_leaf_p3. -/
 theorem paired_second_moment_sharpB4 (s : ℕ) (μ : ℕ → ℝ) (l m η ε : ℝ)
     (hM : 0 < ∑ i : Fin s, |μ i|) (hl : l ≠ 0) (hm : m ≠ 0)
     (r : ℚ) (hr : (r : ℝ) = l / m) (hη : 0 < η) (hη' : η < |l / r.num|)
@@ -91,7 +82,7 @@ theorem paired_second_moment_sharpB4 (s : ℕ) (μ : ℕ → ℝ) (l m η ε : �
     ∀ᶠ X : ℝ in atTop,
       (∫ α : ℝ, pairedMoment396 l m (cutoff293 s μ ε X) η ε X α) ≤
         (log 2 + bigCSharpB4 * Sprime r.den) * η * X * (cutoff293 s μ ε X) ^ 2 := by
-  sorry
+  exact Burst8P2.paired_second_moment_p2 s μ l m η ε hM hl hm r hr hη hη' hε hε'
 
 /-! ### (18), the minor arc, with the constant of (28) -/
 
