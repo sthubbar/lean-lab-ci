@@ -56,7 +56,18 @@ At a nonzero index the initial rough term is the depth zero signed Buchstab sum.
 The sole factor is the index itself. -/
 theorem leaf_buchstab_zero_depth (x z : ℝ) {k : ℕ} (hk : k ≠ 0) :
     buchstabSum 0 (fun _ => True) (fun _ _ => z) x k = roughIndicator k ⌈z⌉₊ := by
-  sorry
+  classical
+  simp only [buchstabSum, and_true, pow_zero, one_mul]
+  rw [Finset.sum_eq_single (fun _ : Fin 1 => k)]
+  · exact Fin.prod_univ_one _
+  · intro n hn hne
+    have hprod : n 0 = k := (Fin.prod_univ_one n).symm.trans (Finset.mem_filter.mp hn).2
+    exact (hne (funext fun i => by rw [Fin.eq_zero i, hprod])).elim
+  · intro hn
+    exfalso
+    apply hn
+    rw [Finset.mem_filter, Fintype.mem_piFinset]
+    exact ⟨fun _ => Nat.mem_divisors.mpr ⟨dvd_rfl, hk⟩, Fin.prod_univ_one _⟩
 
 /-- LEAF: MEDIUM. P0069 pages 32 and 42, display 4.25.
 A C7 fiber over a fixed prefix product u has at most the seventh power of the

@@ -9,6 +9,8 @@ steps, and the assembly repeats the sealed statement binder for binder.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Recut884_T131DiscardedSplit1208
+import LeanLab.BHP1997.SPLIT_BHPS_leaf_initial_tapered_sifted_eq_rough
+import LeanLab.BHP1997.PrimeSample905
 
 namespace LeanLab.BHP1997.Recut884_T131DiscardedSplit1208
 
@@ -33,7 +35,7 @@ wherever lowerC1 x k is one and zero otherwise. -/
 theorem leaf_initial_tapered_sifted_eq_rough :
     ∀ᶠ x : ℝ in Filter.atTop, ∀ k ∈ dyadic x,
       (taperSift lowerC1) x k = bump ((k : ℝ) / x) * lowerC1 x k := by
-  sorry
+  exact LeanLab.BHP1997.OpusBHPS.leaf_initial_tapered_sifted_eq_rough_BHPS
 
 /-- LEAF: this is the positive height estimate for the principal character. It bounds the
 height integral of the tapered first rough term at half t by C x^(1/2) (log x)^(-A) for
@@ -65,7 +67,7 @@ theorem leaf_initial_positive_nonprincipal
         C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
   sorry
 
-/-- LEAF: this is the negative height estimate for the principal character. It bounds the
+/-- LEAF: CONDITIONAL on leaf_initial_positive_principal. Conjugation supplies the negative height estimate for the principal character. It bounds the
 height integral of the tapered first rough term at half (-t) by C x^(1/2) (log x)^(-A)
 for every principal character in the conductor range. -/
 theorem leaf_initial_negative_principal
@@ -78,9 +80,17 @@ theorem leaf_initial_negative_principal
           ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
             (k : ℂ) ^ Thm4.half (-t)‖) ≤
         C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, X, hbound⟩ := leaf_initial_positive_principal h4 ε hε hε10 A hA
+  refine ⟨C, X, ?_⟩
+  intro x hx q hq hqA χ hχ
+  have hstar : star χ = 1 := by simp [hχ]
+  simpa only [LowerSupply795.Recut888.norm_dirichlet_sum_neg_eq_star
+    (fun k => bump ((k : ℝ) / x) * lowerC1 x k) (dyadic x) χ]
+    using hbound x hx q hq hqA (star χ) hstar
 
-/-- LEAF: this is the negative height estimate for a nonprincipal character. It bounds the
+/-- LEAF: CONDITIONAL on `leaf_initial_positive_nonprincipal`.
+The negative height estimate for a nonprincipal character bounds the
 same tapered first rough term height integral at half (-t) by C x^(1/2) (log x)^(-A) for
 every nonprincipal character in the conductor range. -/
 theorem leaf_initial_negative_nonprincipal
@@ -93,7 +103,17 @@ theorem leaf_initial_negative_nonprincipal
           ((bump ((k : ℝ) / x) * lowerC1 x k : ℝ) : ℂ) * χ (k : ZMod q) /
             (k : ℂ) ^ Thm4.half (-t)‖) ≤
         C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, X, hbound⟩ := leaf_initial_positive_nonprincipal h4 ε hε hε10 A hA
+  refine ⟨C, X, ?_⟩
+  intro x hx q hq hqA χ hχ
+  have hstar : star χ ≠ 1 := by
+    intro h
+    apply hχ
+    simpa only [star_star, star_one] using congrArg star h
+  simpa only [LowerSupply795.Recut888.norm_dirichlet_sum_neg_eq_star
+    (fun k => bump ((k : ℝ) / x) * lowerC1 x k) (dyadic x) χ]
+    using hbound x hx q hq hqA (star χ) hstar
 
 /-- The exact statement of `leaf_upper_initial_mean_value`, proved from the five leaves
 with no other gap. The four sign and character cases give the rough coefficient estimate,
