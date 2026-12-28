@@ -16,7 +16,7 @@ attribute [local instance] Classical.propDecidable
 /-- LEAF. Second memoir page 99 formula 18.3, page 111 formula 28.11
 and page 112 formula 30.2, auxiliary positive main sum at the printed lower masses.
 This concerns only finite density coefficients and contains no integer count. -/
-theorem decomp338_greedy_main :
+theorem decomp338_greedy_main_dup :
     ∃ Y₀ : ℕ, 4 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∃ a : ℝ, 0 < a ∧ ∃ T : ℕ, ∀ h t : ℕ, Even h → T ≤ t →
         a * (∏ p ∈ Nat.primesLE t, (1 - nuN h p)) ≤
@@ -24,12 +24,12 @@ theorem decomp338_greedy_main :
             ∀ j ∈ range (t + 1),
               (S.filter (fun p => decomp338GreedyCutoff h Y t j < p)).card ≤ 2 * j + 1),
             (-1 : ℝ) ^ S.card * ∏ p ∈ S, nuN h p := by
-  exact decomp338_greedy_main_proved
+  exact decomp338_greedy_main_proved_dup
 
 /-- LEAF. Second memoir pages 113 and 114 formulas 31.3 to 31.5,
 auxiliary saved support for the first pair on first memoir page 89.
 This bounds only retained prime products and contains no integer count. -/
-theorem decomp338_greedy_support :
+theorem decomp338_greedy_support_dup :
     ∃ Y₀ : ℕ, 4 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∃ δ κ : ℝ, 1 / 7 < δ ∧ δ ≤ 1 / 2 ∧ 0 < κ ∧
         ∃ X : ℕ, ∀ ξ h : ℕ, X ≤ ξ →
@@ -37,12 +37,12 @@ theorem decomp338_greedy_support :
           ∀ S ⊆ Nat.primesLE t, (∀ j ∈ range (t + 1),
             (S.filter (fun p => decomp338GreedyCutoff h Y t j < p)).card ≤ 2 * j + 1) →
               ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ) := by
-  exact decomp338_greedy_support_proved
+  exact decomp338_greedy_support_proved_dup
 
 
 /-- Auxiliary full pair density lower bound for first memoir page 88.
 The exceptional prime two contributes exactly one half for an even gap. -/
-lemma decomp338_full_pair_product_lower (h t : ℕ) (hh : Even h) (ht : 3 ≤ t) :
+lemma decomp338_full_pair_product_lower_dup (h t : ℕ) (hh : Even h) (ht : 3 ≤ t) :
     exp (-52 : ℝ) / (2 * Real.log t ^ 2) ≤
       ∏ p ∈ Nat.primesLE t, (1 - nuN h p) := by
   let P := (Nat.primesLE t).erase 2
@@ -75,7 +75,7 @@ lemma decomp338_full_pair_product_lower (h t : ℕ) (hh : Even h) (ht : 3 ≤ t)
 
 /-- Auxiliary saved level error bound for first memoir page 89.
 The logarithmic factor spends only half of any supplied positive power saving. -/
-lemma decomp338_level_error_upper (κ : ℝ) (hκ : 0 < κ) :
+lemma decomp338_level_error_upper_dup (κ : ℝ) (hκ : 0 < κ) :
     ∀ᶠ ξ : ℕ in atTop,
       (ξ : ℝ) ^ (1 - κ) * (1 + Real.log ((ξ : ℝ) ^ (1 - κ))) ^ 2 ≤
         (1 + |1 - κ|) ^ 2 * (ξ : ℝ) ^ (1 - κ / 2) := by
@@ -116,7 +116,7 @@ lemma decomp338_level_error_upper (κ : ℝ) (hκ : 0 < κ) :
 
 /-- Auxiliary floor cutoff choice for the first pair on first memoir page 89.
 An exponent strictly above one seventh gives both exact factor thresholds eventually. -/
-lemma decomp338_floor_power_cutoff (δ : ℝ) (hδ : 1 / 7 < δ) (hδhalf : δ ≤ 1 / 2)
+lemma decomp338_floor_power_cutoff_dup (δ : ℝ) (hδ : 1 / 7 < δ) (hδhalf : δ ≤ 1 / 2)
     (T : ℕ) :
     ∀ᶠ ξ : ℕ in atTop,
       let t := ⌊(ξ : ℝ) ^ δ⌋₊
@@ -159,12 +159,12 @@ lemma decomp338_floor_power_cutoff (δ : ℝ) (hδ : 1 / 7 < δ) (hδhalf : δ �
 
 /-- The exact first Z lower leaf from its two proved supply pieces.
 First memoir pages 75, 88 and 89. -/
-theorem decomp338_Z_lower_6_6 :
+theorem decomp338_Z_lower_6_6_dup :
     ∀ m : ℤ, m ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ ξ₀ : ℕ, ∀ ξ : ℕ, ξ₀ ≤ ξ →
       c * ξ / Real.log ξ ^ 2 ≤ zCount 6 6 m ξ := by
   intro m hm
-  obtain ⟨Y₁, hY₁, hmain⟩ := decomp338_greedy_main
-  obtain ⟨Y₂, hY₂, hsupp⟩ := decomp338_greedy_support
+  obtain ⟨Y₁, hY₁, hmain⟩ := decomp338_greedy_main_dup
+  obtain ⟨Y₂, hY₂, hsupp⟩ := decomp338_greedy_support_dup
   let Y := max Y₁ Y₂
   obtain ⟨a, ha, T, hmain⟩ := hmain Y (le_max_left _ _)
   obtain ⟨δ, κ, hδ, hδhalf, hκ, X, hsupp⟩ := hsupp Y (le_max_right _ _)
@@ -173,8 +173,8 @@ theorem decomp338_Z_lower_6_6 :
   have hb : 0 < b := by dsimp [b]; positivity
   apply decompJ365_lower_of_main_error hb (show 0 < κ / 2 by positivity) A
   have heven : Even (2 * m.natAbs) := ⟨m.natAbs, by omega⟩
-  filter_upwards [decomp338_floor_power_cutoff δ hδ hδhalf T,
-    decomp338_level_error_upper κ hκ, eventually_ge_atTop X,
+  filter_upwards [decomp338_floor_power_cutoff_dup δ hδ hδhalf T,
+    decomp338_level_error_upper_dup κ hκ, eventually_ge_atTop X,
     eventually_ge_atTop (max 3 (4 * m.natAbs))] with ξ hcut herr hX hξ
   let t := ⌊(ξ : ℝ) ^ δ⌋₊
   let N := ξ + 1 - 2 * m.natAbs
@@ -198,7 +198,7 @@ theorem decomp338_Z_lower_6_6 :
     hcut.2.2.2.1 hcut.2.2.2.1 hth hth
     (range (t + 1)) c id L hL hlevel
   change (N : ℝ) * E - L * (1 + Real.log L) ^ 2 ≤ zCount 6 6 m ξ at hraw
-  have hprod := decomp338_full_pair_product_lower (2 * m.natAbs) t heven ht3
+  have hprod := decomp338_full_pair_product_lower_dup (2 * m.natAbs) t heven ht3
   have hlogt : 0 < Real.log t := Real.log_pos (by exact_mod_cast (by omega : 1 < t))
   have hlogξ : 0 < Real.log ξ := Real.log_pos hξR
   have hlogle : Real.log t ≤ Real.log ξ := Real.log_le_log (by exact_mod_cast (by omega : 0 < t))
