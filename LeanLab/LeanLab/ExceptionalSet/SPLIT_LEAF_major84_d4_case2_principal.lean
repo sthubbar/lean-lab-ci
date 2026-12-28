@@ -29,7 +29,7 @@ filtering Icc 1 ⌊PP N⌋₊ by the predicate q = 1 leaves the singleton {1}. T
 the first step isolating the principal modulus term from the full double zero sum. -/
 theorem LEAF_major84_d4_case2_principal_moduli {N : ℕ} (hP : 1 ≤ ⌊PP N⌋₊) :
     (Finset.Icc 1 ⌊PP N⌋₊).filter (fun q => q = 1) = {1} := by
-  sorry
+  aesop
 
 /-- LEAF: residue class reduction at the principal modulus. The modulus sum over the
 singleton {1} of the filtered double integral reduces to the single double integral
@@ -50,7 +50,7 @@ theorem LEAF_major84_d4_case2_principal_residue (N k : ℕ) :
         majorJ N 1 0 (t * dd N + dd N) (t * dd N) z *
           majorJ N 1 0 (N - t * dd N) (N - t * dd N - dd N) z *
           Lu2010Orth.ee (-(k : ℝ) * z) := by
-  sorry
+  norm_num
 
 /-- LEAF: analytic bound for the single principal double integral. For large N,
 under ¬ SmallExc N and even k in Win N, the norm of the q = 1, h = 0 double
