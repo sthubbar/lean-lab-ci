@@ -7,6 +7,7 @@ exponent sum. The assembly `leaf_cell_principal_upper_split` has the sealed
 statement unchanged and uses no sorry beyond the six leaves.
 -/
 import LeanLab.BHP1997.SPLIT_leaf_cell_principal_asymptotic
+import Mathlib.Tactic
 
 namespace LeanLab.BHP1997.P02Buchstab.Task915
 
@@ -44,6 +45,7 @@ theorem leaf_cell_principal_upper_mass_zero_window
       (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
           primeCellCount r δ rows x k) / referenceWidth x ≤
         C * Real.log x ^ (-A) := by
+  intro A hA
   sorry
 
 /-- LEAF: one-prime upper envelope estimate. For one prime coordinate the
@@ -56,6 +58,7 @@ theorem leaf_cell_principal_upper_dim_one
       (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
           primeCellCount 1 δ rows x k) / referenceWidth x -
         cellMass 1 δ rows / Real.log x ≤ C * Real.log x ^ (-A) := by
+  intro A hA
   sorry
 
 /-- LEAF: multi-prime upper envelope estimate with small exponent sum. For at
@@ -70,6 +73,7 @@ theorem leaf_cell_principal_upper_dim_ge_two_small_exponent
       (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
           primeCellCount r δ rows x k) / referenceWidth x -
         cellMass r δ rows / Real.log x ≤ C * Real.log x ^ (-A) := by
+  intro A hA
   sorry
 
 /-- LEAF: multi-prime upper envelope estimate with large exponent sum. For at
@@ -85,6 +89,7 @@ theorem leaf_cell_principal_upper_dim_ge_two_large_exponent
       (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
           primeCellCount r δ rows x k) / referenceWidth x -
         cellMass r δ rows / Real.log x ≤ C * Real.log x ^ (-A) := by
+  intro A hA
   sorry
 
 /-- The banded upper leaves and the elementary zero cases assemble the sealed
