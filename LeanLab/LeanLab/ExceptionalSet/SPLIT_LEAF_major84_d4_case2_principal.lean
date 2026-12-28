@@ -4,6 +4,9 @@ The principal modulus q = 1 piece of the double zero term is isolated by the mod
 filter, reduced to the single reduced-residue double integral, and estimated there.
 -/
 import LeanLab.ExceptionalSet.SPLIT_LEAF_major84_d4_bound_case2
+import LeanLab.ExceptionalSet.SPLIT_EXCS_LEAF_major84_d4_case2_principal_floor_PP
+import LeanLab.ExceptionalSet.SPLIT_EXCS_LEAF_major84_d4_case2_principal_moduli
+import LeanLab.ExceptionalSet.SPLIT_EXCS_LEAF_major84_d4_case2_principal_residue
 
 namespace LeanLab.ExceptionalSet.SplitS5LuZeros
 open LeanLab.ExceptionalSet
@@ -22,14 +25,14 @@ interval Icc 1 ⌊PP N⌋₊ is nonempty and contains the principal modulus 1. T
 small endpoint estimate needed before the q = 1 filter is evaluated. -/
 theorem LEAF_major84_d4_case2_principal_floor_PP {N : ℕ} (hN : 1 ≤ N) :
     1 ≤ ⌊PP N⌋₊ := by
-  sorry
+  exact OpusEXCS.LEAF_major84_d4_case2_principal_floor_PP hN
 
 /-- LEAF: principal modulus filter identity. Whenever the modulus range reaches 1,
 filtering Icc 1 ⌊PP N⌋₊ by the predicate q = 1 leaves the singleton {1}. This is
 the first step isolating the principal modulus term from the full double zero sum. -/
 theorem LEAF_major84_d4_case2_principal_moduli {N : ℕ} (hP : 1 ≤ ⌊PP N⌋₊) :
     (Finset.Icc 1 ⌊PP N⌋₊).filter (fun q => q = 1) = {1} := by
-  sorry
+  exact OpusEXCS.LEAF_major84_d4_case2_principal_moduli hP
 
 /-- LEAF: residue class reduction at the principal modulus. The modulus sum over the
 singleton {1} of the filtered double integral reduces to the single double integral
@@ -50,7 +53,7 @@ theorem LEAF_major84_d4_case2_principal_residue (N k : ℕ) :
         majorJ N 1 0 (t * dd N + dd N) (t * dd N) z *
           majorJ N 1 0 (N - t * dd N) (N - t * dd N - dd N) z *
           Lu2010Orth.ee (-(k : ℝ) * z) := by
-  sorry
+  exact OpusEXCS.LEAF_major84_d4_case2_principal_residue_general majorJ N k
 
 /-- LEAF: analytic bound for the single principal double integral. For large N,
 under ¬ SmallExc N and even k in Win N, the norm of the q = 1, h = 0 double
