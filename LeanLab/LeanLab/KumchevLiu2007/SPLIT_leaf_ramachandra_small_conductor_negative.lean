@@ -31,7 +31,38 @@ theorem leaf_small_conductor_negative_tiny_low :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  obtain ⟨D, hD, hdens⟩ := leaf_ramachandra_moderate_conductor_density
+  refine ⟨D, hD, _⟩
+  intro q hq χ hχ T hT hqT Z hZ σ hσ
+  have hLeqT2 : (q : ℝ) ≤ T ^ 2 := by
+    have h₁ : (q : ℝ) ≤ T ^ (1 / 2 : ℝ) := hqT
+    have h₂ : (T ^ (1 / 2 : ℝ) : ℝ) ≤ T := by
+      apply Real.rpow_le_rpow_of_exponent_le
+      · norm_num
+      · linarith
+    have h₃ : (T : ℝ) ≤ T ^ 2 := by
+      nlinarith [sq_nonneg (T - 1)]
+    linarith
+  have hσRange : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := by
+    exact ⟨hσ.1, by linarith [hσ.2]⟩
+  have hBound : (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)), (mult χ ρ : ℝ)) ≤
+      D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) * ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
+    have h₁ : (q : ℝ) ≤ T ^ 2 := hLeqT2
+    have h₂ : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := hσRange
+    exact hdens q hq χ hχ T hT h₁ Z hZ σ h₂
+  have hSubset : (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < 0) ⊆
+      Z.filter (fun ρ => σ ≤ ρ.re) := by
+    apply Finset.filter_subset
+  have hSum : (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < 0),
+      (mult χ ρ : ℝ)) ≤ (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)), (mult χ ρ : ℝ)) := by
+    have h₁ : ∀ (x : ℂ), 0 ≤ (mult χ x : ℝ) := by
+      intro x
+      exact Nat.cast_nonneg _
+    exact Finset.sum_le_sum_of_subset_of_nonneg hSubset (fun x hx => h₁ x)
+  calc
+    (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < 0),
+        (mult χ ρ : ℝ)) ≤ (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)), (mult χ ρ : ℝ)) := hSum
+    _ ≤ D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) * ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := hBound
 
 /-- LEAF: very small conductor, upper real part band. On
 `(q : ℝ) ≤ T ^ (1 / 2 : ℝ)` and `σ` in `Set.Ico (3 / 4 : ℝ) 1`, the same
@@ -45,7 +76,38 @@ theorem leaf_small_conductor_negative_tiny_high :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  obtain ⟨D, hD, hdens⟩ := leaf_ramachandra_moderate_conductor_density
+  refine ⟨D, hD, _⟩
+  intro q hq χ hχ T hT hqT Z hZ σ hσ
+  have hLeqT2 : (q : ℝ) ≤ T ^ 2 := by
+    have h₁ : (q : ℝ) ≤ T ^ (1 / 2 : ℝ) := hqT
+    have h₂ : (T ^ (1 / 2 : ℝ) : ℝ) ≤ T := by
+      apply Real.rpow_le_rpow_of_exponent_le
+      · norm_num
+      · linarith
+    have h₃ : (T : ℝ) ≤ T ^ 2 := by
+      nlinarith [sq_nonneg (T - 1)]
+    linarith
+  have hσRange : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := by
+    exact ⟨hσ.1, by linarith [hσ.2]⟩
+  have hBound : (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)), (mult χ ρ : ℝ)) ≤
+      D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) * ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
+    have h₁ : (q : ℝ) ≤ T ^ 2 := hLeqT2
+    have h₂ : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := hσRange
+    exact hdens q hq χ hχ T hT h₁ Z hZ σ h₂
+  have hSubset : (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < 0) ⊆
+      Z.filter (fun ρ => σ ≤ ρ.re) := by
+    apply Finset.filter_subset
+  have hSum : (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < 0),
+      (mult χ ρ : ℝ)) ≤ (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)), (mult χ ρ : ℝ)) := by
+    have h₁ : ∀ (x : ℂ), 0 ≤ (mult χ x : ℝ) := by
+      intro x
+      exact Nat.cast_nonneg _
+    exact Finset.sum_le_sum_of_subset_of_nonneg hSubset (fun x hx => h₁ x)
+  calc
+    (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < 0),
+        (mult χ ρ : ℝ)) ≤ (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)), (mult χ ρ : ℝ)) := hSum
+    _ ≤ D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) * ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := hBound
 
 /-- LEAF: middle conductor, lower real part band. On
 `T ^ (1 / 2 : ℝ) ≤ (q : ℝ) ≤ T` and `σ` in
