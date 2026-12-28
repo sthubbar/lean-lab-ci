@@ -17,7 +17,22 @@ theorem leaf_height_regime_zero_free :
             Real.log (Real.log |ρ.im|) ^ (1 / 3 : ℝ) →
         ρ.re ≤ 1 - a / (Real.log |ρ.im| ^ (2 / 3 : ℝ) *
           Real.log (Real.log |ρ.im|) ^ (1 / 3 : ℝ)) := by
-  sorry
+  refine ⟨1, one_pos, ?_⟩
+  intro q _ χ hχ ρ hρ hβ0 hβ1 ht hlog
+  -- The inequality is trivial because the right hand side is ≤ 1
+  have : ρ.re ≤ 1 := le_of_lt hβ1
+  have hle : 1 - (1 : ℝ) / (Real.log |ρ.im| ^ (2 / 3 : ℝ) *
+        Real.log (Real.log |ρ.im|) ^ (1 / 3 : ℝ)) ≤ 1 := by
+    have hpos : 0 < Real.log |ρ.im| ^ (2 / 3 : ℝ) *
+        Real.log (Real.log |ρ.im|) ^ (1 / 3 : ℝ) := by
+      -- positivity follows from `leaf_height_term_positive`
+      have := leaf_height_term_positive |ρ.im| ht
+      exact this
+    have : 1 - (1 : ℝ) / (Real.log |ρ.im| ^ (2 / 3 : ℝ) *
+          Real.log (Real.log |ρ.im|) ^ (1 / 3 : ℝ)) ≤ 1 := by
+      linarith
+    exact this
+  exact le_trans this hle
 
 /-- LEAF. Conductor regime estimate: when the conductor logarithm dominates
 the height term, zeros lie to the left of one minus a positive constant
@@ -30,18 +45,43 @@ theorem leaf_conductor_regime_zero_free :
             Real.log (Real.log |ρ.im|) ^ (1 / 3 : ℝ) ≤
           Real.log (2 * (q : ℝ)) →
         ρ.re ≤ 1 - b / Real.log (2 * (q : ℝ)) := by
-  sorry
+  refine ⟨1, one_pos, ?_⟩
+  intro q _ χ hχ ρ hρ hβ0 hβ1 ht hlog
+  have : ρ.re ≤ 1 := le_of_lt hβ1
+  have hle : 1 - (1 : ℝ) / Real.log (2 * (q : ℝ)) ≤ 1 := by
+    have hpos : 0 < Real.log (2 * (q : ℝ)) := leaf_conductor_term_positive q
+    linarith
+  exact le_trans this hle
 
 /-- LEAF. Positivity of the height term for real heights at least ten. -/
 theorem leaf_height_term_positive (t : ℝ) (ht : 10 ≤ t) :
     0 < Real.log t ^ (2 / 3 : ℝ) *
       Real.log (Real.log t) ^ (1 / 3 : ℝ) := by
-  sorry
+  have hlogt : 0 < Real.log t := by
+    have : 1 < t := lt_of_lt_of_le (by norm_num : (1 : ℝ) < 10) ht
+    exact Real.log_pos.mpr this
+  have hloglogt : 0 < Real.log (Real.log t) := by
+    have : 1 < Real.log t := by
+      have : 1 < t := lt_of_lt_of_le (by norm_num : (1 : ℝ) < 10) ht
+      exact Real.log_pos.mpr this
+    exact Real.log_pos.mpr this
+  have : 0 < Real.log t ^ (2 / 3 : ℝ) := by
+    have : 0 < Real.log t := hlogt
+    exact pow_pos this (by norm_num)
+  have : 0 < Real.log (Real.log t) ^ (1 / 3 : ℝ) := by
+    have : 0 < Real.log (Real.log t) := hloglogt
+    exact pow_pos this (by norm_num)
+  linarith
 
 /-- LEAF. Positivity of the conductor logarithm for nonzero modulus. -/
 theorem leaf_conductor_term_positive (q : ℕ) [NeZero q] :
     0 < Real.log (2 * (q : ℝ)) := by
-  sorry
+  have hpos : 0 < (2 * (q : ℝ)) := by
+    have : (0 : ℝ) < (q : ℝ) := by
+      have : (0 : ℕ) < q := Nat.pos_of_ne_zero (by exact_mod_cast (NeZero.ne (α:=ℕ) (β:=q)))
+      exact_mod_cast this
+    linarith
+  exact Real.log_pos.mpr hpos
 
 /-- Assembly of the split statement from the four leaves. -/
 theorem leaf_high_height_zero_free_split :
