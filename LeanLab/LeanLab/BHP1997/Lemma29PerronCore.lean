@@ -4,6 +4,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp514a
 import LeanLab.BHP1997.Lemma29
+import LeanLab.BHP1997.Fable1129M1CutCore
 
 namespace LeanLab.BHP1997.DQLeaf518Split
 open Classical Complex DecompC165b LowerShortC165
@@ -24,23 +25,6 @@ theorem lemma29_ineq_six {t z T : ℝ} (hz : 0 ≤ z) (hz1 : z ≤ 1)
   have hd : 0 < T ^ 2 + t ^ 2 := by positivity
   apply (div_le_div_iff₀ hd6 hd).mpr
   nlinarith [sq_nonneg t]
-
-/-- The line `Re s = 1/2` of Lemma 29 avoids `s = 0`. -/
-theorem half_line_ne_zero (t : ℝ) : (1 / 2 : ℂ) + (t : ℂ) * I ≠ 0 := by
-  intro h
-  have := congrArg Complex.re h
-  simp at this
-
-/-- A Dirichlet polynomial is continuous on the line `Re s = 1/2`. -/
-theorem dirichlet_poly_continuous (J : Finset ℕ) (c : ℕ → ℂ) :
-    Continuous (fun t : ℝ => ∑ m ∈ J, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) := by
-  refine continuous_finsetSum _ fun m _ => ?_
-  by_cases hm : (m : ℂ) = 0
-  · have : (fun t : ℝ => c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) = fun _ => 0 := by
-      funext t; rw [hm, Complex.zero_cpow (half_line_ne_zero t)]; simp
-    rw [this]; exact continuous_const
-  · refine continuous_const.div (Continuous.const_cpow (by fun_prop) (Or.inl hm)) fun t => ?_
-    exact (Complex.cpow_ne_zero_iff_of_exponent_ne_zero (half_line_ne_zero t)).mpr hm
 
 /-- The integrand of Lemma 29 is interval integrable: a step function minus a constant
 times a parametric integral over a compact segment of a jointly continuous integrand. -/

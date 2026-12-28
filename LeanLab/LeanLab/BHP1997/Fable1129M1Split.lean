@@ -60,13 +60,6 @@ theorem leaf_518_M1_prefix (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
           Real.log x ^ (-A) := by
   sorry
 
-/-- Page 43, display 5.2: the integrand `|G(1/2+it)|^2 / (T2^2 + t^2)` over any finite set is
-nonnegative, so its integral over an ordered range is nonnegative. -/
-theorem integral52_nonneg (S : Finset ℕ) (c : ℕ → ℂ) (T : ℝ) {a d : ℝ} (had : a ≤ d) :
-    0 ≤ ∫ t in a..d, ‖∑ m ∈ S, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-      (T ^ 2 + t ^ 2) :=
-  intervalIntegral.integral_nonneg had fun t _ => by positivity
-
 /-- Pages 43 and 52: one range of `t` of display 5.2 passes from the raw prefix polynomials to
 the normalized polynomial with loss four. This is `lower_factor_mean_square` with the kernel
 `1 / (T2^2 + t^2)` and the terms `rawLower(m) c(m) m^(-1/2-it)`. -/

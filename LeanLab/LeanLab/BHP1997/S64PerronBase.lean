@@ -47,4 +47,37 @@ theorem six_mul_eighth_le {Y : ℝ} (hY : (6 : ℝ) ^ 16 ≤ Y) :
 
 
 
+section
+
+open Real Filter Asymptotics
+
+/-- P0069 page 3 defines Q as the integer part of half a positive power of Y.
+Hence Q eventually dominates any constant times any fixed power of the logarithm. -/
+theorem sieveQ_eventually_ge_log_power_mul {ε : ℝ} (hθ : 0 < 11 / 20 + ε) (A C : ℝ) :
+    ∀ᶠ x : ℝ in Filter.atTop, C * Real.log x ^ A ≤ (sieveQ ε x : ℝ) := by
+  let δ : ℝ := 1 / 16 - 1 / 10 ^ 5
+  let s : ℝ := (11 / 20 + ε) * δ
+  have hδ : 0 < δ := by norm_num [δ]
+  have hs : 0 < s := mul_pos hθ hδ
+  have hlarge : ∀ᶠ x : ℝ in Filter.atTop, 4 ≤ x ^ s :=
+    (tendsto_rpow_atTop hs).eventually (Filter.eventually_ge_atTop 4)
+  have hsmall :=
+    ((isLittleO_log_rpow_rpow_atTop A hs).const_mul_left C).bound
+      (show (0 : ℝ) < 1 / 4 by norm_num)
+  filter_upwards [hlarge, hsmall, Filter.eventually_ge_atTop (0 : ℝ)] with x hx4 hxsmall hx0
+  have hpow : ((x ^ (11 / 20 + ε)) ^ (2 * δ)) ^ (1 / 2 : ℝ) = x ^ s := by
+    rw [← Real.rpow_mul (Real.rpow_nonneg hx0 _), ← Real.rpow_mul hx0]
+    congr 1
+    dsimp [s]
+    ring
+  have hQ : sieveQ ε x = ⌊x ^ s / 2⌋₊ := by
+    unfold sieveQ
+    exact congrArg (fun v : ℝ => ⌊v / 2⌋₊) hpow
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hx0 s)] at hxsmall
+  have hlo := Nat.lt_floor_add_one (x ^ s / 2)
+  rw [hQ]
+  linarith [le_abs_self (C * Real.log x ^ A)]
+
+end
+
 end LeanLab.BHP1997.S64LowExcCharNP
