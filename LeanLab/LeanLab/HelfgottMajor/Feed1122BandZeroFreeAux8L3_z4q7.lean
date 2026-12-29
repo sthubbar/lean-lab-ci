@@ -2,6 +2,7 @@ import LeanLab.HelfgottMajor.Feed1122BandZeroFreeGeneric_z4q7
 import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux8Base_z4q7
 import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux8C_z4q7
 import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux8M_z4q7
+import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux8L2_z4q7
 /-!
 # Helper module for Feed1122BandZeroFree: conductor eight (tag z4q7)
 -/
