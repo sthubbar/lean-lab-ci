@@ -13,10 +13,10 @@ unproven, verified to 10^9 by Corbitt, a June 2019 blog claim to 10^10, and a 20
 Agama and Gensel found flawed. OEIS A046927, https://oeis.org/A046927, fetched 2026-11-02, gives the
 representation count, with a b-file for `n ≤ 10000` by T. D. Noe. Guy, Unsolved Problems, C1.
 
-formal-conjectures: NOT CONFIRMED. No FC file for Lemoine could be confirmed or ruled out. The
-repository landing page does not name Lemoine or Levy, a web search found no such file, and the
-`FormalConjectures/Wikipedia` tree listing was refused by robots rules on 2026-11-01. That refusal
-was not worked around. Nothing here is copied from FC.
+formal-conjectures: CONFIRMED 2026-12-29. `FormalConjectures/Wikipedia/Lemoine.lean` on its main states
+`Lemoine.lemoine_conjecture`, for every odd `n > 6`, and an extension, both with `sorry`. For odd `n`
+the bounds `6 < n` and `5 < n` agree, so it is the same claim as `LemoineConjecture` below; the match
+is read, not proved here. Nothing here is copied from FC.
 
 Status of the sub-claims: all KNOWN, none ORIGINAL. The finite range lies far below the published
 10^9 and is the printed b-file of A046927, so this checks a printed table and extends nothing.

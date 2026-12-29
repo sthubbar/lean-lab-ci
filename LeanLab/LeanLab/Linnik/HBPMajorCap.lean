@@ -24,7 +24,7 @@ Plain math: no choice of truncation in Section 4 can lower `K` in either case; a
 framework must come from `λ` or from the minor arc constant `13.968`, as Pintz and Ruzsa did.
 The cap `2 / C₀` is a MODEL, the limit of the mean singular series, not a proved upper bound at
 finite `K`; only the arithmetic below is proved. KNOWN-LIKELY; the later literature, Pintz-Ruzsa
-K = 8 and Johnston-Trudgian K = 7 unconditionally, moved by sharper λ and other arcs.
+K = 8 unconditionally and Johnston-Trudgian K = 6 under GRH, moved by sharper λ and other arcs.
 Binary Goldbach is OPEN; `K = 0` is binary Goldbach.
 -/
 
