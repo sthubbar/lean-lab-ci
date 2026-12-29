@@ -19,111 +19,82 @@ namespace IwaniecFaithful
 its value at the negated height equals its value at the original height. -/
 theorem leaf_thetaInv_neg (q : ℕ) (t : ℝ) :
     thetaInv q (-t) = thetaInv q t := by
-  simp [thetaInv, abs_neg]
+  simp [thetaInv]
 
-private lemma star_one_q7m4x2 (q : ℕ) : star (1 : DirichletCharacter ℂ q) = 1 := by
-  ext a
-  simp [MulChar.one_apply]
-
-private theorem LFunction_star_conj_ne_one_q7m4x2 {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : s ≠ 1) :
-    DirichletCharacter.LFunction (star χ) (starRingEnd ℂ s) =
-      starRingEnd ℂ (DirichletCharacter.LFunction χ s) := by
-  have hpc : IsPreconnected ({1}ᶜ : Set ℂ) :=
-    (isConnected_compl_singleton_of_one_lt_rank
-      (Complex.rank_real_complex ▸ Nat.one_lt_ofNat) (1 : ℂ)).isPreconnected
-  have hf_an : AnalyticOnNhd ℂ (DirichletCharacter.LFunction (star χ)) ({1}ᶜ : Set ℂ) := by
-    refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) isOpen_compl_singleton
-    exact (DirichletCharacter.differentiableAt_LFunction (star χ) z
-      (Or.inl (by simpa using hz))).differentiableWithinAt
-  have hg_an : AnalyticOnNhd ℂ
-      (fun z => starRingEnd ℂ (DirichletCharacter.LFunction χ (starRingEnd ℂ z)))
-      ({1}ᶜ : Set ℂ) := by
-    refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) isOpen_compl_singleton
-    have hz' : starRingEnd ℂ z ≠ 1 := by
-      intro h
-      apply hz
-      have := congrArg (starRingEnd ℂ) h
-      simpa using this
-    exact (differentiableAt_conj_conj_iff.mpr
-      (DirichletCharacter.differentiableAt_LFunction χ (starRingEnd ℂ z)
-        (Or.inl hz'))).differentiableWithinAt
-  have hgz (z : ℂ) (hz : 1 < z.re) :
-      starRingEnd ℂ (DirichletCharacter.LFunction χ (starRingEnd ℂ z)) =
-        DirichletCharacter.LFunction (star χ) z := by
-    rw [DirichletCharacter.LFunction_eq_LSeries (star χ) hz,
-      DirichletCharacter.LFunction_eq_LSeries χ (by rwa [Complex.conj_re]),
-      LSeries, LSeries, Complex.conj_tsum]
-    refine tsum_congr (fun n => ?_)
-    rcases eq_or_ne n 0 with rfl | hn
-    · simp
-    rw [LSeries.term_of_ne_zero hn, LSeries.term_of_ne_zero hn, map_div₀,
-      ← Complex.conj_cpow _ _ (by rw [Complex.natCast_arg]; positivity), Complex.conj_natCast]
-    congr 1
-  have heq : Set.EqOn
-      (fun z => starRingEnd ℂ (DirichletCharacter.LFunction χ (starRingEnd ℂ z)))
-      (DirichletCharacter.LFunction (star χ)) ({1}ᶜ : Set ℂ) := by
-    refine hg_an.eqOn_of_preconnected_of_eventuallyEq hf_an hpc
-      (show (2 : ℂ) ∈ ({1}ᶜ : Set ℂ) by simp) ?_
-    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
-      (show (1 : ℝ) < (2 : ℂ).re by norm_num)] with z hz
-    exact hgz z hz
-  have h := heq (show starRingEnd ℂ s ∈ ({1}ᶜ : Set ℂ) by
-    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-    intro hconj
-    apply hs
-    have := congrArg (starRingEnd ℂ) hconj
-    simpa using this)
-  simp only [Complex.conj_conj] at h
-  exact h.symm
-
+open Complex Set Filter in
+open scoped ComplexConjugate Topology in
 /-- LEAF: if the L function of a character vanishes at a point, the L function of
 the pointwise conjugate character vanishes at the conjugate point. -/
 theorem leaf_lfun_conj_zero {q : ℕ} (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q) (ρ : ℂ)
     (hzero : Lfun χ ρ = 0) :
     Lfun (star χ) (starRingEnd ℂ ρ) = 0 := by
-  have hq0 : q ≠ 0 := by omega
-  haveI : NeZero q := ⟨hq0⟩
-  have hz : DirichletCharacter.LFunction χ ρ = 0 := by
-    simpa [Lfun, hq0] using hzero
-  by_cases hρ : ρ = 1
-  · subst ρ
-    have hstar1 : star (1 : DirichletCharacter ℂ q) = 1 := star_one_q7m4x2 q
-    have hconj1 : starRingEnd ℂ (1 : ℂ) = 1 := by simp
-    rw [hconj1]
-    by_cases hχ1 : χ = 1
-    · subst hχ1
-      rw [hstar1]
-      simpa [Lfun, hq0] using hzero
-    · exfalso
-      exact DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχ1)
-        (by norm_num : (1 : ℂ).re ≥ 1) hz
-  · have hEq := LFunction_star_conj_ne_one_q7m4x2 χ (s := ρ) hρ
-    have h0 : DirichletCharacter.LFunction (star χ) (starRingEnd ℂ ρ) = 0 := by
-      rw [hEq, hz, map_zero]
-    simpa [Lfun, hq0] using h0
+  have hq₀ : q ≠ 0 := by omega
+  letI : NeZero q := ⟨hq₀⟩
+  simp only [Lfun, dite_eq_right hq₀] at hzero ⊢
+  by_cases hspecial : ρ = 1 ∧ χ = 1
+  · obtain ⟨rfl, rfl⟩ := hspecial
+    simpa only [star_one, map_one] using hzero
+  let U : Set ℂ := {z | z ≠ 1 ∨ χ ≠ 1}
+  let F (z : ℂ) := conj (DirichletCharacter.LFunction χ (conj z))
+  have hUo : IsOpen U := isOpen_compl_singleton.union isOpen_const
+  have hUp : IsPreconnected U := by
+    by_cases hχ : χ = 1
+    · have hU : U = ({1}ᶜ : Set ℂ) := by
+        ext z
+        simp [U, hχ]
+      rw [hU]
+      exact (isConnected_compl_singleton_of_one_lt_rank (by simp) _).isPreconnected
+    · have hU : U = univ := by ext z; simp [U, hχ]
+      rw [hU]
+      exact isPreconnected_univ
+  have hF : AnalyticOnNhd ℂ F U := by
+    refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) hUo
+    have hc : conj z ≠ 1 ∨ χ ≠ 1 := (show z ≠ 1 ∨ χ ≠ 1 from hz).imp_left
+      (fun h hs => h (by simpa using congrArg (starRingEnd ℂ) hs))
+    exact (differentiableAt_conj_conj_iff.mpr
+      (DirichletCharacter.differentiableAt_LFunction χ (conj z) hc)).differentiableWithinAt
+  have hG : AnalyticOnNhd ℂ (DirichletCharacter.LFunction (star χ)) U := by
+    refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) hUo
+    exact (DirichletCharacter.differentiableAt_LFunction _ z
+      ((show z ≠ 1 ∨ χ ≠ 1 from hz).imp_right (fun h hs => h (by simpa using congrArg (fun ψ : DirichletCharacter ℂ q => star ψ) hs)))).differentiableWithinAt
+  have hFG : F =ᶠ[𝓝 2] DirichletCharacter.LFunction (star χ) := by
+    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
+      (show (1 : ℝ) < (2 : ℂ).re by norm_num)] with z hz
+    unfold F
+    rw [DirichletCharacter.LFunction_eq_LSeries χ (by rwa [conj_re]),
+      DirichletCharacter.LFunction_eq_LSeries (star χ) hz, LSeries, LSeries, conj_tsum]
+    refine tsum_congr fun n => ?_
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp
+    rw [LSeries.term_of_ne_zero hn, LSeries.term_of_ne_zero hn, map_div₀,
+      ← conj_cpow _ _ (by rw [natCast_arg]; positivity), conj_natCast, MulChar.star_apply,
+      RCLike.star_def]
+  have hρ : conj ρ ∈ U := by
+    change conj ρ ≠ 1 ∨ χ ≠ 1
+    by_cases hχ : χ = 1
+    · exact Or.inl (fun hs => hspecial ⟨by simpa using congrArg (starRingEnd ℂ) hs, hχ⟩)
+    · exact Or.inr hχ
+  have hEq := hF.eqOn_of_preconnected_of_eventuallyEq hG hUp
+    (show (2 : ℂ) ∈ U from Or.inl (by norm_num)) hFG hρ
+  simpa [F, hzero] using hEq.symm
 
 /-- LEAF: the conjugate of a non-principal character is non-principal. -/
 theorem leaf_conj_char_ne_one {q : ℕ} (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) :
     star χ ≠ 1 := by
-  intro h
+  intro hs
   apply hχ
-  have h2 := congrArg star h
-  rw [star_star] at h2
-  rw [h2, star_one_q7m4x2 q]
+  simpa using congrArg (fun ψ : DirichletCharacter ℂ q => star ψ) hs
 
 /-- LEAF: a character with some non-real value is different from its pointwise
 conjugate character. -/
 theorem leaf_star_ne_self_of_im_ne {q : ℕ} (χ : DirichletCharacter ℂ q)
     (h : ∃ a, (χ a).im ≠ 0) : star χ ≠ χ := by
-  intro hstar
+  rintro hs
   obtain ⟨a, ha⟩ := h
-  have hap := congrArg (fun ψ : DirichletCharacter ℂ q => ψ a) hstar
-  simp only [MulChar.star_apply] at hap
-  have him := congrArg Complex.im hap
-  simp at him
-  have hz : (χ a).im = 0 := by linarith
-  exact ha hz
+  have hh := congrArg (fun ψ : DirichletCharacter ℂ q => (ψ a).im) hs
+  change ((star χ) a).im = (χ a).im at hh
+  simp only [MulChar.star_apply, RCLike.star_def, Complex.conj_im] at hh
+  exact ha (by linarith)
 
 /-- LEAF: two distinct non-principal characters modulo `q` cannot both carry a zero
 in the exceptional region, expressed as the disjunction that at least one of the two

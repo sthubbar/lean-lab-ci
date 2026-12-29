@@ -648,6 +648,67 @@ private theorem cell_difference_energy_k7q2 (X P : ℝ) (n : ℕ)
     _ = _ := by rw [← sum_div, sum_add_distrib, ← mul_sum, ← mul_sum]
 
 open Classical in
+/-- The weighted comparison of squared modes on the reduced major arc cells. -/
+theorem p08_leaf_cell_energy_comparison (X P : ℝ) (n : ℕ)
+    (f g : ℕ × ℕ → ℝ → ℂ) (hf : ∀ t, Continuous (f t)) (hg : ∀ t, Continuous (g t))
+    {tau : ℝ} (htau : 0 < tau) :
+    ‖(∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, f t α ^ 2 * e (-(n * α))) -
+      ∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, g t α ^ 2 * e (-(n * α))‖ ≤
+      (tau * (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, ‖f t α - g t α‖ ^ 2) +
+        tau⁻¹ * (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, ‖f t α + g t α‖ ^ 2)) / 2 := by
+  exact cell_difference_energy_k7q2 X P n f g hf hg htau
+
+open Classical in
+/-- The companion energy is bounded by the prime arc and difference energies. -/
+theorem p08_leaf_companion_energy {X : ℕ} (hX : 1 ≤ X) {P Y : ℝ}
+    (hP : 0 < P) (hPX : P ≤ (X : ℝ)) (hsep : 2 * P ^ 2 < (X : ℝ)) (hcut : P ≤ Y)
+    (g : ℕ × ℕ → ℝ → ℂ) (hg : ∀ t, Continuous (g t)) :
+    (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t,
+      ‖eq25PrimitivePrimeArc (t.1 + 1) t.2 X Y
+          (α - (t.2 : ℝ) / (t.1 + 1)) + g t α‖ ^ 2) ≤
+      8 * (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t,
+        ‖eq25PrimitivePrimeArc (t.1 + 1) t.2 X Y
+            (α - (t.2 : ℝ) / (t.1 + 1))‖ ^ 2) +
+      2 * (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t,
+        ‖eq25PrimitivePrimeArc (t.1 + 1) t.2 X Y
+            (α - (t.2 : ℝ) / (t.1 + 1)) - g t α‖ ^ 2) := by
+  classical
+  let f (t : ℕ × ℕ) (α : ℝ) :=
+    eq25PrimitivePrimeArc (t.1 + 1) t.2 X Y (α - (t.2 : ℝ) / (t.1 + 1))
+
+  change (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, ‖f t α + g t α‖ ^ 2) ≤
+    8 * (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, ‖f t α‖ ^ 2) +
+    2 * (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, ‖f t α - g t α‖ ^ 2)
+  have hcell (t : ℕ × ℕ) (_ : t ∈ eq25ArcIndices P) :
+      (∫ α in eq25ArcCell X P t, ‖f t α + g t α‖ ^ 2) ≤
+        8 * (∫ α in eq25ArcCell X P t, ‖f t α‖ ^ 2) +
+          2 * (∫ α in eq25ArcCell X P t, ‖f t α - g t α‖ ^ 2) := by
+    have hf : Continuous (f t) := by
+      unfold f eq25PrimitivePrimeArc e
+      fun_prop
+    have h1 : Continuous (fun α => 8 * ‖f t α‖ ^ 2) := continuous_const.mul (hf.norm.pow 2)
+    have h2 : Continuous (fun α => 2 * ‖f t α - g t α‖ ^ 2) :=
+      continuous_const.mul ((hf.sub (hg t)).norm.pow 2)
+    have hi1 : IntegrableOn (fun α => 8 * ‖f t α‖ ^ 2) (eq25ArcCell X P t) := h1.integrableOn_Icc
+    have hi2 : IntegrableOn (fun α => 2 * ‖f t α - g t α‖ ^ 2) (eq25ArcCell X P t) := h2.integrableOn_Icc
+    rw [← integral_const_mul, ← integral_const_mul, ← integral_add hi1 hi2]
+    apply setIntegral_mono_on ((hf.add (hg t)).norm.pow 2).integrableOn_Icc
+      (h1.add h2).integrableOn_Icc measurableSet_Icc
+    intro α _
+    change ‖f t α + g t α‖ ^ 2 ≤ 8 * ‖f t α‖ ^ 2 + 2 * ‖f t α - g t α‖ ^ 2
+    have hnorm : ‖f t α + g t α‖ ≤ 2 * ‖f t α‖ + ‖f t α - g t α‖ := by
+      rw [show f t α + g t α = (2 : ℂ) * f t α - (f t α - g t α) by ring]
+      simpa [norm_mul] using norm_sub_le ((2 : ℂ) * f t α) (f t α - g t α)
+    have hsq := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
+    nlinarith only [hsq, sq_nonneg (2 * ‖f t α‖ - ‖f t α - g t α‖)]
+  calc
+    _ ≤ ∑ t ∈ eq25ArcIndices P, (8 * (∫ α in eq25ArcCell X P t, ‖f t α‖ ^ 2) +
+          2 * (∫ α in eq25ArcCell X P t, ‖f t α - g t α‖ ^ 2)) := sum_le_sum hcell
+    _ = 8 * (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, ‖f t α‖ ^ 2) +
+        2 * (∑ t ∈ eq25ArcIndices P, ∫ α in eq25ArcCell X P t, ‖f t α - g t α‖ ^ 2) := by
+      simp only [sum_add_distrib, mul_sum]
+
+open Classical in
 /-- LEAF. Class HARD. OPEN. P0045 page 5, Lemma 4.1. Pintz ELAZ page 245,
 Theorem 10. Pintz 2018 pages 16 to 28, displays 6.1 and 8.1 to 8.28.
 The averaged truncation at every parameter in the range. The dissected
