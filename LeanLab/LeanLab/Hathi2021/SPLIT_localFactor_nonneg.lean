@@ -27,13 +27,28 @@ theorem density_numerator_re_nonneg_r4x9 (r : ℤ) (p : ℕ) [Fact p.Prime] :
     0 ≤ (∑ x : (ZMod p)ˣ, ∑ y : (ZMod p)ˣ, ∑ z : (ZMod p)ˣ,
         if (x : ZMod p) ^ 2 + (y : ZMod p) ^ 2 + (z : ZMod p) = (r : ZMod p)
         then (p : ℂ) else 0).re := by
-  sorry
+  have hp : 0 ≤ (p : ℝ) := by exact_mod_cast Nat.zero_le _
+  refine sum_nonneg ?_
+  intro x
+  refine sum_nonneg ?_
+  intro y
+  refine sum_nonneg ?_
+  intro z
+  by_cases h : (x : ZMod p) ^ 2 + (y : ZMod p) ^ 2 + (z : ZMod p) = (r : ZMod p)
+  · have : 0 ≤ ((p : ℂ).re) := by simpa using hp
+    simpa [h] using this
+  · have : 0 ≤ (0 : ℝ) := by exact le_of_eq rfl
+    simpa [h] using this
 
 /-- LEAF: positivity of the denominator. At a prime p, the cube of the totient
 of p is strictly positive as a real number. -/
 theorem density_denominator_pos_r4x9 (p : ℕ) [Fact p.Prime] :
     0 < (Nat.totient p : ℝ) ^ 3 := by
-  sorry
+  have hpos : 0 < (Nat.totient p : ℝ) := by
+    have hpos_nat : 0 < Nat.totient p := Nat.totient_pos (by
+      exact_mod_cast (Fact.out : p.Prime))
+    exact_mod_cast hpos_nat
+  exact pow_pos hpos 3
 
 /-- The leaf localFactor_nonneg of Decomp570aLeavesMajorP2, with its
 exact statement, from the three split leaves. -/
