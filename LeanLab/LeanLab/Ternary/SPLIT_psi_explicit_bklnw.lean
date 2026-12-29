@@ -16,7 +16,7 @@ theorem psi_bklnw_small (t : ℝ) (ht : 100 < t) (hle : t ≤ (1e19 : ℝ)) :
   -- `abs_psi_sub_theta_le_sqrt_mul_log : |ψ x - θ x| ≤ 2 * √x * log x` (x ≥ 1),
   -- whose factor 2 * log t ≥ 2 * log 100 = 9.21 already exceeds 0.94, and Mathlib has
   -- no explicit verification bound |θ t - t| ≤ c * √t (Rosser-Schoenfeld / Büthe).
-  have h1 : 1 ≤ t := by linarith
+  have h1 : (1 : ℝ) ≤ t := by linarith
   have h2 := Chebyshev.abs_psi_sub_theta_le_sqrt_mul_log h1
   -- 2 * log t ≥ 2 * log 100 ≈ 9.21 > 0.94 for t ≥ 100 (checked numerically outside Lean),
   -- so the ψ↔θ gap alone exceeds the whole budget; no |θ t - t| ≤ c √t bound exists to
@@ -27,7 +27,7 @@ theorem psi_bklnw_small (t : ℝ) (ht : 100 < t) (hle : t ≤ (1e19 : ℝ)) :
 bound for 1e19 < t <= exp 50 with constant eps(19 log 10) = 1.93378e-8. -/
 theorem psi_bklnw_mid (t : ℝ) (hgt : (1e19 : ℝ) < t) (hle : t ≤ Real.exp 50) :
     |Chebyshev.psi t - t| ≤ 1.93378e-8 * t := by
-  have h1 : 1 ≤ t := by linarith
+  have h1 : (1 : ℝ) ≤ t := by linarith
   have h2 : Chebyshev.psi t ≤ (Real.log 4 + 4) * t :=
     Chebyshev.psi_le_const_mul_self (x := t) (by linarith)
   have h3 : (t - 1) * Real.log 2 - Real.log (t + 2) ≤ Chebyshev.psi t :=
