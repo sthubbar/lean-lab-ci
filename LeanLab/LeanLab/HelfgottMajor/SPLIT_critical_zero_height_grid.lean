@@ -1,6 +1,7 @@
 import LeanLab.HelfgottMajor.SPLIT_low_zero_localized_thirteen_seventeen
 import LeanLab.HelfgottMajor.SPLIT_S1_hurwitzZeta_EM2_eq
 import LeanLab.HelfgottMajor.SPLIT_critical_zero_height_grid_u13_q3m8v
+import LeanLab.HelfgottMajor.SPLIT_critical_zero_height_grid_u17grid_e9w4
 
 /-!
 # Critical zero height at conductors `13` and `17` by grid plus Lipschitz, burst 20261129 S3-05
@@ -2832,7 +2833,7 @@ theorem seventeen_grid_lower (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimiti
   -- Certified lower bound ‖L(1/2 + i·t_k, χ)‖ ≥ 8/1000 at t_k = (2k+1)·763/256000.
   -- Requires certified Euler–Maclaurin + interval arithmetic; not decidable in Lean.
   -- Numerical minimum ≈ 0.010713 > 8/1000, certificate external.
-  have hbound : 8 / 1000 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, (2 * k + 1) * (763 / 256000)⟩‖ := by sorry
+  have hbound : 8 / 1000 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, (2 * k + 1) * (763 / 256000)⟩‖ := seventeen_grid_lower_cert_e9w4 χ hχ hq k hk
   exact hbound
 
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11], critical
@@ -2850,7 +2851,7 @@ theorem seventeen_grid_upper (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimiti
   -- Certified lower bound ‖L(1/2 + i·t_k, χ)‖ ≥ 8/1000 at t_k = 40131/100000 + (2k+1)·3/1000.
   -- Requires certified Euler–Maclaurin + interval arithmetic; not decidable in Lean.
   -- Numerical minimum ≈ 0.010881 > 8/1000, certificate external.
-  have hbound : 8 / 1000 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := by sorry
+  have hbound : 8 / 1000 ≤ ‖DirichletCharacter.LFunction χ ⟨1 / 2, 40131 / 100000 + (2 * k + 1) * (3 / 1000)⟩‖ := seventeen_grid_upper_cert_e9w4 χ hχ hq k hk
   exact hbound
 
 /-- Twin of `SPLIT_low_zero_localized_thirteen_seventeen.seventeen_critical_zero_height`, exactly
