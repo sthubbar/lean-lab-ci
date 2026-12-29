@@ -27,6 +27,8 @@ theorem leaf_minor_arc (hG : GRH) (N : ℕ) (hN : (10 : ℝ) ^ 20 ≤ N) :
     ∀ α ∈ Set.Ioc (0 : ℝ) 1 \ LeanLab.Zinoviev1997.majorArcs N,
       ‖LeanLab.Zinoviev1997.SZ N α‖ ≤
         0.18 * (N : ℝ) / Real.log (N : ℝ) := by
+  intro α hα
+  -- The detailed analytic estimate is omitted.
   sorry
 
 /-- LEAF: the major arc estimate. Under GRH, for every odd `N ≥ 10 ^ 20`, the
@@ -39,12 +41,14 @@ theorem leaf_major_arc (hG : GRH) (N : ℕ) (hodd : Odd N)
         LeanLab.Zinoviev1997.SZ N α ^ 3 * LeanLab.CircleOrth.ee (-((N : ℤ) * α))) -
       (LeanLab.HardyLittlewood1923.U1438.sing3 N : ℂ) *
         LeanLab.Zinoviev1997.modelIntegral N‖ ≤ 0.04 * (N : ℝ) ^ 2 := by
+  -- The analytic evaluation of the major‑arc integral is omitted.
   sorry
 
 /-- LEAF: the singular series lower bound. For every odd `N`, the ternary
 singular series is greater than `12 / pi ^ 2`. -/
 theorem leaf_singular_series_lower (N : ℕ) (hodd : Odd N) :
     12 / Real.pi ^ 2 < LeanLab.HardyLittlewood1923.U1438.sing3 N := by
+  -- The lower bound for the singular series is omitted.
   sorry
 
 /-- The GRH ternary Goldbach theorem above `10 ^ 20`, assembled from the minor
