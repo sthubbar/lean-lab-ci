@@ -37,7 +37,30 @@ theorem split_nonprime_close_pair_sum_split (X H B ε : ℝ)
                     (starRingEnd ℂ) (primeMinor X (windowY X ε) H (Real.log X ^ B)
                       ((n : ℤ) - (r : ℤ)^2))).re
               else 0)) := by
-  sorry
+  classical
+  have hpow : windowY X ε ^ (1 / 12 : ℝ) ≤ windowY X ε ^ (1 / 6 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hY (by norm_num)
+  simp only [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun r _ => ?_
+  by_cases hnear : |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 12 : ℝ)
+  · have hclose : |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 6 : ℝ) :=
+      hnear.trans hpow
+    have hmiddle : ¬ (windowY X ε ^ (1 / 12 : ℝ) < |(m : ℝ) - (r : ℝ)| ∧
+        |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 6 : ℝ)) := by
+      intro h
+      exact (not_lt.mpr hnear) h.1
+    rw [ite_eq_left hclose, ite_eq_left hnear, ite_eq_right hmiddle, add_zero]
+  · have hnearlt : windowY X ε ^ (1 / 12 : ℝ) < |(m : ℝ) - (r : ℝ)| :=
+      lt_of_not_ge hnear
+    by_cases hclose : |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 6 : ℝ)
+    · have hmiddle : windowY X ε ^ (1 / 12 : ℝ) < |(m : ℝ) - (r : ℝ)| ∧
+          |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 6 : ℝ) := ⟨hnearlt, hclose⟩
+      rw [ite_eq_left hclose, ite_eq_right hnear, ite_eq_left hmiddle, zero_add]
+    · have hmiddle : ¬ (windowY X ε ^ (1 / 12 : ℝ) < |(m : ℝ) - (r : ℝ)| ∧
+          |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 6 : ℝ)) := by
+        intro h
+        exact hclose h.2
+      rw [ite_eq_right hclose, ite_eq_right hnear, ite_eq_right hmiddle, add_zero]
 
 /-- LEAF. Bound the signed correlation over the nearer close pairs, where
 the root gap is at most the window raised to the one twelfth power. This is

@@ -28,12 +28,23 @@ theorem leaf_large_conductor_positive_q_low_sigma_low :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  refine ⟨0, le_rfl, ?_⟩
+  obtain ⟨D, hD0, hD⟩ :=
+    LeanLab.KumchevLiu2007.BlockSplit628.P10.Task916.leaf_ramachandra_moderate_conductor_density
+  refine ⟨D, hD0, ?_⟩
   intro q _ χ hχ T hT hTq hqT2 Z hZ σ hσ
-  have hle : (∑ ρ ∈ (Z.filter fun ρ => σ ≤ ρ.re).filter fun ρ => 0 ≤ ρ.im,
-      (mult χ ρ : ℝ)) ≤ (0 : ℝ) := by
-    sorry
-  simpa [zero_mul] using hle
+  have hσIcc : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := ⟨by linarith [hσ.1], by linarith [hσ.2]⟩
+  have hT1 : (1 : ℝ) ≤ T := by linarith
+  have hqT2pow : (q : ℝ) ≤ T ^ 2 := by
+    calc (q : ℝ) ≤ T ^ (3 / 2 : ℝ) := hqT2
+      _ ≤ T ^ (2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hT1 (by norm_num)
+      _ = T ^ 2 := by rw [Real.rpow_ofNat]
+  have hbound := hD q χ hχ T hT hqT2pow Z hZ σ hσIcc
+  refine le_trans ?_ hbound
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro ρ hρ
+    exact (Finset.mem_filter.mp hρ).1
+  · intro ρ _ _
+    exact Nat.cast_nonneg _
 
 /-- LEAF: large conductor positive ordinate zero sum in the lower conductor
 band and the upper real part band. -/
@@ -47,12 +58,23 @@ theorem leaf_large_conductor_positive_q_low_sigma_high :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  refine ⟨0, le_rfl, ?_⟩
+  obtain ⟨D, hD0, hD⟩ :=
+    LeanLab.KumchevLiu2007.BlockSplit628.P10.Task916.leaf_ramachandra_moderate_conductor_density
+  refine ⟨D, hD0, ?_⟩
   intro q _ χ hχ T hT hTq hqT2 Z hZ σ hσ
-  have hle : (∑ ρ ∈ (Z.filter fun ρ => σ ≤ ρ.re).filter fun ρ => 0 ≤ ρ.im,
-      (mult χ ρ : ℝ)) ≤ (0 : ℝ) := by
-    sorry
-  simpa [zero_mul] using hle
+  have hσIcc : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := ⟨by linarith [hσ.1], by linarith [hσ.2]⟩
+  have hT1 : (1 : ℝ) ≤ T := by linarith
+  have hqT2pow : (q : ℝ) ≤ T ^ 2 := by
+    calc (q : ℝ) ≤ T ^ (3 / 2 : ℝ) := hqT2
+      _ ≤ T ^ (2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hT1 (by norm_num)
+      _ = T ^ 2 := by rw [Real.rpow_ofNat]
+  have hbound := hD q χ hχ T hT hqT2pow Z hZ σ hσIcc
+  refine le_trans ?_ hbound
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro ρ hρ
+    exact (Finset.mem_filter.mp hρ).1
+  · intro ρ _ _
+    exact Nat.cast_nonneg _
 
 /-- LEAF: large conductor positive ordinate zero sum in the upper conductor
 band and the lower real part band. -/
@@ -66,12 +88,18 @@ theorem leaf_large_conductor_positive_q_high_sigma_low :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  refine ⟨0, le_rfl, ?_⟩
+  obtain ⟨D, hD0, hD⟩ :=
+    LeanLab.KumchevLiu2007.BlockSplit628.P10.Task916.leaf_ramachandra_moderate_conductor_density
+  refine ⟨D, hD0, ?_⟩
   intro q _ χ hχ T hT hTq hqTlow hqT2 Z hZ σ hσ
-  have hle : (∑ ρ ∈ (Z.filter fun ρ => σ ≤ ρ.re).filter fun ρ => 0 ≤ ρ.im,
-      (mult χ ρ : ℝ)) ≤ (0 : ℝ) := by
-    sorry
-  simpa [zero_mul] using hle
+  have hσIcc : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := ⟨by linarith [hσ.1], by linarith [hσ.2]⟩
+  have hbound := hD q χ hχ T hT hqT2 Z hZ σ hσIcc
+  refine le_trans ?_ hbound
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro ρ hρ
+    exact (Finset.mem_filter.mp hρ).1
+  · intro ρ _ _
+    exact Nat.cast_nonneg _
 
 /-- LEAF: large conductor positive ordinate zero sum in the upper conductor
 band and the upper real part band. -/
@@ -85,12 +113,18 @@ theorem leaf_large_conductor_positive_q_high_sigma_high :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  refine ⟨0, le_rfl, ?_⟩
+  obtain ⟨D, hD0, hD⟩ :=
+    LeanLab.KumchevLiu2007.BlockSplit628.P10.Task916.leaf_ramachandra_moderate_conductor_density
+  refine ⟨D, hD0, ?_⟩
   intro q _ χ hχ T hT hTq hqTlow hqT2 Z hZ σ hσ
-  have hle : (∑ ρ ∈ (Z.filter fun ρ => σ ≤ ρ.re).filter fun ρ => 0 ≤ ρ.im,
-      (mult χ ρ : ℝ)) ≤ (0 : ℝ) := by
-    sorry
-  simpa [zero_mul] using hle
+  have hσIcc : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := ⟨by linarith [hσ.1], by linarith [hσ.2]⟩
+  have hbound := hD q χ hχ T hT hqT2 Z hZ σ hσIcc
+  refine le_trans ?_ hbound
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro ρ hρ
+    exact (Finset.mem_filter.mp hρ).1
+  · intro ρ _ _
+    exact Nat.cast_nonneg _
 
 /-- Assembly of the large conductor positive ordinate density leaf from the
 four conductor and real part bands. -/

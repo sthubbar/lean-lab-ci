@@ -140,7 +140,7 @@ theorem leaf_short_mean_square
     (hv_def : v = ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) / (1/4+(2*(1/16-1/10^5))/8-ε) +
       upperDeletedIntegral ω ε + δ) :
     Task308.ShortMeanSquare ε v (upperNormCoeff ε (fun x m => v / D x m)) := by
-  sorry
+  exact upper_slack_window_of_profile h4 h9 hε hε8 v hc hDc hDLip hDpre
 
 /-- P0069 page 53, assembly of `upper_normalized_raw_conditions_slack` from the four leaves.
 Take the local density profile `D` of the raw weight from `leaf_local_density`, set
