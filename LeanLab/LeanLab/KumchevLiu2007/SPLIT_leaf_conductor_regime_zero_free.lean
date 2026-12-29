@@ -65,7 +65,47 @@ theorem leaf_principal_height_gap :
     ∀ t : ℝ, 10 ≤ t →
       Real.log 2 < Real.log t ^ (2 / 3 : ℝ) *
         Real.log (Real.log t) ^ (1 / 3 : ℝ) := by
-  sorry
+  intro t ht
+  have hlogt : Real.log 10 ≤ Real.log t := Real.log_le_log (by norm_num) ht
+  have hexp2 : Real.exp 2 < 10 := by
+    have h := Real.exp_one_lt_d9
+    have hpos : 0 < Real.exp 1 := Real.exp_pos 1
+    calc Real.exp 2 = Real.exp 1 * Real.exp 1 := by
+          rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
+      _ < 2.7182818286 * 2.7182818286 := by
+          nlinarith [Real.exp_one_lt_d9, Real.exp_pos 1]
+      _ < 10 := by norm_num
+  have hlog10 : (2 : ℝ) < Real.log 10 := by
+    rw [← Real.log_exp 2]
+    exact Real.log_lt_log (Real.exp_pos 2) hexp2
+  have hu2 : (2 : ℝ) < Real.log t := lt_of_lt_of_le hlog10 hlogt
+  have hpow1 : (1 : ℝ) < Real.log t ^ (2 / 3 : ℝ) := by
+    have h := Real.rpow_lt_rpow (by norm_num : (0 : ℝ) ≤ 1) (by linarith : (1 : ℝ) < Real.log t)
+      (by norm_num : (0 : ℝ) < 2 / 3)
+    simpa [Real.one_rpow] using h
+  have hlogu_pos : 0 < Real.log (Real.log t) := by
+    apply Real.log_pos
+    linarith
+  have hlogu_gt : Real.log 2 < Real.log (Real.log t) := by
+    have h := Real.log_lt_log (by norm_num : (0 : ℝ) < 2) hu2
+    simpa using h
+  have hlog2pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog2lt1 : Real.log 2 < 1 := lt_trans Real.log_two_lt_d9 (by norm_num)
+  have hcuberoot_gt : Real.log 2 < Real.log 2 ^ (1 / 3 : ℝ) := by
+    have h := Real.rpow_lt_rpow_of_exponent_gt hlog2pos hlog2lt1
+      (show (1 / 3 : ℝ) < 1 by norm_num)
+    rw [Real.rpow_one] at h
+    exact h
+  have hcuberoot_le : Real.log 2 ^ (1 / 3 : ℝ) ≤
+      Real.log (Real.log t) ^ (1 / 3 : ℝ) :=
+    Real.rpow_le_rpow hlog2pos.le hlogu_gt.le (by norm_num)
+  have hcuberoot_pos : 0 < Real.log (Real.log t) ^ (1 / 3 : ℝ) :=
+    Real.rpow_pos_of_pos hlogu_pos _
+  have hmain : Real.log (Real.log t) ^ (1 / 3 : ℝ) <
+      Real.log t ^ (2 / 3 : ℝ) * Real.log (Real.log t) ^ (1 / 3 : ℝ) := by
+    have h := mul_lt_mul_of_pos_right hpow1 hcuberoot_pos
+    simpa [one_mul] using h
+  linarith
 
 /-- Assembly of the conductor regime zero-free bound from the height aspect
 leaves and the principal branch gap. -/
