@@ -68,7 +68,66 @@ theorem leaf_r2_large_high_l_remainder :
                               ((l * n : ℕ) : ℝ) ≤ z q + h q),
                           (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))‖ ≤
               C * x ^ θ / log x ^ (A + 1) * (1 / (q : ℝ) ^ 2) := by
-  sorry
+  intro θ ε A hε hθ hθ1 hA
+  obtain ⟨B0, hB0, C, hC, x0, hx0, H⟩ :=
+    leaf_r2_large_high_l θ ε A hε hθ hθ1 hA
+  refine ⟨B0, hB0, C, hC, x0, hx0, ?_⟩
+  intro B hB x hx g hg a h z ha hh hz q hq hqQ
+  let M : ℕ := ⌊x ^ ((15 * θ - 9) / 8 - ε)⌋₊
+  let L : ℕ := ⌊x ^ ((5 * θ - 3) / 4 - ε)⌋₊
+  let S : Finset ℕ := Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊
+  let F : ℕ → ℂ := fun l => ∑ χ : DirichletCharacter ℂ q,
+      (if χ = 1 ∨ χ.conductor ≤ (⌊x ^ (1 / 2)⌋₊ : ℕ) then 0 else
+        conj (χ (a q : ZMod q)) * χ (l : ZMod q) *
+          ∑ n ∈ (range (⌊z q + h q⌋₊ + 1)).filter (fun n =>
+              z q < ((l * n : ℕ) : ℝ) ∧
+                ((l * n : ℕ) : ℝ) ≤ z q + h q),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q))
+  let p' : ℕ → Prop := fun l => l.Coprime q ∧ ¬ l ≤ L
+  let g' : ℕ → ℝ := fun l => if ¬ l ≤ M then g l else 0
+  have hg' : ∀ n, |g' n| ≤ 1 := by
+    intro n
+    by_cases hn : n ≤ M
+    · have hgn : g' n = 0 := by simp [g', hn]
+      rw [hgn]
+      norm_num
+    · have hgn : g' n = g n := by simp [g', hn]
+      rw [hgn]
+      exact hg n
+  have hpar := H B hB x hx g' hg' a h z ha hh hz q hq hqQ
+  change (1 / (q.totient : ℝ)) *
+      ‖∑ l ∈ S.filter p', (g' l : ℂ) * F l‖ ≤
+      C * x ^ θ / log x ^ (A + 1) * (1 / (q : ℝ) ^ 2) at hpar
+  change (1 / (q.totient : ℝ)) *
+      ‖∑ l ∈ S.filter (fun l => p' l ∧ ¬ l ≤ M), (g l : ℂ) * F l‖ ≤
+      C * x ^ θ / log x ^ (A + 1) * (1 / (q : ℝ) ^ 2)
+  have hEq : ∑ l ∈ S.filter (fun l => p' l ∧ ¬ l ≤ M), (g l : ℂ) * F l =
+      ∑ l ∈ S.filter p', (g' l : ℂ) * F l := by
+    rw [show S.filter (fun l => p' l ∧ ¬ l ≤ M) =
+        (S.filter p').filter (fun l => ¬ l ≤ M) by
+      ext l
+      simp [and_assoc]]
+    symm
+    rw [← Finset.sum_filter_add_sum_filter_not (S.filter p') (fun l => l ≤ M)
+      (fun l => (g' l : ℂ) * F l)]
+    have hzero : ∑ l ∈ (S.filter p').filter (fun l => l ≤ M),
+        (g' l : ℂ) * F l = 0 := by
+      apply Finset.sum_eq_zero
+      intro l hl
+      rw [Finset.mem_filter] at hl
+      have hle : l ≤ M := hl.2
+      have hg0 : g' l = 0 := by simp [g', hle]
+      rw [hg0]
+      simp
+    rw [hzero, zero_add]
+    apply Finset.sum_congr rfl
+    intro l hl
+    rw [Finset.mem_filter] at hl
+    have hnot : ¬ l ≤ M := hl.2
+    have hgg : g' l = g l := by simp [g', hnot]
+    rw [hgg]
+  rw [hEq]
+  exact hpar
 
 private theorem r2_large_high_l_norm_split_aux
     (W : ℝ) (hW : 0 ≤ W) (S : Finset ℕ) (p : ℕ → Prop) [DecidablePred p]
