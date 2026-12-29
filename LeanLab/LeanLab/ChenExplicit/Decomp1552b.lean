@@ -178,7 +178,9 @@ whose proof is in Yamada's unpublished reference [22], "An explicit formula for 
 sieve", applied as (117) to `B^(j)` with `D = N^{1/2}/log^{10} N`, `s = log D / log y` and
 density `1/φ(d)`: for even `N > exp exp 36`, `0 < ε < 1/100`, admissible `q₁` and `j < J`,
 `S(B^(j), P^(1)(y)) ≤ |B^(j)| (V^(1)(y) + U_N^(1) (F(s)/log D + 298.87013/log^{3/2} D))
-+ Σ_{d < D, d ∣ P^(1)(y)} |r_d^(j)|`. -/
++ Σ_{d < D, d ∣ P^(1)(y)} |r_d^(j)|`.
+CONDITIONAL ON the unpublished [22]: the printed display (40) has the coefficient `2` where
+(117) has `U_N^(1)`, and (40) does not give (117) when `U_N^(1) < 2`. -/
 theorem thm31_upper_applied (N q₁ : ℕ) (hE : Even N) (hN : exp (exp 36) < N) (hq : Adm N q₁)
     (ε : ℝ) (hε : 0 < ε) (hε1 : ε < 1 / 100) (j : ℕ) (hj : j < Jblk N ε) :
     (SBj N q₁ ε j : ℝ) ≤

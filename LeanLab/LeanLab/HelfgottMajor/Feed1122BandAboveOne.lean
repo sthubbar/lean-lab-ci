@@ -232,7 +232,7 @@ For a primitive character of modulus exactly `3` the strip zeros of `L(·, χ)` 
 counted without multiplicity. The window height
 `2πe / 3` is below `5.70`. P0014 page 38 display 4.26 at `q = 3`, as used in the band
 of P0014 Part IV page 431; a rigorous low zero verification for the primitive characters of
-conductor `3`. -/
+conductor `3`. A computation, not a citation: the error term of display 4.26 is too large to give it. -/
 theorem band_above_one_card_level_three (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 3) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter

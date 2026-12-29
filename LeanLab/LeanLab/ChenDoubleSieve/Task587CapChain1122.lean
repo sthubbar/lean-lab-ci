@@ -23,7 +23,7 @@ theorem omega_le_ratio {ω : ℝ → ℝ} (hω : IsBuchstab ω) {s : ℝ} (hs : 
   have hl := log_le_sub_one_of_pos (show (0 : ℝ) < s - 1 by linarith [hs.1])
   exact div_le_div_of_nonneg_right (by linarith) (by linarith [hs.1])
 
-/-- Three omega 3 = 1 + log 2 is at most 16932 / 10000, Wu 2004 Lemma 2.10 page 9. -/
+/-- Three omega 3 = 1 + log 2 is at most 16932 / 10000, derived numerically from the definition in Wu 2004 Lemma 2.10 page 9. -/
 theorem three_omega_three {ω : ℝ → ℝ} (hω : IsBuchstab ω) :
     3 * ω 3 ≤ (16932 / 10000 : ℝ) := by
   have h3 := Wu04Buchstab.formula_two_three hω (u := 3) (by norm_num)
@@ -51,12 +51,12 @@ theorem cap_step {ω : ℝ → ℝ} (hω : IsBuchstab ω) {a b P : ℝ} (h3a : 3
   have hcancel : a * (P / a) = P := by field_simp
   linarith
 
-/-- Omega is at most 5655 / 10000 from 3 on, Wu 2004 Lemma 2.10 page 9 values. -/
+/-- Omega is at most 5655 / 10000 from 3 on, derived numerically from the definition in Wu 2004 Lemma 2.10 page 9. -/
 theorem cap_5655 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ} (hu : (3 : ℝ) ≤ u) :
     ω u ≤ (5655 / 10000 : ℝ) :=
   (Task587.buchstab_le_5644 hω hu).trans (by norm_num)
 
-/-- Omega is at most 564 / 1000 from 61 / 20 on, Wu 2004 Lemma 2.10 page 9 values. -/
+/-- Omega is at most 564 / 1000 from 61 / 20 on, derived numerically from the definition in Wu 2004 Lemma 2.10 page 9. -/
 theorem cap_564 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ} (hu : (61 / 20 : ℝ) ≤ u) :
     ω u ≤ (564 / 1000 : ℝ) := by
   by_cases h35 : u ≤ (7 / 2 : ℝ)
@@ -71,7 +71,7 @@ theorem cap_564 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ} (hu : (61 / 2
     exact le_of_mul_le_mul_left h3 hu0
   · exact (Task587.buchstab_le_5618 hω (by linarith)).trans (by norm_num)
 
-/-- Omega is at most 563 / 1000 from 31 / 10 on, Wu 2004 Lemma 2.10 page 9 values.
+/-- Omega is at most 563 / 1000 from 31 / 10 on, derived numerically from the definition in Wu 2004 Lemma 2.10 page 9.
 Five delay steps of width 1 / 50 from 3 reach 31 / 10. -/
 theorem cap_563 {ω : ℝ → ℝ} (hω : IsBuchstab ω) {u : ℝ} (hu : (31 / 10 : ℝ) ≤ u) :
     ω u ≤ (563 / 1000 : ℝ) := by

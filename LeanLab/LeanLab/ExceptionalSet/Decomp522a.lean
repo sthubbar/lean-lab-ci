@@ -23,7 +23,9 @@ noncomputable section
 /-- LEAF. P0029 page 12 display 3.7 and page 13 display 3.8.
 The full arc approximation in mean square, not merely the centre estimate.
 The finite exponential sum is cut at X squared, leaving coefficients up to X exact.
-The rectangular model includes the Farey boundary reconstruction cost. -/
+The rectangular model includes the Farey boundary reconstruction cost.
+Lab lemma: display 3.8 prints only the coefficient mean square, which does not give this
+integral bound for the model `Vfun`. -/
 theorem leaf_arc_energy (Θ : ℝ) (hΘ1 : 1 / 2 ≤ Θ) (hΘ2 : Θ < 3 / 4)
     (hZF : ZeroFreeBeyond Θ) (ε : ℝ) (hε : 0 < ε)
     (hsublinear : ε < 3 / 2 - 2 * Θ) :

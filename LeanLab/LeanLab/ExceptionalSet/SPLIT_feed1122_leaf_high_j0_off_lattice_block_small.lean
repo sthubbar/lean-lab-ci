@@ -36,7 +36,9 @@ open LeanLab.ExceptionalSet.Decomp553a
 of `[F(n)]` on the upper block, in majorant form. HARD. For a constant `C`, every `N`, every
 `H ≥ 1` and every `t`, the parity filtered block sum is at most `C` times `N/H` plus the
 shifted plain sums `S(t - h/2)` with `|h| ≤ H` plus the plain sums `S(k)` with `1 ≤ k ≤ H`,
-where `S(α) = Σ_{3N/4 < n ≤ N} e(α F(n))`. -/
+where `S(α) = Σ_{3N/4 < n ≤ N} e(α F(n))`.
+The printed displays have no `S(k)` terms; this form comes from the majorant and minorant of
+Vaaler, Bull. Amer. Math. Soc. 12, 1985. -/
 theorem leaf_high_j0_parity_expansion (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ N H : ℕ, 1 ≤ H → ∀ t : ℝ,
       ‖blockPhase (indices_high_j0 γ N) (fun n => F γ n - (0 : ℤ)) t‖ ≤

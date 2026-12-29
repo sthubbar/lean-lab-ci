@@ -190,8 +190,8 @@ theorem inv_le_zeta_real {η : ℝ} (hη : 0 < η) :
   exact hfin
 
 /-- The obstruction: in the printed Theorem 2 of Trudgian 2012 with `θ = 1/4`, `B = 2.53`,
-displays 5.1 to 5.3, any `η > 0` and `t₀ > 0` with `b ≤ 0.17` give a constant `a` above `2.006`,
-hence above the `1.998` of Theorem 1, display 1.5. Here `Z` stands for `ζ(1 + η)`, of which only
+displays 5.1 to 5.3, any `η > 0` and `t₀ > 0` with `b ≤ 0.17` give a constant `a` above
+the `1.998` of Theorem 1, display 1.5. Numerically `a` is above `2.006`; that is not proved here. Here `Z` stands for `ζ(1 + η)`, of which only
 `ζ(1 + η) ≥ 1/η` is used. -/
 theorem printed_theorem2_misses_theorem1 {η t₀ Z : ℝ} (hη : 0 < η) (ht₀ : 0 < t₀)
     (hZ : 1 / η ≤ Z)

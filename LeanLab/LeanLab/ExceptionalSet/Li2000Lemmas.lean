@@ -47,7 +47,10 @@ theorem lemma2_cited : ∃ ε : ℝ, 0 < ε ∧ ∃ Y0 : ℝ, ∀ Y : ℝ, Y0 �
 /-- Lemma 8, p. 85, CITED from W. Wang 1986 Theorem 2: `χ₁` real non-principal mod `q` with a
 real zero `β₁ = 1 - δ₁`, `χ` mod `q` with a zero `1 - δ + iγ`, `δ < 1/6`, `1 - δ ≤ β₁`,
 `D = q(|γ| + 1) ≥ D₀(ε)`; then `δ₁ ≥ (2/3 - ε)(1 - 6δ) D^{-(3/2+ε)δ/(1-6δ)} / log D`.
-Transcribed from Li's statement; the source [9] was not seen. Unit U-1521. -/
+Transcribed from Li's statement; the source [9] was not seen. Unit U-1521.
+WARNING, 2026-12-29: as printed and as stated, `χ = χ₁`, `γ = 0`, `δ = δ₁` is allowed, and that case says no Siegel
+zero exists, which is open. Use it only with the added hypothesis `¬ (χ = χ₁ ∧ γ = 0 ∧ δ = δ₁)`.
+Nothing in the lab uses this statement; it is retired in RUNS/retired_steps.tsv. -/
 theorem lemma8_cited : ∀ ε : ℝ, 0 < ε → ∃ D0 : ℝ, ∀ (q : ℕ) [NeZero q]
     (χ₁ χ : DirichletCharacter ℂ q) (δ₁ δ γ : ℝ),
     χ₁ ≠ 1 → χ₁ ^ 2 = 1 → DirichletCharacter.LFunction χ₁ (1 - δ₁ : ℝ) = 0 →
