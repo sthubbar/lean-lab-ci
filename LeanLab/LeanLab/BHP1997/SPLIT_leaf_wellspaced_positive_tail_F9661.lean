@@ -89,6 +89,86 @@ theorem leaf_pos_tail_shell_high_F9661 (h4 : Thm4.Theorem4Paper)
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
   sorry
 
+/-- Dyadic covering of a nonnegative function on `[1, Y]`. If every subset lying in one shell
+`[T/2, T]` has `g` sum at most `K`, then the sum over `S` is at most `(logb 2 Y + 2) * K`.
+The point `t` lies in the shell with `T = 2^(j+1)`, `j = floor (logb 2 t)`, and `j` takes at
+most `logb 2 Y + 1` values. Same counting as the proved section 4 block dyadic glue. -/
+theorem pos_tail_dyadic_cover_t13105 (g : ℝ → ℝ) (_hg : ∀ t, 0 ≤ g t) (Y K : ℝ) (hY : 1 ≤ Y)
+    (S : Finset ℝ) (hS : ∀ t ∈ S, 1 ≤ t ∧ t ≤ Y)
+    (hK : ∀ T : ℝ, ∀ S' ⊆ S, (∀ t ∈ S', T / 2 ≤ t ∧ t ≤ T) → ∑ t ∈ S', g t ≤ K) :
+    ∑ t ∈ S, g t ≤ (Real.logb 2 Y + 2) * K := by
+  have hK0 : 0 ≤ K := by
+    have := hK 1 ∅ (Finset.empty_subset _) (by simp)
+    simpa using this
+  set J := ⌊Real.logb 2 Y⌋₊ + 1 with hJ
+  let j : ℝ → ℕ := fun t => ⌊Real.logb 2 t⌋₊
+  have hmaps : ∀ t ∈ S, j t ∈ Finset.range J := by
+    intro t ht
+    apply Finset.mem_range.mpr
+    have h1 : Real.logb 2 t ≤ Real.logb 2 Y :=
+      Real.logb_le_logb_of_le (by norm_num) (by linarith [(hS t ht).1]) (hS t ht).2
+    have h2 : j t ≤ ⌊Real.logb 2 Y⌋₊ := Nat.floor_mono h1
+    omega
+  rw [← Finset.sum_fiberwise_of_maps_to hmaps]
+  have hfib : ∀ i ∈ Finset.range J, ∑ t ∈ S with j t = i, g t ≤ K := by
+    intro i _
+    apply hK ((2 : ℝ) ^ ((i : ℝ) + 1)) _ (Finset.filter_subset _ _)
+    intro t ht
+    obtain ⟨htS, hti⟩ := Finset.mem_filter.mp ht
+    have ht1 := (hS t htS).1
+    have ht0 : 0 < t := by linarith
+    have hl0 : 0 ≤ Real.logb 2 t := Real.logb_nonneg (by norm_num) ht1
+    have hlo : (i : ℝ) ≤ Real.logb 2 t := by
+      rw [← hti]; exact Nat.floor_le hl0
+    have hhi : Real.logb 2 t < (i : ℝ) + 1 := by
+      rw [← hti]; exact Nat.lt_floor_add_one _
+    have hrt : (2 : ℝ) ^ Real.logb 2 t = t := Real.rpow_logb (by norm_num) (by norm_num) ht0
+    constructor
+    · have : (2 : ℝ) ^ ((i : ℝ) + 1) / 2 = (2 : ℝ) ^ (i : ℝ) := by
+        rw [Real.rpow_add (by norm_num), Real.rpow_one]
+        field_simp
+      rw [this]
+      calc (2 : ℝ) ^ (i : ℝ) ≤ (2 : ℝ) ^ Real.logb 2 t :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) hlo
+        _ = t := hrt
+    · calc t = (2 : ℝ) ^ Real.logb 2 t := hrt.symm
+        _ ≤ (2 : ℝ) ^ ((i : ℝ) + 1) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) hhi.le
+  calc ∑ i ∈ Finset.range J, ∑ t ∈ S with j t = i, g t
+      ≤ ∑ _i ∈ Finset.range J, K := Finset.sum_le_sum hfib
+    _ = (J : ℝ) * K := by simp
+    _ ≤ (Real.logb 2 Y + 2) * K := by
+        apply mul_le_mul_of_nonneg_right _ hK0
+        have hl0 : 0 ≤ Real.logb 2 Y := Real.logb_nonneg (by norm_num) hY
+        have := Nat.floor_le hl0
+        rw [hJ]; push_cast
+        linarith
+
+/-- For `1 ≤ Y ≤ x` and `1 ≤ log x`, the dyadic shell count `logb 2 Y + 2` is at most
+`4 * log x`. Uses `log 2 > 1/2`, so `logb 2 Y ≤ 2 log Y ≤ 2 log x`, and `2 ≤ 2 log x`. -/
+theorem logb_two_add_two_le_four_log_t13105 {x Y : ℝ} (hlog1 : 1 ≤ Real.log x)
+    (hY1 : 1 ≤ Y) (hYx : Y ≤ x) :
+    Real.logb 2 Y + 2 ≤ 4 * Real.log x := by
+  have hYpos : 0 < Y := lt_of_lt_of_le zero_lt_one hY1
+  have hxpos : 0 < x := lt_of_lt_of_le hYpos hYx
+  have hlogY0 : 0 ≤ Real.log Y := Real.log_nonneg hY1
+  have hlogYx : Real.log Y ≤ Real.log x := Real.log_le_log hYpos hYx
+  have hhalf : (1 / 2 : ℝ) ≤ Real.log 2 := by
+    have := Real.log_two_gt_d9
+    linarith
+  have hlogb : Real.logb 2 Y ≤ 2 * Real.log Y := by
+    rw [Real.logb]
+    have hdiv : Real.log Y / Real.log 2 ≤ Real.log Y / (1 / 2 : ℝ) :=
+      div_le_div_of_nonneg_left hlogY0 (by norm_num) hhalf
+    have hhalfdiv : Real.log Y / (1 / 2 : ℝ) = 2 * Real.log Y := by
+      field_simp
+    exact hdiv.trans_eq hhalfdiv
+  have h2 : (2 : ℝ) ≤ 2 * Real.log x := by linarith
+  calc Real.logb 2 Y + 2 ≤ 2 * Real.log Y + 2 := by linarith
+    _ ≤ 2 * Real.log x + 2 := by linarith
+    _ ≤ 2 * Real.log x + 2 * Real.log x := by linarith
+    _ = 4 * Real.log x := by ring
+
 /-- LEAF: step 3 of 3, the dyadic covering count for the positive tail. For a nonnegative
 function `g` on a finite set `S` of points of `[1, Y]` with `1 <= x`, `1 <= Y <= x` and
 `1 <= log x`, if every subset of `S` lying in one dyadic shell `[T/2, T]` has `g` sum at most
@@ -104,7 +184,25 @@ theorem leaf_pos_tail_shell_cover_F9661 (g : ℝ → ℝ) (hg : ∀ t, 0 ≤ g t
     (hshell : ∀ T : ℝ, ∀ S' ⊆ S, (∀ t ∈ S', T / 2 ≤ t ∧ t ≤ T) →
       ∑ t ∈ S', g t ≤ C * Y * Real.log x ^ (-(A + 1))) :
     ∑ t ∈ S, g t ≤ 4 * C * Y * Real.log x ^ (-A) := by
-  sorry
+  have hLpos : 0 < Real.log x := lt_of_lt_of_le zero_lt_one hlog1
+  have hY0 : 0 ≤ Y := le_trans zero_le_one hY1
+  set K : ℝ := C * Y * Real.log x ^ (-(A + 1)) with hK
+  have hK0 : 0 ≤ K := by
+    rw [hK]
+    exact mul_nonneg (mul_nonneg hC hY0) (Real.rpow_nonneg hLpos.le _)
+  have hcover := pos_tail_dyadic_cover_t13105 g hg Y K hY1 S hS hshell
+  have hcount := logb_two_add_two_le_four_log_t13105 hlog1 hY1 hYx
+  have hrpow : Real.log x * Real.log x ^ (-(A + 1)) = Real.log x ^ (-A) := by
+    nth_rw 1 [← Real.rpow_one (Real.log x)]
+    rw [← Real.rpow_add hLpos]
+    congr 1
+    ring
+  calc ∑ t ∈ S, g t
+      ≤ (Real.logb 2 Y + 2) * K := hcover
+    _ ≤ (4 * Real.log x) * K := mul_le_mul_of_nonneg_right hcount hK0
+    _ = 4 * C * Y * (Real.log x * Real.log x ^ (-(A + 1))) := by
+        rw [hK]; ring
+    _ = 4 * C * Y * Real.log x ^ (-A) := by rw [hrpow]
 
 /-- The split statement, assembled from the three leaves with no sorry. The positive tail set
 is covered by dyadic shells of the doubling scale, each shell subset is split at `x^(1/2)`
