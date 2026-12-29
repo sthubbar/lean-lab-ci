@@ -52,7 +52,18 @@ theorem leaf_moment_nu_low (γ : ℝ) (h1 : 1 < γ) (h2 : γ < 3 / 2) :
               (fun n : ℕ => n ≤ N),
             (F γ N / 2 - (R1 (F γ N ^ (6 * δ)) (F γ N) (nu γ n)).re) ^ 2)
             ≤ B * N * F γ N ^ 2 * calE γ κ N ^ (-(17 / 60 : ℝ)) := by
-  sorry
+  obtain ⟨δ₀, hδ₀, hmain⟩ := leaf_moment_nu γ h1 h2
+  refine ⟨δ₀, hδ₀, fun δ hδ hδsmall => ?_⟩
+  obtain ⟨κ₀, hκ₀, hmain⟩ := hmain δ hδ hδsmall
+  refine ⟨κ₀, hκ₀, fun κ hκ hκsmall => ?_⟩
+  obtain ⟨B, hB, N₀, hmain⟩ := hmain κ hκ hκsmall
+  refine ⟨B, hB, N₀, fun N hN => ?_⟩
+  refine (Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_).trans (hmain N hN)
+  · intro n hn
+    simp only [Finset.mem_filter] at hn ⊢
+    exact ⟨hn.1.1, hn.1.2⟩
+  · intro n _ _
+    exact sq_nonneg _
 
 /-- LEAF: the upper half `N < n` of the same index range of the same second
 moment of Lemma 7, over `F γ N / 2 < F γ n <= F γ N`, `n <= 2N + 1`: the squared
