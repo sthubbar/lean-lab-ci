@@ -8,7 +8,7 @@ open LeanLab.PNTPort.DirichletZF
 /-- LEAF. Step one of the height-term positivity argument: the inner logarithm of t is positive once t is at least ten. -/
 theorem leaf_height_term_log_t_pos (t : ℝ) (ht : 10 ≤ t) :
     0 < Real.log t := by
-  sorry
+  exact Real.log_pos (by linarith)
 
 /-- LEAF. Step two of the height-term positivity argument: the logarithm of t is strictly larger than one once t is at least ten. -/
 theorem leaf_height_term_one_lt_log_t (t : ℝ) (ht : 10 ≤ t) :
