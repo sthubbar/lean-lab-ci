@@ -20,6 +20,7 @@ One new definition, upperBuchstabTerm. No existing file is edited. AI wrote the 
 Binary Goldbach is OPEN.
 -/
 import LeanLab.BHP1997.SPLIT_upper_self_scaled_deleted_squarefree_cofactor
+import LeanLab.lrefresh.BHP1997OmegaTwoLeaf
 
 namespace LeanLab.BHP1997.Upper312Route
 open Classical Complex Decomp132 DecompC165b DecompC165d
@@ -90,13 +91,7 @@ theorem upper_self_scaled_deleted_squarefree_cofactor_omega_two_bound
                     if (1 - a - b - c) / c < 1 then 0 else upperBuchstabTerm 2 ((1 - a - b - c) / c) / (a * b * c ^ 2)
                   else 0) : ℝ) : ℂ) / Real.log (x ^ (11 / 20 + ε)))‖ ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  exfalso
-  have h0 : (1 : DirichletCharacter ℂ 2) (0 : ZMod 2) = 0 :=
-    DirichletCharacter.map_zero' (χ := (1 : DirichletCharacter ℂ 2)) (by norm_num)
-  have h1 : (1 : DirichletCharacter ℂ 2) (0 : ZMod 2) = 1 :=
-    upper_self_scaled_principal_trivial_character 2 0
-  rw [h1] at h0
-  exact zero_ne_one h0.symm
+  exact upper_self_scaled_deleted_squarefree_cofactor_omega_two_bound_leaf hε hε8
 
 /-- LEAF: the deleted density of P0069 page 53 on the cofactors n4 with exactly 3 prime factors
 counted with multiplicity, the k = 3 term of the Buchstab sum. HARD, for Codex: the PNT for six primes. The terms
