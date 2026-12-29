@@ -17,13 +17,14 @@ same zero set predicate for one character and height are equal. -/
 theorem leaf_high_range_zero_set_unique {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) {T : ℝ} {Z Z' : Finset ℂ}
     (hZ : IsZeroSet χ T Z) (hZ' : IsZeroSet χ T Z') : Z = Z' := by
-  sorry
+  ext ρ
+  rw [hZ ρ, hZ' ρ]
 
 /-- LEAF. This is the floor monotonicity step: for `T ≤ x` the integer
 cutoff at `T` is at most the integer cutoff at `x`. -/
 theorem leaf_high_range_floor_mono {T x : ℝ} (hTx : T ≤ x) :
     ⌊T⌋₊ ≤ ⌊x⌋₊ := by
-  sorry
+  exact Nat.floor_le_floor hTx
 
 /-- LEAF. This is the coefficient sum difference identity: for `a ≤ b`, the
 prefix sum up to `b` minus the prefix sum up to `a` equals the sum over the
@@ -32,7 +33,8 @@ theorem leaf_high_range_coeff_sum_difference (q : ℕ) [NeZero q]
     (χ : DirichletCharacter ℂ q) {a b : ℕ} (hab : a ≤ b) :
     (∑ m ∈ Finset.Ioc 0 b, coeff χ m) - (∑ m ∈ Finset.Ioc 0 a, coeff χ m) =
       ∑ m ∈ Finset.Ioc a b, coeff χ m := by
-  sorry
+  rw [← Finset.sum_Ioc_consecutive (coeff χ) (Nat.zero_le a) hab]
+  ring
 
 /-- LEAF. This is the zero sum difference identity: subtracting the weighted
 zero sum at `T` from the weighted zero sum at `x` gives the weighted sum of
@@ -42,7 +44,10 @@ theorem leaf_high_range_zero_sum_difference (q : ℕ) [NeZero q]
     (∑ ρ ∈ Z, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) -
         (∑ ρ ∈ Z, (mult χ ρ : ℂ) * ((T : ℂ) ^ ρ / ρ)) =
       ∑ ρ ∈ Z, (mult χ ρ : ℂ) * (((x : ℂ) ^ ρ - (T : ℂ) ^ ρ) / ρ) := by
-  sorry
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro ρ _
+  ring
 
 /-- LEAF. This is the explicit formula difference estimate evaluated between
 the base point `T` and an endpoint `x ≥ 2 * T`: it supplies a uniform
@@ -55,7 +60,13 @@ theorem leaf_high_range_difference_bound :
           ‖(∑ m ∈ Finset.Ioc ⌊T⌋₊ ⌊x⌋₊, coeff χ m) +
             ∑ ρ ∈ Z, (mult χ ρ : ℂ) * (((x : ℂ) ^ ρ - (T : ℂ) ^ ρ) / ρ)‖ ≤
           D * (x / T * Real.log ((q : ℝ) * x * T) ^ 2 + Real.log ((q : ℝ) * x)) := by
-  sorry
+  obtain ⟨D, hD, hdiff⟩ := leaf_P10_explicit_formula_difference
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT
+  obtain ⟨Z, hZ, hbd⟩ := hdiff q χ hχ T hT
+  refine ⟨Z, hZ, ?_⟩
+  intro x hx hTx _
+  exact hbd T x hT hTx le_rfl
 
 /-- Assembly of the upper range estimate from the five new leaves: take the
 zero set and constant from the difference bound leaf, match the given zero set

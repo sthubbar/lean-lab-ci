@@ -15,9 +15,9 @@ attribute [local instance] Classical.propDecidable
 
 /-- The exact W six and six leaf from first memoir pages 88 and 89.
 The uniform greedy main sum and saved support are both supplied with clean proofs. -/
-theorem decomp338_W_6_6 : TheoremDW 6 6 := by
-  obtain ⟨Y₁, hY₁, hmain⟩ := decomp338_greedy_main_proved
-  obtain ⟨Y₂, hY₂, hsupp⟩ := decomp338_greedy_support_proved
+theorem decomp338_W_6_6_dup : TheoremDW 6 6 := by
+  obtain ⟨Y₁, hY₁, hmain⟩ := decomp338_greedy_main_proved_dup
+  obtain ⟨Y₂, hY₂, hsupp⟩ := decomp338_greedy_support_proved_dup
   let Y := max Y₁ Y₂
   obtain ⟨a, ha, T, hmain⟩ := hmain Y (le_max_left _ _)
   obtain ⟨δ, κ, hδ, hδhalf, hκ, X, hsupp⟩ := hsupp Y (le_max_right _ _)
@@ -90,7 +90,7 @@ theorem decomp338_Z_6_6 : TheoremDZ 6 6 := by
 /-- The full six and six pair of first memoir Theorem D, page 75.
 The other four printed pairs are separate targets. -/
 theorem decomp338_D_6_6 : TheoremD 6 6 := by
-  exact ⟨decomp338_Z_6_6, decomp338_W_6_6⟩
+  exact ⟨decomp338_Z_6_6, decomp338_W_6_6_dup⟩
 
 end
 end LeanLab.Ricci1937

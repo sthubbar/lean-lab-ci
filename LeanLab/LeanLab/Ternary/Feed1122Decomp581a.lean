@@ -24,27 +24,28 @@ theorem shortIntervalPNT_reference :
           (fun n : ℕ => n.Prime ∧ a < (n : ℝ) ∧ (n : ℝ) < b)).card : ℝ) - (b - a)| ≤
         ε * Task379.referenceLength x := by
   intro ε hε
-  -- PROOF ATTEMPT -- stuck on a missing deep input, see PROGRESS.md BLOCKED note.
+  -- PROOF ATTEMPT -- reduces to the missing Vinogradov–Korobov input; see PROGRESS.md BLOCKED note.
   --
-  -- Set L := referenceLength x = x * exp(-sqrt(log x)) = x ^ (1 - o(1)). The counted primes are
-  -- exactly the primes in (a, b) ∩ [x, x + L], so the goal is the short-interval prime number
-  -- theorem
-  --     π(b) - π(a) = (b - a) / log x + o(L / log x)
+  -- Set L := referenceLength x = x * exp(-sqrt(log x)). The counted primes are exactly the primes
+  -- in (a, b) ∩ [x, x + L], so the goal is the short-interval prime number theorem
+  --     log x * #{p prime : a < p < b} = (b - a) + o(L)
   -- uniformly for every subinterval [a, b] ⊆ [x, x + L].
   --
-  -- Huxley's short interval theorem (1972), π(x + y) - π(x) ~ y / log x uniformly for
-  -- y ≥ x ^ θ with any fixed θ > 7/12, implies the goal: split [a, b] at x + x ^ θ. The part
-  -- starting above x + x ^ θ follows from two applications of Huxley; the remaining piece has
-  -- length < x ^ θ and is covered by the trivial bound, since x ^ θ * log x = o(L).
+  -- The reduction is: (1) prime-set equality (the ints restriction is harmless for x ≥ 1);
+  -- (2) log x * count − Σ log p = o(L)  [log p = log x + O(L/x)];
+  -- (3) Σ log p = θ(b) − θ(a) + O(log x)  [Chebyshev.theta_eq_sum_primesLE_log];
+  -- (4) θ(y) − y = o(L) uniformly on [x, x + L]  -- VINOGRADOV–KOROBOV (MISSING).
   --
-  -- This Mathlib snapshot (Lean 4.35.0) has only elementary Chebyshev bounds in
-  -- NumberTheory/Chebyshev.lean: no π(x) ~ x / log x and no short-interval prime result at all
-  -- (grep for primeCounting over Mathlib returns only Chebyshev.lean and PrimeCounting.lean).
-  -- The classical PNT error o(x / log x) is too large by a factor exp(sqrt(log x)), and
-  -- Brun-Titchmarsh gives the wrong constant 2 rather than 1 + o(1). The lab notes the same
-  -- obstruction (Task571.pnt_envelope_not_half_referenceLength); this leaf is marked CITED and
-  -- needs Vinogradov–Korobov or Huxley 1972. The required input is not available, so the proof
-  -- stops here.
+  -- Mathlib 4.35 (NumberTheory/Chebyshev.lean) has only elementary bounds (θ ≤ log 4·x): no
+  -- θ ~ x, no short-interval PNT, no Korobov/Huxley/zero-free region. The lab's StrongPNT is
+  -- de la Vallée Poussin with unspecified constant and is too weak
+  -- (Task571.pnt_envelope_not_half_referenceLength). Step (4) is the sole gap; it is left
+  -- `sorry` below and this declaration is reported BLOCKED/OUT OF REACH in PROGRESS.md.
+  --
+  -- The VK input that would close step (4):
+  --   ∃ c K Y, ∀ y ≥ Y, |θ(y) − y| ≤ K·y·exp(−c·(log y)^(3/5)·(log log y)^(−1/5)),
+  -- which implies θ(y) − y = o(x·exp(−√log x)) = o(L).
+  -- This step is the single sorry below; it is reported BLOCKED/OUT OF REACH in PROGRESS.md.
   sorry
 
 /-- Layer cake plan step one: the profile is symmetric about one half.
