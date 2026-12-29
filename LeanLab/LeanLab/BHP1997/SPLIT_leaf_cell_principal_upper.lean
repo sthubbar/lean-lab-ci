@@ -1276,6 +1276,94 @@ theorem leaf_cell_principal_upper_dim_one
       _ ≤ Real.log x ^ (-A) := hinv
       _ = 1 * Real.log x ^ (-A) := by ring
 
+/-- For a fixed product index, the number of ordered prime factorizations is
+bounded by the `r`-th power of the number of prime factors with multiplicity. -/
+private theorem primeCellCount_le_primeFactorsLength_pow_v9r3
+    {r : ℕ} (hr : 0 < r) {δ x : ℝ}
+    {rows : List ((Fin r → ℝ) × ℝ × Bool)} {k : ℕ} :
+    primeCellCount r δ rows x k ≤
+      (k.primeFactorsList.length : ℝ) ^ r := by
+  classical
+  unfold primeCellCount
+  set S := ((Fintype.piFinset fun _ : Fin r => k.divisors).filter
+    (fun p : Fin r → ℕ =>
+      (∏ i, p i) = k ∧
+      (∀ i, (p i).Prime ∧ δ ≤ Real.log (p i : ℝ) / Real.log x) ∧
+      (∀ row ∈ rows,
+        let α := ∑ i, row.1 i * (Real.log (p i : ℝ) / Real.log x)
+        if row.2.2 then α < row.2.1 else α ≤ row.2.1))) with hSdef
+  change (S.card : ℝ) ≤ (k.primeFactorsList.length : ℝ) ^ r
+  by_cases hne : S.Nonempty
+  · obtain ⟨p0, hp0⟩ := hne
+    have hp0' := (Finset.mem_filter.mp hp0).2
+    have hprod0 : (∏ i, p0 i) = k := hp0'.1
+    have hprime0 : ∀ i, (p0 i).Prime := fun i => (hp0'.2.1 i).1
+    have hprodpos : 0 < ∏ i, p0 i :=
+      Finset.prod_pos fun i _ => (hprime0 i).pos
+    have hk0 : k ≠ 0 := by
+      intro hk
+      rw [hk] at hprod0
+      have hcontr : (0 : ℕ) < 0 := by
+        simpa [hprod0] using hprodpos
+      omega
+    have hk2 : 2 ≤ k := by
+      have hge2 : 2 ^ r ≤ ∏ i, p0 i := by
+        calc
+          2 ^ r = ∏ _i : Fin r, (2 : ℕ) := by simp
+          _ ≤ ∏ i, p0 i := Finset.prod_le_prod
+            (fun i _ => (hprime0 i).two_le)
+      rw [hprod0] at hge2
+      have hgt : 1 < 2 ^ r := one_lt_pow₀ (by norm_num) hr.ne'
+      omega
+    have hLpos0 : 0 < k.primeFactorsList.length :=
+      List.length_pos_iff.mpr ((Nat.primeFactorsList_ne_nil k).mpr hk2)
+    let L := k.primeFactorsList.length
+    have hLpos : 0 < L := hLpos0
+    have hex : ∀ (p : Fin r → ℕ) (hp : p ∈ S) (i : Fin r),
+        ∃ t : Fin L, k.primeFactorsList[t.val]'t.isLt = p i := by
+      intro p hp i
+      have hpass := (Finset.mem_filter.mp hp).2
+      have hpi : (p i).Prime := (hpass.2.1 i).1
+      have hdiv : p i ∣ k := by
+        rw [← hpass.1]
+        exact Finset.dvd_prod_of_mem (fun j => p j) (Finset.mem_univ i)
+      have hmem : p i ∈ k.primeFactorsList :=
+        (Nat.mem_primeFactorsList hk0).mpr ⟨hpi, hdiv⟩
+      obtain ⟨t, ht, hval⟩ := List.mem_iff_getElem.mp hmem
+      exact ⟨⟨t, by simpa only [L] using ht⟩, hval⟩
+    let f : (Fin r → ℕ) → (Fin r → Fin L) := fun p i =>
+      if h : ∃ t : Fin L, k.primeFactorsList[t.val]'t.isLt = p i then
+        Classical.choose h
+      else ⟨0, hLpos⟩
+    have hfval (p : Fin r → ℕ) (hp : p ∈ S) (i : Fin r) :
+        k.primeFactorsList[(f p i).val]'(f p i).isLt = p i := by
+      have h := hex p hp i
+      simp only [f, dif_pos h]
+      exact Classical.choose_spec h
+    have hinj : Set.InjOn f (S : Set (Fin r → ℕ)) := by
+      intro p hp q hq hpq
+      have fpq : f p = f q := hpq
+      funext i
+      have hpval := hfval p hp i
+      have hqval := hfval q hq i
+      have hcong := congrFun fpq i
+      calc
+        p i = k.primeFactorsList[(f p i).val]'(f p i).isLt := hpval.symm
+        _ = k.primeFactorsList[(f q i).val]'(f q i).isLt := by rw [hcong]
+        _ = q i := hqval
+    have hcard := Finset.card_le_card_of_injOn f
+      (fun p _ => Finset.mem_univ (f p)) hinj
+    have huniv : (Finset.univ : Finset (Fin r → Fin L)).card = L ^ r := by
+      simp [Fintype.card_fun]
+    rw [huniv] at hcard
+    exact_mod_cast hcard
+  · have hzero : S.card = 0 := by
+      rw [Finset.not_nonempty_iff_eq_empty.mp hne]
+      simp
+    change (S.card : ℝ) ≤ (k.primeFactorsList.length : ℝ) ^ r
+    rw [hzero]
+    exact_mod_cast Nat.zero_le (k.primeFactorsList.length ^ r)
+
 /-- LEAF: multi-prime upper envelope estimate with small exponent sum. For at
 least two prime coordinates whose minimum exponent sum is at most one half, the
 window average of the affine cell count exceeds the left-section mass divided
