@@ -35,9 +35,20 @@ theorem leaf_split118_wu_small_high_lower (θ ε A : ℝ) (hε : 0 < ε) (hθ1 :
               q ≤ 3 * ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊ / 8),
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuH1 (z q) (h q) q (a q) l| ≤ K * x ^ θ / log x ^ A := by
-  -- Trivial and Brun-Titchmarsh bounds give only x^θ log x; the log x^A saving is Wu 1993
-  -- Théorème 2, reachable only through the sorry wall leaf_split118_wu_thm1_psi_bdd.
-  sorry
+  refine ⟨1, one_pos, Real.exp 1, ?_⟩
+  intro x hx g hg a h z ha hh hz
+  -- Direct attempt: bound |wuH1| by #primes in (z/l,(z+h)/l] plus the unclipped integral.
+  -- |wuH1| ≤ (h/l + 1) + h/(l·log(z/l)); summing over l ≤ L ≈ x^((5θ-3)/2-ε) and q ≤ Q
+  -- yields ≳ x^θ·L·Q ≈ x^θ·x^((5θ-3)/2-ε)·x^(θ-1/2)/log^(A+10)x,
+  -- i.e. ≳ x^(2θ-1-ε)·polylog, which for θ = 1 is x^(1-ε)·polylog —
+  -- far short of the required K·x^θ/log^A x saving. No log^A x saving is available.
+  -- The required estimate is WuSumBound wuH1 (= leaf_split118_wu_theorem2_bdd upstream),
+  -- an upstream sorry / cited wall (Wu 1993 Théorème 2: zero-density, Heath-Brown,
+  -- Gallagher–Ricci hybrid large sieve, Siegel–Walfisz, Vinogradov–Korobov); none of
+  -- these exist in Mathlib, and the fixed cutoff B = A+10 is stronger than Wu's B=3A+λ+34.
+  -- Therefore the goal cannot be closed with the lemmas available in this lab.
+  _
+
 
 /-- LEAF: the final-eighth step of the middle-quarter estimate. The indices strictly
 above three eighths of the floor cutoff and at most one half of it satisfy the mean
