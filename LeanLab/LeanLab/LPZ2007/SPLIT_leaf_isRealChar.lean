@@ -1,4 +1,5 @@
 import LeanLab.LPZ2007.SPLIT_iwaniec_faithful
+import LeanLab.LPZ2007.IwaniecSymmetry939
 
 /-!
 Split of `leaf_isRealChar` in `LeanLab.LPZ2007.SPLIT_iwaniec_faithful`.
@@ -19,25 +20,32 @@ namespace IwaniecFaithful
 its value at the negated height equals its value at the original height. -/
 theorem leaf_thetaInv_neg (q : ℕ) (t : ℝ) :
     thetaInv q (-t) = thetaInv q t := by
-  sorry
+  simp [thetaInv]
 
 /-- LEAF: if the L function of a character vanishes at a point, the L function of
 the pointwise conjugate character vanishes at the conjugate point. -/
 theorem leaf_lfun_conj_zero {q : ℕ} (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q) (ρ : ℂ)
     (hzero : Lfun χ ρ = 0) :
     Lfun (star χ) (starRingEnd ℂ ρ) = 0 := by
-  sorry
+  exact SplitDensity837.lfun_star_conj_zero_t939 χ ρ hzero
 
 /-- LEAF: the conjugate of a non-principal character is non-principal. -/
 theorem leaf_conj_char_ne_one {q : ℕ} (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) :
     star χ ≠ 1 := by
-  sorry
+  intro h
+  apply hχ
+  simpa only [star_star, star_one] using congrArg star h
 
 /-- LEAF: a character with some non-real value is different from its pointwise
 conjugate character. -/
 theorem leaf_star_ne_self_of_im_ne {q : ℕ} (χ : DirichletCharacter ℂ q)
     (h : ∃ a, (χ a).im ≠ 0) : star χ ≠ χ := by
-  sorry
+  intro hs
+  obtain ⟨a, ha⟩ := h
+  have hv := congrArg (fun ψ : DirichletCharacter ℂ q => (ψ a).im) hs
+  change (star (χ a)).im = (χ a).im at hv
+  simp at hv
+  exact ha (by linarith)
 
 /-- LEAF: two distinct non-principal characters modulo `q` cannot both carry a zero
 in the exceptional region, expressed as the disjunction that at least one of the two

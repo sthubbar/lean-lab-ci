@@ -1,4 +1,6 @@
 import LeanLab.LPZ2007.SPLIT_iwaniec_faithful
+import LeanLab.LPZ2007.SPLIT_leaf_isRealChar
+import LeanLab.LPZ2007.IwaniecSimplicity939
 
 /-!
 Split of `leaf_order_eq_one` in `LeanLab.LPZ2007.SPLIT_iwaniec_faithful`.
@@ -16,11 +18,12 @@ namespace LeanLab.LPZ2007
 namespace IwaniecFaithful
 
 /-- LEAF: step one, a nonprincipal character modulo `q ≥ 3` with a zero in the
-exceptional region is real valued. -/
+exceptional region is real valued.
+CONDITIONAL ON leaf_distinct_chars_no_zeros. -/
 theorem leaf_exceptional_char_real {q : ℕ} (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q) (ρ : ℂ)
     (hχ : χ ≠ 1) (hre : 1 - 1 / thetaInv q ρ.im < ρ.re) (hzero : Lfun χ ρ = 0) :
     ∀ a, (χ a).im = 0 := by
-  sorry
+  exact LeanLab.LPZ2007.leaf_isRealChar_split hq χ ρ hχ hre hzero
 
 /-- LEAF: step two, a zero of a nonprincipal character in the exceptional region
 is real, so its imaginary part is zero. -/
@@ -35,7 +38,7 @@ theorem leaf_real_zero_deriv_ne_zero {q : ℕ} (hq : 3 ≤ q) (χ : DirichletCha
     (hχ : χ ≠ 1) (hreal : ∀ a, (χ a).im = 0) (him : ρ.im = 0)
     (hre : 1 - 1 / thetaInv q ρ.im < ρ.re) (hzero : Lfun χ ρ = 0) :
     deriv (Lfun χ) ρ ≠ 0 := by
-  sorry
+  exact real_exceptional_zero_deriv_ne_zero_t939 hq χ ρ hχ hreal him hre hzero
 
 /-- Assembly of the three leaves into the sealed statement. -/
 theorem leaf_order_eq_one_split {q : ℕ} (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q) (ρ : ℂ)
