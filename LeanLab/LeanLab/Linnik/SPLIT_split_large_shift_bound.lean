@@ -97,7 +97,42 @@ theorem large_shift_minor_sum_bound :
               ‖Sg N α‖ ^ 2 *
                 (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re)| ≤
           (2 * N * (Nat.log 2 N : ℝ) ^ (2 * k) / Real.log N ^ 2) * (δ / 3) := by
-  sorry
+  intro θ hθ hθ4 k hk δ hδ
+  obtain ⟨N₀, h₀⟩ := split_large_shift_bound θ hθ hθ4 k hk δ hδ
+  refine ⟨max N₀ 1, ?_⟩
+  intro N hN
+  have hN1 : 1 ≤ N := le_trans (le_max_right N₀ 1) hN
+  have hN₀ : N₀ ≤ N := le_trans (le_max_left N₀ 1) hN
+  have hθ1 : θ ≤ 1 := by linarith
+  have hfil : (univ : Finset (LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N))).filter
+      (fun x => LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        ¬(|(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ θ) ∧
+        ¬(|(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ))) =
+      univ.filter (fun x => LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+        (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|) :=
+    Finset.filter_congr fun x _ => large_shift_filter_iff k N hN1 θ hθ hθ1 x
+  have hsealed := h₀ N hN₀
+  have hmain := large_shift_main_sum_eq_zero k N θ
+  have hmaj : (∑ x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) with
+        LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+          ¬(|(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ) ^ θ) ∧
+          ¬(|(LeanLab.Linnik.Decomp1532a.dif x : ℝ)| ≤ (N : ℝ)),
+        ∫ α in majorArcs N ((N : ℝ) ^ θ),
+          ‖Sg N α‖ ^ 2 *
+            (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re) =
+      -(∑ x : LeanLab.Linnik.Decomp1532a.pairs k (Nat.log 2 N) with
+        LeanLab.Linnik.Decomp1532a.dif x ≠ 0 ∧
+          (N : ℝ) < |(LeanLab.Linnik.Decomp1532a.dif x : ℝ)|,
+          ∫ α in Set.Icc (0 : ℝ) 1 \ majorArcs N ((N : ℝ) ^ θ),
+            ‖Sg N α‖ ^ 2 *
+              (LeanLab.PNTPort.LargeSieve.e ((LeanLab.Linnik.Decomp1532a.dif x : ℝ) * α)).re) := by
+    rw [hfil]
+    rw [← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun x hx =>
+      large_shift_major_eq_neg_minor k N θ x (mem_filter.mp hx).2.2
+  rw [hmain, sub_zero] at hsealed
+  rw [hmaj, abs_neg] at hsealed
+  exact hsealed
 
 /-- ASSEMBLY. The sealed statement `split_large_shift_bound`, from the three leaves of this split:
 rewrite the range predicate (`large_shift_filter_iff`), drop the singular side, which is zero on
