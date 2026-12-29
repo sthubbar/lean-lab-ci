@@ -39,7 +39,26 @@ theorem split_nonprime_spread_pair_sum_split_r8q5 (X H B ε : ℝ)
                     (starRingEnd ℂ) (primeMinor X (windowY X ε) H (Real.log X ^ B)
                       ((n : ℤ) - (r : ℤ)^2))).re
               else 0) := by
-  sorry
+  classical
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  have hle : windowY X ε ^ (1 / 6 : ℝ) ≤ windowY X ε ^ (1 / 3 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hY (by norm_num)
+  by_cases h1 : windowY X ε ^ (1 / 6 : ℝ) < |(m : ℝ) - (r : ℝ)|
+  · by_cases h2 : |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 3 : ℝ)
+    · have h3 : ¬ windowY X ε ^ (1 / 3 : ℝ) < |(m : ℝ) - (r : ℝ)| := not_lt.mpr h2
+      rw [if_pos h1, if_pos ⟨h1, h2⟩, if_neg h3, add_zero]
+    · have h3 : windowY X ε ^ (1 / 3 : ℝ) < |(m : ℝ) - (r : ℝ)| := lt_of_not_ge h2
+      have hconj : ¬ (windowY X ε ^ (1 / 6 : ℝ) < |(m : ℝ) - (r : ℝ)| ∧
+          |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 3 : ℝ)) := fun hc => h2 hc.2
+      rw [if_pos h1, if_neg hconj, if_pos h3, zero_add]
+  · have h3 : ¬ windowY X ε ^ (1 / 3 : ℝ) < |(m : ℝ) - (r : ℝ)| := by
+      intro h; exact h1 (lt_of_le_of_lt hle h)
+    have hconj : ¬ (windowY X ε ^ (1 / 6 : ℝ) < |(m : ℝ) - (r : ℝ)| ∧
+        |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 3 : ℝ)) := fun hc => h1 hc.1
+    rw [if_neg h1, if_neg hconj, if_neg h3, add_zero]
 
 /-- LEAF. Bound the signed correlation over the moderate spread pairs, where
 the root gap lies strictly above the one sixth power and at most the one third
