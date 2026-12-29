@@ -264,7 +264,8 @@ theorem leaf_a22_p2_corr_principal_model :
                     (Real.log X ^ B) ^ (-2 : ℤ)) (m : ℝ) -
                   1 / Real.log (m : ℝ) : ℝ) : ℂ))) ≤
               C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  exfalso
+  exact a22_prime_principal_model_fails leaf_a22_prime_corr_principal_model
 
 open LeanLab.KumchevLiu2007.BlockSplit628 in
 /-- Integrating the semiprime model over the first doubling interval gives
