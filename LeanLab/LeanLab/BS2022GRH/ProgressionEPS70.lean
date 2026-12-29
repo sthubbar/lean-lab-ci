@@ -146,6 +146,60 @@ theorem thm3_small (q a : ℕ) (x : ℝ) (hq : 3 ≤ q) (hx : 2 ≤ x) (hx' : x 
 
 end Thm3Aux
 
+/-- The defining sum on EP2022 p. 12 has at most one term when `x < q`. -/
+theorem psiAP_le_log_of_lt_modulus_t13181 (q a : ℕ) (x : ℝ)
+    (hx : 2 ≤ x) (hqx : x < (q : ℝ)) : psiAP q a x ≤ log x := by
+  let s := (Icc 1 ⌊x⌋₊).filter (fun n => n % q = a % q)
+  have hmem : ∀ n ∈ s, 1 ≤ n ∧ (n : ℝ) ≤ x ∧ n < q := by
+    intro n hn
+    obtain ⟨hn, _⟩ := Finset.mem_filter.mp hn
+    obtain ⟨hn1, hn2⟩ := Finset.mem_Icc.mp hn
+    have hnx : (n : ℝ) ≤ x :=
+      le_trans (by exact_mod_cast hn2) (Nat.floor_le (by linarith))
+    exact ⟨hn1, hnx, by exact_mod_cast (lt_of_le_of_lt hnx hqx)⟩
+  have hcard : s.card ≤ 1 := Finset.card_le_one.mpr (by
+    intro n hn m hm
+    have hna := (Finset.mem_filter.mp hn).2
+    have hma := (Finset.mem_filter.mp hm).2
+    rw [Nat.mod_eq_of_lt (hmem n hn).2.2] at hna
+    rw [Nat.mod_eq_of_lt (hmem m hm).2.2] at hma
+    exact hna.trans hma.symm)
+  calc
+    psiAP q a x = ∑ n ∈ s, (ArithmeticFunction.vonMangoldt n : ℝ) := rfl
+    _ ≤ ∑ _n ∈ s, log x := Finset.sum_le_sum (by
+      intro n hn
+      exact ArithmeticFunction.vonMangoldt_le_log.trans
+        (Real.log_le_log (by
+          have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (hmem n hn).1
+          linarith) (hmem n hn).2.1))
+    _ = (s.card : ℝ) * log x := by simp
+    _ ≤ log x := by
+      have hc : (s.card : ℝ) ≤ 1 := by exact_mod_cast hcard
+      nlinarith [Real.log_nonneg (by linarith : 1 ≤ x)]
+
+/-- EP2022 Theorem 3 p. 3 holds unconditionally when `x < q` and `sqrt x ≤ phi q`. -/
+theorem thm3_large_modulus_t13181 (q a : ℕ) (x : ℝ) (hq : 3 ≤ q) (hx : 2 ≤ x)
+    (hqx : x < (q : ℝ)) (hphi : √x ≤ (q.totient : ℝ)) :
+    |psiAP q a x - x / (q.totient : ℝ)| < thm3RHS q x := by
+  have hA := psiAP_le_log_of_lt_modulus_t13181 q a x hx hqx
+  have hA0 := Thm3Aux.psiAP_nonneg q a x
+  have hs : 0 < √x := Real.sqrt_pos.mpr (by linarith)
+  have hlog := Real.log_le_sub_one_of_pos hs
+  rw [Real.log_sqrt (by linarith : 0 ≤ x)] at hlog
+  have hφ : (0 : ℝ) < (q.totient : ℝ) := lt_of_lt_of_le hs hphi
+  have hB : x / (q.totient : ℝ) ≤ √x := by
+    apply (div_le_iff₀ hφ).mpr
+    calc
+      x = √x * √x := (Real.mul_self_sqrt (by linarith)).symm
+      _ ≤ √x * (q.totient : ℝ) := mul_le_mul_of_nonneg_left hphi hs.le
+  have hB0 : 0 ≤ x / (q.totient : ℝ) := div_nonneg (by linarith) hφ.le
+  have hR := Thm3Aux.rhs_gt q x hq hx
+  rw [abs_sub_lt_iff]
+  constructor <;> linarith
+
+#print axioms psiAP_le_log_of_lt_modulus_t13181
+#print axioms thm3_large_modulus_t13181
+
 /-- LEAF: EP2022 Theorem 3 p. 3, GRH bound for psi of x, q, a. HARD, the analytic core of
 the paper, Section 3, from the explicit formula for psi of x and chi. -/
 theorem thm3 (hG : GRH) (q a : ℕ) (x : ℝ) (ha : Nat.Coprime a q) (hq : 3 ≤ q) (hx : 2 ≤ x) :
@@ -153,7 +207,10 @@ theorem thm3 (hG : GRH) (q a : ℕ) (x : ℝ) (ha : Nat.Coprime a q) (hq : 3 ≤
   by_cases hx' : x < 10001
   · exact Thm3Aux.thm3_small q a x hq hx hx'
   · -- x ≥ 10001: needs the explicit formula for ψ(x, χ) under GRH, EP2022 Section 3.
-    sorry
+    have hxlarge : 10001 ≤ x := le_of_not_gt hx'
+    by_cases hlarge : x < (q : ℝ) ∧ √x ≤ (q.totient : ℝ)
+    · exact thm3_large_modulus_t13181 q a x hq hx hlarge.1 hlarge.2
+    · sorry
 
 namespace Lemma31Aux
 
