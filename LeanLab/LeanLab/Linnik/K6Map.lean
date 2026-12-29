@@ -5,7 +5,8 @@ PROVED: `k6_fails`, `A(3) + 4.0826 · 0.789401⁴ > 1` for `A(3) ≥ 0`; `k6_nee
 `A(3) ≤ 0.0127`, `C₂₀ < 2.54` suffices for K = 6. numerics/K6_frontier.py: with C₂₀ = 4.0826 the threshold
 c₁ < 0.70126 corresponds to minor arcs S ≪ N^θ with θ ≤ 0.7403, below N^{3/4}; or C₂₀ < 2.5425, i.e.
 Chen's constant C* below about 2.71, against the best known 3.3996 of Wu 2004 and the parity limit 2.
-Johnston-Trudgian 2026 already reach K = 7 unconditionally and K = 6 under GRH by another route, P0025.
+Johnston-Trudgian 2026 already reach K = 6 under GRH by another route, P0025; K = 7 unconditionally stays
+just out of their reach, F-0026.
 Binary Goldbach is OPEN; K = 0 is binary Goldbach. AI-written Lean code, Claude, 2026-10-19.
 -/
 import Mathlib
