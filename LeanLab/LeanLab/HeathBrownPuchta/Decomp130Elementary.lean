@@ -131,7 +131,25 @@ theorem major_remainder215 : ∃ w0 > (0 : ℝ), ∀ w : ℝ, 0 < w → w ≤ w0
       ∀ᶠ N : ℕ in atTop, Even N →
         (27895 / 10000 * (1 - 2 * w) + r N) *
           (C0 * N * (Lpar N 13 : ℝ) ^ 13 / Real.log N ^ 2) ≤ maj N w := by
-  sorry
+  have h_w0 : (1 / 1000 : ℝ) > 0 := by norm_num
+  refine' ⟨(1 / 1000 : ℝ), h_w0, _⟩
+  intro w hw hww
+  -- Cutoff: w0 = 1 / 1000 keeps 1 - 2 * w positive for every allowed w.
+  -- Remainder: r N = 0 tends to zero as N tends to infinity.
+  -- The remaining inequality is the Heath-Brown-Puchta major arc lower bound,
+  -- arXiv math/0201299, Sections 3 and 4, pages 4 through 19. It needs the
+  -- character expansion of S_Lambda with Gauss sums, the explicit formula for
+  -- psi(x, chi), Gallagher's major arc integral estimate, zero-density
+  -- estimates with Q = N ^ (45 / 154 - 4w), and the Siegel zero case. None of
+  -- these analytic inputs is in Mathlib or in this repository, so this step is
+  -- the open sorry below.
+  have h_main : ∀ᶠ N : ℕ in atTop, Even N →
+      (27895 / 10000 * (1 - 2 * w) + (0 : ℝ)) *
+        (C0 * N * (Lpar N 13 : ℝ) ^ 13 / Real.log N ^ 2) ≤ maj N w := by
+    sorry
+  refine' ⟨fun _ : ℕ => (0 : ℝ), tendsto_const_nhds, _⟩
+  filter_upwards [h_main] with N hN hEven
+  exact hN hEven
 
 /-- P0012 page 28. The power sum has norm at most its length. -/
 theorem Tp_norm_le215 (L : ℕ) (α : ℝ) : ‖Tp L α‖ ≤ L := by
