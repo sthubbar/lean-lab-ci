@@ -165,7 +165,53 @@ theorem LEAF_f8732_principal_upper_window
               (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
             route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C₀, hC₀⟩ :=
+    LEAF_f8732_mean_square_sum_principal h4 h9 hε hε8 v hc hDc hDLip A hA
+  refine ⟨max C₀ 1, fun x hx q hq hqQ z hzlo hzhi => ?_⟩
+  have hx1 : 1 ≤ x := le_trans (le_max_right C₀ 1) hx
+  have hx0 : 0 < x := lt_of_lt_of_le zero_lt_one hx1
+  have hxC₀ : C₀ ≤ x := le_trans (le_max_left C₀ 1) hx
+  have hY : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx0 _
+  have hz0 : 0 ≤ z := le_trans (by positivity) hzlo
+  have hd : Thm2.delta (1 : DirichletCharacter ℂ q) = 1 := by simp [Thm2.delta]
+  have hint := f8732p_lemma29_integrable_interval
+    (fun x m => upperNormCoeff ε (fun x m => v / D x m) x m) ε x q
+    (1 : DirichletCharacter ℂ q) z hz0
+    (a := x ^ (11 / 20 + ε) / 2) (c := 3 * x ^ (11 / 20 + ε))
+    (by positivity) (by linarith)
+  simp only [hd, one_mul] at hint
+  have hmain := hC₀ x hxC₀ q hq hqQ z hzlo hzhi
+  have hmono :
+      ∫ y in (3 * x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖(∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+          (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) *
+            (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
+          route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2 ≤
+      ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖(∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+          (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) *
+            (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
+          route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2 :=
+    intervalIntegral.integral_mono_interval (by linarith) (by linarith) le_rfl
+      (Filter.Eventually.of_forall (fun y => sq_nonneg _)) hint
+  have hL : 0 ≤ Real.log x := Real.log_nonneg hx1
+  have hR : 0 ≤ ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) :=
+    mul_nonneg (mul_nonneg (sq_nonneg _) hY.le) (Real.rpow_nonneg hL _)
+  calc
+    _ ≤ ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+        ‖(∑ m ∈ (rightInterval ε x).filter
+            (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+          (upperNormCoeff ε (fun x m => v / D x m) x m : ℂ) *
+            (1 : DirichletCharacter ℂ q) (m : ZMod q)) -
+          route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z‖ ^ 2 := hmono
+    _ ≤ C₀ * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := hmain
+    _ = C₀ * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by ring
+    _ ≤ max C₀ 1 * (((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) :=
+      mul_le_mul_of_nonneg_right (le_max_left C₀ 1) hR
+    _ = max C₀ 1 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by ring
 
 /-- The principal-character mean-square estimate, assembled from the lower and upper window
 estimates by additivity of the interval integral. -/
