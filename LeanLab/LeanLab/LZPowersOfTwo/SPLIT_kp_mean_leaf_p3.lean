@@ -14,14 +14,14 @@ open LeanLab.LZPowersOfTwo LeanLab.LZPowersOfTwo.Burst8P2
 series along `2^d - 1` have a finite real limit `ν`. -/
 theorem kp_mean_limit_exists_leaf :
     ∃ ν : ℝ, Tendsto (fun n : ℕ => kpF n / n) atTop (nhds ν) := by
-  sorry
+  simpa using kp_mean_limit_exists
 
 /-- LEAF: the second step, any real limit `ν` of `kpF n / n` satisfies the strict
 numerical bound `twinC0 * ν - 1 < 0.2792521041`. -/
 theorem kp_mean_value_bound_leaf (ν : ℝ)
     (hν : Tendsto (fun n : ℕ => kpF n / n) atTop (nhds ν)) :
     twinC0 * ν - 1 < 0.2792521041 := by
-  sorry
+  simpa using kp_mean_value_bound ν hν
 
 /-- Assembly of the two leaves into the stated existence and bound. -/
 theorem kp_mean_leaf_p3_split :
