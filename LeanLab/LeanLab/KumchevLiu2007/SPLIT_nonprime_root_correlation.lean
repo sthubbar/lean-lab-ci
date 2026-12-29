@@ -45,7 +45,12 @@ theorem split_nonprime_pair_reorder (X H B ε : ℝ) :
             primeMinor X (windowY X ε) H (Real.log X ^ B) ((n : ℤ) - (m : ℤ)^2) *
               (starRingEnd ℂ) (primeMinor X (windowY X ε) H (Real.log X ^ B)
                 ((n : ℤ) - (r : ℤ)^2))).re := by
-  sorry
+  classical
+  unfold offDiagonal
+  simp_rw [Complex.re_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [Finset.sum_comm]
 
 /-- LEAF. The signed correlation over the close nonprime root pairs, the
 regime where the two members of a pair differ by at most the window raised to
