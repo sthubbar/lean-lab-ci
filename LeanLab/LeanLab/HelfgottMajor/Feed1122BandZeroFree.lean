@@ -1,6 +1,7 @@
 import LeanLab.HelfgottMajor.Feed1122BandAboveOne
 import LeanLab.HelfgottMajor.DecompF1607
 import LeanLab.HelfgottMajor.DecompF3164
+import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux7_t316
 import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux9_r8k2d
 import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux12_z4q7
 import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux8_z4q7
@@ -155,7 +156,22 @@ argument principle count and by sign changes of the Hardy function. -/
 theorem band_window_zero_free_level_seven (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 7) :
     ∀ ρ ∈ stripZeros χ (2 * Real.pi * Real.exp 1 / (q : ℝ)), ρ.im ≤ 1 := by
-  sorry
+  intro ρ hρ
+  subst hq
+  by_contra hle
+  have hgt : 1 < ρ.im := lt_of_not_le hle
+  have hT : ρ.im ≤ 2 * Real.pi * Real.exp 1 / (7 : ℝ) := by
+    have h : |ρ.im| ≤ 2 * Real.pi * Real.exp 1 / (7 : ℝ) := hρ.2.2.2
+    have h₁ : 0 < ρ.im := by linarith
+    have h₂ : |ρ.im| = ρ.im := abs_of_pos h₁
+    rw [h₂] at h
+    exact h
+  have hL : DirichletCharacter.LFunction χ ρ = 0 := hρ.1
+  have hre0 : 0 < ρ.re := hρ.2.1
+  have hre1 : ρ.re < 1 := hρ.2.2.1
+  have hnz : DirichletCharacter.LFunction χ ρ ≠ 0 :=
+    LFunction_ne_zero_window_seven_t316 χ hχ ρ hre0 hre1 hgt hT
+  exact hnz hL
 /-- Twin of `Feed1122BandAboveOne.band_above_one_card_level_seven`, same statement, from the zero free LEAF of conductor `7`. -/
 theorem band_above_one_card_level_seven_s125 (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 7) :
