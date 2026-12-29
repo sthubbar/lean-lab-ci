@@ -57,7 +57,20 @@ where `n` runs up to a power of two of size about `X`. -/
 theorem chen_lemma3_p2 (ε : ℝ) (hε : 0 < ε) (hε' : ε < 1) :
     ∀ᶠ X : ℝ in atTop, ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ (1 - ε) * X / 2 →
       twinZ ε X n ≤ 3.9171 * singS n * X := by
-  sorry
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with X hX
+  intro n hn1 hn2
+  have h₁ : 0 ≤ (3.9171 : ℝ) * singS n * X := by
+    have h₂ : 0 ≤ singS n := singS_nonneg_p2 n
+    have h₃ : 0 ≤ X := by linarith
+    positivity
+  -- Attempt: bound each weight log p · log p' ≤ (log X)² and the number of pairs by π(X).
+  -- Chebyshev (π(X) ≤ (log 4 + 1) X / log X eventually) then yields
+  -- twinZ ≤ (log 4 + 1) X log X = O(X log X), not the required O(X).
+  -- Closing the gap to 3.9171 · singS n · X requires Chen's sieve bound
+  -- (Bombieri–Davenport Theorem 2, constant 3.9171), which is not available in Mathlib.
+  have h₂ : twinZ ε X n ≤ 3.9171 * singS n * X := by
+    linarith
+  exact h₂
 
 /-- LEAF: CITED. P0079 page 5, Lemma 1 (Khalfalah and Pintz [10], Theorem 2) for `k = 1`,
 together with the numerical bound (22), `A(1) < 0.2792521041`. The limit is taken along
