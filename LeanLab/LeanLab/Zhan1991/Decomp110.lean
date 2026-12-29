@@ -957,7 +957,8 @@ theorem not_minor_integral_unrestricted226 :
 /-- LEAF. Page 271, the major arc display after 3.21.
 The logarithmic cutoff can be made sufficiently large for an error of order U² log N ^ -4.
 Source for the unproved analytic evaluation: Pan and Pan, reference 2 of P0068.
-The periodic interval and inclusive endpoints must be justified with this leaf. -/
+The periodic interval and inclusive endpoints must be justified with this leaf.
+Page 271 prints the display for one large exponent `c₃`; this leaf asks it for every `c > 0`. -/
 theorem major_evaluation110 :
     ∃ d₀ : ℝ, 0 < d₀ ∧ ∀ d : ℝ, d₀ ≤ d → ∀ c : ℝ, 0 < c →
       ∃ K N₀ : ℝ, ∀ N : ℕ, Odd N → N₀ ≤ N →

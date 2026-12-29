@@ -122,7 +122,12 @@ theorem LEAF_prefix_applicable_small_modulus_high_shift
                   Thm2.delta χ * v0 / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ :=
+    LeanLab.BHP1997.DecompC165d.leaf_narrow_large_modulus_short_shift
+      h4 h9 hω hz hε hε8 hbd hchar hcard A hA
+  exact ⟨C, fun x hx q hq hqQ hqA hqsmall hq3 z hzlo hzup hzhalf hzlow =>
+    hC x hx q hq hqQ hq3 z hzlo hzup hzhalf⟩
 
 /-- LEAF 3 of 4. Step: prove the target mean-square bound in the large-modulus,
 low-shift cell (log x)^(A/2) < q ≤ (log x)^A and z ≤ q sieveQ ε x / x^(11/20+ε).
