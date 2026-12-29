@@ -1,0 +1,261 @@
+{
+ "run_id": "52483322875",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "95031f2bc12ce78f1c4b65fcddfd2ac468bf08cc",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_tail_mass_exp_branch_F6517.lean",
+   "declaration": "exp_branch_high_cutoff_F6517",
+   "tactic": "nim nvidia glm-5.3-flash high",
+   "provider": "nvidia",
+   "line": 108,
+   "old": "    sorry",
+   "new": "    first\n      | exact tail_mass_exp_branch_F6517 hB q \u03c7 h\u03c7 T\n      | exact tail_mass_exp_branch_F6517 hB q \u03c7 h\u03c7 T hsum\n      | exact tail_mass_exp_branch_F6517 hB \u03c7 h\u03c7 T\n      | exact tail_mass_exp_branch_F6517 hB q \u03c7 h\u03c7 T hT hsum",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "Cai2002",
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wuHux_density_mid_band_high.lean",
+   "declaration": "leaf_wuHux_density_mid_band_high_lower",
+   "tactic": "nim cloudflare gpt-oss-120b",
+   "provider": "cloudflare",
+   "line": 93,
+   "old": "  sorry",
+   "new": "  rcases leaf_wuHux_density_mid_band_high with \u27e8K, B, hKpos, hBnonneg, hbound\u27e9\n  refine \u27e8K, B, hKpos, hBnonneg, ?_\u27e9\n  intro T \u03c3 hT h\u03c3low h\u03c3high\n  have h\u03c3high' : (\u03c3 : \u211d) \u2264 3 / 4 :=\n    le_trans h\u03c3high (by norm_num : (25 / 36 : \u211d) \u2264 3 / 4)\n  exact hbound T \u03c3 hT h\u03c3low h\u03c3high'",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_applicable_modulus_short_shift.lean",
+   "declaration": "LEAF_prefix_applicable_small_modulus_high_shift",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 125,
+   "old": "  sorry",
+   "new": "  intro A hA\n  obtain \u27e8C, hC\u27e9 :=\n    LeanLab.BHP1997.DecompC165d.leaf_narrow_large_modulus_short_shift\n      h4 h9 h\u03c9 hz h\u03b5 h\u03b58 hbd hchar hcard A hA\n  exact \u27e8C, fun x hx q hq hqQ hqA hqsmall hq3 z hzlo hzup hzhalf hzlow =>\n    hC x hx q hq hqQ hq3 z hzlo hzup hzhalf\u27e9",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "Zhan1991",
+   "file": "LeanLab/LeanLab/Zhan1991/SPLIT_fj0_pointwise_leaf_S9.lean",
+   "declaration": "fj0_kernel_l2_leaf_S9",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 85,
+   "old": "  sorry",
+   "new": "  let Kx : \u211d \u2192 \u211d \u2192 \u2102 := fun x v =>\n    (\u222b u in (0 : \u211d)..1, (((\u230a2 * (x)\u230b\u208a : \u2115) : \u2102) ^ (Complex.I * ((u * (v) : \u211d) : \u2102)) * Complex.log ((\u230a2 * (x)\u230b\u208a : \u2115) : \u2102) - ((\u230a(x)\u230b\u208a : \u2115) : \u2102) ^ (Complex.I * ((u * (v) : \u211d) : \u2102)) * Complex.log ((\u230a(x)\u230b\u208a : \u2115) : \u2102)))\n  have cpow_nat_eq : \u2200 (m : \u2115), 1 \u2264 m \u2192 \u2200 (y : \u211d),\n      ((m : \u2102) ^ (Complex.I * (y : \u2102))) = Complex.exp (Complex.I * ((y * Real.log m : \u211d) : \u2102)) := by\n    intro m hm y\n    have hm0 : (m : \u2102) \u2260 0 := by exact_mod_cast (by omega : m \u2260 0)\n    rw [Complex.cpow_def_of_ne_zero hm0, \u2190 Complex.ofReal_natCast, \u2190 Complex.ofReal_log (by positivity)]\n    congr 1\n    push_cast\n    ring\n  have piece : \u2200 (m : \u2115), 1 \u2264 m \u2192 \u2200 (v : \u211d),\n      Complex.I * (v : \u2102) * (\u222b u in (0 : \u211d)..1, ((m : \u2102) ^ (Complex.I * ((u * v : \u211d) : \u2102)) *\n        Complex.log (m : \u2102))) = (m : \u2102) ^ (Complex.I * (v : \u2102)) - 1 := by\n    intro m hm v\n    have hlog : Complex.log (m : \u2102) = ((Real.log m : \u211d) : \u2102) := by\n      rw [\u2190 Complex.ofReal_natCast, Complex.ofReal_log (by positivity)]\n    set c : \u2102 := Complex.I * ((v * Real.log m : \u211d) : \u2102) with hc\n    have hfun : (fun u : \u211d => (m : \u2102) ^ (Complex.I * ((u * v : \u211d) : \u2102)) * Complex.log (m : \u2102))\n        = fun u : \u211d => Complex.exp (c * u) * ((Real.log m : \u211d) : \u2102) := by\n      funext u\n      rw [cpow_nat_eq m hm, hlog, hc]\n      congr 2\n      push_cast\n      ring\n    rw [hfun, intervalIntegral.integral_mul_const, cpow_nat_eq m hm v]\n    by_cases h0 : c = 0\n    \u00b7 have h0' : (v * Real.log m : \u211d) = 0 := by\n        have h0c : Complex.I * ((v * Real.log m : \u211d) : \u2102) = 0 := by rw [\u2190 hc]; exact h0\n        have := (mul_eq_zero.mp h0c).resolve_left Complex.I_ne_zero\n        exact_mod_cast this\n      have : Complex.I * (((v * Real.log m : \u211d)) : \u2102) = 0 := by rw [h0']; simp\n      rw [this, Complex.exp_zero, sub_self]\n      have hv : (v : \u2102) * ((Real.log m : \u211d) : \u2102) = 0 := by exact_mod_cast h0'\n      calc Complex.I * (v : \u2102) * ((\u222b u in (0 : \u211d)..1, Complex.exp (c * u)) * ((Real.log m : \u211d) : \u2102))\n          = Complex.I * ((v : \u2102) * ((Real.log m : \u211d) : \u2102)) * (\u222b u in (0 : \u211d)..1, Complex.exp (c * u)) := by ring\n        _ = 0 := by rw [hv]; simp\n    \u00b7 rw [integral_exp_mul_complex h0]\n      simp only [Complex.ofReal_one, Complex.ofReal_zero, mul_one, mul_zero, Complex.exp_zero]\n      rw [\u2190 hc]\n      field_simp\n      rw [hc]\n      push_cast\n      ring\n  have kernel_eq : \u2200 (x : \u211d), 1 \u2264 x \u2192 \u2200 (v : \u211d),\n      Complex.I * (v : \u2102) * Kx x v =\n        ((\u230a2 * x\u230b\u208a : \u2115) : \u2102) ^ (Complex.I * (v : \u2102)) - ((\u230ax\u230b\u208a : \u2115) : \u2102) ^ (Complex.I * (v : \u2102)) := by\n    intro x hx v\n    have hb1 : 1 \u2264 \u230ax\u230b\u208a := Nat.one_le_iff_ne_zero.mpr (Nat.floor_pos.mpr hx).ne'\n    have ha1 : 1 \u2264 \u230a2 * x\u230b\u208a := Nat.one_le_iff_ne_zero.mpr (Nat.floor_pos.mpr (by linarith)).ne'\n    have hcont : \u2200 m : \u2115, 1 \u2264 m \u2192 IntervalIntegrable\n        (fun u : \u211d => (m : \u2102) ^ (Complex.I * ((u * v : \u211d) : \u2102)) * Complex.log (m : \u2102))\n        MeasureTheory.volume 0 1 := by\n      intro m hm\n      apply Continuous.intervalIntegrable\n      have hm0 : (m : \u2102) \u2260 0 := by exact_mod_cast (by omega : m \u2260 0)\n      refine Continuous.mul ?_ continuous_const\n      exact Continuous.const_cpow (by fun_prop) (Or.inl hm0)\n    unfold Kx\n    rw [intervalIntegral.integral_sub (hcont _ ha1) (hcont _ hb1), mul_sub, piece _ ha1, piece _ hb1]\n    ring\n  have norm_cpow_I : \u2200 (m : \u2115), 1 \u2264 m \u2192 \u2200 (v : \u211d),\n      \u2016((m : \u2102) ^ (Complex.I * (v : \u2102)))\u2016 = 1 := by\n    intro m hm v\n    rw [cpow_nat_eq m hm, mul_comm, Complex.norm_exp_ofReal_mul_I]\n  have floor_le_three : \u2200 (x : \u211d), 1 \u2264 x \u2192 (\u230a2 * x\u230b\u208a : \u211d) \u2264 3 * \u230ax\u230b\u208a := by\n    intro x hx\n    have hb1 : 1 \u2264 \u230ax\u230b\u208a := Nat.one_le_iff_ne_zero.mpr (Nat.floor_pos.mpr hx).ne'\n    have h1 : \u230a2 * x\u230b\u208a \u2264 2 * \u230ax\u230b\u208a + 1 := by\n      have : (\u230a2 * x\u230b\u208a : \u211d) < 2 * \u230ax\u230b\u208a + 2 := by\n        have := Nat.floor_le (by linarith : (0 : \u211d) \u2264 2 * x)\n        have := Nat.lt_floor_add_one x\n        linarith\n      exact_mod_cast (by exact_mod_cast this : \u230a2 * x\u230b\u208a < 2 * \u230ax\u230b\u208a + 2) |> Nat.lt_succ_iff.mp\n    have : \u230a2 * x\u230b\u208a \u2264 3 * \u230ax\u230b\u208a := by omega\n    exact_mod_cast this\n  have kernel_bound : \u2200 (x : \u211d), 1 \u2264 x \u2192 \u2200 (v : \u211d), \u2016Kx x v\u2016 * (1 + |v|) \u2264 4 := by\n    intro x hx v\n    have hb1 : 1 \u2264 \u230ax\u230b\u208a := Nat.one_le_iff_ne_zero.mpr (Nat.floor_pos.mpr hx).ne'\n    have ha1 : 1 \u2264 \u230a2 * x\u230b\u208a := Nat.one_le_iff_ne_zero.mpr (Nat.floor_pos.mpr (by linarith)).ne'\n    set a := \u230a2 * x\u230b\u208a\n    set b := \u230ax\u230b\u208a\n    have hab : (a : \u211d) \u2264 3 * b := floor_le_three x hx\n    have hba : b \u2264 a := Nat.floor_le_floor (by linarith)\n    have hbpos : (0 : \u211d) < b := by exact_mod_cast hb1\n    have hapos : (0 : \u211d) < a := by exact_mod_cast ha1\n    have he := kernel_eq x hx v\n    have h1 : |v| * \u2016Kx x v\u2016 \u2264 2 := by\n      have := congrArg norm he\n      rw [norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs] at this\n      rw [this]\n      calc \u2016(a : \u2102) ^ (Complex.I * (v : \u2102)) - (b : \u2102) ^ (Complex.I * (v : \u2102))\u2016\n          \u2264 \u2016(a : \u2102) ^ (Complex.I * (v : \u2102))\u2016 + \u2016(b : \u2102) ^ (Complex.I * (v : \u2102))\u2016 := norm_sub_le _ _\n        _ = 2 := by rw [norm_cpow_I a ha1, norm_cpow_I b hb1]; norm_num\n    have hd : Real.log a - Real.log b \u2264 2 := by\n      rw [\u2190 Real.log_div hapos.ne' hbpos.ne']\n      have := Real.log_le_sub_one_of_pos (div_pos hapos hbpos)\n      have : (a : \u211d) / b \u2264 3 := by rw [div_le_iff\u2080 hbpos]; linarith\n      linarith\n    have hd0 : 0 \u2264 Real.log a - Real.log b := by\n      have := Real.log_le_log hbpos (by exact_mod_cast hba : (b : \u211d) \u2264 a)\n      linarith\n    have h2 : \u2016Kx x v\u2016 \u2264 2 := by\n      by_cases hv : v = 0\n      \u00b7 subst hv\n        unfold Kx\n        simp only [mul_zero, Complex.ofReal_zero, Complex.cpow_zero, one_mul]\n        rw [intervalIntegral.integral_const]\n        simp only [sub_zero, Complex.real_smul, Complex.ofReal_one, one_mul]\n        rw [\u2190 Complex.ofReal_natCast, \u2190 Complex.ofReal_log hapos.le, \u2190 Complex.ofReal_natCast b,\n          \u2190 Complex.ofReal_log hbpos.le, \u2190 Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,\n          abs_of_nonneg hd0]\n        exact hd\n      \u00b7 have hvpos : 0 < |v| := abs_pos.mpr hv\n        have := congrArg norm he\n        rw [norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs] at this\n        rw [cpow_nat_eq a ha1, cpow_nat_eq b hb1] at this\n        have hfac : Complex.exp (Complex.I * ((v * Real.log a : \u211d) : \u2102)) -\n            Complex.exp (Complex.I * ((v * Real.log b : \u211d) : \u2102)) =\n            Complex.exp (Complex.I * ((v * Real.log b : \u211d) : \u2102)) *\n              (Complex.exp (Complex.I * ((v * (Real.log a - Real.log b) : \u211d) : \u2102)) - 1) := by\n          rw [mul_sub, mul_one, \u2190 Complex.exp_add]\n          congr 2\n          push_cast\n          ring\n        rw [hfac, norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I, one_mul] at this\n        have hle := Real.norm_exp_I_mul_ofReal_sub_one_le (x := v * (Real.log a - Real.log b))\n        rw [\u2190 this, Real.norm_eq_abs, abs_mul, abs_of_nonneg hd0] at hle\n        have : \u2016Kx x v\u2016 \u2264 Real.log a - Real.log b := le_of_mul_le_mul_left hle hvpos\n        linarith\n    nlinarith [abs_nonneg v, norm_nonneg (Kx x v)]\n  have kernel_continuous : \u2200 (x : \u211d), 1 \u2264 x \u2192 Continuous (fun v : \u211d => Kx x v) := by\n    intro x hx\n    unfold Kx\n    apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'\n    have hb1 : 0 < \u230ax\u230b\u208a := Nat.floor_pos.mpr hx\n    have ha1 : 0 < \u230a2 * x\u230b\u208a := Nat.floor_pos.mpr (by linarith)\n    have ha' : ((\u230a2 * x\u230b\u208a : \u2115) : \u2102) \u2260 0 := by exact_mod_cast ha1.ne'\n    have hb' : ((\u230ax\u230b\u208a : \u2115) : \u2102) \u2260 0 := by exact_mod_cast hb1.ne'\n    have h1 : Continuous (fun p : \u211d \u00d7 \u211d =>\n        ((\u230a2 * x\u230b\u208a : \u2115) : \u2102) ^ (Complex.I * ((p.2 * p.1 : \u211d) : \u2102)) *\n          Complex.log ((\u230a2 * x\u230b\u208a : \u2115) : \u2102)) := by\n      refine Continuous.mul ?_ continuous_const\n      exact Continuous.const_cpow (by fun_prop) (Or.inl ha')\n    have h2 : Continuous (fun p : \u211d \u00d7 \u211d =>\n        ((\u230ax\u230b\u208a : \u2115) : \u2102) ^ (Complex.I * ((p.2 * p.1 : \u211d) : \u2102)) *\n          Complex.log ((\u230ax\u230b\u208a : \u2115) : \u2102)) := by\n      refine Continuous.mul ?_ continuous_const\n      exact Continuous.const_cpow (by fun_prop) (Or.inl hb')\n    exact h1.sub h2\n  have integral_inv_one_add_abs : \u2200 (N : \u211d), 0 \u2264 N \u2192\n      \u222b v in Set.Ioc (-N) N, 1 / (1 + |v|) = 2 * Real.log (1 + N) := by\n    intro N hN\n    have hc : Continuous (fun v : \u211d => 1 / (1 + |v|)) :=\n      Continuous.div continuous_const (by fun_prop) (fun v => by positivity)\n    rw [\u2190 intervalIntegral.integral_of_le (by linarith),\n      \u2190 intervalIntegral.integral_add_adjacent_intervals (b := 0)\n        (hc.intervalIntegrable _ _) (hc.intervalIntegrable _ _)]\n    have hpos : \u222b v in (0 : \u211d)..N, 1 / (1 + |v|) = Real.log (1 + N) := by\n      have h1 : \u222b v in (0 : \u211d)..N, 1 / (1 + |v|) = \u222b v in (0 : \u211d)..N, (1 + v)\u207b\u00b9 := by\n        apply intervalIntegral.integral_congr\n        intro v hv\n        rw [Set.uIcc_of_le hN] at hv\n        simp [abs_of_nonneg hv.1]\n      rw [h1, intervalIntegral.integral_comp_add_left (fun v => v\u207b\u00b9) 1, add_zero,\n        integral_inv_of_pos one_pos (by linarith), div_one]\n    have hneg : \u222b v in (-N)..0, 1 / (1 + |v|) = \u222b v in (0 : \u211d)..N, 1 / (1 + |v|) := by\n      have := intervalIntegral.integral_comp_neg (a := 0) (b := N) (fun v : \u211d => 1 / (1 + |v|))\n      simp only [abs_neg, neg_zero] at this\n      exact this.symm\n    rw [hneg, hpos]\n    ring\n  refine \u27e864, by norm_num, ?_\u27e9\n  intro N x hN hx\n  have hN' : (2 : \u211d) \u2264 N := by exact_mod_cast hN\n  change \u222b v in Set.Ioc (-(N : \u211d)) N, \u2016Kx x v\u2016 ^ 2 * (1 + |v|) \u2264 64 * Real.log N\n  have hKc := kernel_continuous x hx\n  have hf : IntegrableOn (fun v => \u2016Kx x v\u2016 ^ 2 * (1 + |v|)) (Set.Ioc (-(N : \u211d)) N) :=\n    ((by fun_prop : Continuous (fun v => \u2016Kx x v\u2016 ^ 2 * (1 + |v|))).integrableOn_Icc).mono_set\n      Set.Ioc_subset_Icc_self\n  have hgc : Continuous (fun v : \u211d => 16 * (1 / (1 + |v|))) :=\n    continuous_const.mul (Continuous.div continuous_const (by fun_prop) (fun v => by positivity))\n  have hg : IntegrableOn (fun v : \u211d => 16 * (1 / (1 + |v|))) (Set.Ioc (-(N : \u211d)) N) :=\n    (hgc.integrableOn_Icc).mono_set Set.Ioc_subset_Icc_self\n  have hpt : \u2200 v \u2208 Set.Ioc (-(N : \u211d)) N, \u2016Kx x v\u2016 ^ 2 * (1 + |v|) \u2264 16 * (1 / (1 + |v|)) := by\n    intro v _\n    have hw : 0 < 1 + |v| := by positivity\n    have hb := kernel_bound x hx v\n    have hK0 : 0 \u2264 \u2016Kx x v\u2016 * (1 + |v|) := by positivity\n    have hsq : (\u2016Kx x v\u2016 * (1 + |v|)) ^ 2 \u2264 16 := by nlinarith\n    rw [mul_one_div, le_div_iff\u2080 hw]\n    nlinarith\n  refine (setIntegral_mono_on hf hg measurableSet_Ioc hpt).trans ?_\n  rw [integral_const_mul, integral_inv_one_add_abs (N : \u211d) (by linarith)]\n  have h1 : 1 + (N : \u211d) \u2264 (N : \u211d) ^ 2 := by nlinarith\n  have h2 : Real.log (1 + N) \u2264 2 * Real.log N := by\n    rw [\u2190 Real.log_rpow (by linarith)]\n    apply Real.log_le_log (by linarith)\n    rw [show ((N : \u211d) ^ (2 : \u211d)) = (N : \u211d) ^ (2 : \u2115) by norm_cast]\n    exact h1\n  nlinarith",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "KumchevLiu2007",
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_semiprime_principal_long.lean",
+   "declaration": "leaf_semiprime_principal_long",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 31,
+   "old": "  sorry",
+   "new": "  obtain \u27e8C, X1, hC, hmain\u27e9 :=\n    S7Semiprime.leaf_semiprime_fixed_energy_discrete B \u03b5 hB h\u03b5 h\u03b5'\n  have hgrowth : \u2200\u1da0 X : \u211d in Filter.atTop,\n      (Real.log X ^ B) ^ 4 \u2264 windowY X \u03b5 ^ (1 / 40 : \u211d) := by\n    have h := (isLittleO_log_rpow_rpow_atTop (4 * B)\n      (by norm_num : (0 : \u211d) < 7 / 480)).bound\n      (by norm_num : (0 : \u211d) < 1)\n    obtain \u27e8Xlog, hXlog\u27e9 := Filter.eventually_atTop.mp h\n    have hXmax : \u2200\u1da0 X : \u211d in Filter.atTop, max Xlog 1 \u2264 X :=\n      Filter.eventually_atTop.2 \u27e8max Xlog 1, fun X hX => hX\u27e9\n    filter_upwards [hXmax] with X hXmax\n    have hX1 : (1 : \u211d) \u2264 X := (le_max_right _ _).trans hXmax\n    have hb := hXlog X ((le_max_left _ _).trans hXmax)\n    have hlog0 : 0 \u2264 Real.log X := Real.log_nonneg hX1\n    have hX0 : 0 \u2264 X := by linarith\n    rw [Real.norm_of_nonneg (Real.rpow_nonneg hlog0 _),\n      Real.norm_of_nonneg (Real.rpow_nonneg hX0 _), one_mul] at hb\n    have hpow : (Real.log X ^ B) ^ 4 = Real.log X ^ (4 * B) := by\n      rw [\u2190 Real.rpow_natCast, \u2190 Real.rpow_mul hlog0]\n      ring_nf\n    rw [hpow]\n    refine hb.trans ?_\n    unfold windowY\n    rw [\u2190 Real.rpow_mul hX0]\n    exact Real.rpow_le_rpow_of_exponent_le hX1 (by nlinarith)\n  obtain \u27e8Xlog, hXlog\u27e9 := Filter.eventually_atTop.mp hgrowth\n  refine \u27e8C, max (max (max X1 Xlog) 3) 1, hC, ?_\u27e9\n  intro X hX W hW1 hW2 u hu1 hu2\n  have hle : max (max (max X1 Xlog) 3) 1 \u2264 X := hX\n  have houter : max (max X1 Xlog) 3 \u2264 X := (le_max_left _ _).trans hle\n  have hmid : max X1 Xlog \u2264 X := (le_max_left _ _).trans houter\n  have hX1 : X1 \u2264 X := (le_max_left _ _).trans hmid\n  have hXlog' : Xlog \u2264 X := (le_max_right _ _).trans hmid\n  have hX3 : (3 : \u211d) \u2264 X := (le_max_right _ _).trans houter\n  have hXpos : 0 < X := by linarith\n  have hlog1 : 1 \u2264 Real.log X := by\n    rw [Real.le_log_iff_exp_le hXpos]\n    linarith [Real.exp_one_lt_d9]\n  have hL1 : 1 \u2264 Real.log X ^ B := Real.one_le_rpow hlog1 hB.le\n  have hL0 : 0 < Real.log X ^ B := by linarith\n  have hY0 : 0 < windowY X \u03b5 := Real.rpow_pos_of_pos hXpos _\n  have hL4le : (Real.log X ^ B) ^ 4 \u2264 windowY X \u03b5 ^ (1 / 40 : \u211d) :=\n    hXlog X hXlog'\n  have hYsplit : windowY X \u03b5 ^ (5 / 8 : \u211d) =\n      windowY X \u03b5 ^ (3 / 5 : \u211d) * windowY X \u03b5 ^ (1 / 40 : \u211d) := by\n    rw [\u2190 Real.rpow_add hY0]\n    norm_num\n  have hY35_div : windowY X \u03b5 ^ (3 / 5 : \u211d) \u2264\n      windowY X \u03b5 ^ (5 / 8 : \u211d) / windowY X \u03b5 ^ (1 / 40 : \u211d) := by\n    rw [le_div_iff\u2080 (Real.rpow_pos_of_pos hY0 _)]\n    exact hYsplit.ge\n  have hW0 : 0 \u2264 W := (Real.rpow_nonneg hY0.le _).trans hW1\n  have hfrac : windowY X \u03b5 ^ (5 / 8 : \u211d) / windowY X \u03b5 ^ (1 / 40 : \u211d) \u2264\n      W / (Real.log X ^ B) ^ 4 := by\n    rw [div_le_div_iff\u2080 (Real.rpow_pos_of_pos hY0 _) (pow_pos hL0 4)]\n    exact mul_le_mul hW1 hL4le (pow_nonneg hL0.le 4) hW0\n  have hLz : (Real.log X ^ B) ^ (-4 : \u2124) = 1 / (Real.log X ^ B) ^ 4 := by\n    rw [zpow_neg, one_div]\n    norm_cast\n  have hu3 : windowY X \u03b5 ^ (3 / 5 : \u211d) \u2264 u := by\n    calc\n      windowY X \u03b5 ^ (3 / 5 : \u211d) \u2264 windowY X \u03b5 ^ (5 / 8 : \u211d) / windowY X \u03b5 ^ (1 / 40 : \u211d) := hY35_div\n      _ \u2264 W / (Real.log X ^ B) ^ 4 := hfrac\n      _ = W * (Real.log X ^ B) ^ (-4 : \u2124) := by rw [hLz]; ring\n      _ \u2264 u := hu1\n  have h := hmain X hX1 W hW1 hW2 1 (by norm_num)\n    (by simpa using hL1)\n    (1 : DirichletCharacter \u2102 1)\n    DirichletCharacter.isPrimitive_one_level_one\n    u hu3 hu2\n  convert h using 2\n  funext m\n  simp only [squareCharacterCoefficient]\n  have hm : (1 : DirichletCharacter \u2102 1) (m : ZMod 1) = 1 :=\n    MulChar.one_apply (isUnit_of_subsingleton _)\n  simp [hm]",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_tail_mass_exp_branch_F6517.lean",
+   "result": "1 sites closed",
+   "seconds": 537
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wuHux_density_mid_band_high.lean",
+   "result": "1 sites closed",
+   "seconds": 1136
+  },
+  {
+   "file": "LeanLab/LeanLab/DensityGoldbach/AlsetriTransfer.lean",
+   "result": "0 sites closed",
+   "seconds": 581
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_principal_convolution491.lean",
+   "result": "0 sites closed",
+   "seconds": 502
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_exceptional_cardinality_mean_square_lower.lean",
+   "result": "0 sites closed",
+   "seconds": 2128
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_jutila_wellspaced1129.lean",
+   "result": "0 sites closed",
+   "seconds": 226
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_applicable_modulus_short_shift.lean",
+   "result": "1 sites closed",
+   "seconds": 1421
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split306TwoParamA.lean",
+   "result": "0 sites closed",
+   "seconds": 93
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_lower_quarter_prime_part_third_S3_leaves.lean",
+   "result": "0 sites closed",
+   "seconds": 53
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/Decomp349cSplitFinite.lean",
+   "result": "0 sites closed",
+   "seconds": 2221
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhan1991/SPLIT_fj0_pointwise_leaf_S9.lean",
+   "result": "1 sites closed",
+   "seconds": 1530
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Decomp396d.lean",
+   "result": "0 sites closed",
+   "seconds": 166
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_order_upper_lower_half.lean",
+   "result": "0 sites closed",
+   "seconds": 2094
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_semiprime_principal_long.lean",
+   "result": "1 sites closed",
+   "seconds": 282
+  },
+  {
+   "file": "LeanLab/LeanLab/Zhan1991/SPLIT_prop1_311_S9.lean",
+   "result": "0 sites closed",
+   "seconds": 131
+  },
+  {
+   "file": "LeanLab/LeanLab/task3810/CrayHigh500Decomp.lean",
+   "result": "0 sites closed",
+   "seconds": 149
+  }
+ ],
+ "summary": {
+  "requests": 40,
+  "http429": 2,
+  "http_other": 7,
+  "empty": 5,
+  "tried": 25,
+  "compiled": 5,
+  "closed_sites": 5,
+  "closed_decls": 5,
+  "files": 16,
+  "declarations_closed": 5,
+  "sites": 5,
+  "skipped": 0,
+  "seconds": 13266
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 14,
+   "errors": 11,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 4,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 6,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 899.2971496582031,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 6,
+   "compiled": 3,
+   "closed": 3,
+   "requests": 10,
+   "errors": 6,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 7,
+   "errors": 3,
+   "http429": 2,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 40406
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
