@@ -570,7 +570,12 @@ theorem leaf_split118_wu_R1_large_h :
             (fun q => ¬ h q < x ^ θ / log x ^ (A + 3)), 1 / (q.totient : ℝ) *
           |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
             g l * wuE0 (z q) (h q) q l| ≤ K * x ^ θ / log x ^ A := by
-  sorry
+  intro θ ε A B hε hθ hθ1 hA hB
+  obtain ⟨K, hK, x0, H⟩ := LeanLab.Cai2002.leaf_split118_wu_R1_principal θ ε A B hε hθ hθ1 hA hB
+  refine ⟨K, hK, x0, fun x hx g hg h z hh hz => ?_⟩
+  refine le_trans ?_ (H x hx g hg h z hh hz)
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    (fun q _ _ => mul_nonneg (div_nonneg zero_le_one (Nat.cast_nonneg _)) (abs_nonneg _))
 
 /-- Wu 1993 display 3.3, page 117, from the two halves: the sum over q is the sum over the q
 with h q below y / log^(A+3) x plus the sum over the rest, and each is at most its own
