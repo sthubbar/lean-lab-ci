@@ -33,14 +33,45 @@ logarithm growth estimate that for all sufficiently large natural `N`,
 theorem leaf_d12short_inv_log_sq_small :
     ∃ N₁ : ℕ, ∀ N : ℕ, N₁ ≤ N →
       1 / Real.log (N : ℝ) ^ 2 ≤ (1 / 10000 : ℝ) * twinC := by
-  sorry
+  have htw : 0 < twinC := twinC_pos
+  have hcpos : 0 < Real.sqrt (10000 / twinC) := Real.sqrt_pos.mpr (by positivity)
+  have hev := Real.tendsto_log_atTop.eventually
+    (Filter.eventually_ge_atTop (Real.sqrt (10000 / twinC)))
+  obtain ⟨a, ha⟩ := Filter.eventually_atTop.mp hev
+  obtain ⟨n, hn⟩ := exists_nat_gt a
+  refine ⟨n, fun N hN => ?_⟩
+  have hNr : a ≤ (N : ℝ) := (le_of_lt hn).trans (by exact_mod_cast hN)
+  have hge : Real.sqrt (10000 / twinC) ≤ Real.log (N : ℝ) := ha (N : ℝ) hNr
+  have hsq : (Real.sqrt (10000 / twinC)) ^ 2 ≤ Real.log (N : ℝ) ^ 2 := by
+    nlinarith [hge, hcpos]
+  have hsqpos : 0 < (Real.sqrt (10000 / twinC)) ^ 2 := by positivity
+  have hle : 1 / Real.log (N : ℝ) ^ 2 ≤ 1 / (Real.sqrt (10000 / twinC)) ^ 2 :=
+    one_div_le_one_div_of_le hsqpos hsq
+  have hc2 : (Real.sqrt (10000 / twinC)) ^ 2 = 10000 / twinC :=
+    Real.sq_sqrt (by positivity)
+  rw [hc2] at hle
+  have heq : 1 / (10000 / twinC) = (1 / 10000 : ℝ) * twinC := by
+    field_simp [htw.ne']
+  rw [heq] at hle
+  exact hle
 
 /-- LEAF. Step three of the short-interval Goldbach lower bound: for every
 `N ≥ 2` and real `θ`, `Ξ N θ` dominates its leading twin-prime factor
 `twinC * N ^ θ / (log N)^2`. -/
 theorem leaf_d12short_xi_lower (N : ℕ) (hN : 2 ≤ N) (θ : ℝ) :
     twinC * (N : ℝ) ^ θ / Real.log (N : ℝ) ^ 2 ≤ Ξ N θ := by
-  sorry
+  unfold Ξ CN
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
+  have hN1 : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 1 < N)
+  have hlogpos : 0 < Real.log (N : ℝ) := Real.log_pos hN1
+  have hof : 1 ≤ oddFactor N := oddFactor_one_le N
+  have hfactor : 0 ≤ (N : ℝ) ^ θ / Real.log (N : ℝ) ^ 2 :=
+    div_nonneg (Real.rpow_pos_of_pos hNpos θ).le (sq_nonneg _)
+  calc
+    twinC * (N : ℝ) ^ θ / Real.log (N : ℝ) ^ 2
+        = (N : ℝ) ^ θ / Real.log (N : ℝ) ^ 2 * twinC := by ring
+    _ ≤ (N : ℝ) ^ θ / Real.log (N : ℝ) ^ 2 * (oddFactor N * twinC) :=
+        mul_le_mul_of_nonneg_left (le_mul_of_one_le_left twinC_pos.le hof) hfactor
 
 /-- LEAF. Step one of the short-interval twin lower bound: the sieve estimate
 for all sufficiently large real `x`, with main constant `0.0061` and the
@@ -58,14 +89,35 @@ logarithm growth estimate that for all sufficiently large real `x`,
 theorem leaf_pi12short_inv_log_sq_small :
     ∃ x₁ : ℝ, ∀ x : ℝ, x₁ ≤ x →
       1 / Real.log x ^ 2 ≤ (2 / 10000 : ℝ) * twinC := by
-  sorry
+  have htw : 0 < twinC := twinC_pos
+  have hcpos : 0 < Real.sqrt (10000 / (2 * twinC)) :=
+    Real.sqrt_pos.mpr (by positivity)
+  obtain ⟨x₁, hx₁⟩ := Filter.eventually_atTop.mp
+    (Real.tendsto_log_atTop.eventually
+      (Filter.eventually_ge_atTop (Real.sqrt (10000 / (2 * twinC)))))
+  refine ⟨x₁, fun x hx => ?_⟩
+  have hge : Real.sqrt (10000 / (2 * twinC)) ≤ Real.log x := hx₁ x hx
+  have hsq : (Real.sqrt (10000 / (2 * twinC))) ^ 2 ≤ Real.log x ^ 2 := by
+    nlinarith [hge, hcpos]
+  have hsqpos : 0 < (Real.sqrt (10000 / (2 * twinC))) ^ 2 := by positivity
+  have hle : 1 / Real.log x ^ 2 ≤ 1 / (Real.sqrt (10000 / (2 * twinC))) ^ 2 :=
+    one_div_le_one_div_of_le hsqpos hsq
+  have hc2 : (Real.sqrt (10000 / (2 * twinC))) ^ 2 = 10000 / (2 * twinC) :=
+    Real.sq_sqrt (by positivity)
+  rw [hc2] at hle
+  have heq : 1 / (10000 / (2 * twinC)) = (2 / 10000 : ℝ) * twinC := by
+    field_simp [htw.ne']
+  rw [heq] at hle
+  exact hle
 
 /-- LEAF. Step three of the short-interval twin lower bound: for every real
 `x ≥ 2` and real `θ`, `PiShort x θ` dominates twice its leading twin-prime
 factor `twinC * x ^ θ / (log x)^2`. -/
 theorem leaf_pi12short_pishort_lower (x : ℝ) (hx : 2 ≤ x) (θ : ℝ) :
     2 * (twinC * x ^ θ / Real.log x ^ 2) ≤ PiShort x θ := by
-  sorry
+  unfold PiShort
+  apply le_of_eq
+  ring
 
 /-- Assembly of `Wu2004Thm5` from the six leaves. -/
 theorem wu2004_thm5_split : Wu2004Thm5 := by
