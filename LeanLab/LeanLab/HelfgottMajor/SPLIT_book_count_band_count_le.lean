@@ -1,6 +1,7 @@
 import LeanLab.HelfgottMajor.SPLIT_book_zero_count_band
 import LeanLab.HelfgottMajor.RealAxisBand
 import LeanLab.PNTPort.DirichletZF.SiegelSigns
+import LeanLab.HelfgottMajor.SPLIT_book_count_band_count_le_helpers_t13170
 
 /-!
 # Split of `book_count_band_count_le` (`HelfgottMajor/SPLIT_book_zero_count_band`)
@@ -79,8 +80,14 @@ theorem book_count_band_very_low_mult_le (χ : DirichletCharacter ℂ q) (hχ : 
     (∑ ρ ∈ (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im ∧ ρ.im ≤ 1),
       (mult χ ρ : ℝ)) ≤ 1 := by
   rw [book_count_band_very_low_filter_eq χ hχ hT hband]
-  -- Remaining: a certified multiplicity count of the zeros with `0 < Im ρ ≤ 1`, conductor ≤ 17.
-  sorry
+  by_cases h13 : q = 13
+  · -- Remaining: multiplicity sum of the known low zeros of conductor 13.
+    sorry
+  by_cases h17 : q = 17
+  · -- Remaining: multiplicity sum of the known low zeros of conductor 17.
+    sorry
+  exact very_low_sum_of_noLow_t13170 χ
+    (noLowZero_of_ne_thirteen_seventeen_t13170 χ hχ h13 h17 hT hband)
 
 /-- LEAF. Zeros of the band above height one: on the band `1 ≤ T`, `q * T ≤ 2πe`, the zeros
 with `1 < Im ρ ≤ T`, counted with multiplicity and without the end weight, contribute at
@@ -92,7 +99,40 @@ theorem book_count_band_above_one_mult_le (χ : DirichletCharacter ℂ q) (hχ :
     {T : ℝ} (hT : 1 ≤ T) (hband : (q : ℝ) * T ≤ 2 * Real.pi * Real.exp 1) :
     (∑ ρ ∈ (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im),
       (mult χ ρ : ℝ)) ≤ 1.389 := by
-  sorry
+  have hTtop : T ≤ 2 * Real.pi * Real.exp 1 / (q : ℝ) := band_T_le_top_t13170 hband
+  have hq17 : q ≤ 17 := LeanLab.HelfgottMajor.RealAxisKernel.modulus_le_seventeen_of_band hT hband
+  by_cases h1 : q = 1
+  · by_cases hT14 : T ≤ 14.2
+    · exact above_one_zeta_le_fourteen_two_t13170 χ h1 hT14
+    · -- Remaining: the first zeta gap from 14.2 up to `2πe`.
+      sorry
+  · have hprim : ¬ (q = 2 ∨ q = 6 ∨ q = 10 ∨ q = 14) := by
+      intro hq
+      exact (not_isPrimitive_of_two_mod_four_t13170 χ hq) hχ
+    have hq0 : q ≠ 0 := NeZero.ne q
+    by_cases h7 : q = 7
+    · exact above_one_sum_of_empty_t13170 χ
+        (window_empty_of_top_t13170 χ hTtop (window_empty_seven_t13170 χ hχ h7))
+    by_cases h8 : q = 8
+    · exact above_one_sum_of_empty_t13170 χ
+        (window_empty_of_top_t13170 χ hTtop
+          (LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux.band_window_zero_free_level_eight_aux_z4q7
+            χ hχ h8))
+    by_cases h9 : q = 9
+    · exact above_one_sum_of_empty_t13170 χ
+        (window_empty_of_top_t13170 χ hTtop
+          (LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux.band_window_zero_free_level_nine_aux_r8k2d
+            χ hχ h9))
+    by_cases h12 : q = 12
+    · exact above_one_sum_of_empty_t13170 χ
+        (window_empty_of_top_t13170 χ hTtop
+          (LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux.band_window_zero_free_level_twelve_aux_z4q7
+            χ hχ h12))
+    by_cases h16 : q = 16
+    · exact above_one_sum_of_empty_t13170 χ
+        (window_empty_of_top_t13170 χ hTtop (window_empty_sixteen_t13170 χ hχ h16))
+    -- Remaining conductors: 3, 4, 5, 11, 13, 15, 17, and the first zeta gap.
+    sorry
 
 /-- The book weight is at most one: one half at the two end heights, one elsewhere. -/
 lemma book_count_band_halfWeight_le_one (T γ : ℝ) : halfWeight T γ ≤ 1 := by
