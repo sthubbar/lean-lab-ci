@@ -2045,3 +2045,40 @@ theorem star_mass_error_of_leaves (x : ℝ) (hx : 4.9e26 ≤ x) :
   · rw [if_neg h100]; exact psi_explicit_bklnw t (lt_of_not_ge h100)
 
 end LeanLab.Ternary.Feed1122Decomp580b
+
+namespace LeanLab.Ternary.Task580
+open MeasureTheory
+
+/-- The eta star mass error from the explicit prime bounds and Abel summation.
+Helfgott page 59, display 7.16. CONDITIONAL on the three BKLNW regimes. -/
+theorem star_mass_error (x : ℝ) (hx : 4.9e26 ≤ x) :
+    |(∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) * starWeight (n / x)) -
+      x * (∫ t in Set.Ioi (0 : ℝ), starWeight t)| ≤
+      1.9075e-8 * x / LeanLab.Helfgott2013.κ := by
+  exact Feed1122Decomp580b.star_mass_error_of_leaves x hx
+
+/-- The explicit first moment follows from the mass identity and error bound.
+Helfgott page 63 display before equation 7.27.
+CONDITIONAL ON star_mass_error. -/
+theorem star_mass_upper (x : ℝ) (hx : 4.9e26 ≤ x) :
+    (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) *
+      LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.eta2
+        LeanLab.HelfgottArcs.etaT2 (49 * (n / x))) ≤
+      (Real.sqrt (Real.pi / 2) + 1.9075e-8) * x / LeanLab.Helfgott2013.κ := by
+  have h := (abs_le.mp (star_mass_error x hx)).2
+  rw [starWeight_integral] at h
+  change (∑' n : ℕ, (ArithmeticFunction.vonMangoldt n : ℝ) * starWeight (n / x)) ≤ _
+  calc
+    _ ≤ x * (Real.sqrt (Real.pi / 2) / LeanLab.Helfgott2013.κ) +
+        1.9075e-8 * x / LeanLab.Helfgott2013.κ := by linarith
+    _ = _ := by ring
+
+/-- The first moment bound supplies the required L infinity estimate.
+Helfgott page 50 and page 63 before equation 7.27.
+CONDITIONAL ON star_mass_upper. -/
+theorem starNorm_uniform (x : ℝ) (hx : 4.9e26 ≤ x) (α : ℝ) :
+    starNorm x α ≤ (Real.sqrt (Real.pi / 2) + 1.9075e-8) * x /
+      LeanLab.Helfgott2013.κ := by
+  exact (starNorm_le_mass (by linarith) α).trans (star_mass_upper x hx)
+
+end LeanLab.Ternary.Task580

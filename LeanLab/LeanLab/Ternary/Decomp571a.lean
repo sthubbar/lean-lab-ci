@@ -4,7 +4,7 @@ Finite Buchstab recursion on the domain used by the displayed integral.
 Eight steps suffice on arguments at most nine.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Ternary.Decomp379c
+import LeanLab.Ternary.Decomp361e
 
 namespace LeanLab.Ternary.MMS.Task571
 open MeasureTheory
@@ -703,3 +703,106 @@ theorem buchstab_coefficient_le :
     referenceEnvelope_continuous_clamp (fun u hu hu7 => buchstabModel_le_envelope hu hu7)
   change profileIntegral buchstabModel ≤ profileIntegral referenceEnvelope at hi
   linarith
+
+/-- The logarithmic branch of the Buchstab formula is continuous above one.
+This gives interval integrability for the enclosure on MMS page 11. -/
+private theorem buchstab_middle_continuousOn :
+    ContinuousOn (fun t : ℝ => (1 + Real.log (t - 1)) / t) (Set.Ioi 1) := by
+  have hnum : ContinuousOn (fun t : ℝ => 1 + Real.log (t - 1)) (Set.Ioi 1) := by
+    apply continuousOn_const.add
+    apply Real.continuousOn_log.comp (continuous_id.sub continuous_const).continuousOn
+    intro t ht
+    exact (sub_pos.mpr ht).ne'
+  exact hnum.div continuousOn_id (fun _ ht => (zero_lt_one.trans (Set.mem_Ioi.mp ht)).ne')
+
+/-- A tangent to the logarithm bounds the integral of the middle Buchstab
+formula. Derived enclosure for MMS page 11 bottom display. -/
+private theorem buchstab_middle_tangent_integral {a b c L : ℝ} (ha : 1 < a) (hab : a ≤ b)
+    (hc : 0 < c) (hL : Real.log c ≤ L) :
+    (∫ t in a..b, (1 + Real.log (t - 1)) / t) ≤
+      (b - a) / c + (L - 1 / c) * Real.log (b / a) := by
+  have ha0 : 0 < a := by linarith
+  have hb0 : 0 < b := ha0.trans_le hab
+  have ht0 (t : ℝ) (ht : t ∈ Set.Icc a b) : 0 < t := ha0.trans_le ht.1
+  have ht1 (t : ℝ) (ht : t ∈ Set.Icc a b) : 0 < t - 1 := by linarith [ht.1]
+  have hf := buchstab_middle_continuousOn.mono (show Set.Icc a b ⊆ Set.Ioi 1 from fun _ ht => ha.trans_le ht.1)
+  have hrecip : IntervalIntegrable (fun t : ℝ => 1 / t) volume a b :=
+    (continuousOn_const.div continuousOn_id (fun t ht => (ht0 t ht).ne')).intervalIntegrable_of_Icc hab
+  have hg₀ : IntervalIntegrable (fun _ : ℝ => 1 / c) volume a b := intervalIntegrable_const
+  have hg₁ := hrecip.const_mul (L - 1 / c)
+  have hmono : (∫ t in a..b, (1 + Real.log (t - 1)) / t) ≤
+      ∫ t in a..b, 1 / c + (L - 1 / c) * (1 / t) := by
+    apply intervalIntegral.integral_mono_on hab (hf.intervalIntegrable_of_Icc hab) (hg₀.add hg₁)
+    intro t ht
+    have h := Real.log_le_sub_one_of_pos (div_pos (ht1 t ht) hc)
+    rw [Real.log_div (ht1 t ht).ne' hc.ne'] at h
+    calc
+      _ ≤ (L + (t - 1) / c) / t := div_le_div_of_nonneg_right (by linarith) (ht0 t ht).le
+      _ = _ := by field_simp [hc.ne', (ht0 t ht).ne']; ring
+  rw [intervalIntegral.integral_add hg₀ hg₁, intervalIntegral.integral_const,
+    smul_eq_mul, intervalIntegral.integral_const_mul, integral_one_div_of_pos ha0 hb0] at hmono
+  simpa only [mul_one_div] using hmono
+
+/-- Two logarithm tangents give a bound below the required coefficient margin.
+Derived numerical enclosure for MMS page 11 bottom display. -/
+private theorem buchstab_middle_integral_lt :
+    (∫ t in (2 : ℝ)..3, (1 + Real.log (t - 1)) / t) < 0.556 := by
+  have h54lo : (0.223 : ℝ) ≤ Real.log (5 / 4 : ℝ) := by
+    have hb := Real.sum_range_le_log_div (x := 1 / 9) (by norm_num) (by norm_num) 2
+    norm_num [Finset.sum_range_succ] at hb
+    linarith
+  have h54hi : Real.log (5 / 4 : ℝ) ≤ (0.224 : ℝ) := by
+    have hb := Real.log_div_le_sum_range_add (x := 1 / 9) (by norm_num) (by norm_num) 2
+    norm_num [Finset.sum_range_succ] at hb
+    linarith
+  have h74hi : Real.log (7 / 4 : ℝ) ≤ (0.56 : ℝ) := by
+    have hb := Real.log_div_le_sum_range_add (x := 3 / 11) (by norm_num) (by norm_num) 3
+    norm_num [Finset.sum_range_succ] at hb
+    linarith
+  have h65lo : (0.18 : ℝ) ≤ Real.log (6 / 5 : ℝ) := by
+    have hb := Real.sum_range_le_log_div (x := 1 / 11) (by norm_num) (by norm_num) 1
+    norm_num [Finset.sum_range_succ] at hb
+    linarith
+  have h1 := buchstab_middle_tangent_integral (a := 2) (b := 5 / 2) (c := 5 / 4)
+    (by norm_num) (by norm_num) (by norm_num) h54hi
+  have h2 := buchstab_middle_tangent_integral (a := 5 / 2) (b := 3) (c := 7 / 4)
+    (by norm_num) (by norm_num) (by norm_num) h74hi
+  have hi {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
+      IntervalIntegrable (fun t : ℝ => (1 + Real.log (t - 1)) / t) volume a b :=
+    (buchstab_middle_continuousOn.mono (fun _ ht => ha.trans_le ht.1)).intervalIntegrable_of_Icc hab
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hi (by norm_num : (1 : ℝ) < 2)
+    (by norm_num : (2 : ℝ) ≤ 5 / 2)) (hi (by norm_num : (1 : ℝ) < 5 / 2)
+    (by norm_num : (5 / 2 : ℝ) ≤ 3))]
+  norm_num at h1 h2
+  linarith
+
+/-- The first density coefficient in MMS page 11 is strictly below 2.25.
+Use the Buchstab formula at four and two tangents on the logarithmic branch. -/
+theorem buchstabModel_four_lt : 4 * buchstabModel 4 < (2.25 : ℝ) := by
+  have h12 : (∫ t in (1 : ℝ)..2, buchstabModel t) = Real.log 2 := by
+    calc
+      _ = ∫ t in (1 : ℝ)..2, 1 / t := by
+        apply intervalIntegral.integral_congr
+        intro t ht
+        rw [Set.uIcc_of_le (by norm_num : (1 : ℝ) ≤ 2)] at ht
+        exact buchstabStage_initial 8 ht.2
+      _ = _ := by rw [integral_one_div_of_pos (by norm_num) (by norm_num)]; norm_num
+  have h23 : (∫ t in (2 : ℝ)..3, buchstabModel t) =
+      ∫ t in (2 : ℝ)..3, (1 + Real.log (t - 1)) / t := by
+    apply intervalIntegral.integral_congr
+    intro t ht
+    rw [Set.uIcc_of_le (by norm_num : (2 : ℝ) ≤ 3)] at ht
+    exact buchstabStage_middle 7 ht.1 ht.2
+  have hcont := buchstabStage_continuous_clamp 8
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals
+    (clamped_intervalIntegrable hcont (by norm_num : (1 : ℝ) ≤ 1)
+      (by norm_num : (1 : ℝ) ≤ 2))
+    (clamped_intervalIntegrable hcont (by norm_num : (1 : ℝ) ≤ 2)
+      (by norm_num : (2 : ℝ) ≤ 3))
+  change (∫ t in (1 : ℝ)..2, buchstabModel t) + (∫ t in (2 : ℝ)..3, buchstabModel t) =
+    ∫ t in (1 : ℝ)..3, buchstabModel t at hsplit
+  rw [buchstabModel_recursion (u := 4) (by norm_num) (by norm_num),
+    show (4 : ℝ) - 1 = 3 by norm_num, ← hsplit, h12, h23]
+  linarith [Real.log_two_lt_d9, buchstab_middle_integral_lt]
+
+end LeanLab.Ternary.MMS.Task571

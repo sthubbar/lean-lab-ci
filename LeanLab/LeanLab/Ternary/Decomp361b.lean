@@ -4,7 +4,8 @@ Separate the two analytic inputs used to deduce Theorem 1.1.
 The final theorem is CONDITIONAL ON these leaves and mms_thm21.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Ternary.Decomp361e
+import LeanLab.Ternary.Decomp379c
+import LeanLab.Ternary.Decomp379a
 
 namespace LeanLab.Ternary.MMS.Task361
 
@@ -37,10 +38,12 @@ theorem sieve_majorant_input (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1) :
 P0028 page 3 below Theorem 2.1, using Baker, Harman and Pintz reference 2,
 Theorem 3 part I on page 4, with the totient denominator used by P0028.
 The stronger lower constant above 0.9953 on BHP page 41 absorbs endpoint log changes.
-The positive loss in the interval exponent is chosen before x. -/
+The positive loss in the interval exponent is chosen before x.
+CONDITIONAL on Task379.CharacterBlocks.section4_character_blocks. -/
 theorem short_progression_input (θ : ℝ) (hθ : 11 / 20 < θ) (hθ1 : θ < 1) :
     ∃ ε : ℝ, 0 < ε ∧ ε < 1 ∧
-      ∃ X : ℝ, ∀ x : ℝ, X ≤ x → Hyp2 θ ε x 0.99 := by sorry
+      ∃ X : ℝ, ∀ x : ℝ, X ≤ x → Hyp2 θ ε x 0.99 := by
+  exact Task379.short_progression_input_decomposed θ hθ hθ1
 
 /-- Theorem 1.1 in the exact sealed exponent range, assembled from the two
 analytic leaves and the existing Theorem 2.1 input.

@@ -6,6 +6,9 @@ This is a strict split of an alternative fixed certificate list.
 The source reports the computation but does not print this list.
 -/
 import Mathlib
+import LeanLab.DtRS1998.Task933Batch1
+import LeanLab.DtRS1998.Task933Batch0
+import LeanLab.DtRS1998.Task933Batch2
 
 namespace LeanLab.DtRS1998.Decomp455a
 
@@ -68,26 +71,26 @@ theorem offsets_le : ∀ a ∈ offsets, a ≤ 10 ^ 300 := by
 /-- LEAF. P0037 Section 5.2 page 212, primality certification paragraph,
 and Table 2 page 214 row 300. Certify only offsets 1 through 71
 of the alternative fixed list. No coverage obligation occurs here.
-The individual large prime certificates remain OPEN. -/
+The certificates are checked in Task933Batch0. -/
 theorem prime_batch0 : ∀ a ∈ offsets.take 71, (10 ^ 300 - a).Prime := by
-  sorry
+  exact _root_.LeanLab.DtRS1998.Task933.prime_batch0
 
 /-- LEAF. P0037 Section 5.2 page 212, primality certification paragraph,
 and Table 2 page 214 row 300. Certify only offsets 72 through 142
 of the alternative fixed list. No coverage obligation occurs here.
-The individual large prime certificates remain OPEN. -/
+The individual certificates are checked in Task933. -/
 theorem prime_batch1 : ∀ a ∈ (offsets.drop 71).take 71, (10 ^ 300 - a).Prime := by
-  sorry
+  exact _root_.LeanLab.DtRS1998.Task933.prime_batch1
 
 /-- LEAF. P0037 Section 5.2 page 212, primality certification paragraph,
 and Table 2 page 214 row 300. Certify only offsets 143 through 213
 of the alternative fixed list. No coverage obligation occurs here.
-The individual large prime certificates remain OPEN. -/
+The certificates are checked in Task933Batch2. -/
 theorem prime_batch2 : ∀ a ∈ offsets.drop 142, (10 ^ 300 - a).Prime := by
-  sorry
+  exact _root_.LeanLab.DtRS1998.Task933.prime_batch2
 
 /-- Exact primality leaf assembled from three strict batches.
-P0037 page 212. CONDITIONAL ON the three OPEN prime batches.
+P0037 page 212. All three prime batches are certified.
 The proof has no sorry of its own. -/
 theorem prime_offsets :
     ∀ a ∈ ([

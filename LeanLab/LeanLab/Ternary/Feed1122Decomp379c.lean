@@ -6,7 +6,7 @@ rough indicator at x to the 1/4 plus the triple prime correction, so the
 reference mean splits into a Buchstab omega term and a triple integral term.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Ternary.Decomp379c
+import LeanLab.Ternary.Decomp361e
 import LeanLab.Ternary.Decomp420d
 import LeanLab.Ternary.MMSBohrSmoothing
 import LeanLab.Halupczok2012.U1439Combin
@@ -18,7 +18,8 @@ open scoped Interval
 /-- LEAF: MMS page 11 bottom display, first term, the rough number density, HARD for Codex.
 By the prime number theorem and the Buchstab function, integers in the long
 reference interval free of primes below x to the 1/4 have density 4 omega 4
-over log x. Numerically 4 omega 4 is about 2.2458, recomputed in the notes. -/
+over log x. Two logarithm tangents certify the required strict upper bound.
+CONDITIONAL on Task581.primeMean_limit and Task581.compositeMean_limit. -/
 theorem reference_rough_mean :
     ∃ α₁ : ℝ, 0 < α₁ ∧ α₁ < 2.25 ∧
       ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
@@ -26,12 +27,15 @@ theorem reference_rough_mean :
             (∑ n ∈ ints x (x + referenceLength x),
               referenceWeight x n * Task361.roughIndicator n (x ^ (1 / 4 : ℝ))) /
             (∫ t in x..(x + referenceLength x), referenceWeight x t) - α₁| ≤ δ := by
-  sorry
+  refine ⟨4 * Task571.buchstabModel 4, mul_pos (by norm_num) Task571.buchstabModel_four_pos,
+    Task571.buchstabModel_four_lt, ?_⟩
+  simpa only [Task571.roughReferenceMean] using Task571.roughReferenceMean_limit
 
 /-- LEAF: MMS page 11 bottom display, the triple Buchstab integral term, HARD for Codex.
 The correction of equation 5.1 over primes x to the 1/10 below p1 below p2 below p3
 below x to the 1/4 has density the triple integral of omega of the remaining
-exponent over p1, divided by a1 squared a2 a3. Numerically about 0.566, see the notes. -/
+exponent over p1, divided by a1 squared a2 a3. The notebook envelope bounds this integral.
+CONDITIONAL on Task581.cofactorMean_uniform. -/
 theorem reference_triple_mean :
     ∃ α₂ : ℝ, 0 ≤ α₂ ∧ α₂ < 0.65 ∧
       ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
@@ -40,76 +44,15 @@ theorem reference_triple_mean :
               referenceWeight x n * (Task361.harmanMajorant x n -
                 Task361.roughIndicator n (x ^ (1 / 4 : ℝ)))) /
             (∫ t in x..(x + referenceLength x), referenceWeight x t) - α₂| ≤ δ := by
-  have h_defn : ∀ (x : ℝ) (n : ℕ),
-      Task361.harmanMajorant x n - Task361.roughIndicator n (x ^ (1 / 4 : ℝ)) =
-        (∑ p₁ ∈ range (n + 1), ∑ p₂ ∈ range (n + 1), ∑ p₃ ∈ range (n + 1),
-          if p₁.Prime ∧ p₂.Prime ∧ p₃.Prime ∧ x ^ (1 / 10 : ℝ) < p₁ ∧
-              p₁ < p₂ ∧ p₂ < p₃ ∧ (p₃ : ℝ) < x ^ (1 / 4 : ℝ) ∧ p₁ * p₂ * p₃ ∣ n then
-            Task361.roughIndicator (n / (p₁ * p₂ * p₃)) p₁ else 0) := by
-    intro x n
-    dsimp [Task361.harmanMajorant]
-    <;>
-    (try ring_nf) <;>
-    (try norm_num) <;>
-    (try linarith)
-  
-  -- The weighted mean of this triple-prime correction over [x, x + referenceLength x]
-  -- should converge to the triple Buchstab constant α₂ ≈ 0.566 < 0.65 (MMS p. 11-12).
-  -- Closing the limit requires the short-interval prime number theorem
-  -- (π(x+H)-π(x) ∼ H/log x for H = x·exp(-√log x)) and the Buchstab function ω;
-  -- neither is formalized in Mathlib v4.35.0 or this repo, so this step is left open.
-  --
-  -- Partial result: the correction is nonnegative term by term, so the whole mean is ≥ 0.
-  -- This establishes the 0 ≤ α₂ half of the statement once convergence is known.
-
-  have h_corr_nonneg : ∀ (x : ℝ) (n : ℕ),
-      0 ≤ Task361.harmanMajorant x n - Task361.roughIndicator n (x ^ (1 / 4 : ℝ)) := by
-    intro x n
-    rw [h_defn x n]
-    apply sum_nonneg
-    intro p₁ hp₁
-    apply sum_nonneg
-    intro p₂ hp₂
-    apply sum_nonneg
-    intro p₃ hp₃
-    split_ifs <;>
-      (try norm_num) <;>
-      (try
-        {
-          apply Task361.roughIndicator_nonneg
-        }) <;>
-      (try linarith)
-
-  have h_mean_nonneg : ∀ (x : ℝ), 1 ≤ x →
-      0 ≤ Real.log x *
-          (∑ n ∈ ints x (x + referenceLength x),
-            referenceWeight x n * (Task361.harmanMajorant x n -
-              Task361.roughIndicator n (x ^ (1 / 4 : ℝ)))) /
-          (∫ t in x..(x + referenceLength x), referenceWeight x t) := by
-    intro x hx
-    have h₁ : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
-    have h₂ : 0 ≤ (∑ n ∈ ints x (x + referenceLength x),
-        referenceWeight x n * (Task361.harmanMajorant x n -
-          Task361.roughIndicator n (x ^ (1 / 4 : ℝ)))) := by
-      apply sum_nonneg
-      intro n hn
-      have h₃ : 0 ≤ referenceWeight x n := referenceWeight_nonneg x n
-      have h₄ : 0 ≤ Task361.harmanMajorant x n - Task361.roughIndicator n (x ^ (1 / 4 : ℝ)) :=
-        h_corr_nonneg x n
-      exact mul_nonneg h₃ h₄
-    have h₃ : 0 < ∫ t in x..(x + referenceLength x), referenceWeight x t := by
-      have h₃₁ : 0 < x := by linarith
-      exact referenceWeight_integral_pos h₃₁
-    have h₄ : 0 ≤ Real.log x * (∑ n ∈ ints x (x + referenceLength x),
-        referenceWeight x n * (Task361.harmanMajorant x n -
-          Task361.roughIndicator n (x ^ (1 / 4 : ℝ)))) := by
-      exact mul_nonneg h₁ h₂
-    exact div_nonneg h₄ (by linarith)
-
-  -- Convergence to some α₂ < 0.65 is the triple Buchstab mean on the short interval
-  -- [x, x + x·exp(−√log x)]. It needs the short-interval prime number theorem and
-  -- Buchstab-function asymptotics, which are not available; kept as the single sorry.
-  sorry
+  have hnonneg := Task571.profileIntegral_nonneg (w := Task571.buchstabModel)
+    (fun u hu _ => Task571.buchstabStage_nonneg 8 hu)
+  have hle := Task571.profileIntegral_mono (Task571.buchstabStage_continuous_clamp 8)
+    Task571.referenceEnvelope_continuous_clamp
+    (fun _ hu hu7 => Task571.buchstabModel_le_envelope hu hu7)
+  change Task571.profileIntegral Task571.buchstabModel ≤ Task420.buchstabEnvelopeIntegral at hle
+  refine ⟨Task571.profileIntegral Task571.buchstabModel, hnonneg,
+    (hle.trans Task420.buchstab_envelope_integral_upper).trans_lt (by norm_num), ?_⟩
+  simpa only [Task571.correctionReferenceMean] using Task571.correctionReferenceMean_limit
 
 /-- The reference mean is the sum of its rough and triple parts.
 Derived from MMS page 11 equation 5.1 by linearity of the weighted sum. -/

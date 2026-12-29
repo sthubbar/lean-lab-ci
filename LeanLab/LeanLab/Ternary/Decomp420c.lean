@@ -4,7 +4,7 @@ The supplementary BuchstabIntegrals.nb is in the v1 source archive.
 Separate the prime number asymptotic from its explicit numerical envelope.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Ternary.Decomp379c
+import LeanLab.Ternary.Decomp361e
 import LeanLab.Helfgott2013.SectionSeven
 import LeanLab.Ternary.Decomp571b
 

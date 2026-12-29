@@ -4,6 +4,7 @@ Separate Fourier inversion from the actual major and minor arc estimates.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Ternary.Decomp420e
+import LeanLab.Ternary.Decomp573a
 
 namespace LeanLab.Ternary.Task420
 open Finset MeasureTheory
@@ -150,13 +151,14 @@ theorem helfgott_minor_norm_integral_upper_of_repaired_inputs (N : ℕ)
 Helfgott page 69, equation 7.48, with the corrected f zero coefficient from
 the book 1501.05438 page 274 and the lab theorem repaired_minor.
 The derived coefficient 0.97757 is used instead of the original 0.97392.
-This leaf supplies cancellation only on the complementary arcs. -/
+This bound concerns only the complementary arcs.
+CONDITIONAL on Task573.prime_moment_upper and Task580.star_mass_error. -/
 theorem helfgott_minor_norm_integral_upper (N : ℕ)
     (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
     (∫ α in Set.Ioc (0 : ℝ) 1 \ helfgottMajorArcs (LeanLab.Helfgott2013.xOf N),
       ‖helfgottIntegrand N α‖) ≤
         0.97757 * LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ := by
-  sorry
+  exact Task573.minor_norm_integral_upper_decomposed N hN
 
 /-- The exact existing weighted total lower bound follows from the three smaller leaves.
 Helfgott page 70, first display, with the repaired minor arc budget.
@@ -186,3 +188,34 @@ theorem helfgott_analytic_decomposed : TernaryAbove (10 ^ 27) := by
   exact Task379.isTernarySum_of_weighted_gap hgap
 
 end LeanLab.Ternary.Task420
+
+namespace LeanLab.Ternary.Task379
+
+/-- Helfgott page 70, first display, with the corrected minor arc coefficient.
+CONDITIONAL on the major arc lower bound and the minor arc moment inputs. -/
+theorem helfgott_weighted_total_lower (N : ℕ) (ho : Odd N)
+    (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
+    0.08068 * LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ ≤
+      weightedTotal N (helfgottTripleWeight N) := by
+  exact Task420.helfgott_weighted_total_lower_decomposed N ho hN
+
+/-- The exact sealed Helfgott analytic threshold from two smaller estimates.
+Helfgott page 70, final display, with the corrected coefficient proved in Slip.
+CONDITIONAL ON helfgott_weighted_total_lower. -/
+theorem helfgott_analytic_decomposed : TernaryAbove (10 ^ 27) := by
+  intro N ho hN
+  have hN' : (1e27 : ℝ) ≤ N := by convert hN using 1 <;> norm_num
+  have hgap := (LeanLab.Helfgott2013.repaired_chain hN'
+    (helfgott_weighted_total_lower N ho hN) (helfgott_discarded_upper N hN)).2.2
+  exact isTernarySum_of_weighted_gap hgap
+
+/-- The exact sealed weighted Chen and Wang statement follows through the threshold chain.
+P0033 page 169, main theorem, using the proved threshold comparisons in this folder.
+This is a derived bridge from Helfgott, not a formalization of the 1996 argument.
+CONDITIONAL ON the two explicit Helfgott estimates above. -/
+theorem chenWang_weighted_decomposed :
+    LeanLab.Ternary.U1535.ChenWangWeighted (Real.exp (Real.exp 9.715)) :=
+  LeanLab.Ternary.U1535.chenWangWeighted_of_ternaryAbove
+    (chenWang_of_liuWang (liuWang_of_helfgott helfgott_analytic_decomposed))
+
+end LeanLab.Ternary.Task379

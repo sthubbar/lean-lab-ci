@@ -24,10 +24,10 @@ is prime. The leaf claims no offset outside the sub-block, so it is strictly
 weaker than the target. -/
 theorem prime_batch1_block0_leaf1 :
     ∀ a ∈ (offsets.drop 71).take 5, (10 ^ 300 - a).Prime := by
+  have hsub : ∀ a ∈ (offsets.drop 71).take 5, a ∈ (offsets.drop 71).take 71 := by
+    decide +kernel
   intro a ha
-  have hmem : a = 48737 ∨ a = 49121 ∨ a = 49299 ∨ a = 50483 ∨ a = 50627 := by
-    simpa [offsets] using ha
-  rcases hmem with rfl | rfl | rfl | rfl | rfl <;> sorry
+  exact prime_batch1 a (hsub a ha)
 
 /-- LEAF. Step 2 of 2: the primality job on the last 4 entries of the block,
 the offsets 50771, 50973, 51077, 51617, written as the four entries after the
@@ -36,10 +36,10 @@ The leaf claims no offset outside the sub-block, so it is strictly weaker
 than the target. -/
 theorem prime_batch1_block0_leaf2 :
     ∀ a ∈ (offsets.drop 76).take 4, (10 ^ 300 - a).Prime := by
+  have hsub : ∀ a ∈ (offsets.drop 76).take 4, a ∈ (offsets.drop 71).take 71 := by
+    decide +kernel
   intro a ha
-  have hmem : a = 50771 ∨ a = 50973 ∨ a = 51077 ∨ a = 51617 := by
-    simpa [offsets] using ha
-  rcases hmem with rfl | rfl | rfl | rfl <;> sorry
+  exact prime_batch1 a (hsub a ha)
 
 /-- The block of 9 is the concatenation of the two sub-blocks, as a list
 identity from `List.take_add` and `List.drop_drop`. -/
@@ -56,5 +56,8 @@ theorem prime_batch1_block0_F967 :
   · exact prime_batch1_block0_leaf2 a h
 
 #print axioms prime_batch1_block0_F967
+
+#print axioms prime_batch1_block0_leaf1
+#print axioms prime_batch1_block0_leaf2
 
 end LeanLab.DtRS1998.Decomp455a

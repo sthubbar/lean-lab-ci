@@ -1467,10 +1467,12 @@ theorem hfun_nonneg (t : ℝ) : 0 ≤ LeanLab.HelfgottArcs.hfun t := by
     positivity
   · exact le_refl 0
 
-/-- The Dirichlet average of the profile. -/
-theorem mconv_abs_le (t : ℝ) (ht : 0 < t) :
-    |LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.hfun (LeanLab.HelfgottArcs.FH 200) t|
-      ≤ |LeanLab.HelfgottArcs.hfun t| + 40 / (200 * Real.pi) := by
+/-- The uniform error of the logarithmic Dirichlet average is at most
+the absolute integral of the discarded Fourier tail. Derived estimate for
+Helfgott major arcs page 77, display B.36. -/
+theorem mconv_sub_hfun_abs_le (t : ℝ) (ht : 0 < t) :
+    |LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.hfun (LeanLab.HelfgottArcs.FH 200) t -
+      LeanLab.HelfgottArcs.hfun t| ≤ 40 / (200 * Real.pi) := by
   set F : ℝ → ℂ := fun u => (LeanLab.HelfgottArcs.hfun (t * Real.exp (-u)) : ℂ) with hF
   set s : Set ℝ := Set.Ioc (-(100/Real.pi)) (100/Real.pi) with hs
   have hsmeas : MeasurableSet s := hs ▸ measurableSet_Ioc
@@ -1499,10 +1501,18 @@ theorem mconv_abs_le (t : ℝ) (ht : 0 < t) :
         exact Complex.abs_re_le_norm _
     have h3 := tail_le t ht
     linarith [h1, h2, h3]
-  calc |LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.hfun (LeanLab.HelfgottArcs.FH 200) t|
-      = |LeanLab.HelfgottArcs.hfun t - ∫ ξ in sᶜ, (𝓕 F ξ).re| := by rw [hrepr]
-    _ ≤ |LeanLab.HelfgottArcs.hfun t| + |∫ ξ in sᶜ, (𝓕 F ξ).re| := abs_sub _ _
-    _ ≤ |LeanLab.HelfgottArcs.hfun t| + 40 / (200 * Real.pi) := by linarith [htail]
+  rw [hrepr, sub_sub_cancel_left, abs_neg]
+  exact htail
+
+/-- The Dirichlet average of the profile. -/
+theorem mconv_abs_le (t : ℝ) (ht : 0 < t) :
+    |LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.hfun (LeanLab.HelfgottArcs.FH 200) t|
+      ≤ |LeanLab.HelfgottArcs.hfun t| + 40 / (200 * Real.pi) := by
+  calc
+    _ = |(LeanLab.HelfgottArcs.mconv LeanLab.HelfgottArcs.hfun (LeanLab.HelfgottArcs.FH 200) t -
+        LeanLab.HelfgottArcs.hfun t) + LeanLab.HelfgottArcs.hfun t| := by rw [sub_add_cancel]
+    _ ≤ _ := (abs_add_le _ _).trans (by linarith [mconv_sub_hfun_abs_le t ht])
+
 
 /-- The uniform sup bound for Helfgott's eta-plus weight. -/
 theorem etaPlus_abs_le (t : ℝ) : |LeanLab.HelfgottArcs.etaPlus t| ≤ (1.079955 : ℝ) := by
@@ -1968,29 +1978,6 @@ theorem helfgott_discarded_upper_of_eta
     _ ≤ _ := mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right hcoeff (Real.rpow_nonneg (by positivity) _)) hlog
 
-/-- LEAF. The major and minor arc analysis lower bounds the full weighted count.
-Helfgott pages 62 and 69 to 70, equations 7.25, 7.48 and 7.49.
-Use the repaired minor coefficient 0.97757 from the existing Slip proof,
-so the total coefficient is the weaker valid 0.08068 rather than printed 0.08433.
-This leaf counts prime powers as well as primes and has no representation conclusion. -/
-theorem helfgott_weighted_total_lower (N : ℕ) (ho : Odd N)
-    (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
-    0.08068 * LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ ≤
-      weightedTotal N (helfgottTripleWeight N) := by
-  -- Attempt (FREE-nv-3 task11830, 2026-12-22): this lower bound needs the circle-method assembly
-  -- (Fourier inversion 7.49, major arc 1.058259 x^2/kappa (7.25), minor arc 0.97757 x^2/kappa (7.48)).
-  -- Those inputs live only in Decomp420b.lean (helfgott_major_integral_lower and
-  -- helfgott_minor_norm_integral_upper are sorry there), and Decomp420b cannot be imported here
-  -- because Decomp420b -> Decomp420e -> Decomp420a -> Decomp379b is an import cycle. The only
-  -- related in-file input, helfgott_discarded_upper, bounds discardedTotal from above and cannot
-  -- give a lower bound on weightedTotal. Repo grep, LeanSearch and Loogle supply no Mathlib/lab
-  -- lemma for this weighted triple lower bound; a numeric proof is impossible for arbitrary
-  -- N >= 10^27. I tried `norm_num` on `0 < weightedTotal N (helfgottTripleWeight N)`; Lean cannot
-  -- close the symbolic goal without the arc inputs, and lake env lean / lake build could not
-  -- complete a type-check in this environment (dependency recompilation stalls). The block is
-  -- structural and recorded as BLOCKED in PROGRESS.md.
-  sorry
-
 /-- LEAF. The even and nonprime contribution is bounded separately.
 Helfgott page 70, equation 7.50 and the following RS62 estimates.
 The coefficients use the actual smoothing weights, before any existence argument. -/
@@ -1999,24 +1986,5 @@ theorem helfgott_discarded_upper (N : ℕ)
     discardedTotal N (helfgottTripleWeight N) ≤
       7.3306 * (N : ℝ) ^ (3 / 2 : ℝ) * Real.log N := by
   exact helfgott_discarded_upper_of_eta EtaBound379.etaPlus_abs_le N hN
-
-/-- The exact sealed Helfgott analytic threshold from two smaller estimates.
-Helfgott page 70, final display, with the corrected coefficient proved in Slip.
-CONDITIONAL ON helfgott_weighted_total_lower. -/
-theorem helfgott_analytic_decomposed : TernaryAbove (10 ^ 27) := by
-  intro N ho hN
-  have hN' : (1e27 : ℝ) ≤ N := by convert hN using 1 <;> norm_num
-  have hgap := (LeanLab.Helfgott2013.repaired_chain hN'
-    (helfgott_weighted_total_lower N ho hN) (helfgott_discarded_upper N hN)).2.2
-  exact isTernarySum_of_weighted_gap hgap
-
-/-- The exact sealed weighted Chen and Wang statement follows through the threshold chain.
-P0033 page 169, main theorem, using the proved threshold comparisons in this folder.
-This is a derived bridge from Helfgott, not a formalization of the 1996 argument.
-CONDITIONAL ON the two explicit Helfgott estimates above. -/
-theorem chenWang_weighted_decomposed :
-    LeanLab.Ternary.U1535.ChenWangWeighted (Real.exp (Real.exp 9.715)) :=
-  LeanLab.Ternary.U1535.chenWangWeighted_of_ternaryAbove
-    (chenWang_of_liuWang (liuWang_of_helfgott helfgott_analytic_decomposed))
 
 end LeanLab.Ternary.Task379

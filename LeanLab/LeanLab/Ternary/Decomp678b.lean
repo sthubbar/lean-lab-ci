@@ -3,7 +3,7 @@ MMS https://arxiv.org/abs/1610.02017v2 page 11 Proposition 5.1.
 Uniform derivative bounds for the explicitly chosen smooth reference profile.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Ternary.Decomp379c
+import LeanLab.Ternary.Decomp361e
 
 namespace LeanLab.Ternary.MMS.Task678
 open MeasureTheory

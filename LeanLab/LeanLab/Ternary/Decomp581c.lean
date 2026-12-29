@@ -3,10 +3,37 @@ MMS https://arxiv.org/abs/1610.02017v2 page 11 equation 5.1.
 Reindex the finite correction before applying the independent analytic split.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Ternary.Decomp581b
+import LeanLab.Ternary.Feed1122Decomp581b
 
 namespace LeanLab.Ternary.MMS.Task581
 open Finset MeasureTheory
+
+/-- The summed cofactor mean has the integral limit from two analytic inputs.
+The reciprocal modulus mass bound is proved independently.
+MMS page 11 bottom display and page 12.
+CONDITIONAL ON cofactorMean_uniform and cofactorModel_sum_limit. -/
+theorem cofactor_sum_limit :
+    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      |(∑ p ∈ primeTriples x, cofactorMean x p) -
+        Task571.profileIntegral Task571.buchstabModel| ≤ δ := by
+  intro δ hδ
+  obtain ⟨C, hC, Xm, hm⟩ := tripleMass_bounded
+  obtain ⟨Xu, hu⟩ := cofactorMean_uniform (δ / (2 * C)) (by positivity)
+  obtain ⟨Xi, hi⟩ := cofactorModel_sum_limit (δ / 2) (by linarith)
+  refine ⟨max Xm (max Xu Xi), fun x hx => ?_⟩
+  have hm' := hm x ((le_max_left _ _).trans hx)
+  have hu' := hu x ((le_max_left Xu Xi).trans ((le_max_right _ _).trans hx))
+  have hi' := hi x ((le_max_right Xu Xi).trans ((le_max_right _ _).trans hx))
+  have he := cofactor_sum_error hu'
+  have hb : δ / (2 * C) * tripleMass x ≤ δ / 2 := by
+    calc
+      _ ≤ δ / (2 * C) * C := mul_le_mul_of_nonneg_left hm' (by positivity)
+      _ = δ / 2 := by field_simp
+  have ha := abs_add_le
+    ((∑ p ∈ primeTriples x, cofactorMean x p) - ∑ p ∈ primeTriples x, cofactorModel x p)
+    ((∑ p ∈ primeTriples x, cofactorModel x p) - Task571.profileIntegral Task571.buchstabModel)
+  rw [sub_add_sub_cancel] at ha
+  exact ha.trans (by linarith)
 
 /-- Every factor of a positive divisible triple product is at most the dividend.
 Derived finite support check for MMS page 11 equation 5.1. -/

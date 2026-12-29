@@ -11,6 +11,7 @@ leaves. Each coverage leaf is 20 windows of the kind proved in
 Table2Band200Windows0.lean; a window is one kernel check, so these leaves
 are mechanical. Never run norm_num or decide on the primality goal.
 -/
+import LeanLab.DtRS1998.Task933Band200
 import LeanLab.DtRS1998.Table2Band200Windows0
 import LeanLab.DtRS1998.Table2Band200Chunk21
 import LeanLab.DtRS1998.Table2Band200Chunk20
@@ -51,8 +52,9 @@ namespace LeanLab.DtRS1998.Table2Band200
 open LeanLab LeanLab.DtRS1998.DQ3
 
 /-- LEAF: P0037 Section 5.2 page 212, phase two, primality certification, for the banded list of Table 2 page 214 row 200: each entry is prime.
-HARD. 185 numbers of 200 digits; proved prime outside Lean by PARI ECPP, no Lean certificate format yet. -/
-theorem candidate_primes : ∀ q ∈ qs, q.Prime := by sorry
+Lean checks ECPP certificates for these 185 numbers. -/
+theorem candidate_primes : ∀ q ∈ qs, q.Prime := by
+  exact _root_.LeanLab.DtRS1998.Task933.band200_candidate_primes
 
 /-- PROVED 2026-11-29 from Table2Band200Chunk0.chunk0_windows, formerly a LEAF. P0037 page 207, the F recurrence, for Table 2 page 214 row 200: every even offset from 2000000 through 9999998 has a prime small complement in the banded list. -/
 theorem cover_chunk0 : ∀ x : ℕ, 2000000 ≤ x → x ≤ 9999998 → 2 ∣ x →
@@ -823,3 +825,5 @@ theorem table2_row_20_banded : Table2RowCert (10 ^ (10 * 20)) (nqTable2 20) := b
 #print axioms table2_row_20_banded
 
 end LeanLab.DtRS1998.Table2Band200
+
+#print axioms LeanLab.DtRS1998.Table2Band200.candidate_primes

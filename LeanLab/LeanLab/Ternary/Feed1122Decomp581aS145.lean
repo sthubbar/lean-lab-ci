@@ -837,5 +837,61 @@ theorem compositeMean_model_of_s145_leaves :
     (∑ p ∈ range (⌊x⌋₊ + 1), if s145c_lpfAdmissible x p then s145c_bucketModel x p else 0)
   linarith
 
+/-- The composite mean is asymptotic to the frozen Buchstab model.
+MMS page 11 bottom display. CONDITIONAL on s145c_bucketRoughCount. -/
+theorem compositeMean_model :
+    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      |compositeMean x - compositeModelSum x| ≤ δ := by
+  exact compositeMean_model_of_s145_leaves
+
+/-- The composite rough limit from the three leaves above.
+MMS page 11 bottom display. CONDITIONAL ON compositeMean_model,
+compositeModelSum_limit and compositeIntegral_substitution. -/
+theorem compositeMean_limit_of_leaves :
+    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      |compositeMean x - (∫ t in (1 : ℝ)..3, Task571.buchstabModel t)| ≤ δ := by
+  intro δ hδ
+  obtain ⟨X₁, h₁⟩ := compositeMean_model (δ / 2) (by linarith)
+  obtain ⟨X₂, h₂⟩ := compositeModelSum_limit (δ / 2) (by linarith)
+  refine ⟨max X₁ X₂, fun x hx => ?_⟩
+  have a₁ := h₁ x ((le_max_left _ _).trans hx)
+  have a₂ := h₂ x ((le_max_right _ _).trans hx)
+  rw [compositeIntegral_substitution] at a₂
+  have ha := abs_add_le (compositeMean x - compositeModelSum x)
+    (compositeModelSum x - ∫ t in (1 : ℝ)..3, Task571.buchstabModel t)
+  rw [sub_add_sub_cancel] at ha
+  linarith
+
+/-- The composite reference mean tends to the Buchstab integral.
+MMS page 11 bottom display. CONDITIONAL on s145c_bucketRoughCount. -/
+theorem compositeMean_limit :
+    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      |compositeMean x - (∫ t in (1 : ℝ)..3, Task571.buchstabModel t)| ≤ δ := by
+  exact compositeMean_limit_of_leaves
+
+/-- The exact first rough mean limit follows from its prime and composite pieces.
+MMS page 11 first term of the bottom display.
+CONDITIONAL ON primeMean_limit and compositeMean_limit.
+This is the exact statement of the sealed roughReferenceMean_limit after unfolding. -/
+theorem roughReferenceMean_limit_supply :
+    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      |Real.log x * (∑ n ∈ ints x (x + Task379.referenceLength x),
+        Task379.referenceWeight x n * Task361.roughIndicator n (x ^ (1 / 4 : ℝ))) /
+        (∫ t in x..(x + Task379.referenceLength x), Task379.referenceWeight x t) -
+          4 * Task571.buchstabModel 4| ≤ δ := by
+  intro δ hδ
+  obtain ⟨Xp, hp⟩ := primeMean_limit (δ / 2) (by linarith)
+  obtain ⟨Xc, hc⟩ := compositeMean_limit (δ / 2) (by linarith)
+  refine ⟨max 1 (max Xp Xc), fun x hx => ?_⟩
+  rw [weighted_rough_split ((le_max_left _ _).trans hx), ← rough_coefficient_identity]
+  have hp' := hp x ((le_max_left Xp Xc).trans ((le_max_right _ _).trans hx))
+  have hc' := hc x ((le_max_right Xp Xc).trans ((le_max_right _ _).trans hx))
+  have he : primeMean x + compositeMean x -
+      (1 + ∫ t in (1 : ℝ)..3, Task571.buchstabModel t) =
+      (primeMean x - 1) +
+        (compositeMean x - ∫ t in (1 : ℝ)..3, Task571.buchstabModel t) := by ring
+  rw [he]
+  exact (abs_add_le _ _).trans (by linarith)
+
 end LeanLab.Ternary.MMS.Task581
 

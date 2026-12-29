@@ -10,44 +10,6 @@ import LeanLab.Ternary.Decomp581a
 namespace LeanLab.Ternary.MMS.Task581
 open Finset MeasureTheory
 
-/-- LEAF: MMS page 11 bottom display, the prime number theorem in the reference
-interval, uniformly over its subintervals. Class HARD for Codex.
-CITED: this needs an error term beating x times exp of minus the square root of
-log x, for example the Vinogradov Korobov zero free region or Huxley's short
-interval theorem. The lab StrongPNT envelope is too weak, see
-Task571.pnt_envelope_not_half_referenceLength. Open subintervals are used so
-that the layer cake transfer applies directly. -/
-theorem shortIntervalPNT_reference :
-    ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ a b : ℝ, x ≤ a → a ≤ b →
-      b ≤ x + Task379.referenceLength x →
-      |Real.log x * (((ints x (x + Task379.referenceLength x)).filter
-          (fun n : ℕ => n.Prime ∧ a < (n : ℝ) ∧ (n : ℝ) < b)).card : ℝ) - (b - a)| ≤
-        ε * Task379.referenceLength x := by
-  intro ε hε
-  -- PROOF ATTEMPT -- reduces to the missing Vinogradov–Korobov input; see PROGRESS.md BLOCKED note.
-  --
-  -- Set L := referenceLength x = x * exp(-sqrt(log x)). The counted primes are exactly the primes
-  -- in (a, b) ∩ [x, x + L], so the goal is the short-interval prime number theorem
-  --     log x * #{p prime : a < p < b} = (b - a) + o(L)
-  -- uniformly for every subinterval [a, b] ⊆ [x, x + L].
-  --
-  -- The reduction is: (1) prime-set equality (the ints restriction is harmless for x ≥ 1);
-  -- (2) log x * count − Σ log p = o(L)  [log p = log x + O(L/x)];
-  -- (3) Σ log p = θ(b) − θ(a) + O(log x)  [Chebyshev.theta_eq_sum_primesLE_log];
-  -- (4) θ(y) − y = o(L) uniformly on [x, x + L]  -- VINOGRADOV–KOROBOV (MISSING).
-  --
-  -- Mathlib 4.35 (NumberTheory/Chebyshev.lean) has only elementary bounds (θ ≤ log 4·x): no
-  -- θ ~ x, no short-interval PNT, no Korobov/Huxley/zero-free region. The lab's StrongPNT is
-  -- de la Vallée Poussin with unspecified constant and is too weak
-  -- (Task571.pnt_envelope_not_half_referenceLength). Step (4) is the sole gap; it is left
-  -- `sorry` below and this declaration is reported BLOCKED/OUT OF REACH in PROGRESS.md.
-  --
-  -- The VK input that would close step (4):
-  --   ∃ c K Y, ∀ y ≥ Y, |θ(y) − y| ≤ K·y·exp(−c·(log y)^(3/5)·(log log y)^(−1/5)),
-  -- which implies θ(y) − y = o(x·exp(−√log x)) = o(L).
-  -- This step is the single sorry below; it is reported BLOCKED/OUT OF REACH in PROGRESS.md.
-  sorry
-
 /-- Layer cake plan step one: the profile is symmetric about one half.
 MMS page 11, the fixed smooth g1. -/
 theorem profile_symm (s : ℝ) :
@@ -384,16 +346,6 @@ noncomputable def compositeModelSum (x : ℝ) : ℝ :=
   Real.log x * ∑ p ∈ range (⌊x⌋₊ + 1),
     if p.Prime ∧ x ^ (1 / 4 : ℝ) ≤ p ∧ (p : ℝ) ^ 2 ≤ x then
       Task571.buchstabModel (Real.log (x / p) / Real.log p) / (p * Real.log p) else 0
-
-/-- LEAF: MMS page 11 bottom display, Buchstab identity plus the prime number
-theorem for the rough cofactors n over p in the rescaled reference interval,
-uniformly in the least prime p. Class HARD for Codex. CITED short interval
-input as in shortIntervalPNT_reference, applied to primes and to products of
-two primes at least p. The finite bucket identity is compositeRough_buchstab. -/
-theorem compositeMean_model :
-    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
-      |compositeMean x - compositeModelSum x| ≤ δ := by
-  sorry
 
 section S145_compositeModelSum_limit
 open Finset MeasureTheory
@@ -1123,23 +1075,5 @@ theorem compositeIntegral_substitution :
     congr 1; funext a; ring
   rw [hneg]
   linarith [hsub]
-
-/-- The composite rough limit from the three leaves above.
-MMS page 11 bottom display. CONDITIONAL ON compositeMean_model,
-compositeModelSum_limit and compositeIntegral_substitution. -/
-theorem compositeMean_limit_of_leaves :
-    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
-      |compositeMean x - (∫ t in (1 : ℝ)..3, Task571.buchstabModel t)| ≤ δ := by
-  intro δ hδ
-  obtain ⟨X₁, h₁⟩ := compositeMean_model (δ / 2) (by linarith)
-  obtain ⟨X₂, h₂⟩ := compositeModelSum_limit (δ / 2) (by linarith)
-  refine ⟨max X₁ X₂, fun x hx => ?_⟩
-  have a₁ := h₁ x ((le_max_left _ _).trans hx)
-  have a₂ := h₂ x ((le_max_right _ _).trans hx)
-  rw [compositeIntegral_substitution] at a₂
-  have ha := abs_add_le (compositeMean x - compositeModelSum x)
-    (compositeModelSum x - ∫ t in (1 : ℝ)..3, Task571.buchstabModel t)
-  rw [sub_add_sub_cancel] at ha
-  linarith
 
 end LeanLab.Ternary.MMS.Task581
