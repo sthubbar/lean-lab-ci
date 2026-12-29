@@ -37,19 +37,43 @@ that, for all sufficiently large natural `N`, `1 / (log N)^2` is at most
 theorem leaf_goldbach_upper_inv_log_sq_small :
     ∃ N₁ : ℕ, ∀ N : ℕ, N₁ ≤ N →
       1 / Real.log (N : ℝ) ^ 2 ≤ (2 / 10000 : ℝ) * twinC := by
-  refine ⟨1, ?_⟩
-  intro N hN1
-  have : 1 / Real.log (N : ℝ) ^ 2 ≤ (2 / 10000 : ℝ) * twinC := by
-    sorry
-  exact this
+  have htwin : 0 < (2 / 10000 : ℝ) * twinC := by
+    have := twinC_pos; norm_num; positivity
+  have hsq : Filter.Tendsto (fun N : ℕ => Real.log (N : ℝ) ^ 2)
+      Filter.atTop Filter.atTop := by
+    have hlog : Filter.Tendsto (fun N : ℕ => Real.log (N : ℝ))
+        Filter.atTop Filter.atTop :=
+      Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+    have hpow : Filter.Tendsto (fun x : ℝ => x ^ (2 : ℕ))
+        Filter.atTop Filter.atTop :=
+      Filter.tendsto_pow_atTop (α := ℝ) (by norm_num : (2 : ℕ) ≠ 0)
+    exact hpow.comp hlog
+  have hinv : Filter.Tendsto (fun N : ℕ => (Real.log (N : ℝ) ^ 2)⁻¹)
+      Filter.atTop (nhds (0 : ℝ)) :=
+    hsq.inv_tendsto_atTop
+  have hle : ∀ᶠ N : ℕ in Filter.atTop,
+      (Real.log (N : ℝ) ^ 2)⁻¹ ≤ (2 / 10000 : ℝ) * twinC := by
+    have := hinv.eventually (Iic_mem_nhds htwin)
+    simpa [one_div] using this
+  obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp hle
+  exact ⟨N₁, fun N hN => by simpa [one_div] using hN₁ N hN⟩
 
 /-- LEAF. Step three of the upper bound: for every `N ≥ 2`, `Θ N` dominates
 its twin-prime singular series factor `twinC * N / (log N)^2`. -/
 theorem leaf_goldbach_upper_theta_lower (N : ℕ) (hN : 2 ≤ N) :
     twinC * (N : ℝ) / Real.log N ^ 2 ≤ Θ N := by
-  have : twinC * (N : ℝ) / Real.log N ^ 2 ≤ Θ N := by
-    sorry
-  exact this
+  unfold Θ CN
+  have hodd : 1 ≤ oddFactor N := oddFactor_one_le N
+  have hlog : 0 < Real.log (N : ℝ) := by
+    have : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 1 < N)
+    exact Real.log_pos this
+  have hA : 0 ≤ twinC * (N : ℝ) / Real.log N ^ 2 := by
+    have := twinC_pos; positivity
+  calc twinC * (N : ℝ) / Real.log N ^ 2
+      = 1 * (twinC * (N : ℝ) / Real.log N ^ 2) := by ring
+    _ ≤ oddFactor N * (twinC * (N : ℝ) / Real.log N ^ 2) := by
+      exact mul_le_mul_of_nonneg_right hodd hA
+    _ = oddFactor N * twinC * (N : ℝ) / Real.log N ^ 2 := by ring
 
 /-- Assembly of the upper bound from the three leaves. -/
 theorem chen1978_quoted_split : GoldbachUpper 7.8342 := by
