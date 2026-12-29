@@ -6,7 +6,7 @@ with associated constant above 0.9953 by page 41, and residue classes are
 picked out by characters. MMS https://arxiv.org/abs/1610.02017v2 page 3.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Ternary.Decomp379a
+import LeanLab.Ternary.Feed1122Decomp379aP2
 
 namespace LeanLab.Ternary.MMS.Task379
 open Finset
@@ -17,7 +17,7 @@ allowed to depend on the scale y, whose associated constant u0 exceeds 0.9953
 by the page 41 display. Item i of Theorem 2, display 1.7, with residue classes
 picked out by characters, gives the short interval progression asymptotic with
 main term u0 times the logarithmic integral of the interval over the totient.
-This is a cited published input. -/
+CONDITIONAL on CharacterBlocks.section4_character_blocks. -/
 theorem bhp_minorant_progression_asymptotic (σ : ℝ) (hσ : 11 / 20 < σ) (hσ1 : σ < 1) :
     ∃ a0 : ℝ → ℕ → ℝ, (∀ y : ℝ, ∀ n : ℕ, a0 y n ≤ ρ n) ∧
       ∃ u0 : ℝ, 0.9953 < u0 ∧ ∀ ε : ℝ, 0 < ε → ∃ Y : ℝ, 1 < Y ∧ ∀ y : ℝ, Y ≤ y →
@@ -26,32 +26,7 @@ theorem bhp_minorant_progression_asymptotic (σ : ℝ) (hσ : 11 / 20 < σ) (hσ
         |∑ n ∈ (ints (y - h) y).filter (fun n => n ≡ c [MOD d]), a0 y n -
             u0 / d.totient * ∫ t in (y - h)..y, 1 / Real.log t| ≤
           ε * h / (d.totient * Real.log y) := by
-  sorry
-
-/-- The logarithmic integral of a short interval is at least its length over log y.
-Derived elementary step behind the main term in BHP page 4, Theorem 3 part I. -/
-theorem logIntegral_ge_short {y h : ℝ} (hh : 0 ≤ h) (hyh : 1 < y - h) :
-    h / Real.log y ≤ ∫ t in (y - h)..y, 1 / Real.log t := by
-  have hy1 : 1 < y := by linarith
-  have hly : 0 < Real.log y := Real.log_pos hy1
-  have hcont : ContinuousOn (fun t : ℝ => 1 / Real.log t) (Set.Icc (y - h) y) := by
-    apply ContinuousOn.div continuousOn_const
-    · exact Real.continuousOn_log.mono (fun t ht => by
-        simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-        exact (by linarith [ht.1] : (0 : ℝ) < t).ne')
-    · intro t ht
-      exact (Real.log_pos (by linarith [ht.1])).ne'
-  have hab : y - h ≤ y := by linarith
-  have hmono : ∫ t in (y - h)..y, (1 / Real.log y) ≤ ∫ t in (y - h)..y, 1 / Real.log t := by
-    apply intervalIntegral.integral_mono_on hab
-    · exact intervalIntegrable_const
-    · exact hcont.intervalIntegrable_of_Icc hab
-    · intro t ht
-      have ht0 : 0 < Real.log t := Real.log_pos (by linarith [ht.1])
-      exact one_div_le_one_div_of_le ht0 (Real.log_le_log (by linarith [ht.1]) ht.2)
-  rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
-  have : (y - (y - h)) * (1 / Real.log y) = h / Real.log y := by ring
-  linarith
+  exact bhp_minorant_progression_asymptotic_of_leaves σ hσ hσ1
 
 /-- The exact endpoint input of Decomp379a from the cited minorant asymptotic.
 BHP page 4 Theorem 3 part I, with the margin 0.9953 minus 0.0003 above 0.995.

@@ -51,14 +51,6 @@ noncomputable def theta (N : ℕ) : ℝ :=
 def ChenWangWeighted (C : ℝ) : Prop := ∀ N : ℕ, Odd N → C ≤ N → 0 < R3 N
 
 
-/-! ### Sealed statements -/
-
-/-- P0033 Chen-Wang 1996, main theorem, abstract: every odd integer `N ≥ exp(exp(9.715))`
-is a sum of three primes, here in the weighted circle method form `R3 N > 0`. Cited, the
-paper was not read; the threshold and the ≥ sign are from the journal's abstract. -/
-theorem chenWang_weighted : ChenWangWeighted (Real.exp (Real.exp 9.715)) := by sorry
-
-
 /-! ### Vacuity instances and links, zero sorry -/
 
 theorem term_nonneg (N p q r : ℕ) :
@@ -95,6 +87,13 @@ theorem r3_seven_pos : 0 < R3 7 :=
 statement does, for example from Helfgott's theorem. -/
 theorem chenWangWeighted_of_ternaryAbove {C : ℝ} (h : TernaryAbove C) :
     ChenWangWeighted C := fun N ho hN => r3_pos_of_isTernarySum (h N ho hN)
+
+/-- P0033 Chen-Wang 1996, main theorem, abstract: every odd integer `N ≥ exp(exp(9.715))`
+is a sum of three primes, here in the weighted circle method form `R3 N > 0`. Cited, the
+threshold and the ≥ sign are printed on page 169.
+CONDITIONAL on LeanLab.Ternary.helfgott_analytic through the plain threshold theorem. -/
+theorem chenWang_weighted : ChenWangWeighted (Real.exp (Real.exp 9.715)) := by
+  exact chenWangWeighted_of_ternaryAbove LeanLab.Ternary.chenWang
 
 /-- Vacuity instance for `ZeroFreeHigh`: with `c = -1` the region lies in `Re s > 1`,
 where Mathlib proves `L(s, χ) ≠ 0`. -/

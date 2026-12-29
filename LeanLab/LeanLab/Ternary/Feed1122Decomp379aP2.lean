@@ -9,19 +9,15 @@ The character pick out and the comparison of the main term with the
 logarithmic integral are proved here; only the display 1.7 input stays a LEAF.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Ternary.Feed1122Decomp379a
+import LeanLab.Ternary.Feed1122Decomp379aP2Blocks
 
 namespace LeanLab.Ternary.MMS.Task379
 open Finset Filter Topology
 
 open Classical in
-/-- LEAF: BHP 1997 page 3, Theorem 2 item i, display 1.7, for the section 4
-minorant a0 of page 4 with associated constant u0 above 0.9953 from page 41,
-applied as in the proof of Theorem 3 part I on page 4 with the interval I taken
-to be the short interval itself and with A equal to 4. For every Dirichlet
-character χ modulo d up to log squared, the twisted sum of a0 over the interval
-equals δ_χ u0 over L per integer, up to an error O of the length over L to the 4.
-HARD. -/
+/-- BHP pages 3 and 4, display 1.7 for the Section 4 lower minorant.
+Join consecutive blocks and normalize their densities to the endpoint y.
+CONDITIONAL on CharacterBlocks.section4_character_blocks. -/
 theorem bhp_minorant_character_sums (σ : ℝ) (hσ : 11 / 20 < σ) (hσ1 : σ < 1) :
     ∃ a0 : ℝ → ℕ → ℝ, (∀ y : ℝ, ∀ n : ℕ, a0 y n ≤ ρ n) ∧
       ∃ u0 : ℝ, 0.9953 < u0 ∧ ∃ C : ℝ, ∃ Y : ℝ, 1 < Y ∧ ∀ y : ℝ, Y ≤ y →
@@ -30,20 +26,15 @@ theorem bhp_minorant_character_sums (σ : ℝ) (hσ : 11 / 20 < σ) (hσ1 : σ <
         ‖∑ n ∈ ints (y - h) y, (a0 y n : ℂ) * χ (n : ZMod d) -
             (if χ = 1 then ((u0 * (ints (y - h) y).card / Real.log y : ℝ) : ℂ) else 0)‖ ≤
           C * h / Real.log y ^ (4 : ℕ) := by
-  -- Attempt 1, 2026-11-25, BLOCKED OUT OF REACH, see PROGRESS.md. The trivial minorant
-  -- a0 = 0 with u0 = 1 discharges the minorant clause 0 <= ρ n since ρ is the prime
-  -- indicator MMS.ρ, and the nonprincipal character sums vanish. It fails exactly at
-  -- the principal character: with card = (ints (y - h) y).card the goal reduces after
-  -- zero_sub, norm_neg, Complex.norm_real and ints_card_bounds to
-  --   card * Real.log y ^ 3 ≤ h,
-  -- and nlinarith cannot close it because card ≥ h - 1 while log^3 y is unbounded.
-  -- So any proof must build a genuine nonzero minorant of the primes with density
-  -- u0 / log y and small character sums on every short interval, which is exactly the
-  -- BHP 1997 section 4 lower sieve, pages 24 to 41. Mathlib has only the Selberg
-  -- bounding (upper) sieve, and the lab's section 4 construction itself is an open
-  -- conditional leaf, BHP1997/Decomp312a.lower_mean_value_supply and
-  -- BHP1997/DecompC165b.section4_lower.
-  sorry
+  obtain ⟨θ, hθ, hθσ, u0, C, X, a, hu0, ha, hp⟩ :=
+    CharacterBlocks.section4_character_blocks σ hσ
+  have hρ (n : ℕ) : 0 ≤ ρ n := by
+    unfold ρ
+    split <;> norm_num
+  obtain ⟨a0, ha0, K, Y, hY, hA⟩ :=
+    CharacterBlocks.character_sums_of_blocks ρ θ σ u0 C X a (by linarith)
+      hθσ.le hσ1 hρ ha hp
+  exact ⟨a0, ha0, u0, hu0, K, Y, hY, by simpa only [ints] using hA⟩
 
 /-- Character pick out of a residue class, BHP page 4 proof of Theorem 3 part I,
 standard orthogonality of Dirichlet characters. -/
@@ -83,6 +74,63 @@ theorem ints_card_bounds {y h : ℝ} (h1 : 1 ≤ h) (hyh : 0 ≤ y - h) :
   push_cast
   constructor <;> linarith
 
+/-- A zero minorant misses the positive principal main term by more than
+any fixed error constant with the fourth power of the logarithm.
+Diagnostic for BHP page 3, display 1.7, after adjoining the blocks. -/
+theorem zero_minorant_misses_principal_term (σ u C Y : ℝ) (hσ : 0 < σ)
+    (hσ1 : σ < 1) (hu : 0 < u) :
+    ∃ y h : ℝ, Y ≤ y ∧ y ^ σ ≤ h ∧ h ≤ y / Real.log y ∧
+      C * h / Real.log y ^ (4 : ℕ) <
+        ‖((u * (ints (y - h) y).card / Real.log y : ℝ) : ℂ)‖ := by
+  let K := 4 + 2 * |C| / u
+  have hev : ∀ᶠ y : ℝ in atTop, max Y 2 ≤ y ∧ K ≤ Real.log y ∧
+      2 ≤ y ^ σ ∧ ‖Real.log y‖ ≤ 1 * ‖y ^ (1 - σ)‖ := by
+    filter_upwards [eventually_ge_atTop (max Y 2), Real.tendsto_log_atTop.eventually_ge_atTop K,
+      (tendsto_rpow_atTop hσ).eventually_ge_atTop 2,
+      (isLittleO_log_rpow_atTop (sub_pos.mpr hσ1)).bound (by norm_num : (0 : ℝ) < 1)]
+      with y hy hL hp hsmall
+    exact ⟨hy, hL, hp, hsmall⟩
+  obtain ⟨y, hy, hL, hp, hsmall⟩ := hev.exists
+  let h := y ^ σ
+  have hy2 : 2 ≤ y := (le_max_right _ _).trans hy
+  have hy0 : 0 < y := by linarith
+  have hK : 0 ≤ 2 * |C| / u := by positivity
+  have hL4 : 4 ≤ Real.log y := by dsimp [K] at hL; linarith
+  have hLp : 0 < Real.log y := by linarith
+  have hlog : Real.log y ≤ y ^ (1 - σ) := by
+    simpa only [Real.norm_eq_abs, abs_of_pos hLp,
+      abs_of_nonneg (Real.rpow_nonneg hy0.le _), one_mul] using hsmall
+  have hhy : h ≤ y / Real.log y := by
+    rw [le_div_iff₀ hLp]
+    calc
+      h * Real.log y ≤ h * y ^ (1 - σ) := mul_le_mul_of_nonneg_left hlog (by linarith)
+      _ = y := by dsimp [h]; rw [← Real.rpow_add hy0]; ring_nf; simp
+  have hhy' : h ≤ y / 4 :=
+    hhy.trans (div_le_div_of_nonneg_left hy0.le (by norm_num) hL4)
+  have hcard := (ints_card_bounds (show 1 ≤ h by linarith)
+    (show 0 ≤ y - h by linarith)).1
+  have hcardHalf : h / 2 ≤ ((ints (y - h) y).card : ℝ) := by linarith
+  have huL : 2 * |C| < u * Real.log y := by
+    have hCL : 2 * |C| / u < Real.log y := by dsimp [K] at hL; linarith
+    rw [div_lt_iff₀ hu] at hCL
+    linarith
+  have hcube : Real.log y ≤ Real.log y ^ (3 : ℕ) := le_self_pow₀ (by linarith) (by decide)
+  have hCL : 2 * C < u * Real.log y ^ (3 : ℕ) := by
+    have h1 := mul_le_mul_of_nonneg_left hcube hu.le
+    linarith [le_abs_self C]
+  refine ⟨y, h, (le_max_left _ _).trans hy, le_rfl, hhy, ?_⟩
+  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity),
+    div_lt_div_iff₀ (by positivity) hLp]
+  calc
+    C * h * Real.log y < u * Real.log y ^ (3 : ℕ) * (h / 2) * Real.log y := by
+      have hc := mul_lt_mul_of_pos_right hCL (show 0 < h / 2 by linarith)
+      have hlt := mul_lt_mul_of_pos_right hc hLp
+      linarith
+    _ = u * Real.log y ^ (4 : ℕ) * (h / 2) := by ring
+    _ ≤ u * (ints (y - h) y).card * Real.log y ^ (4 : ℕ) := by
+      convert mul_le_mul_of_nonneg_left hcardHalf
+        (show 0 ≤ u * Real.log y ^ (4 : ℕ) by positivity) using 1; ring
+
 /-- The logarithmic integral of a short interval is at most its length over
 the log of the left end. Elementary step behind the main term in BHP page 4. -/
 theorem logIntegral_le_short {y h : ℝ} (hh : 0 ≤ h) (hyh : 1 < y - h) :
@@ -105,6 +153,31 @@ theorem logIntegral_le_short {y h : ℝ} (hh : 0 ≤ h) (hyh : 1 < y - h) :
       exact one_div_le_one_div_of_le hl (Real.log_le_log (by linarith) ht.1)
   rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
   have : (y - (y - h)) * (1 / Real.log (y - h)) = h / Real.log (y - h) := by ring
+  linarith
+
+/-- The logarithmic integral of a short interval is at least its length over log y.
+Derived elementary step behind the main term in BHP page 4, Theorem 3 part I. -/
+theorem logIntegral_ge_short {y h : ℝ} (hh : 0 ≤ h) (hyh : 1 < y - h) :
+    h / Real.log y ≤ ∫ t in (y - h)..y, 1 / Real.log t := by
+  have hy1 : 1 < y := by linarith
+  have hly : 0 < Real.log y := Real.log_pos hy1
+  have hcont : ContinuousOn (fun t : ℝ => 1 / Real.log t) (Set.Icc (y - h) y) := by
+    apply ContinuousOn.div continuousOn_const
+    · exact Real.continuousOn_log.mono (fun t ht => by
+        simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+        exact (by linarith [ht.1] : (0 : ℝ) < t).ne')
+    · intro t ht
+      exact (Real.log_pos (by linarith [ht.1])).ne'
+  have hab : y - h ≤ y := by linarith
+  have hmono : ∫ t in (y - h)..y, (1 / Real.log y) ≤ ∫ t in (y - h)..y, 1 / Real.log t := by
+    apply intervalIntegral.integral_mono_on hab
+    · exact intervalIntegrable_const
+    · exact hcont.intervalIntegrable_of_Icc hab
+    · intro t ht
+      have ht0 : 0 < Real.log t := Real.log_pos (by linarith [ht.1])
+      exact one_div_le_one_div_of_le ht0 (Real.log_le_log (by linarith [ht.1]) ht.2)
+  rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
+  have : (y - (y - h)) * (1 / Real.log y) = h / Real.log y := by ring
   linarith
 
 set_option maxHeartbeats 1000000 in

@@ -493,3 +493,15 @@ theorem cofactorMean_uniform_of_leaves :
   rwa [he] at h
 
 end LeanLab.Ternary.MMS.Task581.Feed1122
+
+namespace LeanLab.Ternary.MMS.Task581
+
+/-- Uniform cofactor means from the rescaled count and smooth transfer.
+MMS page 11 and page 12. CONDITIONAL on Feed1122.shortIntervalPNT_scaled. -/
+theorem cofactorMean_uniform :
+    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
+      ∀ p ∈ primeTriples x,
+        |cofactorMean x p - cofactorModel x p| ≤ δ / (tripleProduct p : ℝ) := by
+  exact Feed1122.cofactorMean_uniform_of_leaves
+
+end LeanLab.Ternary.MMS.Task581

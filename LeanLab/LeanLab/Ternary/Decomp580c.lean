@@ -3,7 +3,7 @@ Helfgott https://arxiv.org/abs/1312.7748v2 pages 50, 51 and 63.
 Independent remainder moment split. AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Ternary.Decomp580a
-import LeanLab.Ternary.Decomp580b
+import LeanLab.Ternary.Feed1122Decomp580b
 import LeanLab.Ternary.Decomp580d
 
 namespace LeanLab.Ternary.Task580

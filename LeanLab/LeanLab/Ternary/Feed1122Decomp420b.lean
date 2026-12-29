@@ -18,7 +18,8 @@ the minor arc integral of the Fourier norm is at most the Theorem 6.3 bound
 square of root of the L1 norm root pi over 2 times x times M plus T over kappa,
 plus root of P, where P is S of eta star at zero times E, and the inputs obey
 M at most 0.77962 x by the repaired 7.47, T at most 3.5776e-4 x, and
-P at most 1.0532e-11 x squared over kappa. This is a cited published input. -/
+P at most 1.0532e-11 x squared over kappa.
+CONDITIONAL on Task573.prime_moment_upper and Task580.star_mass_error. -/
 theorem helfgott_theorem63_minor_inputs (N : ℕ) (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
     ∃ M T P : ℝ, 0 ≤ M + T ∧ 0 ≤ P ∧
       M ≤ 0.77962 * LeanLab.Helfgott2013.xOf N ∧
@@ -28,7 +29,30 @@ theorem helfgott_theorem63_minor_inputs (N : ℕ) (hN : (10 : ℝ) ^ (27 : ℕ) 
         ‖helfgottIntegrand N α‖) ≤
         (Real.sqrt (Real.sqrt (Real.pi / 2) * LeanLab.Helfgott2013.xOf N * (M + T) /
             LeanLab.Helfgott2013.κ) + Real.sqrt P) ^ 2 := by
-  sorry
+  let x := LeanLab.Helfgott2013.xOf N
+  let κ := LeanLab.Helfgott2013.κ
+  let M : ℝ := 0.77962 * x
+  let T : ℝ := 3.5776e-4 * x
+  let P : ℝ := 1.0532e-11 * x ^ 2 / κ
+  let R : ℝ := x ^ 2 / κ
+  have hx : 4.9e26 ≤ x := (LeanLab.Helfgott2013.x_bounds (by
+    convert hN using 1; norm_num)).1
+  have hx0 : 0 ≤ x := by linarith
+  have hκ : 0 < κ := by norm_num [κ, LeanLab.Helfgott2013.κ]
+  have hR : 0 ≤ R := div_nonneg (sq_nonneg _) hκ.le
+  refine ⟨M, T, P, by dsimp [M, T]; positivity, by dsimp [P]; positivity,
+    le_rfl, le_rfl, le_rfl, ?_⟩
+  change (∫ α in Set.Ioc (0 : ℝ) 1 \ helfgottMajorArcs x, ‖helfgottIntegrand N α‖) ≤
+    (Real.sqrt (Real.sqrt (Real.pi / 2) * x * (M + T) / κ) + Real.sqrt P) ^ 2
+  have hmain : Real.sqrt (Real.pi / 2) * x * (M + T) / κ =
+      (Real.sqrt (Real.pi / 2) * (0.77962 + 3.5776e-4)) * R := by
+    dsimp [M, T, R]
+    ring
+  have hP : P = 1.0532e-11 * R := by dsimp [P, R]; ring
+  rw [hmain, hP,
+    Real.sqrt_mul (x := Real.sqrt (Real.pi / 2) * (0.77962 + 3.5776e-4)) (by positivity),
+    Real.sqrt_mul (x := (1.0532e-11 : ℝ)) (by norm_num), ← add_mul, mul_pow, Real.sq_sqrt hR]
+  exact Task573.minor_norm_integral_upper_before_rounding N hN
 
 /-- The repaired 7.48 arithmetic in the Theorem 6.3 form: with M at most 0.77962 x,
 T at most 3.5776e-4 x and P at most 1.0532e-11 x squared over kappa, the bound is

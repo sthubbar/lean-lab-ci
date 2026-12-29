@@ -4,6 +4,7 @@ Weighted L2 assembly for the prime and remainder split in Theorem 6.3.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Ternary.Decomp420e
+import LeanLab.Ternary.Decomp580c
 
 namespace LeanLab.Ternary.Task573
 open MeasureTheory
@@ -154,20 +155,23 @@ theorem prime_moment_upper (x : ℝ) (hx : 4.9e26 ≤ x) :
 Helfgott pages 50 and 51, Theorem 6.3 proof and the last display on page 51,
 with page 63 equations 7.26 and 7.27. This is the L infinity bound on eta star
 combined with Parseval for the removed small primes and nonprime powers.
-This leaf has no large prime moment or full Fourier integrand bound. -/
+This is the remainder estimate before combining the two moments.
+CONDITIONAL on Task580.star_mass_error. -/
 theorem remainder_moment_upper (x : ℝ) (hx : 4.9e26 ≤ x) :
     (∫ α in minorDomain x, starNorm x α * ‖remainderSeries x α‖ ^ 2) ≤
       1.0532e-11 * (x ^ 2 / LeanLab.Helfgott2013.κ) := by
-  sorry
+  exact Task580.remainder_moment_upper x hx
 
-/-- The two smaller moment leaves imply the exact repaired minor norm budget.
-Helfgott page 69 equation 7.48. The domain unfolds to the exact sealed arcs.
-CONDITIONAL ON prime_moment_upper and remainder_moment_upper. -/
-theorem minor_norm_integral_upper_decomposed (N : ℕ)
+/-- The repaired minor arc bound before the final scalar rounding.
+Helfgott page 69, display 7.48. CONDITIONAL on prime_moment_upper and
+Task580.star_mass_error. -/
+theorem minor_norm_integral_upper_before_rounding (N : ℕ)
     (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
     (∫ α in minorDomain (LeanLab.Helfgott2013.xOf N),
       ‖Task420.helfgottIntegrand N α‖) ≤
-        0.97757 * LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ := by
+      (Real.sqrt (Real.sqrt (Real.pi / 2) * (0.77962 + 3.5776e-4)) +
+        Real.sqrt 1.0532e-11) ^ 2 *
+        (LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ) := by
   let x := LeanLab.Helfgott2013.xOf N
   have hx : 4.9e26 ≤ x := (LeanLab.Helfgott2013.x_bounds (by
     convert hN using 1 <;> norm_num)).1
@@ -191,15 +195,23 @@ theorem minor_norm_integral_upper_decomposed (N : ℕ)
     (weighted_moment_integrable hx0 (primeSeries_continuous hx0))
     (weighted_moment_integrable hx0 (remainderSeries_continuous hx0)) hU hV
   simp_rw [← plusSeries_split] at h
-  have hs : (Real.sqrt A + Real.sqrt B) ^ 2 ≤ 0.97757 :=
-    LeanLab.Helfgott2013.repaired_minor
-  have hX : 0 ≤ x ^ 2 / LeanLab.Helfgott2013.κ := by
-    unfold LeanLab.Helfgott2013.κ
-    positivity
   simp_rw [norm_integrand_weighted]
+  exact h
+
+/-- The two smaller moment leaves imply the exact repaired minor norm budget.
+Helfgott page 69 equation 7.48. The domain unfolds to the exact sealed arcs.
+CONDITIONAL ON prime_moment_upper and remainder_moment_upper. -/
+theorem minor_norm_integral_upper_decomposed (N : ℕ)
+    (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
+    (∫ α in minorDomain (LeanLab.Helfgott2013.xOf N),
+      ‖Task420.helfgottIntegrand N α‖) ≤
+        0.97757 * LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ := by
+  apply (minor_norm_integral_upper_before_rounding N hN).trans
   calc
-    _ ≤ (Real.sqrt A + Real.sqrt B) ^ 2 * (x ^ 2 / LeanLab.Helfgott2013.κ) := h
-    _ ≤ 0.97757 * (x ^ 2 / LeanLab.Helfgott2013.κ) := mul_le_mul_of_nonneg_right hs hX
+    _ ≤ 0.97757 * (LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ) := by
+      apply mul_le_mul_of_nonneg_right LeanLab.Helfgott2013.repaired_minor
+      unfold LeanLab.Helfgott2013.κ
+      positivity
     _ = _ := by ring
 
 end LeanLab.Ternary.Task573

@@ -4,7 +4,7 @@ Baker, Harman and Pintz 1997, reference 2, pages 3, 4 and 41.
 Separate prime distribution from the elementary interval normalization.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
-import LeanLab.Ternary.Decomp361b
+import LeanLab.Ternary.Feed1122Decomp379a
 
 namespace LeanLab.Ternary.MMS.Task379
 open Finset Filter Topology
@@ -14,13 +14,15 @@ BHP page 4, proof of Theorem 3 part I, using Theorem 2 item i on page 3
 and the lower density above 0.9953 on page 41.
 The character expansion supplies the totient denominator used by MMS page 3.
 Only the lower estimate is retained, with coefficient 0.995 and log squared moduli.
-Closed intervals include the open lower endpoint count in BHP. -/
+The closed intervals use the rescaled block minorant.
+CONDITIONAL on CharacterBlocks.section4_character_blocks. -/
 theorem bhp_endpoint_lower (σ : ℝ) (hσ : 11 / 20 < σ) (hσ1 : σ < 1) :
     ∃ Y : ℝ, 1 < Y ∧ ∀ y : ℝ, Y ≤ y → ∀ h : ℝ,
       y ^ σ ≤ h → h ≤ y / Real.log y → ∀ d c : ℕ,
       1 ≤ d → (d : ℝ) ≤ Real.log y ^ (2 : ℕ) → Nat.Coprime c d →
       0.995 * h / (d.totient * Real.log y) ≤
-        ∑ n ∈ (ints (y - h) y).filter (fun n => n ≡ c [MOD d]), ρ n := by sorry
+        ∑ n ∈ (ints (y - h) y).filter (fun n => n ≡ c [MOD d]), ρ n := by
+  exact bhp_endpoint_lower_of_leaves σ hσ hσ1
 
 /-- The printed endpoint coefficient alone loses density when the endpoint increases.
 Derived diagnostic for MMS page 3 and BHP page 4. It explains the reserved margin. -/

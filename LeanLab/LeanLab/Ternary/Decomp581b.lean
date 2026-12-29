@@ -208,18 +208,6 @@ theorem cofactor_argument_bounds {x : ℝ} (hx : 1 < x) {p : ℕ × ℕ × ℕ}
   obtain ⟨ha, hab, hbc, hc⟩ := primeTriple_log_coordinates hx hp
   exact Task571.profile_argument_bounds ha (hab.trans (hbc.trans hc)) hab (hbc.trans hc) hbc hc
 
-/-- LEAF. Short interval rough cofactor asymptotics hold uniformly over the triples.
-MMS page 11 bottom Buchstab display from equation 5.1, continued on page 12.
-Apply the Buchstab identity and the prime number theorem in the rescaled
-reference interval with the fixed smooth weight. This estimates one cofactor
-sum with reciprocal modulus error. It does not sum over the primes and
-does not evaluate the ordered triple integral. -/
-theorem cofactorMean_uniform :
-    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
-      ∀ p ∈ primeTriples x,
-        |cofactorMean x p - cofactorModel x p| ≤ δ / (tripleProduct p : ℝ) := by
-  sorry
-
 /-- The ordered prime reciprocal modulus mass stays bounded.
 MMS page 11 bottom display, reciprocal modulus bound for the prime sum
 to integral passage, used only to control uniform cofactor errors.
@@ -1394,33 +1382,6 @@ theorem cofactor_sum_error {x δ : ℝ}
     _ ≤ ∑ p ∈ primeTriples x, |cofactorMean x p - cofactorModel x p| := abs_sum_le_sum_abs _ _
     _ ≤ ∑ p ∈ primeTriples x, δ / (tripleProduct p : ℝ) := sum_le_sum h
     _ = δ * tripleMass x := by simp [tripleMass, div_eq_mul_inv, mul_sum]
-
-/-- The summed cofactor mean has the integral limit from two analytic inputs.
-The reciprocal modulus mass bound is proved independently.
-MMS page 11 bottom display and page 12.
-CONDITIONAL ON cofactorMean_uniform and cofactorModel_sum_limit. -/
-theorem cofactor_sum_limit :
-    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
-      |(∑ p ∈ primeTriples x, cofactorMean x p) -
-        Task571.profileIntegral Task571.buchstabModel| ≤ δ := by
-  intro δ hδ
-  obtain ⟨C, hC, Xm, hm⟩ := tripleMass_bounded
-  obtain ⟨Xu, hu⟩ := cofactorMean_uniform (δ / (2 * C)) (by positivity)
-  obtain ⟨Xi, hi⟩ := cofactorModel_sum_limit (δ / 2) (by linarith)
-  refine ⟨max Xm (max Xu Xi), fun x hx => ?_⟩
-  have hm' := hm x ((le_max_left _ _).trans hx)
-  have hu' := hu x ((le_max_left Xu Xi).trans ((le_max_right _ _).trans hx))
-  have hi' := hi x ((le_max_right Xu Xi).trans ((le_max_right _ _).trans hx))
-  have he := cofactor_sum_error hu'
-  have hb : δ / (2 * C) * tripleMass x ≤ δ / 2 := by
-    calc
-      _ ≤ δ / (2 * C) * C := mul_le_mul_of_nonneg_left hm' (by positivity)
-      _ = δ / 2 := by field_simp
-  have ha := abs_add_le
-    ((∑ p ∈ primeTriples x, cofactorMean x p) - ∑ p ∈ primeTriples x, cofactorModel x p)
-    ((∑ p ∈ primeTriples x, cofactorModel x p) - Task571.profileIntegral Task571.buchstabModel)
-  rw [sub_add_sub_cancel] at ha
-  exact ha.trans (by linarith)
 
 /-- The logarithm weighted prime mass of an integer block has bounded error.
 Derived first coordinate prime quadrature step for MMS page 11 bottom display.

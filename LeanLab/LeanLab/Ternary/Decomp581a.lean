@@ -5,6 +5,7 @@ AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Ternary.Decomp571a
 import LeanLab.Ternary.Decomp678b
+import LeanLab.Ternary.Feed1122Decomp581b
 import LeanLab.AlmostPrimeSums.Decomp1544c
 
 namespace LeanLab.Ternary.MMS.Task581
@@ -148,33 +149,6 @@ theorem reference_error_ratio_tendsto_atTop {c : ℝ} (hc : c < 1) :
   filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with x hx
   exact (reference_error_ratio_eq hx c).symm
 
-/-- LEAF. The weighted prime contribution has normalized limit one.
-MMS page 11 bottom display, the prime number theorem in the reference interval.
-This is only the prime term and contains no composite rough numbers. -/
-theorem primeMean_limit :
-    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → |primeMean x - 1| ≤ δ := by
-  suffices hlimit : Filter.Tendsto primeMean Filter.atTop (nhds 1) by
-    intro δ hδ
-    have he := (Metric.tendsto_nhds.mp hlimit) δ hδ
-    obtain ⟨X, hX⟩ := Filter.eventually_atTop.mp he
-    exact ⟨X, fun x hx => (by simpa only [Real.dist_eq] using (hX x hx).le)⟩
-  sorry
-
-/-- LEAF. The composite least prime factor buckets give the Buchstab integral.
-MMS page 11 bottom display, Buchstab identity and prime number theorem,
-with the prime term removed. The substitution u equals log x over log p
-minus one gives the integral from one to three. This contains no prime term
-and no ordered triple correction from equation 5.1. -/
-theorem compositeMean_limit :
-    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
-      |compositeMean x - (∫ t in (1 : ℝ)..3, Task571.buchstabModel t)| ≤ δ := by
-  suffices hlimit : Filter.Tendsto compositeMean Filter.atTop
-      (nhds (∫ t in (1 : ℝ)..3, Task571.buchstabModel t)) by
-    intro δ hδ
-    have he := (Metric.tendsto_nhds.mp hlimit) δ hδ
-    obtain ⟨X, hX⟩ := Filter.eventually_atTop.mp he
-    exact ⟨X, fun x hx => (by simpa only [Real.dist_eq] using (hX x hx).le)⟩
-  sorry
 
 /-- The Buchstab recursion identifies the sum of the two limiting coefficients.
 MMS page 11 bottom display and the finite model recursion. -/
@@ -185,29 +159,6 @@ theorem rough_coefficient_identity :
   norm_num
   ring
 
-/-- The exact first rough mean limit follows from its prime and composite pieces.
-MMS page 11 first term of the bottom display.
-CONDITIONAL ON primeMean_limit and compositeMean_limit.
-This is the exact statement of the sealed roughReferenceMean_limit after unfolding. -/
-theorem roughReferenceMean_limit_supply :
-    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
-      |Real.log x * (∑ n ∈ ints x (x + Task379.referenceLength x),
-        Task379.referenceWeight x n * Task361.roughIndicator n (x ^ (1 / 4 : ℝ))) /
-        (∫ t in x..(x + Task379.referenceLength x), Task379.referenceWeight x t) -
-          4 * Task571.buchstabModel 4| ≤ δ := by
-  intro δ hδ
-  obtain ⟨Xp, hp⟩ := primeMean_limit (δ / 2) (by linarith)
-  obtain ⟨Xc, hc⟩ := compositeMean_limit (δ / 2) (by linarith)
-  refine ⟨max 1 (max Xp Xc), fun x hx => ?_⟩
-  rw [weighted_rough_split ((le_max_left _ _).trans hx), ← rough_coefficient_identity]
-  have hp' := hp x ((le_max_left Xp Xc).trans ((le_max_right _ _).trans hx))
-  have hc' := hc x ((le_max_right Xp Xc).trans ((le_max_right _ _).trans hx))
-  have he : primeMean x + compositeMean x -
-      (1 + ∫ t in (1 : ℝ)..3, Task571.buchstabModel t) =
-      (primeMean x - 1) +
-        (compositeMean x - ∫ t in (1 : ℝ)..3, Task571.buchstabModel t) := by ring
-  rw [he]
-  exact (abs_add_le _ _).trans (by linarith)
 
 /-- The zero endpoint lets the closed reference sum use the Abel convention.
 Derived endpoint bookkeeping for MMS page 11 bottom display. -/
@@ -1047,5 +998,139 @@ theorem compositeMean_limit_of_model_error
 #print axioms reference_error_ratio_eq
 #print axioms reference_error_ratio_tendsto_atTop
 #print axioms compositeMean_limit_of_model_error
+
+/-- The unscaled reference count for MMS page 11 bottom display.
+Specialize the uniform rescaled estimate to divisor one.
+CONDITIONAL on Feed1122.shortIntervalPNT_scaled. -/
+theorem shortIntervalPNT_reference :
+    ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ a b : ℝ, x ≤ a → a ≤ b →
+      b ≤ x + Task379.referenceLength x →
+      |Real.log x * (((ints x (x + Task379.referenceLength x)).filter
+          (fun n : ℕ => n.Prime ∧ a < (n : ℝ) ∧ (n : ℝ) < b)).card : ℝ) - (b - a)| ≤
+        ε * Task379.referenceLength x := by
+  intro ε hε
+  obtain ⟨X, hX⟩ := Feed1122.shortIntervalPNT_scaled ε hε
+  refine ⟨max X 1, fun x hx a b ha hab hb => ?_⟩
+  have hx1 : 1 ≤ x := (le_max_right _ _).trans hx
+  have hd : ((1 : ℕ) : ℝ) ≤ x ^ (9 / 10 : ℝ) := by
+    simpa only [Nat.cast_one] using Real.one_le_rpow hx1 (by norm_num : (0 : ℝ) ≤ 9 / 10)
+  simpa only [Nat.cast_one, div_one, one_mul] using
+    hX x ((le_max_left _ _).trans hx) 1 le_rfl hd a b ha hab hb
+
+/-- The open subinterval prime count differs from the cumulative prime count
+difference only at the right endpoint. Derived endpoint check for MMS page 11. -/
+private theorem reference_prime_count_endpoint {x t H : ℝ} (hx : 0 ≤ x)
+    (hxt : x ≤ t) (ht : t ≤ x + H) :
+    |(((ints x (x + H)).filter (fun n : ℕ => n.Prime ∧ x < (n : ℝ) ∧ (n : ℝ) < t)).card : ℝ) -
+        ((∑ n ∈ Icc 0 ⌊t⌋₊, ρ n) - ∑ n ∈ Icc 0 ⌊x⌋₊, ρ n)| ≤ 1 := by
+  let A := Icc 0 ⌊x⌋₊
+  let B := Ioc ⌊x⌋₊ ⌊t⌋₊
+  let P := B.filter Nat.Prime
+  let Q := (ints x (x + H)).filter (fun n : ℕ => n.Prime ∧ x < (n : ℝ) ∧ (n : ℝ) < t)
+  have hxtFloor := Nat.floor_mono hxt
+  have hunion : A ∪ B = Icc 0 ⌊t⌋₊ := by
+    ext n
+    simp only [A, B, mem_union, mem_Icc, mem_Ioc]
+    omega
+  have hdisj : Disjoint A B := by
+    rw [Finset.disjoint_left]
+    intro n ha hb
+    exact (mem_Ioc.mp hb).1.not_ge (mem_Icc.mp ha).2
+  have hsum : (∑ n ∈ Icc 0 ⌊t⌋₊, ρ n) - ∑ n ∈ A, ρ n = ∑ n ∈ B, ρ n := by
+    rw [← hunion, sum_union hdisj, add_sub_cancel_left]
+  have hcard : (∑ n ∈ B, ρ n) = (P.card : ℝ) := by
+    rw [show (P.card : ℝ) = ∑ _n ∈ P, (1 : ℝ) by simp]
+    rw [show P = B.filter Nat.Prime from rfl, Finset.sum_filter]
+    simp only [ρ]
+  have hQP : Q ⊆ P := by
+    intro n hn
+    obtain ⟨_, hp, hl, hu⟩ := mem_filter.mp hn
+    exact mem_filter.mpr ⟨mem_Ioc.mpr ⟨(Nat.floor_lt hx).mpr hl, Nat.le_floor hu.le⟩, hp⟩
+  have hPQ : P ⊆ insert ⌊t⌋₊ Q := by
+    intro n hn
+    obtain ⟨hn, hp⟩ := mem_filter.mp hn
+    obtain ⟨hnx, hnt⟩ := mem_Ioc.mp hn
+    have ht0 := hx.trans hxt
+    have hnlo := (Nat.floor_lt hx).mp hnx
+    have hnhi := (Nat.le_floor_iff ht0).mp hnt
+    rcases hnhi.lt_or_eq with hlt | heq
+    · apply Finset.mem_insert_of_mem
+      refine mem_filter.mpr ⟨?_, hp, hnlo, hlt⟩
+      exact mem_Icc.mpr ⟨Nat.ceil_le.mpr hnlo.le, Nat.le_floor (hnhi.trans ht)⟩
+    · exact Finset.mem_insert.mpr (Or.inl (by rw [← heq, Nat.floor_natCast]))
+  have hlo : (Q.card : ℝ) ≤ P.card := by exact_mod_cast card_le_card hQP
+  have hhi : (P.card : ℝ) ≤ (Q.card : ℝ) + 1 := by
+    exact_mod_cast (card_le_card hPQ).trans (Finset.card_insert_le _ _)
+  change |(Q.card : ℝ) - ((∑ n ∈ Icc 0 ⌊t⌋₊, ρ n) - ∑ n ∈ A, ρ n)| ≤ 1
+  rw [hsum, hcard, abs_le]
+  constructor <;> linarith
+
+/-- The short interval prime number theorem at divisor one supplies the
+cumulative prime count error used by the reference weight.
+MMS page 11 bottom display. CONDITIONAL on Feed1122.shortIntervalPNT_scaled. -/
+theorem reference_prime_prefix_error :
+    ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ t ∈ Set.Icc x (x + Task379.referenceLength x),
+      |(∑ n ∈ Icc 0 ⌊t⌋₊, ρ n) - (∑ n ∈ Icc 0 ⌊x⌋₊, ρ n) -
+        (t - x) / Real.log x| ≤ ε * Task379.referenceLength x / Real.log x := by
+  intro ε hε
+  obtain ⟨X₁, hX₁⟩ := shortIntervalPNT_reference (ε / 2) (by positivity)
+  obtain ⟨X₂, hX₂⟩ := eventually_atTop.mp
+    ((Real.tendsto_log_atTop.eventually_ge_atTop 4).and
+      ((isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)).bound
+        (by positivity : (0 : ℝ) < ε / 2)))
+  refine ⟨max (max X₁ X₂) 2, fun x hx t ht => ?_⟩
+  have hx₂ : 2 ≤ x := (le_max_right _ _).trans hx
+  have hx0 : 0 < x := by linarith
+  have hxX₁ : X₁ ≤ x := (le_max_left _ _).trans ((le_max_left _ _).trans hx)
+  have hxX₂ : X₂ ≤ x := (le_max_right _ _).trans ((le_max_left _ _).trans hx)
+  obtain ⟨hL, hsmall⟩ := hX₂ x hxX₂
+  have hL0 : 0 < Real.log x := by linarith
+  have hsqrt : Real.sqrt (Real.log x) ≤ Real.log x / 2 := by
+    apply (Real.sqrt_le_left (by positivity)).mpr
+    nlinarith [mul_nonneg (sub_nonneg.mpr hL) hL0.le]
+  have hpow : x ^ (1 / 2 : ℝ) ≤ Task379.referenceLength x := by
+    calc
+      _ = x * Real.exp (-(Real.log x / 2)) := by
+        rw [Real.rpow_def_of_pos hx0, ← Real.exp_log hx0, ← Real.exp_add]
+        simp only [Real.log_exp]
+        congr 1
+        ring
+      _ ≤ Task379.referenceLength x :=
+        mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (neg_le_neg hsqrt)) hx0.le
+  have hlog : Real.log x ≤ ε / 2 * Task379.referenceLength x := by
+    have hh : Real.log x ≤ ε / 2 * x ^ (1 / 2 : ℝ) := by
+      simpa only [Real.norm_eq_abs, abs_of_pos hL0, abs_of_nonneg (Real.rpow_nonneg hx0.le _)] using hsmall
+    exact hh.trans (mul_le_mul_of_nonneg_left hpow (by positivity))
+  let Q := ((ints x (x + Task379.referenceLength x)).filter
+    (fun n : ℕ => n.Prime ∧ x < (n : ℝ) ∧ (n : ℝ) < t)).card
+  let P := (∑ n ∈ Icc 0 ⌊t⌋₊, ρ n) - ∑ n ∈ Icc 0 ⌊x⌋₊, ρ n
+  have hQ : |Real.log x * (Q : ℝ) - (t - x)| ≤ ε / 2 * Task379.referenceLength x :=
+    hX₁ x hxX₁ x t le_rfl ht.1 ht.2
+  have hPQ : |P - (Q : ℝ)| ≤ 1 := by
+    rw [abs_sub_comm]
+    exact reference_prime_count_endpoint hx0.le ht.1 ht.2
+  change |P - (t - x) / Real.log x| ≤ _
+  rw [le_div_iff₀ hL0]
+  have habs : |(P - (t - x) / Real.log x) * Real.log x| =
+      |P - (t - x) / Real.log x| * Real.log x := by
+    rw [abs_mul, abs_of_pos hL0]
+  rw [← habs]
+  have he : (P - (t - x) / Real.log x) * Real.log x =
+      (Real.log x * (Q : ℝ) - (t - x)) + Real.log x * (P - (Q : ℝ)) := by
+    field_simp [hL0.ne']; ring
+  rw [he]
+  calc
+    _ ≤ |Real.log x * (Q : ℝ) - (t - x)| + |Real.log x * (P - (Q : ℝ))| := abs_add_le _ _
+    _ ≤ ε / 2 * Task379.referenceLength x + Real.log x := by
+      rw [abs_mul, abs_of_pos hL0]
+      nlinarith [mul_le_mul_of_nonneg_left hPQ hL0.le]
+    _ ≤ ε * Task379.referenceLength x := by linarith
+
+/-- The weighted prime contribution has normalized limit one.
+MMS page 11 bottom display, the prime number theorem in the reference interval.
+CONDITIONAL on Feed1122.shortIntervalPNT_scaled. -/
+theorem primeMean_limit :
+    ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x → |primeMean x - 1| ≤ δ := by
+  exact primeMean_limit_of_counting_error reference_prime_prefix_error
 
 end LeanLab.Ternary.MMS.Task581

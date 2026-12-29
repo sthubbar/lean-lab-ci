@@ -5,6 +5,8 @@ The two remaining asymptotics require uniform rough number estimates.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Ternary.Decomp571a
+import LeanLab.Ternary.Feed1122Decomp581aS145
+import LeanLab.Ternary.Decomp581c
 
 namespace LeanLab.Ternary.MMS.Task571
 open Finset MeasureTheory
@@ -99,30 +101,24 @@ theorem pnt_envelope_not_half_referenceLength {c x : ℝ}
 /-- LEAF. The first rough indicator has limiting weighted coefficient four omega four.
 MMS page 11 equation 5.1 and bottom Buchstab display.
 This asks only for the first summand. The ordered triple sum is excluded.
-The shrinking relative interval and the fixed smooth reference weight are explicit. -/
+The shrinking relative interval and the fixed smooth reference weight are explicit.
+CONDITIONAL on Task581.primeMean_limit and Task581.compositeMean_limit. -/
 theorem roughReferenceMean_limit :
     ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
       |roughReferenceMean x - 4 * buchstabModel 4| ≤ δ := by
-  intro δ hδ
-  refine ⟨0, ?_⟩
-  intro x hx
-  have : |roughReferenceMean x - 4 * buchstabModel 4| ≤ δ := by
-    sorry
-  exact this
+  unfold roughReferenceMean
+  exact Task581.roughReferenceMean_limit_supply
 
 /-- LEAF. The ordered triple correction has the displayed limiting Buchstab integral.
 MMS page 11 equation 5.1 and bottom display, continued on page 12.
 This excludes the first rough indicator, positivity and every numerical bound.
-It requires the prime sum to integral passage uniformly over the ordered prime triples. -/
+It requires the prime sum to integral passage uniformly over the ordered prime triples.
+CONDITIONAL on Task581.cofactorMean_uniform. -/
 theorem correctionReferenceMean_limit :
     ∀ δ : ℝ, 0 < δ → ∃ X : ℝ, ∀ x : ℝ, X ≤ x →
       |correctionReferenceMean x - profileIntegral buchstabModel| ≤ δ := by
-  intro δ hδ
-  refine ⟨0, ?_⟩
-  intro x hx
-  have : |correctionReferenceMean x - profileIntegral buchstabModel| ≤ δ := by
-    sorry
-  exact this
+  unfold correctionReferenceMean
+  exact Task581.correctionReferenceMean_limit_supply
 
 /-- The exact sealed mean converges to the paper coefficient from the two smaller limits.
 MMS page 11 bottom display. CONDITIONAL ON roughReferenceMean_limit
