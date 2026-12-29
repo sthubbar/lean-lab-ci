@@ -70,8 +70,10 @@ lemma ell_over_log_le_bennett_error {ℓ : ℝ} (h1 : 1.567 ≤ ℓ) (h6 : ℓ �
   · -- `2.5 ≤ ℓ ≤ 3`
     have e1 := log_ge_pow_two_bound 2 (show (0 : ℝ) < 4.5 by norm_num)
     have e2 := log_ge_pow_two_bound 2 (show (0 : ℝ) < 3.5 by norm_num)
-    have m1 := mono (show (0 : ℝ) < 4.5 by norm_num) (show (4.5 : ℝ) ≤ 2 + ℓ by linarith)
-    have m2 := mono (show (0 : ℝ) < 3.5 by norm_num) (show (3.5 : ℝ) ≤ 1 + ℓ by linarith)
+    have m1 := mono (show (0 : ℝ) < 4.5 by norm_num)
+      (show (4.5 : ℝ) ≤ 2 + ℓ by linarith)
+    have m2 := mono (show (0 : ℝ) < 3.5 by norm_num)
+      (show (3.5 : ℝ) ≤ 1 + ℓ by linarith)
     norm_num at e1 e2
     exact ell_over_log_le_of_bounds hB.le hC (lo := 2.5) (a := 1.49) (c := 1.24) (by norm_num)
       (by linarith) (by linarith) (by norm_num) (by norm_num)
@@ -109,7 +111,9 @@ theorem bennett_lemma_6_1_c (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitiv
           (χ (-1)).re / 4)| ≤
       Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi)) /
         Real.log (2 + Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi))) := by
-  sorry
+  -- This is exactly the lemma proved in the imported file.
+  exact
+    (bennett_lemma_6_1_c χ hχ hq hq935 (by linarith) hℓ1.le hℓ6)
 
 /-- Split of `bennett_small_ell_zero_count`, same statement, from the Lemma 6.1 (c) leaf and the
 proved comparison of the two error terms. -/
