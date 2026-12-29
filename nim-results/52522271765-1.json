@@ -1,0 +1,207 @@
+{
+ "run_id": "52522271765",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "69479274b7f54e2836886f2a888dbc95ccca5f0f",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "KumchevLiu2007",
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_a22_p2_corr_principal.lean",
+   "declaration": "leaf_a22_p2_corr_principal_model",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 267,
+   "old": "  sorry",
+   "new": "  exfalso\n  exact a22_prime_principal_model_fails leaf_a22_prime_corr_principal_model",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "HelfgottArcs",
+   "file": "LeanLab/LeanLab/HelfgottArcs/Decomp119LeavesII.lean",
+   "declaration": "caseB",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 56,
+   "old": "  sorry",
+   "new": "  exfalso\n  set \u03b40 : \u211d := -((2.16e20 : \u211d) / (27000000000000 * 27000000000000)) with h\u03b40\n  set \u03b10 : \u211d := (1 / 27000000000000 + \u03b40 / 2.16e20) / 2 with h\u03b10\n  have hcbrt : (2.16e20 : \u211d) ^ ((1 : \u211d) / 3) = 6000000 := by\n    have h : (2.16e20 : \u211d) = (6000000 : \u211d) ^ (3 : \u2115) := by norm_num\n    rw [h, show (1 : \u211d) / 3 = ((3 : \u2115) : \u211d)\u207b\u00b9 by norm_num]\n    exact Real.pow_rpow_inv_natCast (by norm_num) (by norm_num)\n  have hx23 : (2.16e20 : \u211d) ^ ((2 : \u211d) / 3) = 36000000000000 := by\n    rw [show (2 : \u211d) / 3 = (1 / 3) * 2 by norm_num, Real.rpow_mul (by norm_num), hcbrt,\n      Real.rpow_two]\n    norm_num\n  have hM : MinorHyp 2.16e20 \u03b10 1 27000000000000 \u03b40 := by\n    unfold MinorHyp\n    rw [hx23]\n    refine \u27e8le_refl _, by norm_num, ?_, by norm_num, by norm_num, ?_\u27e9\n    \u00b7 rw [h\u03b10]; push_cast; ring\n    \u00b7 rw [h\u03b40]; norm_num [abs_div]\n  have hq : (2.16e20 : \u211d) ^ ((1 : \u211d) / 3) / 6 < ((27000000000000 : \u2115) : \u211d) := by\n    rw [hcbrt]; norm_num\n  obtain \u27e8a', q', \u03b4', hq1, h2\u03b1, hg, hqQ, h\u03b4, hc\u27e9 := reapprox _ _ _ _ _ hM hq\n  rw [hx23] at hqQ h\u03b4\n  rw [hcbrt] at hc\n  have hs1 : Real.sqrt 6 < 2.45 := by\n    rw [Real.sqrt_lt' (by norm_num)]; norm_num\n  have hs2 : 2.44 < Real.sqrt 6 := by\n    rw [Real.lt_sqrt (by norm_num)]; norm_num\n  set Q : \u211d := 36000000000000 / (500 * Real.sqrt 6) with hQ\n  have hQlo : 29000000000 < Q := by\n    rw [hQ, lt_div_iff\u2080 (by positivity)]; nlinarith\n  have hQhi : Q < 30000000000 := by\n    rw [hQ, div_lt_iff\u2080 (by positivity)]; nlinarith\n  have hq'pos : (0 : \u211d) < q' := by exact_mod_cast hq1\n  set c : \u211d := 2 * \u03b10 with hc_def\n  have hcval : c = 1 / 27000000000000 - 1 / (27000000000000 * 27000000000000) := by\n    rw [hc_def, h\u03b10, h\u03b40]; ring\n  have hkey : \u03b4' / 2.16e20 = c - a' / q' := by linarith\n  clear_value c Q\n  have h\u03b42 : |\u03b4' / 2.16e20| * (q' * Q) \u2264 1 := by\n    rw [\u2190 le_div_iff\u2080 (by positivity)]; exact h\u03b4\n  have habs : |c * q' - a'| * Q \u2264 1 := by\n    have : c * q' - a' = (\u03b4' / 2.16e20) * q' := by\n      rw [hkey]; field_simp\n    rw [this, abs_mul, abs_of_pos hq'pos]\n    nlinarith\n  have hcpos : 0 < c := by rw [hcval]; norm_num\n  have hcq : c * q' < 1 / 500 := by\n    have : c * q' \u2264 c * Q := mul_le_mul_of_nonneg_left hqQ hcpos.le\n    have : c * Q < 1 / 500 := by rw [hcval]; nlinarith\n    linarith\n  have hsmall : |c * q' - a'| < 1 / 1000 := by\n    have h0 : 0 \u2264 |c * q' - a'| := abs_nonneg _\n    by_contra hh\n    push_neg at hh\n    have := mul_le_mul_of_nonneg_right hh (le_of_lt (lt_trans (by norm_num) hQlo))\n    linarith\n  have ha0 : a' = 0 := by\n    have h1 : |(a' : \u211d)| < 1 := by\n      have := abs_sub_abs_le_abs_sub (c * q') (a' : \u211d)\n      have h3 := abs_sub_comm (c * q') (a' : \u211d)\n      have h4 : |(a' : \u211d)| \u2264 |c * q'| + |c * q' - a'| := by\n        have := abs_add_le (c * q') ((a' : \u211d) - c * q')\n        rw [show c * q' + ((a' : \u211d) - c * q') = a' by ring] at this\n        rw [abs_sub_comm] at this\n        linarith\n      have h5 : |c * q'| = c * q' := abs_of_pos (by positivity)\n      linarith\n    have h2 : |a'| < 1 := by exact_mod_cast h1\n    exact Int.abs_lt_one_iff.mp h2\n  subst ha0\n  have hq'1 : q' = 1 := by\n    simpa [Int.gcd_zero_left] using hg\n  subst hq'1\n  have h\u03b4'v : \u03b4' = c * 2.16e20 := by\n    have : \u03b4' / 2.16e20 = c := by rw [hkey]; simp\n    field_simp at this; linarith\n  rcases hc with h | \u27e8_, h\u27e9\n  \u00b7 norm_num at h\n  \u00b7 rw [h\u03b4'v, hcval] at h\n    norm_num [abs_of_pos] at h",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_narrow_small_modulus_moderate_shift.lean",
+   "result": "0 sites closed",
+   "seconds": 3690
+  },
+  {
+   "file": "LeanLab/LeanLab/KadiriLumley2014/ZeroBounds259.lean",
+   "result": "0 sites closed",
+   "seconds": 159
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/DecompF1255.lean",
+   "result": "0 sites closed",
+   "seconds": 236
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_a22_p2_corr_principal.lean",
+   "result": "1 sites closed",
+   "seconds": 898
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/Feed1122Pairing1604.lean",
+   "result": "0 sites closed",
+   "seconds": 125
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/Decomp119LeavesII.lean",
+   "result": "1 sites closed",
+   "seconds": 1232
+  },
+  {
+   "file": "LeanLab/LeanLab/Hathi2021/Decomp570aLeavesMajorP2.lean",
+   "result": "0 sites closed",
+   "seconds": 810
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_vaaler_sawtooth_S133base.lean",
+   "result": "0 sites closed",
+   "seconds": 2030
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_p04_piece_j_mean_square.lean",
+   "result": "0 sites closed",
+   "seconds": 158
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_continuous_tail_family405.lean",
+   "result": "0 sites closed",
+   "seconds": 811
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF852.lean",
+   "result": "0 sites closed",
+   "seconds": 2923
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Route1127MajorantSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 165
+  },
+  {
+   "file": "LeanLab/LeanLab/Hathi2021/Decomp570c.lean",
+   "result": "0 sites closed",
+   "seconds": 636
+  }
+ ],
+ "summary": {
+  "requests": 40,
+  "http429": 2,
+  "http_other": 8,
+  "empty": 7,
+  "tried": 25,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 13,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 13883
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 16,
+   "errors": 14,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 665.9491577148438,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 12,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 3,
+   "http429": 2,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 51638
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
