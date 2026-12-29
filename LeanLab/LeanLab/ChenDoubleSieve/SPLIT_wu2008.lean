@@ -35,7 +35,30 @@ estimate that, for all sufficiently large natural `N`, `1 / (log N)^2` is at mos
 theorem leaf_wu2008_inv_log_sq_small :
     ∃ N₁ : ℕ, ∀ N : ℕ, N₁ ≤ N →
       1 / Real.log (N : ℝ) ^ 2 ≤ (1 / 10000 : ℝ) * twinC := by
-  sorry
+  have htw : 0 < twinC := twinC_pos
+  let R : ℝ := Real.sqrt (10000 / twinC)
+  have hRpos : 0 < R := by
+    dsimp [R]
+    exact Real.sqrt_pos.mpr (by positivity)
+  have hev : ∀ᶠ N : ℕ in Filter.atTop, R ≤ Real.log (N : ℝ) :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop R
+  obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp hev
+  refine ⟨N₁, fun N hN => ?_⟩
+  have hlogR : R ≤ Real.log (N : ℝ) := hN₁ N hN
+  have hlogpos : 0 < Real.log (N : ℝ) := lt_of_lt_of_le hRpos hlogR
+  have hsq : (10000 / twinC : ℝ) ≤ Real.log (N : ℝ) ^ 2 := by
+    rw [← Real.sq_sqrt (show (0 : ℝ) ≤ 10000 / twinC by positivity)]
+    exact pow_le_pow_left₀ hRpos.le hlogR 2
+  have hmul : (10000 : ℝ) ≤ Real.log (N : ℝ) ^ 2 * twinC := by
+    rw [div_le_iff₀ htw] at hsq
+    exact hsq
+  have hlog2pos : 0 < Real.log (N : ℝ) ^ 2 := sq_pos_of_ne_zero (ne_of_gt hlogpos)
+  rw [div_le_iff₀ hlog2pos]
+  calc
+    (1 : ℝ) = (1 / 10000 : ℝ) * 10000 := by norm_num
+    _ ≤ (1 / 10000 : ℝ) * (Real.log (N : ℝ) ^ 2 * twinC) :=
+      mul_le_mul_of_nonneg_left hmul (by norm_num)
+    _ = (1 / 10000 : ℝ) * twinC * Real.log (N : ℝ) ^ 2 := by ring
 
 /-- LEAF. Step three of the lower bound: for every `N ≥ 2`, `Theta N`
 dominates its twin-prime singular series factor `twinC * N / (log N)^2`, because
