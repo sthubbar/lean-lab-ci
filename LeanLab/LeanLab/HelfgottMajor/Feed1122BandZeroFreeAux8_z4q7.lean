@@ -107,6 +107,7 @@ lemma window_empty_of_eight_z4q7 (χ : DirichletCharacter ℂ 8) (hχ : χ.IsPri
     have hzim : z.im = ρ.im := by simp [z]
     exact hzf z (by rw [hzre]; linarith) (by rw [hzre]; linarith)
       (by rw [hzim]; exact hρim1) (by rw [hzim]; exact hleT) hrefl
+variable {q : ℕ} [NeZero q]
 lemma band_window_zero_free_level_eight_aux_z4q7 (χ : DirichletCharacter ℂ q) [NeZero q]
     (hχ : χ.IsPrimitive) (hq : q = 8) :
     ∀ ρ ∈ stripZeros χ (2 * Real.pi * Real.exp 1 / (q : ℝ)), ρ.im ≤ 1 := by
