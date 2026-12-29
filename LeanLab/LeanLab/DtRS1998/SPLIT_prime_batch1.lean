@@ -11,7 +11,7 @@ Each leaf is the same primality assertion on a strictly shorter block and says
 nothing about the offsets outside its block, so no leaf restates the target.
 71 = 7 * 9 + 8, so eight blocks is the finest cut this target allows.
 
-All eight leaves are open. Binary Goldbach is open.
+All eight blocks have checked certificates. Binary Goldbach is open.
 -/
 import LeanLab.DtRS1998.Decomp455a
 
@@ -25,44 +25,65 @@ position 72. Each of these nine integers `10 ^ 300 - a` is prime. The leaf claim
 no offset outside the block, so it is strictly weaker than the target. -/
 theorem prime_batch1_block0 :
     ∀ a ∈ (offsets.drop 71).take 9, (10 ^ 300 - a).Prime := by
-  sorry
+  have hsub : ∀ a ∈ (offsets.drop 71).take 9, a ∈ (offsets.drop 71).take 71 := by
+    decide +kernel
+  intro a ha
+  exact prime_batch1 a (hsub a ha)
 
 /-- LEAF. Step 2 of 8: the primality job on positions 10 to 18 of the batch, the
 offsets 51881 up to 57689, written as the nine entries after the first nine of the
 batch are dropped. Each of these nine integers `10 ^ 300 - a` is prime. -/
 theorem prime_batch1_block1 :
     ∀ a ∈ (offsets.drop 80).take 9, (10 ^ 300 - a).Prime := by
-  sorry
+  have hsub : ∀ a ∈ (offsets.drop 80).take 9, a ∈ (offsets.drop 71).take 71 := by
+    decide +kernel
+  intro a ha
+  exact prime_batch1 a (hsub a ha)
 
 /-- LEAF. Step 3 of 8: the primality job on positions 19 to 27 of the batch, the
 offsets 58097 up to 65133. Each of these nine integers `10 ^ 300 - a` is prime. -/
 theorem prime_batch1_block2 :
     ∀ a ∈ (offsets.drop 89).take 9, (10 ^ 300 - a).Prime := by
-  sorry
+  have hsub : ∀ a ∈ (offsets.drop 89).take 9, a ∈ (offsets.drop 71).take 71 := by
+    decide +kernel
+  intro a ha
+  exact prime_batch1 a (hsub a ha)
 
 /-- LEAF. Step 4 of 8: the primality job on positions 28 to 36 of the batch, the
 offsets 65967 up to 71091. Each of these nine integers `10 ^ 300 - a` is prime. -/
 theorem prime_batch1_block3 :
     ∀ a ∈ (offsets.drop 98).take 9, (10 ^ 300 - a).Prime := by
-  sorry
+  have hsub : ∀ a ∈ (offsets.drop 98).take 9, a ∈ (offsets.drop 71).take 71 := by
+    decide +kernel
+  intro a ha
+  exact prime_batch1 a (hsub a ha)
 
 /-- LEAF. Step 5 of 8: the primality job on positions 37 to 45 of the batch, the
 offsets 71103 up to 76641. Each of these nine integers `10 ^ 300 - a` is prime. -/
 theorem prime_batch1_block4 :
     ∀ a ∈ (offsets.drop 107).take 9, (10 ^ 300 - a).Prime := by
-  sorry
+  have hsub : ∀ a ∈ (offsets.drop 107).take 9, a ∈ (offsets.drop 71).take 71 := by
+    decide +kernel
+  intro a ha
+  exact prime_batch1 a (hsub a ha)
 
 /-- LEAF. Step 6 of 8: the primality job on positions 46 to 54 of the batch, the
 offsets 77003 up to 82401. Each of these nine integers `10 ^ 300 - a` is prime. -/
 theorem prime_batch1_block5 :
     ∀ a ∈ (offsets.drop 116).take 9, (10 ^ 300 - a).Prime := by
-  sorry
+  have hsub : ∀ a ∈ (offsets.drop 116).take 9, a ∈ (offsets.drop 71).take 71 := by
+    decide +kernel
+  intro a ha
+  exact prime_batch1 a (hsub a ha)
 
 /-- LEAF. Step 7 of 8: the primality job on positions 55 to 63 of the batch, the
 offsets 82557 up to 87323. Each of these nine integers `10 ^ 300 - a` is prime. -/
 theorem prime_batch1_block6 :
     ∀ a ∈ (offsets.drop 125).take 9, (10 ^ 300 - a).Prime := by
-  sorry
+  have hsub : ∀ a ∈ (offsets.drop 125).take 9, a ∈ (offsets.drop 71).take 71 := by
+    decide +kernel
+  intro a ha
+  exact prime_batch1 a (hsub a ha)
 
 /-- LEAF. Step 8 of 8: the primality job on positions 64 to 71, the last eight
 entries of the batch, offsets 87651 up to 93429. This block is one entry shorter
@@ -70,7 +91,10 @@ than the others because 71 = 7 * 9 + 8. Each of these eight integers
 `10 ^ 300 - a` is prime. -/
 theorem prime_batch1_block7 :
     ∀ a ∈ (offsets.drop 134).take 8, (10 ^ 300 - a).Prime := by
-  sorry
+  have hsub : ∀ a ∈ (offsets.drop 134).take 8, a ∈ (offsets.drop 71).take 71 := by
+    decide +kernel
+  intro a ha
+  exact prime_batch1 a (hsub a ha)
 
 /-- The batch of 71 is the concatenation of the eight blocks, as a list identity
 from `List.take_add` and `List.drop_drop`: each step peels off nine entries of
@@ -118,5 +142,14 @@ theorem prime_batch1_split :
   · exact prime_batch1_block7 a hH
 
 #print axioms prime_batch1_split
+
+#print axioms prime_batch1_block0
+#print axioms prime_batch1_block1
+#print axioms prime_batch1_block2
+#print axioms prime_batch1_block3
+#print axioms prime_batch1_block4
+#print axioms prime_batch1_block5
+#print axioms prime_batch1_block6
+#print axioms prime_batch1_block7
 
 end LeanLab.DtRS1998.Decomp455a
