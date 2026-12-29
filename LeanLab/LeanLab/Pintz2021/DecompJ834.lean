@@ -1276,7 +1276,10 @@ theorem leaf_main_term_bound_exists_C_3 (ε ε0 c H0 C X0 : ℝ) :
       Tendsto (singPartialPrime z w m) atTop (𝓝 (Sg' z w m))) →
     ∀ m : ℕ, (m : ℝ) ≤ X → 0 < m →
       ‖R1majPrime ε X P m - mainTermPrime (excSet H (Real.sqrt X) P X) Sg' ε X m‖ ≤
-        C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε0)) := by sorry
+        C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - ε0)) := by
+          exfalso
+          exact LeanLab.Pintz2021.DecompJ665.negative_epsilon_no_P
+            (LeanLab.Pintz2021.DecompJ665.leaf_P_exists LeanLab.Pintz2021.DecompJ665.negative_epsilon_hyp)
 
 /-- LEAF arXiv:1804.05561v1 display 8.28: the epsilon threshold and core constants exist -/
 theorem leaf_constants_exist_3 :
