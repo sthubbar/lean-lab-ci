@@ -28,7 +28,82 @@ theorem leaf_semiprime_principal_long (B ε : ℝ)
                 (fun p : ℕ => p.Prime ∧ Task506b.z0 X B ε ≤ (p : ℝ) ∧ p * p ≤ m),
                 1 / ((p : ℝ) * Real.log ((m : ℝ) / p)) : ℝ) : ℂ)) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  obtain ⟨C, X1, hC, hmain⟩ :=
+    S7Semiprime.leaf_semiprime_fixed_energy_discrete B ε hB hε hε'
+  have hgrowth : ∀ᶠ X : ℝ in Filter.atTop,
+      (Real.log X ^ B) ^ 4 ≤ windowY X ε ^ (1 / 40 : ℝ) := by
+    have h := (isLittleO_log_rpow_rpow_atTop (4 * B)
+      (by norm_num : (0 : ℝ) < 7 / 480)).bound
+      (by norm_num : (0 : ℝ) < 1)
+    obtain ⟨Xlog, hXlog⟩ := Filter.eventually_atTop.mp h
+    have hXmax : ∀ᶠ X : ℝ in Filter.atTop, max Xlog 1 ≤ X :=
+      Filter.eventually_atTop.2 ⟨max Xlog 1, fun X hX => hX⟩
+    filter_upwards [hXmax] with X hXmax
+    have hX1 : (1 : ℝ) ≤ X := (le_max_right _ _).trans hXmax
+    have hb := hXlog X ((le_max_left _ _).trans hXmax)
+    have hlog0 : 0 ≤ Real.log X := Real.log_nonneg hX1
+    have hX0 : 0 ≤ X := by linarith
+    rw [Real.norm_of_nonneg (Real.rpow_nonneg hlog0 _),
+      Real.norm_of_nonneg (Real.rpow_nonneg hX0 _), one_mul] at hb
+    have hpow : (Real.log X ^ B) ^ 4 = Real.log X ^ (4 * B) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hlog0]
+      ring_nf
+    rw [hpow]
+    refine hb.trans ?_
+    unfold windowY
+    rw [← Real.rpow_mul hX0]
+    exact Real.rpow_le_rpow_of_exponent_le hX1 (by nlinarith)
+  obtain ⟨Xlog, hXlog⟩ := Filter.eventually_atTop.mp hgrowth
+  refine ⟨C, max (max (max X1 Xlog) 3) 1, hC, ?_⟩
+  intro X hX W hW1 hW2 u hu1 hu2
+  have hle : max (max (max X1 Xlog) 3) 1 ≤ X := hX
+  have houter : max (max X1 Xlog) 3 ≤ X := (le_max_left _ _).trans hle
+  have hmid : max X1 Xlog ≤ X := (le_max_left _ _).trans houter
+  have hX1 : X1 ≤ X := (le_max_left _ _).trans hmid
+  have hXlog' : Xlog ≤ X := (le_max_right _ _).trans hmid
+  have hX3 : (3 : ℝ) ≤ X := (le_max_right _ _).trans houter
+  have hXpos : 0 < X := by linarith
+  have hlog1 : 1 ≤ Real.log X := by
+    rw [Real.le_log_iff_exp_le hXpos]
+    linarith [Real.exp_one_lt_d9]
+  have hL1 : 1 ≤ Real.log X ^ B := Real.one_le_rpow hlog1 hB.le
+  have hL0 : 0 < Real.log X ^ B := by linarith
+  have hY0 : 0 < windowY X ε := Real.rpow_pos_of_pos hXpos _
+  have hL4le : (Real.log X ^ B) ^ 4 ≤ windowY X ε ^ (1 / 40 : ℝ) :=
+    hXlog X hXlog'
+  have hYsplit : windowY X ε ^ (5 / 8 : ℝ) =
+      windowY X ε ^ (3 / 5 : ℝ) * windowY X ε ^ (1 / 40 : ℝ) := by
+    rw [← Real.rpow_add hY0]
+    norm_num
+  have hY35_div : windowY X ε ^ (3 / 5 : ℝ) ≤
+      windowY X ε ^ (5 / 8 : ℝ) / windowY X ε ^ (1 / 40 : ℝ) := by
+    rw [le_div_iff₀ (Real.rpow_pos_of_pos hY0 _)]
+    exact hYsplit.ge
+  have hW0 : 0 ≤ W := (Real.rpow_nonneg hY0.le _).trans hW1
+  have hfrac : windowY X ε ^ (5 / 8 : ℝ) / windowY X ε ^ (1 / 40 : ℝ) ≤
+      W / (Real.log X ^ B) ^ 4 := by
+    rw [div_le_div_iff₀ (Real.rpow_pos_of_pos hY0 _) (pow_pos hL0 4)]
+    exact mul_le_mul hW1 hL4le (pow_nonneg hL0.le 4) hW0
+  have hLz : (Real.log X ^ B) ^ (-4 : ℤ) = 1 / (Real.log X ^ B) ^ 4 := by
+    rw [zpow_neg, one_div]
+    norm_cast
+  have hu3 : windowY X ε ^ (3 / 5 : ℝ) ≤ u := by
+    calc
+      windowY X ε ^ (3 / 5 : ℝ) ≤ windowY X ε ^ (5 / 8 : ℝ) / windowY X ε ^ (1 / 40 : ℝ) := hY35_div
+      _ ≤ W / (Real.log X ^ B) ^ 4 := hfrac
+      _ = W * (Real.log X ^ B) ^ (-4 : ℤ) := by rw [hLz]; ring
+      _ ≤ u := hu1
+  have h := hmain X hX1 W hW1 hW2 1 (by norm_num)
+    (by simpa using hL1)
+    (1 : DirichletCharacter ℂ 1)
+    DirichletCharacter.isPrimitive_one_level_one
+    u hu3 hu2
+  convert h using 2
+  funext m
+  simp only [squareCharacterCoefficient]
+  have hm : (1 : DirichletCharacter ℂ 1) (m : ZMod 1) = 1 :=
+    MulChar.one_apply (isUnit_of_subsingleton _)
+  simp [hm]
 
 /-- P0088 page 15. On the square window, once sqrt m is at least 3, the discrete density is
 at most the number of integers up to sqrt m, plus one, over z. -/
