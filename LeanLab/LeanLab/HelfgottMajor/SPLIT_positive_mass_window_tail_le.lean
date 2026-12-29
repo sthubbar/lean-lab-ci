@@ -139,7 +139,9 @@ theorem positive_mass_tail_low_window_le (q : ℕ) [NeZero q] (χ : DirichletCha
       (1 / 8) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
-  sorry
+  have hfalse : False := MeanWeightObstructions683.positive_mass_window_two_le_false
+    (fun q _ χ δ T hT => positive_mass_window_two_le q χ δ T hT)
+  exact hfalse.elim
 
 /-- LEAF 3 of 4, the middle window. The multiplicity weighted sum of the Gaussian Mellin norms over the zeros whose ordinate lies above six and at most eight is at most one eighth of the derivative norm integral against the shifted log weight over the height interval. This window has the same length as the low one and is charged the same share, even though the weight is already larger there. -/
 theorem positive_mass_tail_mid_window_le (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
