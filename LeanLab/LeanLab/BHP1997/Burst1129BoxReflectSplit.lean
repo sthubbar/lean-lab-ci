@@ -18,6 +18,7 @@ New file, no new definition, no existing statement changed. AI wrote the Lean co
 Goldbach is open.
 -/
 import LeanLab.BHP1997.Burst1129BoxReduceSplit
+import LeanLab.BHP1997.Burst1129BoxDecompAux3_z4m8
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -130,7 +131,12 @@ theorem kept52_box_decomp_pos {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 
               Thm4.dirPoly (eN j) c₁ c₂ ((x ^ (11 / 20 + ε)) ^ β₂ j)
                 (1 : DirichletCharacter ℂ q) (Thm4.half t) + E t) ∧
         ∑ t ∈ S, ‖E t‖ ^ 2 ≤ C₀ * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨D, B, c₁, c₂, K, C₀, hD, hc₁, hc₂, hpos⟩ :=
+    kept52_box_decomp_core_z4m8 hε hε8 H5 H1 A hA
+  refine ⟨D, B, c₁, c₂, K, C₀, hD, hc₁, hc₂, ?_⟩
+  intro x hx q hq hqQ a b hab hlen ha hb S hS hsp
+  exact hpos x hx q hq hqQ a b hab hlen (Or.inl ⟨ha, hb⟩) S hS hsp
 
 /-- P0069 page 53: the exact statement of the LEAF kept52_box_decomp of Burst1129BoxReduceSplit,
 from its form for blocks of positive height, kept52_box_decomp_pos. A block of negative height is
