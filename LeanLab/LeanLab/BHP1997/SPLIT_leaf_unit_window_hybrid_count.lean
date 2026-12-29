@@ -6,6 +6,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp492b
 import LeanLab.BHP1997.CriticalLine605
+import LeanLab.BHP1997.SPLIT_leaf_bounded_height_count
 import LeanLab.HardyLittlewood1923.PrimitiveGauss
 import Mathlib.Analysis.Fourier.ZMod
 
@@ -107,7 +108,11 @@ theorem leaf_recenter {q : ℕ} (S : Finset (ℝ × DirichletCharacter ℂ q))
       rw [hpoly]
       exact hlarge p hp
 
-/-- LEAF. MEDIUM. CITED. P0069 page 11 Lemma 1 display 3.4 at bounded height.
+/-- CONDITIONAL on BoundedHeightCount367.leaf_bounded_height_mean_square_t367,
+BoundedHeightCount367.leaf_bounded_height_halasz_threshold_t367,
+BoundedHeightCount367.leaf_bounded_height_cube_range_t367, and
+BoundedHeightCount367.leaf_bounded_height_intermediate_range_t367.
+P0069 page 11 Lemma 1 display 3.4 at bounded height.
 Use T equal to three after enlarging the ambient parameter by a fixed factor. -/
 theorem leaf_bounded_height_count :
     ∀ B c1 c2 : ℝ, 0 < c1 → c1 < c2 → ∃ C : ℝ, 0 < C ∧
@@ -118,8 +123,8 @@ theorem leaf_bounded_height_count :
         (∀ p ∈ S, V ≤ ‖Thm4.dirPoly a c1 c2 F p.2 (Thm4.half p.1)‖) →
         (S.card : ℝ) ≤ C * Real.log x ^ 2 *
           (MeanSquareC165.energy a c1 c2 F * F / V ^ 2 +
-            MeanSquareC165.energy a c1 c2 F ^ 3 * F * (q : ℝ) / V ^ 6) := by
-  sorry
+            MeanSquareC165.energy a c1 c2 F ^ 3 * F * (q : ℝ) / V ^ 6) :=
+  BoundedHeightCount367.leaf_bounded_height_count_split_t367
 
 /- A compact trapezoid with a plateau at the polynomial support, written inline
 because no new definition is allowed. -/
