@@ -8,22 +8,25 @@ open LeanLab.PNTPort.DirichletZF
 /-- LEAF. First step: a positive natural modulus is at least one as a real
 number. -/
 theorem leaf_conductor_q_ge_one (q : ℕ) [NeZero q] : (1 : ℝ) ≤ (q : ℝ) := by
-  sorry
+  exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
 
 /-- LEAF. Second step: the logarithm of a positive natural modulus is
 nonnegative. -/
 theorem leaf_conductor_log_q_nonneg (q : ℕ) [NeZero q] : 0 ≤ Real.log (q : ℝ) := by
-  sorry
+  apply Real.log_nonneg
+  exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
 
 /-- LEAF. Third step: the logarithm of two is strictly positive. -/
 theorem leaf_conductor_log_two_pos : 0 < Real.log 2 := by
-  sorry
+  exact Real.log_pos (by norm_num)
 
 /-- LEAF. Fourth step: the logarithm of the product of two and the modulus
 splits as the sum of the two logarithms. -/
 theorem leaf_conductor_log_two_mul_q (q : ℕ) [NeZero q] :
     Real.log (2 * (q : ℝ)) = Real.log 2 + Real.log (q : ℝ) := by
-  sorry
+  have hq : (q : ℝ) ≠ 0 := by
+    exact_mod_cast (NeZero.ne q)
+  exact Real.log_mul (by norm_num) hq
 
 /-- Assembly of the split statement from the four leaves. -/
 theorem leaf_conductor_term_positive_split (q : ℕ) [NeZero q] : 0 < Real.log (2 * (q : ℝ)) := by
