@@ -16,7 +16,7 @@ theorem leaf_thinning_unit_window_bound :
         ∀ τ : ℝ,
           (∑ ρ ∈ Z.filter (fun ρ => |ρ.im - τ| ≤ (1 / 2 : ℝ)), (mult χ ρ : ℝ)) ≤
             K * Real.log ((q : ℝ) * (T + 2)) := by
-  sorry
+  exact leaf_P10_unit_height_count
 
 /-- LEAF. Three-window conflict estimate: if every height window of width one
 around any center carries total weight at most A, then at each point the
