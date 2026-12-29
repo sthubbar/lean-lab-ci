@@ -45,7 +45,7 @@ theorem decomp338_mixed_support_3_15_proved :
   have hsave : δ * (1 + 2 * (τ + 0.001)) ≤ 1 - κ := by
     apply (mul_le_mul_of_nonneg_right (min_le_left δ₀ (1 / 2)) (by positivity)).trans
     convert hsave₀ using 1 <;> ring
-  obtain ⟨Z, hZ, hsmall₀⟩ := decomp338_endpoint_error_threshold (ε / 2) (by positivity)
+  obtain ⟨Z, hZ, hsmall₀⟩ := decomp338_endpoint_error_threshold_dup (ε / 2) (by positivity)
   obtain ⟨T₁, hT₁⟩ := eventually_atTop.mp
     (decomp338_case_four_high_mass_eventually r (by norm_num [r]) (by norm_num [r]))
   let Y₀ := max Z 100
@@ -124,7 +124,7 @@ theorem decomp338_mixed_support_3_15_proved :
       constructor <;> linarith
     · exact hshift
   have hprofile := decomp338_profile_from_two H Y t hY4 hYt ε α hsmall hfirst hsecond hrec
-  have hstop := decomp338_greedy_stops H Y t hY4 hYt
+  have hstop := decomp338_greedy_stops_dup H Y t hY4 hYt
   let A := S.filter (fun p => Y < p)
   let B := S.filter (fun p => p ≤ Y)
   have hAB : S = A ∪ B := by

@@ -60,14 +60,14 @@ lemma decomp338_mixed_first_power_max (h Y v t : ℕ) (hY : 4 ≤ Y)
       max (Y : ℝ) ((t : ℝ) ^ exp (-(0.90 + ω) / 2 + ε)) := by
   let H := decomp338EncodedGap h v t
   let y := decomp338GreedyStep H Y t 0
-  obtain ⟨hyY, hyt, hmass⟩ := decomp338_greedy_step_bounds H Y t 0 (hYv.trans hvt)
+  obtain ⟨hyY, hyt, hmass⟩ := decomp338_greedy_step_bounds_dup H Y t 0 (hYv.trans hvt)
   have hyv : y ≤ v := decomp338_mixed_first_cutoff_le h Y v t hYv hvt hhigh
   change (y : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ exp (-(0.90 + ω) / 2 + ε))
   by_cases heq : y = Y
   · rw [heq]
     exact le_max_left _ _
   · have hyY' : Y < y := by omega
-    have hm := decomp338_greedy_step_mass_lower H Y t 0 (hYv.trans hvt) hyY'
+    have hm := decomp338_greedy_step_mass_lower_dup H Y t 0 (hYv.trans hvt) hyY'
     have herr := hsmall y hyY
     have hlo : 0.90 - ε ≤ ∑ p ∈ (Ioc y t).filter Nat.Prime, nuN H p := by
       norm_num [decomp305HeadMass] at hm

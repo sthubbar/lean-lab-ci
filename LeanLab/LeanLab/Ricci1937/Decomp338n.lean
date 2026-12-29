@@ -120,7 +120,7 @@ lemma decomp338_mixed_Z_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
     ∀ m : ℤ, m ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ ξ₀ : ℕ, ∀ ξ : ℕ, ξ₀ ≤ ξ →
       c * ξ / Real.log ξ ^ 2 ≤ zCount a b m ξ := by
   intro m hm
-  obtain ⟨Y₁, hY₁, hmain⟩ := decomp338_greedy_main_proved
+  obtain ⟨Y₁, hY₁, hmain⟩ := decomp338_greedy_main_proved_dup
   obtain ⟨Y₂, hY₂, hsupp⟩ := hsupport
   let Y := max Y₁ Y₂
   obtain ⟨a₀, ha₀, T, hmain⟩ := hmain Y (le_max_left _ _)
@@ -134,7 +134,7 @@ lemma decomp338_mixed_Z_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
     (by norm_num) (by norm_num) (by positivity) (by simpa using hδA) (max T 3)
   have hcutB := decomp338_nested_floor_cutoff δ r (1 / ((b : ℝ) + 1)) hδ (by linarith)
     hr hr1 (by positivity) hδB 3
-  filter_upwards [hcutA, hcutB, decomp338_level_error_upper κ hκ, eventually_ge_atTop X,
+  filter_upwards [hcutA, hcutB, decomp338_level_error_upper_dup κ hκ, eventually_ge_atTop X,
     eventually_ge_atTop (max 3 (4 * m.natAbs))] with ξ hA hBb herr hX hξ
   let t := ⌊(ξ : ℝ) ^ δ⌋₊
   let v := ⌊(t : ℝ) ^ r⌋₊
@@ -165,7 +165,7 @@ lemma decomp338_mixed_Z_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
     (decomp338_size_of_root_lt a ξ t hrootA) (decomp338_size_of_root_lt b ξ v hrootB)
     hrootA.le hrootB.le (range (t + 1)) c id L hL hlevel
   change (N : ℝ) * E - L * (1 + Real.log L) ^ 2 ≤ zCount a b m ξ at hraw
-  have hprod := decomp338_full_pair_product_lower H t heven ht3
+  have hprod := decomp338_full_pair_product_lower_dup H t heven ht3
   have hlogt : 0 < Real.log t := Real.log_pos (by exact_mod_cast (by omega : 1 < t))
   have hlogξ : 0 < Real.log ξ := Real.log_pos hξR
   have hlogle : Real.log t ≤ Real.log ξ := Real.log_le_log (by exact_mod_cast (by omega : 0 < t))
@@ -208,7 +208,7 @@ lemma decomp338_mixed_W_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
             (S.filter (fun p : ℕ => decomp338GreedyCutoff H Y t j < p)).card ≤ 2 * j + 1) →
               ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ)) :
     TheoremDW a b := by
-  obtain ⟨Y₁, hY₁, hmain⟩ := decomp338_greedy_main_proved
+  obtain ⟨Y₁, hY₁, hmain⟩ := decomp338_greedy_main_proved_dup
   obtain ⟨Y₂, hY₂, hsupp⟩ := hsupport
   let Y := max Y₁ Y₂
   obtain ⟨a₀, ha₀, T, hmain⟩ := hmain Y (le_max_left _ _)
@@ -223,7 +223,7 @@ lemma decomp338_mixed_W_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
     hr hr1 (by positivity) hδB 3
   have hbound : ∀ᶠ N : ℕ in atTop, Even N →
       B * N / Real.log N ^ 2 - A * (N : ℝ) ^ (1 - κ / 2) ≤ wCount a b N := by
-    filter_upwards [hcutA, hcutB, decomp338_level_error_upper κ hκ,
+    filter_upwards [hcutA, hcutB, decomp338_level_error_upper_dup κ hκ,
       eventually_ge_atTop X, eventually_ge_atTop 3] with N hA hBb herr hX hN
     intro hevenN
     let t := ⌊(N : ℝ) ^ δ⌋₊
@@ -253,7 +253,7 @@ lemma decomp338_mixed_W_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
     have hraw := decomp338_mixed_w_finite a b N t v (by omega) hvt hrootA.le hrootB.le
       (range (t + 1)) c id L hL hlevel
     change (N : ℝ) * E - L * (1 + Real.log L) ^ 2 ≤ wCount a b N at hraw
-    have hprod := decomp338_full_pair_product_lower H t heven ht3
+    have hprod := decomp338_full_pair_product_lower_dup H t heven ht3
     have hlogt : 0 < Real.log t := Real.log_pos (by exact_mod_cast (by omega : 1 < t))
     have hlogN : 0 < Real.log N := Real.log_pos hNR
     have hlogle : Real.log t ≤ Real.log N := Real.log_le_log (by exact_mod_cast (by omega : 0 < t))

@@ -33,7 +33,7 @@ lemma decomp338_mixed_support_from_parameters (a b : ℕ) (r δ κ : ℝ)
               ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ) := by
   obtain ⟨ε, α, hε0, hε, hα0, hαpos, hαmono, hαsum, hα1, hrec⟩ :=
     decomp338_shifted_support_profile r (by linarith) hr1
-  obtain ⟨Y₀, hY₀, hsmall₀⟩ := decomp338_endpoint_error_threshold (ε * (2 / 3)) (by positivity)
+  obtain ⟨Y₀, hY₀, hsmall₀⟩ := decomp338_endpoint_error_threshold_dup (ε * (2 / 3)) (by positivity)
   obtain ⟨T₁, hT₁⟩ := eventually_atTop.mp (decomp338_mixed_high_mass_eventually r hr hr1)
   refine ⟨Y₀, hY₀, ?_⟩
   intro Y hY
@@ -91,7 +91,7 @@ lemma decomp338_mixed_support_from_parameters (a b : ℕ) (r δ κ : ℝ)
       (by linarith [hhigh.2.2.1]) hsmall42 hhigh.2.2.2
     simpa only [sub_eq_add_neg] using hp
   have hprofile := decomp338_profile_from_first H Y t hY4 hYt ε α hsmall hfirst hrec
-  have hstop := decomp338_greedy_stops H Y t hY4 hYt
+  have hstop := decomp338_greedy_stops_dup H Y t hY4 hYt
   let A := S.filter (fun p => Y < p)
   let B := S.filter (fun p => p ≤ Y)
   have hAB : S = A ∪ B := by

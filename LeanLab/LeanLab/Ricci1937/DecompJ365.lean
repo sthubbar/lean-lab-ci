@@ -5177,7 +5177,7 @@ private def decomp338EncodedGap (h v t : ℕ) : ℕ := h * ∏ p ∈ (Ioc v t).f
 
 /-- Auxiliary evenness of the mixed density encoding, first memoir page 88. -/
 
-lemma decomp338_encoded_gap_even (h v t : ℕ) (heven : Even h) :
+lemma decomp338_encoded_gap_even_j365 (h v t : ℕ) (heven : Even h) :
     Even (decomp338EncodedGap h v t) := by
   obtain ⟨k, hk⟩ := heven
   refine ⟨k * (∏ p ∈ (Ioc v t).filter Nat.Prime, p), ?_⟩
@@ -5188,7 +5188,7 @@ lemma decomp338_encoded_gap_even (h v t : ℕ) (heven : Even h) :
 /-- Auxiliary low prime densities for the mixed sieve on first memoir page 88.
 The high prime product is coprime to every low prime, so its pair density is unchanged. -/
 
-lemma decomp338_encoded_gap_low (h v t p : ℕ) (hp : p.Prime) (hpv : p ≤ v) :
+lemma decomp338_encoded_gap_low_j365 (h v t p : ℕ) (hp : p.Prime) (hpv : p ≤ v) :
     nuN (decomp338EncodedGap h v t) p = nuN h p := by
   have hcop : Nat.Coprime p (∏ q ∈ (Ioc v t).filter Nat.Prime, q) := by
     apply Nat.coprime_prod_right_iff.mpr
@@ -5207,7 +5207,7 @@ lemma decomp338_encoded_gap_low (h v t p : ℕ) (hp : p.Prime) (hpv : p ≤ v) :
 /-- Auxiliary high prime densities for the mixed sieve on first memoir page 88.
 Every encoded high prime has the one root density one over p. -/
 
-lemma decomp338_encoded_gap_high (h v t p : ℕ) (hp : p.Prime) (hpv : v < p) (hpt : p ≤ t) :
+lemma decomp338_encoded_gap_high_j365 (h v t p : ℕ) (hp : p.Prime) (hpv : v < p) (hpt : p ≤ t) :
     nuN (decomp338EncodedGap h v t) p = 1 / (p : ℝ) := by
   have hpB : p ∈ (Ioc v t).filter Nat.Prime := mem_filter.mpr ⟨mem_Ioc.mpr ⟨hpv, hpt⟩, hp⟩
   have hprod : p ∣ ∏ q ∈ (Ioc v t).filter Nat.Prime, q := dvd_prod_of_mem id hpB
@@ -5217,7 +5217,7 @@ lemma decomp338_encoded_gap_high (h v t p : ℕ) (hp : p.Prime) (hpv : v < p) (h
 /-- Auxiliary lower numerical bound for the route comparison on first memoir page 89.
 The unshifted dimension two profile has tau strictly greater than two and one half. -/
 
-lemma decomp338_tau_two_gt : (2.5 : ℝ) < ricciTau 2 := by
+lemma decomp338_tau_two_gt_j365 : (2.5 : ℝ) < ricciTau 2 := by
   have h045 : exp (0.45 : ℝ) ≤ 1.6 := ricci_exp_upper_small
     (by norm_num) (by norm_num) (by norm_num [sum_range_succ, Nat.factorial])
   have h073 : exp (0.73 : ℝ) ≤ 2.1 := ricci_exp_upper_small
@@ -5245,7 +5245,7 @@ lemma decomp338_tau_two_gt : (2.5 : ℝ) < ricciTau 2 := by
 A cutoff exponent above one sixth cannot retain a saved power with the unshifted support profile.
 This does not refute the mixed pair count. -/
 
-lemma decomp338_prime_product_dvd_iff (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) (n : ℕ) :
+lemma decomp338_prime_product_dvd_iff_j365 (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) (n : ℕ) :
     (∏ p ∈ S, p) ∣ n ↔ ∀ p ∈ S, p ∣ n := by
   constructor
   · intro hd p hp
@@ -5259,7 +5259,7 @@ lemma decomp338_prime_product_dvd_iff (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prim
 /-- Auxiliary selected prime divisibility for second memoir pages 106 and 107.
 Inside a finite prime set, divisibility of its selected prime product records exactly the selection predicate. -/
 
-lemma decomp338_filtered_prime_product_dvd (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
+lemma decomp338_filtered_prime_product_dvd_j365 (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
     (Q : ℕ → Prop) [DecidablePred Q] (p : ℕ) (hp : p ∈ P) :
     p ∣ (∏ q ∈ P.filter Q, q) ↔ Q p := by
   rw [(Nat.prime_iff.mp (hP p hp)).dvd_finsetProd_iff]
@@ -5282,7 +5282,7 @@ private def decomp338MixedWProduct (N v t x : ℕ) : ℕ :=
 /-- Auxiliary exact mixed W discrepancy for second memoir pages 106, 107 and 115.
 The actual low and high residue conditions have the encoded local density and root error. -/
 
-lemma decomp338_mixed_W_remainder (N v t : ℕ) (S : Finset ℕ) (hS : S ⊆ Nat.primesLE t) :
+lemma decomp338_mixed_W_remainder_j365 (N v t : ℕ) (S : Finset ℕ) (hS : S ⊆ Nat.primesLE t) :
     |(#{x ∈ range N | (∏ p ∈ S, p) ∣ decomp338MixedWProduct N v t x} : ℝ) -
       (N : ℝ) * ∏ p ∈ S, nuN (decomp338EncodedGap N v t) p| ≤
         cnt (decomp338EncodedGap N v t) (∏ p ∈ S, p) := by
@@ -5325,12 +5325,12 @@ lemma decomp338_mixed_W_remainder (N v t : ℕ) (S : Finset ℕ) (hS : S ⊆ Nat
     have hqv := (mem_filter.mp hq).2
     omega
   have hlow (p : ℕ) (hp : p ∈ A) : wt H p = wt N p := by
-    have hh := decomp338_encoded_gap_low N v t p (hprimeA p hp) (mem_filter.mp hp).2
+    have hh := decomp338_encoded_gap_low_j365 N v t p (hprimeA p hp) (mem_filter.mp hp).2
     apply (div_left_inj' (show (p : ℝ) ≠ 0 by exact_mod_cast (hprimeA p hp).ne_zero)).mp
     simpa only [nuN_prime (hprimeA p hp)] using hh
   have hhigh (p : ℕ) (hp : p ∈ B) : wt H p = 1 := by
     have hpt := (Nat.mem_primesLE.mp (hS (mem_filter.mp hp).1)).1
-    have hh := decomp338_encoded_gap_high N v t p (hprimeB p hp) (mem_filter.mp hp).2 hpt
+    have hh := decomp338_encoded_gap_high_j365 N v t p (hprimeB p hp) (mem_filter.mp hp).2 hpt
     apply (div_left_inj' (show (p : ℝ) ≠ 0 by exact_mod_cast (hprimeB p hp).ne_zero)).mp
     simpa only [nuN_prime (hprimeB p hp)] using hh
   have hcnt : (cnt H (∏ p ∈ S, p) : ℝ) = cnt N d := by
@@ -5353,9 +5353,9 @@ lemma decomp338_mixed_W_remainder (N v t : ℕ) (S : Finset ℕ) (hS : S ⊆ Nat
     intro x hx
     have hcode (p : ℕ) (hp : p ∈ S) : p ∣ decomp338MixedWProduct N v t x ↔
         (if p ≤ v then p ∣ x * (N - x) else p ∣ x) :=
-      decomp338_filtered_prime_product_dvd (Nat.primesLE t) hP _ p (hS hp)
-    rw [decomp338_prime_product_dvd_iff S hprime,
-      decomp338_prime_product_dvd_iff A hprimeA, decomp338_prime_product_dvd_iff B hprimeB]
+      decomp338_filtered_prime_product_dvd_j365 (Nat.primesLE t) hP _ p (hS hp)
+    rw [decomp338_prime_product_dvd_iff_j365 S hprime,
+      decomp338_prime_product_dvd_iff_j365 A hprimeA, decomp338_prime_product_dvd_iff_j365 B hprimeB]
     constructor
     · intro hall
       constructor
@@ -5379,7 +5379,7 @@ lemma decomp338_mixed_W_remainder (N v t : ℕ) (S : Finset ℕ) (hS : S ⊆ Nat
 First memoir pages 88 and 89 and second memoir pages 106, 107 and 115.
 The actual mixed residue count is kept separate from its density encoding. -/
 
-theorem decomp338_mixed_w_finite_proved (a b N t v : ℕ) (hv : 2 ≤ v) (hvt : v ≤ t)
+theorem decomp338_mixed_w_finite_proved_j365 (a b N t v : ℕ) (hv : 2 ≤ v) (hvt : v ≤ t)
     (hthA : (N : ℝ) ^ (1 / ((a : ℝ) + 1)) ≤ t)
     (hthB : (N : ℝ) ^ (1 / ((b : ℝ) + 1)) ≤ v)
     (J : Finset ℕ) (cutoff level : ℕ → ℕ) (L : ℝ) (hL : 1 ≤ L)
@@ -5397,7 +5397,7 @@ theorem decomp338_mixed_w_finite_proved (a b N t v : ℕ) (hv : 2 ≤ v) (hvt : 
   have hP : ∀ p ∈ P, p.Prime := fun p hp => (Nat.mem_primesLE.mp hp).2
   have herror (S : Finset ℕ) (hS : S ⊆ P) :
       |(#{x ∈ range N | (∏ p ∈ S, p) ∣ F x} : ℝ) - (N : ℝ) * ∏ p ∈ S, nuN H p| ≤
-        cnt H (∏ p ∈ S, p) := decomp338_mixed_W_remainder N v t S hS
+        cnt H (∏ p ∈ S, p) := decomp338_mixed_W_remainder_j365 N v t S hS
   have hraw := decompJ365_decreasing_lower_explicit (range N) P J F hP cutoff level H N
     (nuN H) herror L hL hlevel
   apply hraw.trans
@@ -5413,17 +5413,17 @@ theorem decomp338_mixed_w_finite_proved (a b N t v : ℕ) (hv : 2 ≤ v) (hvt : 
       obtain ⟨hpv, hpprime⟩ := Nat.mem_primesLE.mp hp
       have hpP : p ∈ P := Nat.mem_primesLE.mpr ⟨hpv.trans hvt, hpprime⟩
       apply hsurv p hpP
-      apply (decomp338_filtered_prime_product_dvd P hP _ p hpP).mpr
+      apply (decomp338_filtered_prime_product_dvd_j365 P hP _ p hpP).mpr
       simpa only [if_pos hpv] using hd
     · intro p hp hd
       obtain ⟨hpP, hpv⟩ := mem_sdiff.mp hp
       have hpv' : ¬p ≤ v := fun h => hpv (Nat.mem_primesLE.mpr ⟨h, hP p hpP⟩)
       apply hsurv p hpP
-      apply (decomp338_filtered_prime_product_dvd P hP _ p hpP).mpr
+      apply (decomp338_filtered_prime_product_dvd_j365 P hP _ p hpP).mpr
       simpa only [if_neg hpv'] using hd
   exact_mod_cast hincl.trans (decompJ365_mixed_survivors_le_wCount a b N t v hv hvt hthA hthB)
 
-lemma decomp338_mixed_add_periodic_remainder (h k N d e : ℕ)
+lemma decomp338_mixed_add_periodic_remainder_j365 (h k N d e : ℕ)
     (hd : 0 < d) (he : 0 < e) (hde : Nat.Coprime d e) :
     |(#{m ∈ range N | d ∣ m * (m + h) ∧ e ∣ m + k} : ℝ) -
       (cnt h d : ℝ) * N / (d * e)| ≤ cnt h d := by
@@ -5500,7 +5500,7 @@ private def decomp338MixedZProduct (h k v t x : ℕ) : ℕ :=
 The selected high factor is translated by k and the density remains the encoded pair density.
 First memoir pages 75 and 88 and second memoir pages 106, 107 and 115. -/
 
-lemma decomp338_mixed_Z_remainder (h k N v t : ℕ) (S : Finset ℕ) (hS : S ⊆ Nat.primesLE t) :
+lemma decomp338_mixed_Z_remainder_j365 (h k N v t : ℕ) (S : Finset ℕ) (hS : S ⊆ Nat.primesLE t) :
     |(#{x ∈ range N | (∏ p ∈ S, p) ∣ decomp338MixedZProduct h k v t x} : ℝ) -
       (N : ℝ) * ∏ p ∈ S, nuN (decomp338EncodedGap h v t) p| ≤
         cnt (decomp338EncodedGap h v t) (∏ p ∈ S, p) := by
@@ -5543,12 +5543,12 @@ lemma decomp338_mixed_Z_remainder (h k N v t : ℕ) (S : Finset ℕ) (hS : S ⊆
     have hqv := (mem_filter.mp hq).2
     omega
   have hlow (p : ℕ) (hp : p ∈ A) : wt H p = wt h p := by
-    have hh := decomp338_encoded_gap_low h v t p (hprimeA p hp) (mem_filter.mp hp).2
+    have hh := decomp338_encoded_gap_low_j365 h v t p (hprimeA p hp) (mem_filter.mp hp).2
     apply (div_left_inj' (show (p : ℝ) ≠ 0 by exact_mod_cast (hprimeA p hp).ne_zero)).mp
     simpa only [nuN_prime (hprimeA p hp)] using hh
   have hhigh (p : ℕ) (hp : p ∈ B) : wt H p = 1 := by
     have hpt := (Nat.mem_primesLE.mp (hS (mem_filter.mp hp).1)).1
-    have hh := decomp338_encoded_gap_high h v t p (hprimeB p hp) (mem_filter.mp hp).2 hpt
+    have hh := decomp338_encoded_gap_high_j365 h v t p (hprimeB p hp) (mem_filter.mp hp).2 hpt
     apply (div_left_inj' (show (p : ℝ) ≠ 0 by exact_mod_cast (hprimeB p hp).ne_zero)).mp
     simpa only [nuN_prime (hprimeB p hp)] using hh
   have hcnt : (cnt H (∏ p ∈ S, p) : ℝ) = cnt h d := by
@@ -5571,9 +5571,9 @@ lemma decomp338_mixed_Z_remainder (h k N v t : ℕ) (S : Finset ℕ) (hS : S ⊆
     intro x hx
     have hcode (p : ℕ) (hp : p ∈ S) : p ∣ decomp338MixedZProduct h k v t x ↔
         (if p ≤ v then p ∣ x * (x + h) else p ∣ x + k) :=
-      decomp338_filtered_prime_product_dvd (Nat.primesLE t) hP _ p (hS hp)
-    rw [decomp338_prime_product_dvd_iff S hprime,
-      decomp338_prime_product_dvd_iff A hprimeA, decomp338_prime_product_dvd_iff B hprimeB]
+      decomp338_filtered_prime_product_dvd_j365 (Nat.primesLE t) hP _ p (hS hp)
+    rw [decomp338_prime_product_dvd_iff_j365 S hprime,
+      decomp338_prime_product_dvd_iff_j365 A hprimeA, decomp338_prime_product_dvd_iff_j365 B hprimeB]
     constructor
     · intro hall
       constructor
@@ -5591,9 +5591,9 @@ lemma decomp338_mixed_Z_remainder (h k N v t : ℕ) (S : Finset ℕ) (hS : S ⊆
   change |(#{x ∈ range N | (∏ p ∈ S, p) ∣ decomp338MixedZProduct h k v t x} : ℝ) -
     (N : ℝ) * ∏ p ∈ S, nuN H p| ≤ cnt H (∏ p ∈ S, p)
   rw [hcount, hmain, hcnt]
-  exact decomp338_mixed_add_periodic_remainder h k N d e hd he hcop
+  exact decomp338_mixed_add_periodic_remainder_j365 h k N d e hd he hcop
 
-lemma decomp338_mixed_survivors_le_zCount (a b ξ N t v : ℕ) (m : ℤ)
+lemma decomp338_mixed_survivors_le_zCount_j365 (a b ξ N t v : ℕ) (m : ℤ)
     (hv : 2 ≤ v) (hvt : v ≤ t) (hN : N + 2 * m.natAbs ≤ ξ + 1)
     (hsizeA : (ξ : ℝ) < (t : ℝ) ^ (a + 1))
     (hsizeB : (ξ : ℝ) < (v : ℝ) ^ (b + 1))
@@ -5684,7 +5684,7 @@ lemma decomp338_mixed_survivors_le_zCount (a b ξ N t v : ℕ) (m : ℤ)
     dsimp [f] at heq
     split_ifs at heq <;> omega
 
-theorem decomp338_mixed_z_finite_proved (a b ξ N t v : ℕ) (m : ℤ) (hv : 2 ≤ v) (hvt : v ≤ t)
+theorem decomp338_mixed_z_finite_proved_j365 (a b ξ N t v : ℕ) (m : ℤ) (hv : 2 ≤ v) (hvt : v ≤ t)
     (hN : N + 2 * m.natAbs ≤ ξ + 1)
     (hsizeA : (ξ : ℝ) < (t : ℝ) ^ (a + 1)) (hsizeB : (ξ : ℝ) < (v : ℝ) ^ (b + 1))
     (hthA : (ξ : ℝ) ^ (1 / ((a : ℝ) + 1)) ≤ t)
@@ -5707,7 +5707,7 @@ theorem decomp338_mixed_z_finite_proved (a b ξ N t v : ℕ) (m : ℤ) (hv : 2 �
   have hP : ∀ p ∈ P, p.Prime := fun p hp => (Nat.mem_primesLE.mp hp).2
   have herror (S : Finset ℕ) (hS : S ⊆ P) :
       |(#{x ∈ range N | (∏ p ∈ S, p) ∣ F x} : ℝ) - (N : ℝ) * ∏ p ∈ S, nuN H p| ≤
-        cnt H (∏ p ∈ S, p) := decomp338_mixed_Z_remainder h k N v t S hS
+        cnt H (∏ p ∈ S, p) := decomp338_mixed_Z_remainder_j365 h k N v t S hS
   have hraw := decompJ365_decreasing_lower_explicit (range N) P J F hP cutoff level H N
     (nuN H) herror L hL hlevel
   apply hraw.trans
@@ -5723,58 +5723,58 @@ theorem decomp338_mixed_z_finite_proved (a b ξ N t v : ℕ) (m : ℤ) (hv : 2 �
       obtain ⟨hpv, hpprime⟩ := Nat.mem_primesLE.mp hp
       have hpP : p ∈ P := Nat.mem_primesLE.mpr ⟨hpv.trans hvt, hpprime⟩
       apply hsurv p hpP
-      apply (decomp338_filtered_prime_product_dvd P hP _ p hpP).mpr
+      apply (decomp338_filtered_prime_product_dvd_j365 P hP _ p hpP).mpr
       simpa only [if_pos hpv] using hd
     · intro p hp hd
       obtain ⟨hpP, hpv⟩ := mem_sdiff.mp hp
       have hpv' : ¬p ≤ v := fun h => hpv (Nat.mem_primesLE.mpr ⟨h, hP p hpP⟩)
       apply hsurv p hpP
-      apply (decomp338_filtered_prime_product_dvd P hP _ p hpP).mpr
+      apply (decomp338_filtered_prime_product_dvd_j365 P hP _ p hpP).mpr
       simpa only [if_neg hpv'] using hd
-  exact_mod_cast hincl.trans (decomp338_mixed_survivors_le_zCount a b ξ N t v m hv hvt hN hsizeA hsizeB hthA hthB)
+  exact_mod_cast hincl.trans (decomp338_mixed_survivors_le_zCount_j365 a b ξ N t v m hv hvt hN hsizeA hsizeB hthA hthB)
 
-lemma decomp338_mixed_low_block (h y w v t : ℕ) (hwv : w ≤ v) :
+lemma decomp338_mixed_low_block_j365 (h y w v t : ℕ) (hwv : w ≤ v) :
     (∑ p ∈ (Ioc y w).filter Nat.Prime, nuN (decomp338EncodedGap h v t) p) =
       ∑ p ∈ (Ioc y w).filter Nat.Prime, nuN h p := by
   apply sum_congr rfl
   intro p hp
   obtain ⟨hpI, hpprime⟩ := mem_filter.mp hp
-  exact decomp338_encoded_gap_low h v t p hpprime ((mem_Ioc.mp hpI).2.trans hwv)
+  exact decomp338_encoded_gap_low_j365 h v t p hpprime ((mem_Ioc.mp hpI).2.trans hwv)
 
 /-- Auxiliary high block identity for the mixed density on first memoir page 88.
 Every density in the high part is one over its prime. -/
 
-lemma decomp338_mixed_high_block (h y w v t : ℕ) (hvy : v ≤ y) (hwt : w ≤ t) :
+lemma decomp338_mixed_high_block_j365 (h y w v t : ℕ) (hvy : v ≤ y) (hwt : w ≤ t) :
     (∑ p ∈ (Ioc y w).filter Nat.Prime, nuN (decomp338EncodedGap h v t) p) =
       ∑ p ∈ (Ioc y w).filter Nat.Prime, (1 : ℝ) / p := by
   apply sum_congr rfl
   intro p hp
   obtain ⟨hpI, hpprime⟩ := mem_filter.mp hp
   obtain ⟨hyp, hpw⟩ := mem_Ioc.mp hpI
-  exact decomp338_encoded_gap_high h v t p hpprime (hvy.trans_lt hyp) (hpw.trans hwt)
+  exact decomp338_encoded_gap_high_j365 h v t p hpprime (hvy.trans_lt hyp) (hpw.trans hwt)
 
 /-- Auxiliary exact mixed mass split for first memoir page 88 and second memoir page 115.
 The low contribution has the original pair density and the high contribution has one root. -/
 
-lemma decomp338_mixed_mass_split (h y v w t : ℕ) (hyv : y ≤ v) (hvw : v ≤ w) (hwt : w ≤ t) :
+lemma decomp338_mixed_mass_split_j365 (h y v w t : ℕ) (hyv : y ≤ v) (hvw : v ≤ w) (hwt : w ≤ t) :
     (∑ p ∈ (Ioc y w).filter Nat.Prime, nuN (decomp338EncodedGap h v t) p) =
       (∑ p ∈ (Ioc y v).filter Nat.Prime, nuN h p) +
         ∑ p ∈ (Ioc v w).filter Nat.Prime, (1 : ℝ) / p := by
   have hs := sum_Ioc_consecutive
     (fun p => if p.Prime then nuN (decomp338EncodedGap h v t) p else 0) hyv hvw
   rw [← sum_filter, ← sum_filter, ← sum_filter] at hs
-  rw [← hs, decomp338_mixed_low_block h y v v t le_rfl,
-    decomp338_mixed_high_block h v w v t le_rfl hwt]
+  rw [← hs, decomp338_mixed_low_block_j365 h y v v t le_rfl,
+    decomp338_mixed_high_block_j365 h v w v t le_rfl hwt]
 
 /-- Auxiliary mixed mass upper bound for first memoir page 88 and second memoir page 115.
 Below the transition v the logarithmic coefficient is two and above it the coefficient is one. -/
 
-lemma decomp338_mixed_mass_upper (h y v w t : ℕ) (hy : 2 ≤ y)
+lemma decomp338_mixed_mass_upper_j365 (h y v w t : ℕ) (hy : 2 ≤ y)
     (hyv : y ≤ v) (hvw : v ≤ w) (hwt : w ≤ t) :
     (∑ p ∈ (Ioc y w).filter Nat.Prime, nuN (decomp338EncodedGap h v t) p) ≤
       2 * Real.log (Real.log v / Real.log y) + Real.log (Real.log w / Real.log v) +
         28 / Real.log y + 14 / Real.log v := by
-  rw [decomp338_mixed_mass_split h y v w t hyv hvw hwt]
+  rw [decomp338_mixed_mass_split_j365 h y v w t hyv hvw hwt]
   have hlo := decompJ365_pair_block_mass_upper h y v hy hyv
   have hhi := decompJ365_prime_block_upper v w (hy.trans hyv) hvw
   linarith
@@ -5782,14 +5782,14 @@ lemma decomp338_mixed_mass_upper (h y v w t : ℕ) (hy : 2 ≤ y)
 /-- Auxiliary endpoint location for the mixed sieve on second memoir page 115.
 If the entire high prime mass fits the first printed target, the first greedy cutoff is at most v. -/
 
-lemma decomp338_mixed_first_cutoff_le (h Y v t : ℕ) (hYv : Y ≤ v) (hvt : v ≤ t)
+lemma decomp338_mixed_first_cutoff_le_j365 (h Y v t : ℕ) (hYv : Y ≤ v) (hvt : v ≤ t)
     (hmass : (∑ p ∈ (Ioc v t).filter Nat.Prime, (1 : ℝ) / p) ≤ 0.90) :
     decomp338GreedyCutoff (decomp338EncodedGap h v t) Y t 0 ≤ v := by
   have hex : ∃ y : ℕ, Y ≤ y ∧ y ≤ t ∧
       (∑ p ∈ (Ioc y t).filter Nat.Prime, nuN (decomp338EncodedGap h v t) p) ≤
         (decomp305HeadMass 0 : ℝ) / 100 := by
     refine ⟨v, hYv, hvt, ?_⟩
-    rw [decomp338_mixed_high_block h v t v t le_rfl le_rfl]
+    rw [decomp338_mixed_high_block_j365 h v t v t le_rfl le_rfl]
     norm_num [decomp305HeadMass] at *
     exact hmass
   change decomp338GreedyStep (decomp338EncodedGap h v t) Y t 0 ≤ v
@@ -5797,11 +5797,11 @@ lemma decomp338_mixed_first_cutoff_le (h Y v t : ℕ) (hYv : Y ≤ v) (hvt : v �
   rw [dif_pos hex]
   apply Nat.find_min' hex
   refine ⟨hYv, hvt, ?_⟩
-  rw [decomp338_mixed_high_block h v t v t le_rfl le_rfl]
+  rw [decomp338_mixed_high_block_j365 h v t v t le_rfl le_rfl]
   norm_num [decomp305HeadMass] at *
   exact hmass
 
-lemma decomp338_mixed_block_cutoff_upper (h y v w t : ℕ) (θ ε ω : ℝ)
+lemma decomp338_mixed_block_cutoff_upper_j365 (h y v w t : ℕ) (θ ε ω : ℝ)
     (hy : 2 ≤ y) (hyv : y ≤ v) (hvw : v ≤ w) (hwt : w ≤ t)
     (hmass : θ - ε ≤ ∑ p ∈ (Ioc y w).filter Nat.Prime, nuN (decomp338EncodedGap h v t) p)
     (hend : 28 / Real.log y + 14 / Real.log v ≤ ε)
@@ -5812,7 +5812,7 @@ lemma decomp338_mixed_block_cutoff_upper (h y v w t : ℕ) (θ ε ω : ℝ)
   have hwR : (0 : ℝ) < w := by exact_mod_cast (by omega : 0 < w)
   have hly : 0 < Real.log y := Real.log_pos (by exact_mod_cast (by omega : 1 < y))
   have hlw : 0 < Real.log w := Real.log_pos (by exact_mod_cast (by omega : 1 < w))
-  have hmain := decomp338_mixed_mass_upper h y v w t hy hyv hvw hwt
+  have hmain := decomp338_mixed_mass_upper_j365 h y v w t hy hyv hvw hwt
   have hlv : 0 < Real.log v := Real.log_pos (by exact_mod_cast (by omega : 1 < v))
   have hlogs :
       2 * Real.log (Real.log v / Real.log y) + Real.log (Real.log w / Real.log v) =
@@ -5837,7 +5837,7 @@ lemma decomp338_mixed_block_cutoff_upper (h y v w t : ℕ) (θ ε ω : ℝ)
 Second memoir page 115, the unnumbered display referring to formulas 31.3 and 31.4.
 The shift is retained in the first exponent rather than discarded by a dimension two bound. -/
 
-lemma decomp338_mixed_first_power_max (h Y v t : ℕ) (hY : 4 ≤ Y)
+lemma decomp338_mixed_first_power_max_j365 (h Y v t : ℕ) (hY : 4 ≤ Y)
     (hYv : Y ≤ v) (hvt : v ≤ t) (ε ω : ℝ)
     (hhigh : (∑ p ∈ (Ioc v t).filter Nat.Prime, (1 : ℝ) / p) ≤ 0.90)
     (hsmall : ∀ y : ℕ, Y ≤ y → 2 / (y : ℝ) ≤ ε ∧ 42 / Real.log y ≤ ε)
@@ -5847,7 +5847,7 @@ lemma decomp338_mixed_first_power_max (h Y v t : ℕ) (hY : 4 ≤ Y)
   let H := decomp338EncodedGap h v t
   let y := decomp338GreedyStep H Y t 0
   obtain ⟨hyY, hyt, hmass⟩ := decomp338_greedy_step_bounds H Y t 0 (hYv.trans hvt)
-  have hyv : y ≤ v := decomp338_mixed_first_cutoff_le h Y v t hYv hvt hhigh
+  have hyv : y ≤ v := decomp338_mixed_first_cutoff_le_j365 h Y v t hYv hvt hhigh
   change (y : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ exp (-(0.90 + ω) / 2 + ε))
   by_cases heq : y = Y
   · rw [heq]
@@ -5866,11 +5866,11 @@ lemma decomp338_mixed_first_power_max (h Y v t : ℕ) (hY : 4 ≤ Y)
     have hend : 28 / Real.log y + 14 / Real.log v ≤ ε := by
       have he : 28 / Real.log y + 14 / Real.log y = 42 / Real.log y := by ring
       linarith
-    have hp := decomp338_mixed_block_cutoff_upper h y v t t 0.90 ε ω
+    have hp := decomp338_mixed_block_cutoff_upper_j365 h y v t t 0.90 ε ω
       (by omega) hyv hvt le_rfl hlo hend hshift
     exact hp.trans (le_max_right _ _)
 
-lemma decomp338_nested_floor_cutoff (δ r γ : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+lemma decomp338_nested_floor_cutoff_j365 (δ r γ : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hr : 0 < r) (hr1 : r ≤ 1) (hγ : 0 < γ) (hgap : γ < δ * r) (K : ℕ) :
     ∀ᶠ ξ : ℕ in atTop,
       let t := ⌊(ξ : ℝ) ^ δ⌋₊
@@ -5929,7 +5929,7 @@ lemma decomp338_nested_floor_cutoff (δ r γ : ℝ) (hδ : 0 < δ) (hδ1 : δ �
 /-- Auxiliary factor count size margin for first memoir page 89.
 A strict prime threshold bound gives the exact next integer power bound. -/
 
-lemma decomp338_size_of_root_lt (a ξ t : ℕ)
+lemma decomp338_size_of_root_lt_j365 (a ξ t : ℕ)
     (hr : (ξ : ℝ) ^ (1 / ((a : ℝ) + 1)) < t) :
     (ξ : ℝ) < (t : ℝ) ^ (a + 1) := by
   have hh := (Real.rpow_inv_lt_iff_of_pos (Nat.cast_nonneg ξ) (Nat.cast_nonneg t)
@@ -5937,7 +5937,7 @@ lemma decomp338_size_of_root_lt (a ξ t : ℕ)
   rw [show (a : ℝ) + 1 = ((a + 1 : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast] at hh
   exact hh
 
-lemma decomp338_log_twenty_ninths : Real.log (20 / 9 : ℝ) ≤ 0.8 := by
+lemma decomp338_log_twenty_ninths_j365 : Real.log (20 / 9 : ℝ) ≤ 0.8 := by
   apply (Real.log_le_iff_le_exp (by norm_num : (0 : ℝ) < 20 / 9)).mpr
   exact ricci_exp_lower (by norm_num) (by norm_num [sum_range_succ, Nat.factorial])
 
@@ -5945,7 +5945,7 @@ lemma decomp338_log_twenty_ninths : Real.log (20 / 9 : ℝ) ≤ 0.8 := by
 First memoir page 89 cases two and three and second memoir page 115 after 31.3 and 31.4.
 Ratios above 0.45 put the entire high mass strictly below the first target 0.90. -/
 
-lemma decomp338_mixed_high_mass_eventually (r : ℝ) (hr : 0.45 < r) (hr1 : r ≤ 1) :
+lemma decomp338_mixed_high_mass_eventually_j365 (r : ℝ) (hr : 0.45 < r) (hr1 : r ≤ 1) :
     ∀ᶠ t : ℕ in atTop,
       let v := ⌊(t : ℝ) ^ r⌋₊
       2 ≤ v ∧ v ≤ t ∧
@@ -5955,7 +5955,7 @@ lemma decomp338_mixed_high_mass_eventually (r : ℝ) (hr : 0.45 < r) (hr1 : r �
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   obtain ⟨K, hK⟩ := eventually_atTop.mp
     (hloggrowth.eventually (eventually_ge_atTop (280 : ℝ)))
-  have hfloor := decomp338_nested_floor_cutoff 1 r 0.45 (by norm_num) le_rfl
+  have hfloor := decomp338_nested_floor_cutoff_j365 1 r 0.45 (by norm_num) le_rfl
     (by linarith) hr1 (by norm_num) (by simpa using hr) (max K 2)
   filter_upwards [hfloor, eventually_ge_atTop 2] with t ht ht2
   simp only [Real.rpow_one, Nat.floor_natCast] at ht
@@ -5979,7 +5979,7 @@ lemma decomp338_mixed_high_mass_eventually (r : ℝ) (hr : 0.45 < r) (hr1 : r �
     linarith
   have hmass := decompJ365_prime_block_upper v t hv2 hvt
   have hmass' : (∑ p ∈ (Ioc v t).filter Nat.Prime, (1 : ℝ) / p) ≤ 0.85 := by
-    linarith [decomp338_log_twenty_ninths]
+    linarith [decomp338_log_twenty_ninths_j365]
   have hvfloor : (v : ℝ) ≤ (t : ℝ) ^ r := Nat.floor_le (by positivity)
   have hlogupper := Real.log_le_log (by exact_mod_cast (by omega : 0 < v)) hvfloor
   rw [Real.log_rpow ht0] at hlogupper
@@ -5995,7 +5995,7 @@ lemma decomp338_mixed_high_mass_eventually (r : ℝ) (hr : 0.45 < r) (hr1 : r �
 /-- Auxiliary eventual first endpoint location for the first two mixed pairs.
 First memoir page 89 cases two and three, second memoir page 115 after 31.3 and 31.4. -/
 
-lemma decomp338_greedy_two_mass_lower (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
+lemma decomp338_greedy_two_mass_lower_j365 (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
     (hstop : Y < decomp338GreedyCutoff h Y t 1) :
     1.46 - 4 / (decomp338GreedyCutoff h Y t 1 : ℝ) <
       ∑ p ∈ (Ioc (decomp338GreedyCutoff h Y t 1) t).filter Nat.Prime, nuN h p := by
@@ -6027,7 +6027,7 @@ lemma decomp338_greedy_two_mass_lower (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ 
 A high mass at most 1.40 cannot contain the first two target masses 1.46 above a residual cutoff one hundred.
 Second memoir page 115 after formulas 31.3 and 31.4. -/
 
-lemma decomp338_mixed_second_cutoff_le (h Y v t : ℕ) (hY : 100 ≤ Y)
+lemma decomp338_mixed_second_cutoff_le_j365 (h Y v t : ℕ) (hY : 100 ≤ Y)
     (hYv : Y ≤ v) (hvt : v ≤ t)
     (hhigh : (∑ p ∈ (Ioc v t).filter Nat.Prime, (1 : ℝ) / p) ≤ 1.40) :
     decomp338GreedyCutoff (decomp338EncodedGap h v t) Y t 1 ≤ v := by
@@ -6037,9 +6037,9 @@ lemma decomp338_mixed_second_cutoff_le (h Y v t : ℕ) (hY : 100 ≤ Y)
   by_contra hnot
   have hvy : v < y := by omega
   have hyY : Y < y := hYv.trans_lt hvy
-  have hlow := decomp338_greedy_two_mass_lower H Y t (by omega) (hYv.trans hvt) hyY
+  have hlow := decomp338_greedy_two_mass_lower_j365 H Y t (by omega) (hYv.trans hvt) hyY
   have hupper : (∑ p ∈ (Ioc y t).filter Nat.Prime, nuN H p) ≤ 1.40 := by
-    rw [decomp338_mixed_high_block h y t v t hvy.le le_rfl]
+    rw [decomp338_mixed_high_block_j365 h y t v t hvy.le le_rfl]
     apply le_trans _ hhigh
     apply sum_le_sum_of_subset_of_nonneg
     · intro p hp
@@ -6058,7 +6058,7 @@ lemma decomp338_mixed_second_cutoff_le (h Y v t : ℕ) (hY : 100 ≤ Y)
 Second memoir page 115 after formulas 31.3 and 31.4.
 The cumulative lower mass is 1.46 and the logarithmic shift is retained. -/
 
-lemma decomp338_mixed_second_power_max (h Y v t : ℕ) (hY : 100 ≤ Y)
+lemma decomp338_mixed_second_power_max_j365 (h Y v t : ℕ) (hY : 100 ≤ Y)
     (hYv : Y ≤ v) (hvt : v ≤ t) (ε ω : ℝ)
     (hhigh : (∑ p ∈ (Ioc v t).filter Nat.Prime, (1 : ℝ) / p) ≤ 1.40)
     (hsmall : ∀ y : ℕ, Y ≤ y → 4 / (y : ℝ) ≤ ε ∧ 42 / Real.log y ≤ ε)
@@ -6068,13 +6068,13 @@ lemma decomp338_mixed_second_power_max (h Y v t : ℕ) (hY : 100 ≤ Y)
   let H := decomp338EncodedGap h v t
   let y := decomp338GreedyCutoff H Y t 1
   have hyY := (decomp338_greedy_cutoff_bounds H Y t (hYv.trans hvt)).2.1 1
-  have hyv : y ≤ v := decomp338_mixed_second_cutoff_le h Y v t hY hYv hvt hhigh
+  have hyv : y ≤ v := decomp338_mixed_second_cutoff_le_j365 h Y v t hY hYv hvt hhigh
   change (y : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ exp (-(1.46 + ω) / 2 + ε))
   by_cases heq : y = Y
   · rw [heq]
     exact le_max_left _ _
   · have hyY' : Y < y := by omega
-    have hm := decomp338_greedy_two_mass_lower H Y t (by omega) (hYv.trans hvt) hyY'
+    have hm := decomp338_greedy_two_mass_lower_j365 H Y t (by omega) (hYv.trans hvt) hyY'
     obtain ⟨herr1, herr2⟩ := hsmall y hyY
     have hlo : 1.46 - ε ≤ ∑ p ∈ (Ioc y t).filter Nat.Prime, nuN H p := by linarith
     have hly : 0 < Real.log y := Real.log_pos (by exact_mod_cast (by omega : 1 < y))
@@ -6085,10 +6085,10 @@ lemma decomp338_mixed_second_power_max (h Y v t : ℕ) (hY : 100 ≤ Y)
     have hend : 28 / Real.log y + 14 / Real.log v ≤ ε := by
       have he : 28 / Real.log y + 14 / Real.log y = 42 / Real.log y := by ring
       linarith
-    exact (decomp338_mixed_block_cutoff_upper h y v t t 1.46 ε ω
+    exact (decomp338_mixed_block_cutoff_upper_j365 h y v t t 1.46 ε ω
       (by omega) hyv hvt le_rfl hlo hend hshift).trans (le_max_right _ _)
 
-lemma decomp338_log_thousand_249 : Real.log (1000 / 249 : ℝ) ≤ 1.395 := by
+lemma decomp338_log_thousand_249_j365 : Real.log (1000 / 249 : ℝ) ≤ 1.395 := by
   apply (Real.log_le_iff_le_exp (by norm_num : (0 : ℝ) < 1000 / 249)).mpr
   exact ricci_exp_lower (by norm_num) (by norm_num [sum_range_succ, Nat.factorial])
 
@@ -6096,7 +6096,7 @@ lemma decomp338_log_thousand_249 : Real.log (1000 / 249 : ℝ) ≤ 1.395 := by
 First memoir page 89 case four and second memoir page 115 after 31.3 and 31.4.
 Ratios above 0.249 put the entire high mass strictly below the first two targets totaling 1.46. -/
 
-lemma decomp338_case_four_high_mass_eventually (r : ℝ) (hr : 0.249 < r) (hr1 : r ≤ 1) :
+lemma decomp338_case_four_high_mass_eventually_j365 (r : ℝ) (hr : 0.249 < r) (hr1 : r ≤ 1) :
     ∀ᶠ t : ℕ in atTop,
       let v := ⌊(t : ℝ) ^ r⌋₊
       2 ≤ v ∧ v ≤ t ∧
@@ -6106,7 +6106,7 @@ lemma decomp338_case_four_high_mass_eventually (r : ℝ) (hr : 0.249 < r) (hr1 :
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   obtain ⟨K, hK⟩ := eventually_atTop.mp
     (hloggrowth.eventually (eventually_ge_atTop (2800 : ℝ)))
-  have hfloor := decomp338_nested_floor_cutoff 1 r 0.249 (by norm_num) le_rfl
+  have hfloor := decomp338_nested_floor_cutoff_j365 1 r 0.249 (by norm_num) le_rfl
     (by linarith) hr1 (by norm_num) (by simpa using hr) (max K 2)
   filter_upwards [hfloor, eventually_ge_atTop 2] with t ht ht2
   simp only [Real.rpow_one, Nat.floor_natCast] at ht
@@ -6130,7 +6130,7 @@ lemma decomp338_case_four_high_mass_eventually (r : ℝ) (hr : 0.249 < r) (hr1 :
     linarith
   have hmass := decompJ365_prime_block_upper v t hv2 hvt
   have hmass' : (∑ p ∈ (Ioc v t).filter Nat.Prime, (1 : ℝ) / p) ≤ 1.40 := by
-    linarith [decomp338_log_thousand_249]
+    linarith [decomp338_log_thousand_249_j365]
   have hvfloor : (v : ℝ) ≤ (t : ℝ) ^ r := Nat.floor_le (by positivity)
   have hlogupper := Real.log_le_log (by exact_mod_cast (by omega : 0 < v)) hvfloor
   rw [Real.log_rpow ht0] at hlogupper
@@ -6143,7 +6143,7 @@ lemma decomp338_case_four_high_mass_eventually (r : ℝ) (hr : 0.249 < r) (hr1 :
   rw [Real.log_div one_ne_zero hr0.ne', Real.log_one, zero_sub] at hshift
   exact ⟨hv2, hvt, hmass', hshift⟩
 
-lemma decomp338_profile_from_first (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
+lemma decomp338_profile_from_first_j365 (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
     (ε : ℝ) (α : ℕ → ℝ)
     (hsmall : ∀ y : ℕ, Y ≤ y → 2 / (y : ℝ) ≤ ε ∧ 28 / Real.log y ≤ ε)
     (hfirst : (decomp338GreedyCutoff h Y t 0 : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ (α 1)))
@@ -6178,7 +6178,7 @@ lemma decomp338_profile_from_first (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
 Second memoir pages 113 to 115, formulas 31.3 to 31.5 and their mixed variant.
 Scaling every positive depth by exp of half log r preserves the later recurrence. -/
 
-lemma decomp338_shifted_support_profile (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) :
+lemma decomp338_shifted_support_profile_j365 (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) :
     ∃ ε : ℝ, ∃ α : ℕ → ℝ, 0 < ε ∧ ε < 1 / 4 ∧ α 0 = 1 ∧
       (∀ i, 0 < α i) ∧ (∀ i, α (i + 1) ≤ α i) ∧
       (∀ n, (∑ i ∈ range n, α (i + 1)) ≤ exp (Real.log r / 2) * ricciTau 2 + 0.001) ∧
@@ -6222,7 +6222,7 @@ lemma decomp338_shifted_support_profile (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) :
     rw [harec i]
     ring
 
-lemma decomp338_mixed_support_from_parameters (a b : ℕ) (r δ κ : ℝ)
+lemma decomp338_mixed_support_from_parameters_j365 (a b : ℕ) (r δ κ : ℝ)
     (hr : 0.45 < r) (hr1 : r ≤ 1) (hδ0 : 0 < δ)
     (hδA : 1 / ((a : ℝ) + 1) < δ) (hδhalf : δ ≤ 1 / 2)
     (hδB : 1 / ((b : ℝ) + 1) < δ * r) (hκ : 0 < κ)
@@ -6238,13 +6238,13 @@ lemma decomp338_mixed_support_from_parameters (a b : ℕ) (r δ κ : ℝ)
             (S.filter (fun p : ℕ => decomp338GreedyCutoff H Y t j < p)).card ≤ 2 * j + 1) →
               ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ) := by
   obtain ⟨ε, α, hε0, hε, hα0, hαpos, hαmono, hαsum, hα1, hrec⟩ :=
-    decomp338_shifted_support_profile r (by linarith) hr1
+    decomp338_shifted_support_profile_j365 r (by linarith) hr1
   obtain ⟨Y₀, hY₀, hsmall₀⟩ := decomp338_endpoint_error_threshold (ε * (2 / 3)) (by positivity)
-  obtain ⟨T₁, hT₁⟩ := eventually_atTop.mp (decomp338_mixed_high_mass_eventually r hr hr1)
+  obtain ⟨T₁, hT₁⟩ := eventually_atTop.mp (decomp338_mixed_high_mass_eventually_j365 r hr hr1)
   refine ⟨Y₀, hY₀, ?_⟩
   intro Y hY
   obtain ⟨T₂, hT₂⟩ := eventually_atTop.mp
-    (decomp338_nested_floor_cutoff 1 r 0.45 (by norm_num) le_rfl
+    (decomp338_nested_floor_cutoff_j365 1 r 0.45 (by norm_num) le_rfl
       (by linarith) hr1 (by norm_num) (by simpa using hr) Y)
   let T := max T₁ T₂
   refine ⟨δ, κ / 2, hδA, hδhalf, hδB, by positivity, ?_⟩
@@ -6293,10 +6293,10 @@ lemma decomp338_mixed_support_from_parameters (a b : ℕ) (r δ κ : ℝ)
   have hvt : v ≤ t := hhigh.2.1
   have hfirst : (decomp338GreedyCutoff H Y t 0 : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ (α 1)) := by
     rw [hα1]
-    have hp := decomp338_mixed_first_power_max h Y v t hY4 hYv hvt ε (-Real.log r)
+    have hp := decomp338_mixed_first_power_max_j365 h Y v t hY4 hYv hvt ε (-Real.log r)
       (by linarith [hhigh.2.2.1]) hsmall42 hhigh.2.2.2
     simpa only [sub_eq_add_neg] using hp
-  have hprofile := decomp338_profile_from_first H Y t hY4 hYt ε α hsmall hfirst hrec
+  have hprofile := decomp338_profile_from_first_j365 H Y t hY4 hYt ε α hsmall hfirst hrec
   have hstop := decomp338_greedy_stops H Y t hY4 hYt
   let A := S.filter (fun p => Y < p)
   let B := S.filter (fun p => p ≤ Y)
@@ -6367,7 +6367,7 @@ lemma decomp338_mixed_support_from_parameters (a b : ℕ) (r δ κ : ℝ)
       congr 1
       ring
 
-theorem decomp338_mixed_support_5_7_proved :
+theorem decomp338_mixed_support_5_7_proved_j365 :
     ∃ Y₀ : ℕ, 4 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∃ δ κ : ℝ, 1 / ((5 : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
         1 / ((7 : ℝ) + 1) < δ * (3 / 4 : ℝ) ∧ 0 < κ ∧
@@ -6389,9 +6389,9 @@ theorem decomp338_mixed_support_5_7_proved :
     linarith
   have hlog : Real.log (3 / 4 : ℝ) = -Real.log (4 / 3 : ℝ) := by
     rw [show (3 / 4 : ℝ) = (4 / 3 : ℝ)⁻¹ by norm_num, Real.log_inv]
-  have hτ : 0 ≤ ricciTau 2 := by linarith [decomp338_tau_two_gt]
+  have hτ : 0 ≤ ricciTau 2 := by linarith [decomp338_tau_two_gt_j365]
   have hC : 0 ≤ 1 + 2 * (exp (Real.log (3 / 4 : ℝ) / 2) * ricciTau 2 + 0.001) := by positivity
-  apply decomp338_mixed_support_from_parameters 5 7 (3 / 4) (min δ (1 / 2)) κ
+  apply decomp338_mixed_support_from_parameters_j365 5 7 (3 / 4) (min δ (1 / 2)) κ
     (by norm_num) (by norm_num) (by linarith) hδ (min_le_right _ _) hδr hκ
   apply (mul_le_mul_of_nonneg_right (min_le_left δ (1 / 2)) hC).trans
   rw [hlog]
@@ -6400,7 +6400,7 @@ theorem decomp338_mixed_support_5_7_proved :
 /-- Clean supplier of the shifted support for first memoir page 89 case three.
 Second memoir pages 113 to 115, formulas 31.3 to 31.5 and their mixed variant. -/
 
-theorem decomp338_mixed_support_4_9_proved :
+theorem decomp338_mixed_support_4_9_proved_j365 :
     ∃ Y₀ : ℕ, 4 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∃ δ κ : ℝ, 1 / ((4 : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
         1 / ((9 : ℝ) + 1) < δ * (1 / 2 : ℝ) ∧ 0 < κ ∧
@@ -6422,15 +6422,15 @@ theorem decomp338_mixed_support_4_9_proved :
     linarith
   have hlog : Real.log (1 / 2 : ℝ) = -Real.log (2 : ℝ) := by
     rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.log_inv]
-  have hτ : 0 ≤ ricciTau 2 := by linarith [decomp338_tau_two_gt]
+  have hτ : 0 ≤ ricciTau 2 := by linarith [decomp338_tau_two_gt_j365]
   have hC : 0 ≤ 1 + 2 * (exp (Real.log (1 / 2 : ℝ) / 2) * ricciTau 2 + 0.001) := by positivity
-  apply decomp338_mixed_support_from_parameters 4 9 (1 / 2) (min δ (1 / 2)) κ
+  apply decomp338_mixed_support_from_parameters_j365 4 9 (1 / 2) (min δ (1 / 2)) κ
     (by norm_num) (by norm_num) (by linarith) hδ (min_le_right _ _) hδr hκ
   apply (mul_le_mul_of_nonneg_right (min_le_left δ (1 / 2)) hC).trans
   rw [hlog]
   convert hsave using 1 <;> ring
 
-lemma decomp338_one_dimensional_cutoff_upper (y w : ℕ) (θ ε : ℝ)
+lemma decomp338_one_dimensional_cutoff_upper_j365 (y w : ℕ) (θ ε : ℝ)
     (hy : 2 ≤ y) (hyw : y ≤ w)
     (hmass : θ - ε ≤ ∑ p ∈ (Ioc y w).filter Nat.Prime, (1 : ℝ) / p)
     (hend : 14 / Real.log y ≤ ε) :
@@ -6457,7 +6457,7 @@ lemma decomp338_one_dimensional_cutoff_upper (y w : ℕ) (θ ε : ℝ)
 Below v the trivial v bound suffices. Above v the block has dimension one.
 Second memoir page 115, mixed variant after 31.3 and 31.4. -/
 
-lemma decomp338_case_four_first_power (h Y v t : ℕ) (hY : 4 ≤ Y)
+lemma decomp338_case_four_first_power_j365 (h Y v t : ℕ) (hY : 4 ≤ Y)
     (hYv : Y ≤ v) (hvt : v ≤ t) (hvpow : (v : ℝ) ≤ (t : ℝ) ^ (1 / 4 : ℝ))
     (ε : ℝ) (hε : 0 ≤ ε)
     (hsmall : ∀ y : ℕ, Y ≤ y → 2 / (y : ℝ) ≤ ε ∧ 14 / Real.log y ≤ ε) :
@@ -6482,16 +6482,16 @@ lemma decomp338_case_four_first_power (h Y v t : ℕ) (hY : 4 ≤ Y)
     have hm := decomp338_greedy_step_mass_lower H Y t 0 (hYv.trans hvt) (hYv.trans_lt hvy)
     change (decomp305HeadMass 0 : ℝ) / 100 - 2 / (y : ℝ) <
       ∑ p ∈ (Ioc y t).filter Nat.Prime, nuN H p at hm
-    rw [decomp338_mixed_high_block h y t v t hvy.le le_rfl] at hm
+    rw [decomp338_mixed_high_block_j365 h y t v t hvy.le le_rfl] at hm
     have herr := hsmall y hyY
     have hlo : 0.90 - ε ≤ ∑ p ∈ (Ioc y t).filter Nat.Prime, (1 : ℝ) / p := by
       have heq : (decomp305HeadMass 0 : ℝ) / 100 = 0.90 := by norm_num [decomp305HeadMass]
       rw [heq] at hm
       linarith
-    exact (decomp338_one_dimensional_cutoff_upper y t 0.90 ε (by omega) hyt hlo herr.2).trans
+    exact (decomp338_one_dimensional_cutoff_upper_j365 y t 0.90 ε (by omega) hyt hlo herr.2).trans
       (le_max_right _ _)
 
-lemma decomp338_case_four_perturbation (η : ℝ) (hη : 0 < η) :
+lemma decomp338_case_four_perturbation_j365 (η : ℝ) (hη : 0 < η) :
     ∃ ε : ℝ, 0 < ε ∧ ε < 1 / 4 ∧
       exp (-0.90 + 2 * ε) + exp (-(1.46 + Real.log 4) / 2 + 2 * ε) +
         exp (-(1.98 + Real.log 4) / 2 + 3 * ε) / (1 - exp (-0.50 / 2 + ε)) < (exp (-0.90 : ℝ) + exp (-(Real.log (4 : ℝ)) / 2) * (exp (-1.46 / 2) + exp (-1.98 / 2) / (1 - exp (-0.50 / 2)))) + η := by
@@ -6529,7 +6529,7 @@ lemma decomp338_case_four_perturbation (η : ℝ) (hη : 0 < η) :
 /-- Auxiliary case four profile estimate for first memoir page 89, the tau bar display.
 Second memoir pages 113 to 115, formulas 31.3 to 31.5 and their mixed variant. -/
 
-lemma decomp338_case_four_geometric_sum (ε : ℝ) (hε : ε < 1 / 4) (n : ℕ) :
+lemma decomp338_case_four_geometric_sum_j365 (ε : ℝ) (hε : ε < 1 / 4) (n : ℕ) :
     let a : ℕ → ℝ := fun i => if i = 0 then exp (-0.90 + 2 * ε)
       else if i = 1 then exp (-(1.46 + Real.log 4) / 2 + 2 * ε)
       else exp (-(1.98 + Real.log 4) / 2 + 3 * ε) * exp (-0.50 / 2 + ε) ^ (i - 2)
@@ -6582,13 +6582,13 @@ lemma decomp338_case_four_geometric_sum (ε : ℝ) (hε : ε < 1 / 4) (n : ℕ) 
 /-- Auxiliary case four profile estimate for first memoir page 89, the tau bar display.
 Second memoir pages 113 to 115, formulas 31.3 to 31.5 and their mixed variant. -/
 
-lemma decomp338_case_four_support_profile (η : ℝ) (hη : 0 < η) :
+lemma decomp338_case_four_support_profile_j365 (η : ℝ) (hη : 0 < η) :
     ∃ ε : ℝ, ∃ α : ℕ → ℝ, 0 < ε ∧ ε < 1 / 4 ∧ α 0 = 1 ∧
       (∀ i, 0 < α i) ∧ (∀ i, α (i + 1) ≤ α i) ∧
       (∀ n, (∑ i ∈ range n, α (i + 1)) ≤ (exp (-0.90 : ℝ) + exp (-(Real.log (4 : ℝ)) / 2) * (exp (-1.46 / 2) + exp (-1.98 / 2) / (1 - exp (-0.50 / 2)))) + η) ∧
       α 1 = exp (-0.90 + 2 * ε) ∧ α 2 = exp (-(1.46 + Real.log 4) / 2 + 2 * ε) ∧
       ∀ i, α (i + 3) = exp (-(1.98 + Real.log 4) / 2 + 3 * ε) * exp (-0.50 / 2 + ε) ^ i := by
-  obtain ⟨ε, hε0, hε, hsum⟩ := decomp338_case_four_perturbation η hη
+  obtain ⟨ε, hε0, hε, hsum⟩ := decomp338_case_four_perturbation_j365 η hη
   have hlog4 : (0.34 : ℝ) ≤ Real.log 4 := by
     rw [show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num, Real.log_pow]
     norm_num
@@ -6639,13 +6639,13 @@ lemma decomp338_case_four_support_profile (η : ℝ) (hη : 0 < η) :
   refine ⟨ε, α, hε0, hε, by simp [α], hpos, hmono, ?_, by simp [α], by simp [α], ?_⟩
   · intro n
     simp_rw [hshift]
-    exact (decomp338_case_four_geometric_sum ε hε n).trans hsum.le
+    exact (decomp338_case_four_geometric_sum_j365 ε hε n).trans hsum.le
   · intro i
     have h1 : i + 3 ≠ 1 := by omega
     have h2 : i + 3 ≠ 2 := by omega
     simp [α, h1, h2, show i + 3 - 3 = i by omega, q]
 
-lemma decomp338_profile_from_two (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
+lemma decomp338_profile_from_two_j365 (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
     (ε : ℝ) (α : ℕ → ℝ)
     (hsmall : ∀ y : ℕ, Y ≤ y → 2 / (y : ℝ) ≤ ε ∧ 28 / Real.log y ≤ ε)
     (hfirst : (decomp338GreedyCutoff h Y t 0 : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ (α 1)))
@@ -6682,7 +6682,7 @@ lemma decomp338_profile_from_two (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
 /-- Auxiliary later recurrence for the distinct case four profile.
 First memoir page 89 case four and second memoir page 115 after 31.3 and 31.4. -/
 
-lemma decomp338_case_four_profile_recurrence (ε : ℝ) (α : ℕ → ℝ)
+lemma decomp338_case_four_profile_recurrence_j365 (ε : ℝ) (α : ℕ → ℝ)
     (hα2 : α 2 = exp (-(1.46 + Real.log 4) / 2 + 2 * ε))
     (htail : ∀ i, α (i + 3) = exp (-(1.98 + Real.log 4) / 2 + 3 * ε) * exp (-0.50 / 2 + ε) ^ i) :
     ∀ i, α (i + 3) = α (i + 2) * exp (-(decomp305HeadMass (i + 2) : ℝ) / 100 / 2 + ε) := by
@@ -6699,7 +6699,7 @@ lemma decomp338_case_four_profile_recurrence (ε : ℝ) (α : ℕ → ℝ)
     rw [show i + 4 = (i + 1) + 3 by omega, htail (i + 1), htail i, pow_succ]
     norm_num [decomp305HeadMass] <;> ring
 
-theorem decomp338_mixed_support_3_15_proved :
+theorem decomp338_mixed_support_3_15_proved_j365 :
     ∃ Y₀ : ℕ, 4 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∃ δ κ : ℝ, 1 / ((3 : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
         1 / ((15 : ℝ) + 1) < δ * (1 / 4 : ℝ) ∧ 0 < κ ∧
@@ -6714,8 +6714,8 @@ theorem decomp338_mixed_support_3_15_proved :
   let τ := exp (-0.90 : ℝ) + exp (-(Real.log (4 : ℝ)) / 2) *
     (exp (-1.46 / 2) + exp (-1.98 / 2) / (1 - exp (-0.50 / 2)))
   obtain ⟨ε, α, hε0, hε, hα0, hαpos, hαmono, hαsum, hα1, hα2, htail⟩ :=
-    decomp338_case_four_support_profile 0.001 (by norm_num)
-  have hrec := decomp338_case_four_profile_recurrence ε α hα2 htail
+    decomp338_case_four_support_profile_j365 0.001 (by norm_num)
+  have hrec := decomp338_case_four_profile_recurrence_j365 ε α hα2 htail
   have hm := decompJ365_first_four_saved_exponents
   dsimp only at hm
   obtain ⟨δ₀, κ, hδ₀, hκ, hδA₀, hδB₀, hsave₀⟩ := hm.2.2.2
@@ -6731,14 +6731,14 @@ theorem decomp338_mixed_support_3_15_proved :
     convert hsave₀ using 1 <;> ring
   obtain ⟨Z, hZ, hsmall₀⟩ := decomp338_endpoint_error_threshold (ε / 2) (by positivity)
   obtain ⟨T₁, hT₁⟩ := eventually_atTop.mp
-    (decomp338_case_four_high_mass_eventually r (by norm_num [r]) (by norm_num [r]))
+    (decomp338_case_four_high_mass_eventually_j365 r (by norm_num [r]) (by norm_num [r]))
   let Y₀ := max Z 100
   refine ⟨Y₀, by dsimp [Y₀]; omega, ?_⟩
   intro Y hY
   have hZY : Z ≤ Y := by dsimp [Y₀] at hY; omega
   have hY100 : 100 ≤ Y := by dsimp [Y₀] at hY; omega
   obtain ⟨T₂, hT₂⟩ := eventually_atTop.mp
-    (decomp338_nested_floor_cutoff 1 r 0.249 (by norm_num) le_rfl
+    (decomp338_nested_floor_cutoff_j365 1 r 0.249 (by norm_num) le_rfl
       (by norm_num [r]) (by norm_num [r]) (by norm_num) (by norm_num [r]) Y)
   let T := max T₁ T₂
   refine ⟨δ, κ / 2, by convert hδA using 1 <;> norm_num, hδhalf, by convert hδB using 1 <;> norm_num [r], by positivity, ?_⟩
@@ -6798,16 +6798,16 @@ theorem decomp338_mixed_support_3_15_proved :
     simpa only [v, r, one_div] using hh
   have hfirst : (decomp338GreedyCutoff H Y t 0 : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ (α 1)) := by
     rw [hα1]
-    exact decomp338_case_four_first_power h Y v t hY4 hYv hvt
+    exact decomp338_case_four_first_power_j365 h Y v t hY4 hYv hvt
       (Nat.floor_le (by positivity)) ε hε0.le hsmall14
   have hsecond : (decomp338GreedyCutoff H Y t 1 : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ (α 2)) := by
     rw [hα2]
-    apply decomp338_mixed_second_power_max h Y v t hY100 hYv hvt (2 * ε) (Real.log 4) hhigh.2.2.1
+    apply decomp338_mixed_second_power_max_j365 h Y v t hY100 hYv hvt (2 * ε) (Real.log 4) hhigh.2.2.1
     · intro y hy
       obtain ⟨h1, h2⟩ := hsmall42 y hy
       constructor <;> linarith
     · exact hshift
-  have hprofile := decomp338_profile_from_two H Y t hY4 hYt ε α hsmall hfirst hsecond hrec
+  have hprofile := decomp338_profile_from_two_j365 H Y t hY4 hYt ε α hsmall hfirst hsecond hrec
   have hstop := decomp338_greedy_stops H Y t hY4 hYt
   let A := S.filter (fun p => Y < p)
   let B := S.filter (fun p => p ≤ Y)
@@ -6878,7 +6878,7 @@ theorem decomp338_mixed_support_3_15_proved :
       congr 1
       ring
 
-theorem decomp338_mixed_z_finite (a b ξ N t v : ℕ) (m : ℤ) (hv : 2 ≤ v) (hvt : v ≤ t)
+theorem decomp338_mixed_z_finite_j365 (a b ξ N t v : ℕ) (m : ℤ) (hv : 2 ≤ v) (hvt : v ≤ t)
     (hN : N + 2 * m.natAbs ≤ ξ + 1)
     (hsizeA : (ξ : ℝ) < (t : ℝ) ^ (a + 1)) (hsizeB : (ξ : ℝ) < (v : ℝ) ^ (b + 1))
     (hthA : (ξ : ℝ) ^ (1 / ((a : ℝ) + 1)) ≤ t)
@@ -6892,14 +6892,14 @@ theorem decomp338_mixed_z_finite (a b ξ N t v : ℕ) (m : ℤ) (hv : 2 ≤ v) (
       (S.filter (fun p : ℕ => cutoff j < p)).card ≤ 2 * level j + 1)
     (N : ℝ) * (∑ S ∈ U, (-1 : ℝ) ^ S.card * ∏ p ∈ S, nuN H p) -
       L * (1 + Real.log L) ^ 2 ≤ zCount a b m ξ := by
-  exact decomp338_mixed_z_finite_proved a b ξ N t v m hv hvt hN hsizeA hsizeB hthA hthB
+  exact decomp338_mixed_z_finite_proved_j365 a b ξ N t v m hv hvt hN hsizeA hsizeB hthA hthB
     J cutoff level L hL hlevel
 
 /-- LEAF. First memoir pages 88 and 89, second memoir pages 106, 107 and 115.
 Auxiliary finite mixed CRT Brun inequality for W, with its actual count and explicit level error.
 The density encoding is used only in the main coefficients. -/
 
-theorem decomp338_mixed_w_finite (a b N t v : ℕ) (hv : 2 ≤ v) (hvt : v ≤ t)
+theorem decomp338_mixed_w_finite_j365 (a b N t v : ℕ) (hv : 2 ≤ v) (hvt : v ≤ t)
     (hthA : (N : ℝ) ^ (1 / ((a : ℝ) + 1)) ≤ t)
     (hthB : (N : ℝ) ^ (1 / ((b : ℝ) + 1)) ≤ v)
     (J : Finset ℕ) (cutoff level : ℕ → ℕ) (L : ℝ) (hL : 1 ≤ L)
@@ -6911,14 +6911,14 @@ theorem decomp338_mixed_w_finite (a b N t v : ℕ) (hv : 2 ≤ v) (hvt : v ≤ t
       (S.filter (fun p : ℕ => cutoff j < p)).card ≤ 2 * level j + 1)
     (N : ℝ) * (∑ S ∈ U, (-1 : ℝ) ^ S.card * ∏ p ∈ S, nuN H p) -
       L * (1 + Real.log L) ^ 2 ≤ wCount a b N := by
-  exact decomp338_mixed_w_finite_proved a b N t v hv hvt hthA hthB J cutoff level L hL hlevel
+  exact decomp338_mixed_w_finite_proved_j365 a b N t v hv hvt hthA hthB J cutoff level L hL hlevel
 
 /-- LEAF. First memoir page 89 and second memoir pages 113 to 115.
 First memoir page 89 case two, the tau bar display, and second memoir page 115 after 31.3 and 31.4.
 Auxiliary mixed saved support for 5 and 7 at omega equal to log of four thirds.
 This bounds only retained prime products and contains no integer count. -/
 
-theorem decomp338_mixed_support_5_7 :
+theorem decomp338_mixed_support_5_7_j365 :
     ∃ Y₀ : ℕ, 4 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∃ δ κ : ℝ, 1 / ((5 : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
         1 / ((7 : ℝ) + 1) < δ * (3 / 4 : ℝ) ∧ 0 < κ ∧
@@ -6929,14 +6929,14 @@ theorem decomp338_mixed_support_5_7 :
           ∀ S ⊆ Nat.primesLE t, (∀ j ∈ range (t + 1),
             (S.filter (fun p : ℕ => decomp338GreedyCutoff H Y t j < p)).card ≤ 2 * j + 1) →
               ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ) := by
-  exact decomp338_mixed_support_5_7_proved
+  exact decomp338_mixed_support_5_7_proved_j365
 
 /-- LEAF. First memoir page 89 and second memoir pages 113 to 115.
 First memoir page 89 case three, the tau bar display, and second memoir page 115 after 31.3 and 31.4.
 Auxiliary mixed saved support for 4 and 9 at omega equal to log of two.
 This bounds only retained prime products and contains no integer count. -/
 
-theorem decomp338_mixed_support_4_9 :
+theorem decomp338_mixed_support_4_9_j365 :
     ∃ Y₀ : ℕ, 4 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∃ δ κ : ℝ, 1 / ((4 : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
         1 / ((9 : ℝ) + 1) < δ * (1 / 2 : ℝ) ∧ 0 < κ ∧
@@ -6947,14 +6947,14 @@ theorem decomp338_mixed_support_4_9 :
           ∀ S ⊆ Nat.primesLE t, (∀ j ∈ range (t + 1),
             (S.filter (fun p : ℕ => decomp338GreedyCutoff H Y t j < p)).card ≤ 2 * j + 1) →
               ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ) := by
-  exact decomp338_mixed_support_4_9_proved
+  exact decomp338_mixed_support_4_9_proved_j365
 
 /-- LEAF. First memoir page 89 and second memoir pages 113 to 115.
 First memoir page 89 case four, the tau bar display, and second memoir page 115 after 31.3 and 31.4.
 Auxiliary mixed saved support for 3 and 15 at omega equal to log of four.
 This bounds only retained prime products and contains no integer count. -/
 
-theorem decomp338_mixed_support_3_15 :
+theorem decomp338_mixed_support_3_15_j365 :
     ∃ Y₀ : ℕ, 4 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∃ δ κ : ℝ, 1 / ((3 : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
         1 / ((15 : ℝ) + 1) < δ * (1 / 4 : ℝ) ∧ 0 < κ ∧
@@ -6965,12 +6965,12 @@ theorem decomp338_mixed_support_3_15 :
           ∀ S ⊆ Nat.primesLE t, (∀ j ∈ range (t + 1),
             (S.filter (fun p : ℕ => decomp338GreedyCutoff H Y t j < p)).card ≤ 2 * j + 1) →
               ((∏ p ∈ S, p : ℕ) : ℝ) ≤ (ξ : ℝ) ^ (1 - κ) := by
-  exact decomp338_mixed_support_3_15_proved
+  exact decomp338_mixed_support_3_15_proved_j365
 
 /-- CONDITIONAL ON the supplied mixed saved support. The finite Z sieve is proved.
 Auxiliary complete assembly of a mixed lower Z count, first memoir pages 75, 88 and 89. -/
 
-lemma decomp338_mixed_Z_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1)
+lemma decomp338_mixed_Z_of_support_j365 (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1)
     (hsupport : ∃ Y₀ : ℕ, 4 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∃ δ κ : ℝ, 1 / ((a : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
         1 / ((b : ℝ) + 1) < δ * r ∧ 0 < κ ∧
@@ -6994,9 +6994,9 @@ lemma decomp338_mixed_Z_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
   let B : ℝ := a₀ * exp (-52 : ℝ) / 4
   have hB : 0 < B := by dsimp [B]; positivity
   apply decompJ365_lower_of_main_error hB (show 0 < κ / 2 by positivity) A
-  have hcutA := decomp338_nested_floor_cutoff δ 1 (1 / ((a : ℝ) + 1)) hδ (by linarith)
+  have hcutA := decomp338_nested_floor_cutoff_j365 δ 1 (1 / ((a : ℝ) + 1)) hδ (by linarith)
     (by norm_num) (by norm_num) (by positivity) (by simpa using hδA) (max T 3)
-  have hcutB := decomp338_nested_floor_cutoff δ r (1 / ((b : ℝ) + 1)) hδ (by linarith)
+  have hcutB := decomp338_nested_floor_cutoff_j365 δ r (1 / ((b : ℝ) + 1)) hδ (by linarith)
     hr hr1 (by positivity) hδB 3
   filter_upwards [hcutA, hcutB, decomp338_level_error_upper κ hκ, eventually_ge_atTop X,
     eventually_ge_atTop (max 3 (4 * m.natAbs))] with ξ hA hBb herr hX hξ
@@ -7018,15 +7018,15 @@ lemma decomp338_mixed_Z_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
   have ht3 : 3 ≤ t := by omega
   have htξ : t ≤ ξ := hA.2.2.1
   have hξR : (1 : ℝ) < ξ := by exact_mod_cast (by omega : 1 < ξ)
-  have heven : Even H := decomp338_encoded_gap_even (2 * m.natAbs) v t ⟨m.natAbs, by omega⟩
+  have heven : Even H := decomp338_encoded_gap_even_j365 (2 * m.natAbs) v t ⟨m.natAbs, by omega⟩
   have hL : 1 ≤ L := by
     have hh := hsupp ξ (2 * m.natAbs) hX ∅ (empty_subset _) (by simp)
     simpa [L] using hh
   have hlevel : ∀ S ⊆ Nat.primesLE t, (∀ j ∈ range (t + 1),
       (S.filter (fun p : ℕ => c j < p)).card ≤ 2 * j + 1) → ((∏ p ∈ S, p : ℕ) : ℝ) ≤ L :=
     hsupp ξ (2 * m.natAbs) hX
-  have hraw := decomp338_mixed_z_finite a b ξ N t v m (by omega) hvt (by dsimp [N]; omega)
-    (decomp338_size_of_root_lt a ξ t hrootA) (decomp338_size_of_root_lt b ξ v hrootB)
+  have hraw := decomp338_mixed_z_finite_j365 a b ξ N t v m (by omega) hvt (by dsimp [N]; omega)
+    (decomp338_size_of_root_lt_j365 a ξ t hrootA) (decomp338_size_of_root_lt_j365 b ξ v hrootB)
     hrootA.le hrootB.le (range (t + 1)) c id L hL hlevel
   change (N : ℝ) * E - L * (1 + Real.log L) ^ 2 ≤ zCount a b m ξ at hraw
   have hprod := decomp338_full_pair_product_lower H t heven ht3
@@ -7061,7 +7061,7 @@ lemma decomp338_mixed_Z_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
 /-- CONDITIONAL ON the supplied mixed saved support.
 Auxiliary complete assembly of a mixed lower W count, first memoir pages 88 and 89. -/
 
-lemma decomp338_mixed_W_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1)
+lemma decomp338_mixed_W_of_support_j365 (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1)
     (hsupport : ∃ Y₀ : ℕ, 4 ≤ Y₀ ∧ ∀ Y : ℕ, Y₀ ≤ Y →
       ∃ δ κ : ℝ, 1 / ((a : ℝ) + 1) < δ ∧ δ ≤ 1 / 2 ∧
         1 / ((b : ℝ) + 1) < δ * r ∧ 0 < κ ∧
@@ -7082,9 +7082,9 @@ lemma decomp338_mixed_W_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
   let A : ℝ := (1 + |1 - κ|) ^ 2
   let B : ℝ := a₀ * exp (-52 : ℝ) / 2
   have hB : 0 < B := by dsimp [B]; positivity
-  have hcutA := decomp338_nested_floor_cutoff δ 1 (1 / ((a : ℝ) + 1)) hδ (by linarith)
+  have hcutA := decomp338_nested_floor_cutoff_j365 δ 1 (1 / ((a : ℝ) + 1)) hδ (by linarith)
     (by norm_num) (by norm_num) (by positivity) (by simpa using hδA) (max T 3)
-  have hcutB := decomp338_nested_floor_cutoff δ r (1 / ((b : ℝ) + 1)) hδ (by linarith)
+  have hcutB := decomp338_nested_floor_cutoff_j365 δ r (1 / ((b : ℝ) + 1)) hδ (by linarith)
     hr hr1 (by positivity) hδB 3
   have hbound : ∀ᶠ N : ℕ in atTop, Even N →
       B * N / Real.log N ^ 2 - A * (N : ℝ) ^ (1 - κ / 2) ≤ wCount a b N := by
@@ -7108,14 +7108,14 @@ lemma decomp338_mixed_W_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
     have ht3 : 3 ≤ t := by omega
     have htN : t ≤ N := hA.2.2.1
     have hNR : (1 : ℝ) < N := by exact_mod_cast (by omega : 1 < N)
-    have heven : Even H := decomp338_encoded_gap_even N v t hevenN
+    have heven : Even H := decomp338_encoded_gap_even_j365 N v t hevenN
     have hL : 1 ≤ L := by
       have hh := hsupp N N hX ∅ (empty_subset _) (by simp)
       simpa [L] using hh
     have hlevel : ∀ S ⊆ Nat.primesLE t, (∀ j ∈ range (t + 1),
         (S.filter (fun p : ℕ => c j < p)).card ≤ 2 * j + 1) → ((∏ p ∈ S, p : ℕ) : ℝ) ≤ L :=
       hsupp N N hX
-    have hraw := decomp338_mixed_w_finite a b N t v (by omega) hvt hrootA.le hrootB.le
+    have hraw := decomp338_mixed_w_finite_j365 a b N t v (by omega) hvt hrootA.le hrootB.le
       (range (t + 1)) c id L hL hlevel
     change (N : ℝ) * E - L * (1 + Real.log L) ^ 2 ≤ wCount a b N at hraw
     have hprod := decomp338_full_pair_product_lower H t heven ht3
@@ -7154,50 +7154,50 @@ lemma decomp338_mixed_W_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
 /-- Clean supplier from the proved finite Z sieve and shifted support.
 Exact lower Z leaf assembly from first memoir pages 75, 88 and 89. -/
 
-theorem decomp338_Z_lower_5_7 :
+theorem decomp338_Z_lower_5_7_j365 :
     ∀ m : ℤ, m ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ ξ₀ : ℕ, ∀ ξ : ℕ, ξ₀ ≤ ξ →
       c * ξ / Real.log ξ ^ 2 ≤ zCount 5 7 m ξ := by
-  exact decomp338_mixed_Z_of_support 5 7 (3 / 4 : ℝ) (by norm_num) (by norm_num)
-    decomp338_mixed_support_5_7
+  exact decomp338_mixed_Z_of_support_j365 5 7 (3 / 4 : ℝ) (by norm_num) (by norm_num)
+    decomp338_mixed_support_5_7_j365
 
 /-- Clean supplier from the proved finite W sieve and shifted support.
 Exact W leaf assembly from first memoir page 89. -/
 
-theorem decomp338_W_5_7 : TheoremDW 5 7 := by
-  exact decomp338_mixed_W_of_support 5 7 (3 / 4 : ℝ) (by norm_num) (by norm_num)
-    decomp338_mixed_support_5_7
+theorem decomp338_W_5_7_j365 : TheoremDW 5 7 := by
+  exact decomp338_mixed_W_of_support_j365 5 7 (3 / 4 : ℝ) (by norm_num) (by norm_num)
+    decomp338_mixed_support_5_7_j365
 
 /-- Clean supplier from the proved finite Z sieve and shifted support.
 Exact lower Z leaf assembly from first memoir pages 75, 88 and 89. -/
 
-theorem decomp338_Z_lower_4_9 :
+theorem decomp338_Z_lower_4_9_j365 :
     ∀ m : ℤ, m ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ ξ₀ : ℕ, ∀ ξ : ℕ, ξ₀ ≤ ξ →
       c * ξ / Real.log ξ ^ 2 ≤ zCount 4 9 m ξ := by
-  exact decomp338_mixed_Z_of_support 4 9 (1 / 2 : ℝ) (by norm_num) (by norm_num)
-    decomp338_mixed_support_4_9
+  exact decomp338_mixed_Z_of_support_j365 4 9 (1 / 2 : ℝ) (by norm_num) (by norm_num)
+    decomp338_mixed_support_4_9_j365
 
 /-- Clean supplier from the proved finite W sieve and shifted support.
 Exact W leaf assembly from first memoir page 89. -/
 
-theorem decomp338_W_4_9 : TheoremDW 4 9 := by
-  exact decomp338_mixed_W_of_support 4 9 (1 / 2 : ℝ) (by norm_num) (by norm_num)
-    decomp338_mixed_support_4_9
+theorem decomp338_W_4_9_j365 : TheoremDW 4 9 := by
+  exact decomp338_mixed_W_of_support_j365 4 9 (1 / 2 : ℝ) (by norm_num) (by norm_num)
+    decomp338_mixed_support_4_9_j365
 
 /-- Clean supplier from the proved finite sieve and distinct shifted support.
 Exact lower Z leaf assembly from first memoir pages 75, 88 and 89. -/
 
-theorem decomp338_Z_lower_3_15 :
+theorem decomp338_Z_lower_3_15_j365 :
     ∀ m : ℤ, m ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ ξ₀ : ℕ, ∀ ξ : ℕ, ξ₀ ≤ ξ →
       c * ξ / Real.log ξ ^ 2 ≤ zCount 3 15 m ξ := by
-  exact decomp338_mixed_Z_of_support 3 15 (1 / 4 : ℝ) (by norm_num) (by norm_num)
-    decomp338_mixed_support_3_15
+  exact decomp338_mixed_Z_of_support_j365 3 15 (1 / 4 : ℝ) (by norm_num) (by norm_num)
+    decomp338_mixed_support_3_15_j365
 
 /-- Clean supplier from the proved finite sieve and distinct shifted support.
 Exact W leaf assembly from first memoir page 89. -/
 
-theorem decomp338_W_3_15 : TheoremDW 3 15 := by
-  exact decomp338_mixed_W_of_support 3 15 (1 / 4 : ℝ) (by norm_num) (by norm_num)
-    decomp338_mixed_support_3_15
+theorem decomp338_W_3_15_j365 : TheoremDW 3 15 := by
+  exact decomp338_mixed_W_of_support_j365 3 15 (1 / 4 : ℝ) (by norm_num) (by norm_num)
+    decomp338_mixed_support_3_15_j365
 
 theorem decomp338_W_6_6 : TheoremDW 6 6 := by
   obtain ⟨Y₁, hY₁, hmain⟩ := decomp338_greedy_main_proved
@@ -7280,7 +7280,7 @@ the `Decomp305a`/`Decomp338*` chain transcribed above. -/
 theorem decompJ365_Z_lower_5_7 :
     ∀ m : ℤ, m ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ ξ₀ : ℕ, ∀ ξ : ℕ, ξ₀ ≤ ξ →
       c * ξ / Real.log ξ ^ 2 ≤ zCount 5 7 m ξ :=
-  decomp338_Z_lower_5_7
+  decomp338_Z_lower_5_7_j365
 
 /-- LEAF. Pages 75, 88 and 89: the remaining positive lower count for Z.
 The upper estimate is decompJ365_zCount_upper; the lower count is decomp338_Z_lower_*,
@@ -7288,7 +7288,7 @@ the `Decomp305a`/`Decomp338*` chain transcribed above. -/
 theorem decompJ365_Z_lower_4_9 :
     ∀ m : ℤ, m ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ ξ₀ : ℕ, ∀ ξ : ℕ, ξ₀ ≤ ξ →
       c * ξ / Real.log ξ ^ 2 ≤ zCount 4 9 m ξ :=
-  decomp338_Z_lower_4_9
+  decomp338_Z_lower_4_9_j365
 
 /-- LEAF. Pages 75, 88 and 89: the remaining positive lower count for Z.
 The upper estimate is decompJ365_zCount_upper; the lower count is decomp338_Z_lower_*,
@@ -7296,7 +7296,7 @@ the `Decomp305a`/`Decomp338*` chain transcribed above. -/
 theorem decompJ365_Z_lower_3_15 :
     ∀ m : ℤ, m ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ ξ₀ : ℕ, ∀ ξ : ℕ, ξ₀ ≤ ξ →
       c * ξ / Real.log ξ ^ 2 ≤ zCount 3 15 m ξ :=
-  decomp338_Z_lower_3_15
+  decomp338_Z_lower_3_15_j365
 
 /-! Task677 auxiliary proofs from Moments677.lean. AI wrote the Lean code. -/
 /-- The retained prime family with the paper's nested odd caps. -/
@@ -8038,14 +8038,14 @@ lemma decomp677_mixed_cumulative_power (h Y v t n : ℕ) (hY : 4 ≤ Y)
   by_cases hvy : v ≤ y
   · have hid : (∑ p ∈ (Ioc y t).filter Nat.Prime, nuN H p) =
         ∑ p ∈ (Ioc y t).filter Nat.Prime, (1 : ℝ) / p :=
-      decomp338_mixed_high_block h y t v t hvy le_rfl
+      decomp338_mixed_high_block_j365 h y t v t hvy le_rfl
     rw [hid] at hmass
     have h42 := (hsmall y hYy).2
     have h14 : 14 / Real.log y ≤ (n + 1 : ℕ) * ε := by
       have hnonneg : 0 ≤ 14 / Real.log y := by positivity
       have heq : 42 / Real.log y = 3 * (14 / Real.log y) := by ring
       nlinarith
-    have hp := decomp338_one_dimensional_cutoff_upper y t A ((n + 1 : ℕ) * ε)
+    have hp := decomp338_one_dimensional_cutoff_upper_j365 y t A ((n + 1 : ℕ) * ε)
       hy2 hyt hmass h14
     have hp' : (y : ℝ) ≤ (t : ℝ) ^ exp (-A + 2 * (n + 1 : ℕ) * ε) := by
       simpa only [mul_assoc] using hp
@@ -8057,7 +8057,7 @@ lemma decomp677_mixed_cumulative_power (h Y v t n : ℕ) (hY : 4 ≤ Y)
       have heqy : 28 / Real.log y = (2 / 3 : ℝ) * (42 / Real.log y) := by ring
       have heqv : 14 / Real.log v = (1 / 3 : ℝ) * (42 / Real.log v) := by ring
       nlinarith
-    have hp := decomp338_mixed_block_cutoff_upper h y v t t A ((n + 1 : ℕ) * ε) ω
+    have hp := decomp338_mixed_block_cutoff_upper_j365 h y v t t A ((n + 1 : ℕ) * ε) ω
       hy2 hyv hvt le_rfl hmass hend hshift
     exact hp.trans (Real.rpow_le_rpow_of_exponent_le ht1 (le_max_right _ _))
 
@@ -8249,7 +8249,7 @@ theorem decomp677_mixed_support_2_366 :
   intro Y hY
   have hY100 : 100 ≤ Y := by dsimp [Y₀] at hY; omega
   obtain ⟨T, hT⟩ := eventually_atTop.mp
-    (decomp338_nested_floor_cutoff 1 (1 / 121 : ℝ) 0.008
+    (decomp338_nested_floor_cutoff_j365 1 (1 / 121 : ℝ) 0.008
       (by norm_num) le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num) Y)
   refine ⟨δ, κ / 2, by norm_num [δ], by norm_num [δ], by norm_num [δ], by positivity, ?_⟩
   let C : ℕ := ∏ p ∈ Nat.primesLE Y, p
@@ -8400,9 +8400,9 @@ lemma decomp677_mixed_Z_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
   let B : ℝ := a₀ * exp (-52 : ℝ) / 4
   have hB : 0 < B := by dsimp [B]; positivity
   apply decompJ365_lower_of_main_error hB (show 0 < κ / 2 by positivity) A
-  have hcutA := decomp338_nested_floor_cutoff δ 1 (1 / ((a : ℝ) + 1)) hδ (by linarith)
+  have hcutA := decomp338_nested_floor_cutoff_j365 δ 1 (1 / ((a : ℝ) + 1)) hδ (by linarith)
     (by norm_num) (by norm_num) (by positivity) (by simpa using hδA) (max T 3)
-  have hcutB := decomp338_nested_floor_cutoff δ r (1 / ((b : ℝ) + 1)) hδ (by linarith)
+  have hcutB := decomp338_nested_floor_cutoff_j365 δ r (1 / ((b : ℝ) + 1)) hδ (by linarith)
     hr hr1 (by positivity) hδB 3
   filter_upwards [hcutA, hcutB, decomp338_level_error_upper κ hκ, eventually_ge_atTop X,
     eventually_ge_atTop (max 3 (4 * m.natAbs))] with ξ hA hBb herr hX hξ
@@ -8424,15 +8424,15 @@ lemma decomp677_mixed_Z_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
   have ht3 : 3 ≤ t := by omega
   have htξ : t ≤ ξ := hA.2.2.1
   have hξR : (1 : ℝ) < ξ := by exact_mod_cast (by omega : 1 < ξ)
-  have heven : Even H := decomp338_encoded_gap_even (2 * m.natAbs) v t ⟨m.natAbs, by omega⟩
+  have heven : Even H := decomp338_encoded_gap_even_j365 (2 * m.natAbs) v t ⟨m.natAbs, by omega⟩
   have hL : 1 ≤ L := by
     have hh := hsupp ξ (2 * m.natAbs) hX ∅ (empty_subset _) (by simp)
     simpa [L] using hh
   have hlevel : ∀ S ⊆ Nat.primesLE t, (∀ j ∈ range (t + 1),
       (S.filter (fun p : ℕ => c j < p)).card ≤ 2 * j + 1) → ((∏ p ∈ S, p : ℕ) : ℝ) ≤ L :=
     hsupp ξ (2 * m.natAbs) hX
-  have hraw := decomp338_mixed_z_finite a b ξ N t v m (by omega) hvt (by dsimp [N]; omega)
-    (decomp338_size_of_root_lt a ξ t hrootA) (decomp338_size_of_root_lt b ξ v hrootB)
+  have hraw := decomp338_mixed_z_finite_j365 a b ξ N t v m (by omega) hvt (by dsimp [N]; omega)
+    (decomp338_size_of_root_lt_j365 a ξ t hrootA) (decomp338_size_of_root_lt_j365 b ξ v hrootB)
     hrootA.le hrootB.le (range (t + 1)) c id L hL hlevel
   change (N : ℝ) * E - L * (1 + Real.log L) ^ 2 ≤ zCount a b m ξ at hraw
   have hprod := decomp338_full_pair_product_lower H t heven ht3
@@ -8489,9 +8489,9 @@ lemma decomp677_mixed_W_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
   let A : ℝ := (1 + |1 - κ|) ^ 2
   let B : ℝ := a₀ * exp (-52 : ℝ) / 2
   have hB : 0 < B := by dsimp [B]; positivity
-  have hcutA := decomp338_nested_floor_cutoff δ 1 (1 / ((a : ℝ) + 1)) hδ (by linarith)
+  have hcutA := decomp338_nested_floor_cutoff_j365 δ 1 (1 / ((a : ℝ) + 1)) hδ (by linarith)
     (by norm_num) (by norm_num) (by positivity) (by simpa using hδA) (max T 3)
-  have hcutB := decomp338_nested_floor_cutoff δ r (1 / ((b : ℝ) + 1)) hδ (by linarith)
+  have hcutB := decomp338_nested_floor_cutoff_j365 δ r (1 / ((b : ℝ) + 1)) hδ (by linarith)
     hr hr1 (by positivity) hδB 3
   have hbound : ∀ᶠ N : ℕ in atTop, Even N →
       B * N / Real.log N ^ 2 - A * (N : ℝ) ^ (1 - κ / 2) ≤ wCount a b N := by
@@ -8515,14 +8515,14 @@ lemma decomp677_mixed_W_of_support (a b : ℕ) (r : ℝ) (hr : 0 < r) (hr1 : r �
     have ht3 : 3 ≤ t := by omega
     have htN : t ≤ N := hA.2.2.1
     have hNR : (1 : ℝ) < N := by exact_mod_cast (by omega : 1 < N)
-    have heven : Even H := decomp338_encoded_gap_even N v t hevenN
+    have heven : Even H := decomp338_encoded_gap_even_j365 N v t hevenN
     have hL : 1 ≤ L := by
       have hh := hsupp N N hX ∅ (empty_subset _) (by simp)
       simpa [L] using hh
     have hlevel : ∀ S ⊆ Nat.primesLE t, (∀ j ∈ range (t + 1),
         (S.filter (fun p : ℕ => c j < p)).card ≤ 2 * j + 1) → ((∏ p ∈ S, p : ℕ) : ℝ) ≤ L :=
       hsupp N N hX
-    have hraw := decomp338_mixed_w_finite a b N t v (by omega) hvt hrootA.le hrootB.le
+    have hraw := decomp338_mixed_w_finite_j365 a b N t v (by omega) hvt hrootA.le hrootB.le
       (range (t + 1)) c id L hL hlevel
     change (N : ℝ) * E - L * (1 + Real.log L) ^ 2 ≤ wCount a b N at hraw
     have hprod := decomp338_full_pair_product_lower H t heven ht3
@@ -8593,7 +8593,7 @@ theorem decompJ365_Z_5_7 : TheoremDZ 5 7 := by
 
 /-- LEAF. Page 89, the W half of Theorem D for (5, 7). -/
 theorem decompJ365_W_5_7 : TheoremDW 5 7 :=
-  decomp338_W_5_7
+  decomp338_W_5_7_j365
 
 /-- LEAF. Page 89, the Z half of Theorem D for (4, 9). -/
 theorem decompJ365_Z_4_9 : TheoremDZ 4 9 := by
@@ -8601,7 +8601,7 @@ theorem decompJ365_Z_4_9 : TheoremDZ 4 9 := by
 
 /-- LEAF. Page 89, the W half of Theorem D for (4, 9). -/
 theorem decompJ365_W_4_9 : TheoremDW 4 9 :=
-  decomp338_W_4_9
+  decomp338_W_4_9_j365
 
 /-- LEAF. Page 89, the Z half of Theorem D for (3, 15). -/
 theorem decompJ365_Z_3_15 : TheoremDZ 3 15 := by
@@ -8609,7 +8609,7 @@ theorem decompJ365_Z_3_15 : TheoremDZ 3 15 := by
 
 /-- LEAF. Page 89, the W half of Theorem D for (3, 15). -/
 theorem decompJ365_W_3_15 : TheoremDW 3 15 :=
-  decomp338_W_3_15
+  decomp338_W_3_15_j365
 
 /-- LEAF. Page 90, the Z half of Theorem D for (2, 366). -/
 theorem decompJ365_Z_2_366 : TheoremDZ 2 366 := by

@@ -25,7 +25,7 @@ lemma decomp338_profile_from_two (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
     (i : ℕ) :
     (decomp338GreedyCutoff h Y t i : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ (α (i + 1))) := by
   let c := decomp338GreedyCutoff h Y t
-  have hlo := (decomp338_greedy_cutoff_bounds h Y t hYt).2.1
+  have hlo := (decomp338_greedy_cutoff_bounds_dup h Y t hYt).2.1
   have htail (k : ℕ) : (c (k + 1) : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ (α (k + 2))) := by
     induction k with
     | zero => exact hsecond
@@ -34,12 +34,12 @@ lemma decomp338_profile_from_two (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
       by_cases hp : (t : ℝ) ^ (α (i + 2)) ≤ Y
       · have hci : (c (i + 1) : ℝ) ≤ Y := by simpa only [max_eq_left hp] using ih
         have hs : (c (i + 2) : ℝ) ≤ c (i + 1) := by
-          exact_mod_cast decomp338_greedy_step_le h Y (c (i + 1)) (i + 2)
+          exact_mod_cast decomp338_greedy_step_le_dup h Y (c (i + 1)) (i + 2)
         exact hs.trans (hci.trans (le_max_left _ _))
       · have hci : (c (i + 1) : ℝ) ≤ (t : ℝ) ^ (α (i + 2)) := by
           simpa only [max_eq_right (le_of_lt (lt_of_not_ge hp))] using ih
         let r := exp (-(decomp305HeadMass (i + 2) : ℝ) / 100 / 2 + ε)
-        have hstep := decomp338_greedy_step_power_max h Y (c (i + 1)) (i + 2) hY (hlo (i + 1)) ε hsmall
+        have hstep := decomp338_greedy_step_power_max_dup h Y (c (i + 1)) (i + 2) hY (hlo (i + 1)) ε hsmall
         change (c (i + 2) : ℝ) ≤ max (Y : ℝ) ((c (i + 1) : ℝ) ^ r) at hstep
         have hrpow : (c (i + 1) : ℝ) ^ r ≤ ((t : ℝ) ^ (α (i + 2))) ^ r :=
           Real.rpow_le_rpow (Nat.cast_nonneg _) hci (exp_pos _).le

@@ -21,13 +21,13 @@ lemma decomp338_greedy_two_mass_lower (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ 
     1.46 - 4 / (decomp338GreedyCutoff h Y t 1 : ℝ) <
       ∑ p ∈ (Ioc (decomp338GreedyCutoff h Y t 1) t).filter Nat.Prime, nuN h p := by
   let c := decomp338GreedyCutoff h Y t
-  obtain ⟨hc, hlo, htop⟩ := decomp338_greedy_cutoff_bounds h Y t hYt
+  obtain ⟨hc, hlo, htop⟩ := decomp338_greedy_cutoff_bounds_dup h Y t hYt
   change Y < c 1 at hstop
   change ∀ i, Y ≤ c i at hlo
   change c 0 ≤ t at htop
   have h10 : c 1 ≤ c 0 := hc (by omega)
-  have hfirst := decomp338_greedy_step_mass_lower h Y t 0 hYt (by change Y < c 0; omega)
-  have hsecond := decomp338_greedy_step_mass_lower h Y (c 0) 1 (hlo 0) hstop
+  have hfirst := decomp338_greedy_step_mass_lower_dup h Y t 0 hYt (by change Y < c 0; omega)
+  have hsecond := decomp338_greedy_step_mass_lower_dup h Y (c 0) 1 (hlo 0) hstop
   have hsplit := sum_Ioc_consecutive (fun p => if p.Prime then nuN h p else 0) h10 htop
   rw [← sum_filter, ← sum_filter, ← sum_filter] at hsplit
   have hpos : (0 : ℝ) < c 1 := by exact_mod_cast (by have := hlo 1; omega : 0 < c 1)
@@ -86,7 +86,7 @@ lemma decomp338_mixed_second_power_max (h Y v t : ℕ) (hY : 100 ≤ Y)
       max (Y : ℝ) ((t : ℝ) ^ exp (-(1.46 + ω) / 2 + ε)) := by
   let H := decomp338EncodedGap h v t
   let y := decomp338GreedyCutoff H Y t 1
-  have hyY := (decomp338_greedy_cutoff_bounds H Y t (hYv.trans hvt)).2.1 1
+  have hyY := (decomp338_greedy_cutoff_bounds_dup H Y t (hYv.trans hvt)).2.1 1
   have hyv : y ≤ v := decomp338_mixed_second_cutoff_le h Y v t hY hYv hvt hhigh
   change (y : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ exp (-(1.46 + ω) / 2 + ε))
   by_cases heq : y = Y

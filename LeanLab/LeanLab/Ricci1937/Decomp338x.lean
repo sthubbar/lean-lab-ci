@@ -24,7 +24,7 @@ lemma decomp338_profile_from_first (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
     (i : ℕ) :
     (decomp338GreedyCutoff h Y t i : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ (α (i + 1))) := by
   let c := decomp338GreedyCutoff h Y t
-  have hlo := (decomp338_greedy_cutoff_bounds h Y t hYt).2.1
+  have hlo := (decomp338_greedy_cutoff_bounds_dup h Y t hYt).2.1
   induction i with
   | zero => exact hfirst
   | succ i ih =>
@@ -33,12 +33,12 @@ lemma decomp338_profile_from_first (h Y t : ℕ) (hY : 4 ≤ Y) (hYt : Y ≤ t)
     by_cases hp : (t : ℝ) ^ (α (i + 1)) ≤ Y
     · have hci : (c i : ℝ) ≤ Y := by simpa only [max_eq_left hp] using ih
       have hs : (c (i + 1) : ℝ) ≤ c i := by
-        exact_mod_cast decomp338_greedy_step_le h Y (c i) (i + 1)
+        exact_mod_cast decomp338_greedy_step_le_dup h Y (c i) (i + 1)
       exact hs.trans (hci.trans (le_max_left _ _))
     · have hci : (c i : ℝ) ≤ (t : ℝ) ^ (α (i + 1)) := by
         simpa only [max_eq_right (le_of_lt (lt_of_not_ge hp))] using ih
       let r := exp (-(decomp305HeadMass (i + 1) : ℝ) / 100 / 2 + ε)
-      have hstep := decomp338_greedy_step_power_max h Y (c i) (i + 1) hY (hlo i) ε hsmall
+      have hstep := decomp338_greedy_step_power_max_dup h Y (c i) (i + 1) hY (hlo i) ε hsmall
       change (c (i + 1) : ℝ) ≤ max (Y : ℝ) ((c i : ℝ) ^ r) at hstep
       have hrpow : (c i : ℝ) ^ r ≤ ((t : ℝ) ^ (α (i + 1))) ^ r :=
         Real.rpow_le_rpow (Nat.cast_nonneg _) hci (exp_pos _).le
@@ -58,7 +58,7 @@ lemma decomp338_shifted_support_profile (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) :
       ∀ i, α (i + 2) = α (i + 1) * exp (-(decomp305HeadMass (i + 1) : ℝ) / 100 / 2 + ε) := by
   obtain ⟨ε, a, hε0, hε, ha0, hapos, hamono, hasum, ha1, ha2, hatail⟩ :=
     decompJ365_support_profile 0.001 (by norm_num)
-  obtain ⟨_, harec⟩ := decomp338_support_profile_recurrence ε a ha1 ha2 hatail
+  obtain ⟨_, harec⟩ := decomp338_support_profile_recurrence_dup ε a ha1 ha2 hatail
   let s := exp (Real.log r / 2)
   have hs0 : 0 < s := exp_pos _
   have hs1 : s ≤ 1 := exp_le_one_iff.mpr (by linarith [Real.log_nonpos hr.le hr1])

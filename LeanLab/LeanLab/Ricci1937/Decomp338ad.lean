@@ -49,7 +49,7 @@ lemma decomp338_case_four_first_power (h Y v t : ℕ) (hY : 4 ≤ Y)
       max (Y : ℝ) ((t : ℝ) ^ exp (-0.90 + 2 * ε)) := by
   let H := decomp338EncodedGap h v t
   let y := decomp338GreedyCutoff H Y t 0
-  obtain ⟨hyY, hyt, _⟩ := decomp338_greedy_step_bounds H Y t 0 (hYv.trans hvt)
+  obtain ⟨hyY, hyt, _⟩ := decomp338_greedy_step_bounds_dup H Y t 0 (hYv.trans hvt)
   change (y : ℝ) ≤ max (Y : ℝ) ((t : ℝ) ^ exp (-0.90 + 2 * ε))
   by_cases hyv : y ≤ v
   · have hexp : (1 / 4 : ℝ) ≤ exp (-0.90 + 2 * ε) := by
@@ -63,7 +63,7 @@ lemma decomp338_case_four_first_power (h Y v t : ℕ) (hY : 4 ≤ Y)
     exact (le_trans (by exact_mod_cast hyv) (hvpow.trans
       (Real.rpow_le_rpow_of_exponent_le ht1 hexp))).trans (le_max_right _ _)
   · have hvy : v < y := by omega
-    have hm := decomp338_greedy_step_mass_lower H Y t 0 (hYv.trans hvt) (hYv.trans_lt hvy)
+    have hm := decomp338_greedy_step_mass_lower_dup H Y t 0 (hYv.trans hvt) (hYv.trans_lt hvy)
     change (decomp305HeadMass 0 : ℝ) / 100 - 2 / (y : ℝ) <
       ∑ p ∈ (Ioc y t).filter Nat.Prime, nuN H p at hm
     rw [decomp338_mixed_high_block h y t v t hvy.le le_rfl] at hm
