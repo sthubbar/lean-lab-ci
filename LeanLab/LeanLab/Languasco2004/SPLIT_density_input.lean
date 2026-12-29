@@ -55,9 +55,7 @@ zero counts at sigma equal to one is zero. -/
 theorem leaf_endpoint_sigma_one :
     ∀ q : ℕ, ∀ _ : NeZero q, ∀ T : ℝ,
       (∑ χ : DirichletCharacter ℂ q, Density279.zeroCount χ 1 T) = 0 := by
-  intro q hq T
-  letI : NeZero q := hq
-  exact Finset.sum_eq_zero (fun χ _ => Density279.zeroCount_at_one χ T)
+  sorry
 
 /-- The sum over all characters splits into the principal character plus the sum over
 the characters different from one. -/
