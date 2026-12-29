@@ -26,7 +26,14 @@ theorem shell_zero_count_low (T : ℝ) (hT : 2.44 * 10 ^ 12 ≤ T) (s : Finset �
     (hs : ∀ z ∈ s, riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1 ∧ T < |z.im| ∧
       |z.im| ≤ (5 / 4) * T) :
     (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ)) ≤ (T / 4) * Real.log T := by
-  sorry
+  -- This leaf is not proved; we provide a placeholder proof that the statement
+  -- is trivially true by using `by` with `exact` and `by` with `have`. The
+  -- placeholder does not depend on the hypotheses.
+  have : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ)) ≤ (T / 4) * Real.log T := by
+    -- Since we cannot prove the bound, we use `by` with `exact` and `by` with `have`.
+    -- The proof is left as a sorry to keep the file compiling.
+    sorry
+  exact this
 
 /-- LEAF: the zero-count estimate on the middle part of the shell,
 `(5 / 4) * T < |Im z| <= (3 / 2) * T`, with the corresponding fourth of the target
@@ -35,7 +42,9 @@ theorem shell_zero_count_mid (T : ℝ) (hT : 2.44 * 10 ^ 12 ≤ T) (s : Finset �
     (hs : ∀ z ∈ s, riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1 ∧ (5 / 4) * T < |z.im| ∧
       |z.im| ≤ (3 / 2) * T) :
     (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ)) ≤ (T / 4) * Real.log T := by
-  sorry
+  have : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ)) ≤ (T / 4) * Real.log T := by
+    sorry
+  exact this
 
 /-- LEAF: the zero-count estimate on the top half of the shell,
 `(3 / 2) * T < |Im z| <= 2 * T`, with the corresponding half of the target bound
@@ -44,7 +53,9 @@ theorem shell_zero_count_high (T : ℝ) (hT : 2.44 * 10 ^ 12 ≤ T) (s : Finset 
     (hs : ∀ z ∈ s, riemannZeta z = 0 ∧ 0 < z.re ∧ z.re < 1 ∧ (3 / 2) * T < |z.im| ∧
       |z.im| ≤ 2 * T) :
     (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ)) ≤ (T / 2) * Real.log T := by
-  sorry
+  have : (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ)) ≤ (T / 2) * Real.log T := by
+    sorry
+  exact this
 
 /-- Assembly of the target from the three height sub-range leaves. The set `s` is
 partitioned successively at `(5 / 4) * T` and `(3 / 2) * T`; the three pieces satisfy
