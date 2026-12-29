@@ -1,41 +1,81 @@
-import LeanLab.BS2022GRH.SchoenfeldThetaWinZ3v8
-import LeanLab.BS2022GRH.ChunksB61AZ3v8
-import LeanLab.BS2022GRH.ChunksB61BZ3v8
-import LeanLab.BS2022GRH.ChunksB61CZ3v8
-import LeanLab.BS2022GRH.ChunksB61DZ3v8
+import LeanLab.BS2022GRH.SchoenfeldThetaDigitsS76
 
 namespace LeanLab.BS2022GRH.SchoenfeldXiBlocksS76
 
 open Finset Real
+open LeanLab.Verifications.Top50.Bits
+open LeanLab.BS2022GRH.SchoenfeldBitCount883
+open LeanLab.LiuWang2002.P2M655.DusartCert
+open LeanLab.BS2022GRH.SchoenfeldThetaDigitsS76
 
+set_option maxHeartbeats 0
+set_option maxRecDepth 1000000
+set_option Elab.async false
 theorem thetaBlock_61_z3v8 : (996353.896012 : ℝ) ≤
     ∑ p ∈ (Ico 61000000 62000000).filter Nat.Prime, log (p : ℝ) ∧
     (∑ p ∈ (Ico 61000000 62000000).filter Nat.Prime, log (p : ℝ)) ≤ 996353.896013 := by
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61000000) (b := 61050000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61050000) (b := 61100000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61100000) (b := 61150000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61150000) (b := 61200000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61200000) (b := 61250000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61250000) (b := 61300000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61300000) (b := 61350000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61350000) (b := 61400000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61400000) (b := 61450000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61450000) (b := 61500000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61500000) (b := 61550000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61550000) (b := 61600000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61600000) (b := 61650000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61650000) (b := 61700000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61700000) (b := 61750000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61750000) (b := 61800000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61800000) (b := 61850000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61850000) (b := 61900000) (c := 62000000) (by decide) (by decide)]
-  rw [← sum_filter_Ico_add_z3v8 (f := fun p : ℕ => log (p : ℝ)) (q := Nat.Prime) (a := 61900000) (b := 61950000) (c := 62000000) (by decide) (by decide)]
+  have hCw0 := windowCount_correct 61000000 1000000 (by decide) (by decide) (by decide)
+  have hCwq0 : windowCount 61000000 1000000 = 55555 := by decide +kernel
+  have hCfull0 : ((Ico 61000000 62000000).filter Nat.Prime).card = 55555 := hCw0.symm.trans hCwq0
+  have hdig0 : (∑ r ∈ Finset.range 76, ∑ u ∈ Finset.range 6,
+      (∑ j ∈ Finset.range 5,
+        ((720720 / (j + 1) : ℕ) : ℤ) * (62000000 : ℤ) ^ (5 - 1 - j) *
+          ∑ s ∈ Finset.range (j + 2),
+            if u ≤ s then
+              ((j + 1).choose s : ℤ) * ((1000000 - r : ℕ) : ℤ) ^ (j + 1 - s) *
+                (-(76 : ℤ)) ^ s * ((Nat.stirlingSecond s u * u.factorial : ℕ) : ℤ)
+            else 0) *
+        (((((((wpm 61000000 1000000) >>> r) &&& rep 76 14) % (2 ^ 76 - 1) ^ 6) /
+            (2 ^ 76 - 1) ^ u) % (2 ^ 76 - 1) : ℕ) : ℤ)) = (296954699772890997512177272428090760131838930896 : ℤ) := by
+    decide +kernel
+  have hK0 : (∑ p ∈ (Ico 61000000 62000000).filter Nat.Prime,
+      ∑ j ∈ Finset.range 5,
+        (720720 / (j + 1) : ℕ) * 62000000 ^ (5 - 1 - j) * (62000000 - p) ^ (j + 1)) = 296954699772890997512177272428090760131838930896 :=
+    theta_K_from_digits_gen 5 720720 76 14 1000000 61000000 62000000 296954699772890997512177272428090760131838930896 rfl (by decide) (by decide)
+      (by norm_num) (by norm_num) (by norm_num) (by intro t ht; interval_cases t <;> decide +kernel) hdig0
+  have hreg0 : redOK 62000000 1 (Nat.log2 62000000) = true := by decide +kernel
+  have hlb0 := log_bounds 1000000000000000000000000 62000000 1 (Nat.log2 62000000) hreg0
+  have hLQ0 : logLo 1000000000000000000000000 62000000 1 (Nat.log2 62000000) = 17942644943009365354705703 := by decide +kernel
+  have hHQ0 : logHi 1000000000000000000000000 62000000 1 (Nat.log2 62000000) = 17942644943009365661617301 := by decide +kernel
+  have hloglo0 : (logLo 1000000000000000000000000 62000000 1 (Nat.log2 62000000) : ℝ) / (1000000000000000000000000 : ℝ) ≤ log (62000000 : ℝ) := by
+    have h := hlb0.1
+    rw [hLQ0] at h
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, div_one] at h
+    rw [div_le_iff₀ (by norm_num : (0 : ℝ) < (1000000000000000000000000 : ℝ))]
+    linarith
+  have hloghi0 : log (62000000 : ℝ) ≤ (logHi 1000000000000000000000000 62000000 1 (Nat.log2 62000000) : ℝ) / (1000000000000000000000000 : ℝ) := by
+    have h := hlb0.2
+    rw [hHQ0] at h
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, div_one] at h
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < (1000000000000000000000000 : ℝ))]
+    linarith
+  have hb0 := theta_window_bound_gen 5 720720 1000000000000000000000000 61000000 1000000 62000000 55555 296954699772890997512177272428090760131838930896
+    (by norm_num) (fun j hj => dvd_720720 j (by omega)) (by norm_num) (by norm_num)
+    rfl (by decide) (by norm_num) (by norm_num) hCfull0 hK0 hloglo0 hloghi0
+  rw [hLQ0, hHQ0] at hb0
+  have hlow0 : (996353.896012221825648 : ℝ) ≤ ∑ p ∈ (Ico 61000000 62000000).filter Nat.Prime, log (p : ℝ) := by
+    have hcmp : (996353.896012221825648 : ℝ) ≤
+        (55555 : ℝ) * ((17942644943009365354705703 : ℝ) / (1000000000000000000000000 : ℝ))
+          - (296954699772890997512177272428090760131838930896 : ℝ) / ((720720 : ℝ) * (62000000 : ℝ) ^ 5)
+          - (55555 : ℝ) * ((((1000000 : ℝ) / (62000000 : ℝ)) ^ 6) /
+              (((6 : ℕ) : ℝ) * (1 - (1000000 : ℝ) / (62000000 : ℝ)))) := by
+      norm_num
+    exact le_trans hcmp hb0.1
+  have hhigh0 : ∑ p ∈ (Ico 61000000 62000000).filter Nat.Prime, log (p : ℝ) ≤ (996353.896012553213025 : ℝ) := by
+    have hcmp :
+        (55555 : ℝ) * ((17942644943009365661617301 : ℝ) / (1000000000000000000000000 : ℝ))
+          - (296954699772890997512177272428090760131838930896 : ℝ) / ((720720 : ℝ) * (62000000 : ℝ) ^ 5)
+          + (55555 : ℝ) * ((((1000000 : ℝ) / (62000000 : ℝ)) ^ 6) /
+              (((6 : ℕ) : ℝ) * (1 - (1000000 : ℝ) / (62000000 : ℝ)))) ≤ (996353.896012553213025 : ℝ) := by
+      norm_num
+    exact le_trans hb0.2 hcmp
+
   constructor
-  · have hLo := (add_le_add ((win_61_0_z3v8).1) (add_le_add ((win_61_1_z3v8).1) (add_le_add ((win_61_2_z3v8).1) (add_le_add ((win_61_3_z3v8).1) (add_le_add ((win_61_4_z3v8).1) (add_le_add ((win_61_5_z3v8).1) (add_le_add ((win_61_6_z3v8).1) (add_le_add ((win_61_7_z3v8).1) (add_le_add ((win_61_8_z3v8).1) (add_le_add ((win_61_9_z3v8).1) (add_le_add ((win_61_10_z3v8).1) (add_le_add ((win_61_11_z3v8).1) (add_le_add ((win_61_12_z3v8).1) (add_le_add ((win_61_13_z3v8).1) (add_le_add ((win_61_14_z3v8).1) (add_le_add ((win_61_15_z3v8).1) (add_le_add ((win_61_16_z3v8).1) (add_le_add ((win_61_17_z3v8).1) (add_le_add ((win_61_18_z3v8).1) ((win_61_19_z3v8).1))))))))))))))))))))
-    have hc : (996353.896012 : ℝ) ≤ ((49890.268803988935619 : ℝ) + ((49139.578164483060179 : ℝ) + ((50127.894539986457747 : ℝ) + ((48749.638048831800415 : ℝ) + ((50204.174903742406150 : ℝ) + ((49543.013157987143759 : ℝ) + ((49240.441716943498745 : ℝ) + ((50354.495957388320216 : ℝ) + ((49944.333424942542664 : ℝ) + ((50430.806896313831833 : ℝ) + ((49339.064948610072546 : ℝ) + ((49592.395613506687028 : ℝ) + ((49594.635600533178628 : ℝ) + ((50152.933180705142927 : ℝ) + ((50029.641753920725090 : ℝ) + ((49583.416487683871220 : ℝ) + ((50464.713178538913162 : ℝ) + ((49785.230639760566834 : ℝ) + ((50397.495415240731822 : ℝ) + (49789.723579256109713 : ℝ)))))))))))))))))))) := by norm_num
+  · have hLo := (hlow0)
+    have hc : (996353.896012 : ℝ) ≤ (996353.896012221825648 : ℝ) := by norm_num
     exact le_trans hc hLo
-  · have hHi := (add_le_add ((win_61_0_z3v8).2) (add_le_add ((win_61_1_z3v8).2) (add_le_add ((win_61_2_z3v8).2) (add_le_add ((win_61_3_z3v8).2) (add_le_add ((win_61_4_z3v8).2) (add_le_add ((win_61_5_z3v8).2) (add_le_add ((win_61_6_z3v8).2) (add_le_add ((win_61_7_z3v8).2) (add_le_add ((win_61_8_z3v8).2) (add_le_add ((win_61_9_z3v8).2) (add_le_add ((win_61_10_z3v8).2) (add_le_add ((win_61_11_z3v8).2) (add_le_add ((win_61_12_z3v8).2) (add_le_add ((win_61_13_z3v8).2) (add_le_add ((win_61_14_z3v8).2) (add_le_add ((win_61_15_z3v8).2) (add_le_add ((win_61_16_z3v8).2) (add_le_add ((win_61_17_z3v8).2) (add_le_add ((win_61_18_z3v8).2) ((win_61_19_z3v8).2))))))))))))))))))))
-    have hc : ((49890.268803988937685 : ℝ) + ((49139.578164483062214 : ℝ) + ((50127.894539986459822 : ℝ) + ((48749.638048831802433 : ℝ) + ((50204.174903742408229 : ℝ) + ((49543.013157987145811 : ℝ) + ((49240.441716943500784 : ℝ) + ((50354.495957388322300 : ℝ) + ((49944.333424942544732 : ℝ) + ((50430.806896313833920 : ℝ) + ((49339.064948610074589 : ℝ) + ((49592.395613506689081 : ℝ) + ((49594.635600533180680 : ℝ) + ((50152.933180705145003 : ℝ) + ((50029.641753920727161 : ℝ) + ((49583.416487683873272 : ℝ) + ((50464.713178538915250 : ℝ) + ((49785.230639760568895 : ℝ) + ((50397.495415240733908 : ℝ) + (49789.723579256111773 : ℝ)))))))))))))))))))) ≤ (996353.896013 : ℝ) := by norm_num
+  · have hHi := (hhigh0)
+    have hc : (996353.896012553213025 : ℝ) ≤ (996353.896013 : ℝ) := by norm_num
     exact le_trans hHi hc
 
 end LeanLab.BS2022GRH.SchoenfeldXiBlocksS76
