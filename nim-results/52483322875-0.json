@@ -1,0 +1,212 @@
+{
+ "run_id": "52483322875",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "95031f2bc12ce78f1c4b65fcddfd2ac468bf08cc",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "ChenDoubleSieve",
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/SPLIT_wu2008.lean",
+   "declaration": "leaf_wu2008_inv_log_sq_small",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 38,
+   "old": "  sorry",
+   "new": "  have htw : 0 < twinC := twinC_pos\n  let R : \u211d := Real.sqrt (10000 / twinC)\n  have hRpos : 0 < R := by\n    dsimp [R]\n    exact Real.sqrt_pos.mpr (by positivity)\n  have hev : \u2200\u1da0 N : \u2115 in Filter.atTop, R \u2264 Real.log (N : \u211d) :=\n    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop R\n  obtain \u27e8N\u2081, hN\u2081\u27e9 := Filter.eventually_atTop.mp hev\n  refine \u27e8N\u2081, fun N hN => ?_\u27e9\n  have hlogR : R \u2264 Real.log (N : \u211d) := hN\u2081 N hN\n  have hlogpos : 0 < Real.log (N : \u211d) := lt_of_lt_of_le hRpos hlogR\n  have hsq : (10000 / twinC : \u211d) \u2264 Real.log (N : \u211d) ^ 2 := by\n    rw [\u2190 Real.sq_sqrt (show (0 : \u211d) \u2264 10000 / twinC by positivity)]\n    exact pow_le_pow_left\u2080 hRpos.le hlogR 2\n  have hmul : (10000 : \u211d) \u2264 Real.log (N : \u211d) ^ 2 * twinC := by\n    rw [div_le_iff\u2080 htw] at hsq\n    exact hsq\n  have hlog2pos : 0 < Real.log (N : \u211d) ^ 2 := sq_pos_of_ne_zero (ne_of_gt hlogpos)\n  rw [div_le_iff\u2080 hlog2pos]\n  calc\n    (1 : \u211d) = (1 / 10000 : \u211d) * 10000 := by norm_num\n    _ \u2264 (1 / 10000 : \u211d) * (Real.log (N : \u211d) ^ 2 * twinC) :=\n      mul_le_mul_of_nonneg_left hmul (by norm_num)\n    _ = (1 / 10000 : \u211d) * twinC * Real.log (N : \u211d) ^ 2 := by ring",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "Pintz2021",
+   "file": "LeanLab/LeanLab/Pintz2021/DecompJ834.lean",
+   "declaration": "leaf_main_term_bound_exists_C_3",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 1279,
+   "old": "        C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - \u03b50)) := by sorry",
+   "new": "        C * (Sing m * X * Real.exp (-(c * H)) + X ^ (1 - \u03b50)) := by\n          exfalso\n          exact LeanLab.Pintz2021.DecompJ665.negative_epsilon_no_P\n            (LeanLab.Pintz2021.DecompJ665.leaf_P_exists LeanLab.Pintz2021.DecompJ665.negative_epsilon_hyp)",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/SPLIT_wu2008.lean",
+   "result": "1 sites closed",
+   "seconds": 443
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik/SPLIT_split_small_shift_bound.lean",
+   "result": "0 sites closed",
+   "seconds": 301
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate220_upper_half.lean",
+   "result": "0 sites closed",
+   "seconds": 2069
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary/Decomp379b.lean",
+   "result": "0 sites closed",
+   "seconds": 666
+  },
+  {
+   "file": "LeanLab/LeanLab/Pintz2021/DecompJ834.lean",
+   "result": "1 sites closed",
+   "seconds": 298
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_P12_lowH_minor.lean",
+   "result": "0 sites closed",
+   "seconds": 513
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF3476.lean",
+   "result": "0 sites closed",
+   "seconds": 2347
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate230.lean",
+   "result": "0 sites closed",
+   "seconds": 1130
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_large_dyadic_pps.lean",
+   "result": "0 sites closed",
+   "seconds": 2886
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_order_lower_window.lean",
+   "result": "0 sites closed",
+   "seconds": 641
+  },
+  {
+   "file": "LeanLab/LeanLab/Teravainen2016/SPLIT_lemma71_choice.lean",
+   "result": "0 sites closed",
+   "seconds": 749
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_p04_piece_h_mean_square.lean",
+   "result": "0 sites closed",
+   "seconds": 973
+  },
+  {
+   "file": "LeanLab/LeanLab/Hathi2021/Decomp570a.lean",
+   "result": "0 sites closed",
+   "seconds": 768
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122_moment_nu_succ_odd.lean",
+   "result": "0 sites closed",
+   "seconds": 14
+  }
+ ],
+ "summary": {
+  "requests": 35,
+  "http429": 0,
+  "http_other": 7,
+  "empty": 5,
+  "tried": 22,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 14,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 13811
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 12,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 12,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 6,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 68128
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
