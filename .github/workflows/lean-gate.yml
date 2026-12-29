@@ -50,6 +50,11 @@ jobs:
           ref: ${{ inputs.branch || github.ref }}
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: Add swap, guard against runner OOM
+        # lrefresh 20261229: main-check.yml has had this step since 11-15, this file had not. HelfgottMajor Aux8 z4q7, eight 370 KB certificate files, was killed with exit 143
+        # about 21 minutes into the build in runs 52467016563 and 52484877668; the same modules built in main-check run 51789713297 with this swap on.
+        continue-on-error: true
+        run: sudo fallocate -l 12G /swapfile_lab && sudo chmod 600 /swapfile_lab && sudo mkswap /swapfile_lab >/dev/null && sudo swapon /swapfile_lab; free -g; df -h /
       # lrefresh 20261228: the nightly saves one cache per folder group, but this job restored the newest of any group. Run 52258800491 of a BS2022GRH branch took g6
       # while BS2022GRH lives in g3, rebuilt its blocks and hit the 3600 s limit. The group comes from ci_nightly.py plan on main; no group or no such cache means the newest, as before.
       - name: Pick the cache group of the branch
@@ -182,6 +187,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: Add swap, guard against runner OOM
+        # lrefresh 20261229: main-check.yml has had this step since 11-15, this file had not. HelfgottMajor Aux8 z4q7, eight 370 KB certificate files, was killed with exit 143
+        # about 21 minutes into the build in runs 52467016563 and 52484877668; the same modules built in main-check run 51789713297 with this swap on.
+        continue-on-error: true
+        run: sudo fallocate -l 12G /swapfile_lab && sudo chmod 600 /swapfile_lab && sudo mkswap /swapfile_lab >/dev/null && sudo swapon /swapfile_lab; free -g; df -h /
       - name: Restore compiled lab modules
         uses: actions/cache/restore@v4
         with:
