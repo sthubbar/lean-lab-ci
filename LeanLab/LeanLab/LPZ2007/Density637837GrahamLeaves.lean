@@ -1,4 +1,6 @@
 import Mathlib
+import LeanLab.LPZ2007.GrahamSharpSmall942
+import LeanLab.LPZ2007.GrahamSharpLarge942
 
 /-!
 Leaves of SplitDensity837.graham_sieve_energy, moved out of SPLIT_Density637_837.lean.
@@ -20,7 +22,15 @@ theorem mobius_cutoff_energy_t348 :
       (∑ n ∈ Icc 2 m,
         (∑ d ∈ n.divisors.filter (fun d => d ≤ t),
           (ArithmeticFunction.moebius d : ℝ)) ^ 2) ≤ C * (m : ℝ) := by
-  sorry
+  obtain ⟨C₁, hC₁, hsmall⟩ := graham_sharp_energy_small_product
+  obtain ⟨C₂, hC₂, hlarge⟩ := graham_sharp_energy_large_product
+  refine ⟨max C₁ C₂, hC₁.trans_le (le_max_left _ _), ?_⟩
+  intro t ht m
+  by_cases h : t ^ 2 ≤ m
+  · exact (hsmall t ht m h).trans
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) (Nat.cast_nonneg _))
+  · exact (hlarge t m ht (le_of_not_ge h)).trans
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) (Nat.cast_nonneg _))
 
 /-- LEAF: Class MEDIUM. Graham 1978 Theorem, Section 3 pages 89 to 90.
 Step 2 of graham_sieve_energy: bilinear asymptotic for truncated logarithmic
