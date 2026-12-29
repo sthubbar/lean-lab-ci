@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.SPLIT_book_zero_count_large_height_upper_short_conductor_le_height
+import LeanLab.HelfgottMajor.ZeroCount1623
 
 /-!
 # Split of `bennett_two_sided_zero_count`
@@ -51,6 +51,79 @@ theorem bennett_small_ell_zero_count (χ : DirichletCharacter ℂ q) (hχ : χ.I
         2 * Real.log (1 + Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi))) - 0.5 := by
   sorry
 
+/-- The rational parameter inequalities used in Bennett et al. section 6.2, page 1477.
+The parameter `η = 18 / (10 + 9 ℓ)` is retained from section 6.1, page 1475. -/
+lemma middle_parameters_admissible_t13249 {ℓ : ℝ} (hℓ1 : 5.98 ≤ ℓ) (hℓ2 : ℓ ≤ 28) :
+    0 < 18 / (10 + 9 * ℓ) ∧
+    18 / (10 + 9 * ℓ) ≤ 1 / 2 ∧
+    1 + 18 / (10 + 9 * ℓ) ≤ 1 + 505 / (111 * ℓ + 430) ∧
+    1 + 505 / (111 * ℓ + 430) <
+      149 / 140 + 747 / (36 * ℓ + 283) - 18 / (10 + 9 * ℓ) ∧
+    2 * (1 + 505 / (111 * ℓ + 430)) - 1 < 149 / 140 + 747 / (36 * ℓ + 283) ∧
+    -(3 / 2) ≤ 1 + 505 / (111 * ℓ + 430) - (149 / 140 + 747 / (36 * ℓ + 283)) ∧
+    1 + 505 / (111 * ℓ + 430) - (149 / 140 + 747 / (36 * ℓ + 283)) ≤ -(1 / 2) := by
+  have h0 : 0 ≤ ℓ := by linarith
+  have hη : 0 < 10 + 9 * ℓ := by linarith
+  have hc : 0 < 111 * ℓ + 430 := by linarith
+  have hr : 0 < 36 * ℓ + 283 := by linarith
+  refine ⟨div_pos (by norm_num) hη, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [div_le_iff₀ hη]
+    linarith
+  · have : 18 / (10 + 9 * ℓ) ≤ 505 / (111 * ℓ + 430) := by
+      rw [div_le_div_iff₀ hη hc]
+      linarith
+    linarith
+  · have heq :
+        149 / 140 + 747 / (36 * ℓ + 283) - 18 / (10 + 9 * ℓ) -
+            (1 + 505 / (111 * ℓ + 430)) =
+          (323676 * ℓ ^ 3 + 75656673 * ℓ ^ 2 + 211190400 * ℓ - 46093700) /
+            (140 * (10 + 9 * ℓ) * (36 * ℓ + 283) * (111 * ℓ + 430)) := by
+      field_simp
+      ring
+    have hn : 0 < 323676 * ℓ ^ 3 + 75656673 * ℓ ^ 2 +
+        211190400 * ℓ - 46093700 := by
+      nlinarith [sq_nonneg ℓ, mul_nonneg h0 (sq_nonneg ℓ)]
+    have hp := div_pos hn (show 0 < 140 * (10 + 9 * ℓ) *
+      (36 * ℓ + 283) * (111 * ℓ + 430) by positivity)
+    rw [← heq] at hp
+    linarith
+  · have heq :
+        149 / 140 + 747 / (36 * ℓ + 283) - (2 * (1 + 505 / (111 * ℓ + 430)) - 1) =
+          (35964 * ℓ ^ 2 + 6940017 * ℓ + 6048410) /
+            (140 * (36 * ℓ + 283) * (111 * ℓ + 430)) := by
+      field_simp
+      ring
+    have hn : 0 < 35964 * ℓ ^ 2 + 6940017 * ℓ + 6048410 := by positivity
+    have hp := div_pos hn (show 0 < 140 * (36 * ℓ + 283) *
+      (111 * ℓ + 430) by positivity)
+    rw [← heq] at hp
+    linarith
+  · have heq :
+        1 + 505 / (111 * ℓ + 430) - (149 / 140 + 747 / (36 * ℓ + 283)) + 3 / 2 =
+          (803196 * ℓ ^ 2 + 362313 * ℓ - 501610) /
+            (140 * (36 * ℓ + 283) * (111 * ℓ + 430)) := by
+      field_simp
+      ring
+    have hn : 0 ≤ 803196 * ℓ ^ 2 + 362313 * ℓ - 501610 := by
+      nlinarith [sq_nonneg ℓ]
+    have hp := div_nonneg hn (show 0 ≤ 140 * (36 * ℓ + 283) *
+      (111 * ℓ + 430) by positivity)
+    rw [← heq] at hp
+    linarith
+  · have heq :
+        149 / 140 + 747 / (36 * ℓ + 283) - (1 + 505 / (111 * ℓ + 430)) - 1 / 2 =
+          (-243756 * ℓ ^ 2 + 6202707 * ℓ + 17538210) /
+            (140 * (36 * ℓ + 283) * (111 * ℓ + 430)) := by
+      field_simp
+      ring
+    have hn : 0 ≤ -243756 * ℓ ^ 2 + 6202707 * ℓ + 17538210 := by
+      nlinarith [mul_nonneg (show 0 ≤ ℓ - 5.98 by linarith)
+        (show 0 ≤ 28 - ℓ by linarith)]
+    have hp := div_nonneg hn (show 0 ≤ 140 * (36 * ℓ + 283) *
+      (111 * ℓ + 430) by positivity)
+    rw [← heq] at hp
+    linarith
+
 /-- LEAF: Bennett et al. 2021, section 6.2, Middle values of `ℓ`, pages 1477 and 1478. HARD,
 CITED: with `c = 1 + 505/(111 ℓ + 430)` and `r = 149/140 + 747/(36 ℓ + 283)`, the argument of
 sections 2 to 5 gives the Theorem 1.1 bound for `χ` primitive of conductor `q > 1`, `T ≥ 5/7`
@@ -64,6 +137,13 @@ theorem bennett_middle_ell_zero_count (χ : DirichletCharacter ℂ q) (hχ : χ.
           (χ (-1)).re / 4)| ≤
       0.22737 * Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi)) +
         2 * Real.log (1 + Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi))) - 0.5 := by
+  have hTpos : 0 < T := by linarith
+  have hqpos : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  have hlogarg : 0 < (q : ℝ) * (T + 2) / (2 * Real.pi) :=
+    div_pos (mul_pos hqpos (by linarith)) (mul_pos (by norm_num) Real.pi_pos)
+  have hinner : 0 < 1 + Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi)) := by
+    linarith
+  have hparameters := middle_parameters_admissible_t13249 hℓ1 hℓ2
   sorry
 
 /-- LEAF: Bennett et al. 2021, section 6.1, Large values of `ℓ`, pages 1475 to 1477, ending
@@ -128,5 +208,7 @@ theorem bennett_two_sided_zero_count_split (χ : DirichletCharacter ℂ q) (hχ 
     · by_cases h28 : Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi)) ≤ 28
       · exact bennett_middle_ell_zero_count χ hχ hq hT (by linarith) h28
       · exact bennett_large_ell_zero_count χ hχ hq hT (by linarith)
+
+#print axioms middle_parameters_admissible_t13249
 
 end LeanLab.HelfgottMajor.ZeroCount1623
