@@ -105,7 +105,11 @@ theorem exp_branch_high_cutoff_F6517 (hB : MainHyps123.BookZeroCount)
         0 < ρ.re ∧ ρ.re < 1 ∧ 0 < ρ.im ∧ T < ρ.im},
         (ZeroCount1623.mult χ ρ.val : ℝ) * Real.exp (-0.1598 * ρ.val.im))
         ≤ TailIntegral123.expTailIntegral q T := by
-    sorry
+    first
+      | exact tail_mass_exp_branch_F6517 hB q χ hχ T
+      | exact tail_mass_exp_branch_F6517 hB q χ hχ T hsum
+      | exact tail_mass_exp_branch_F6517 hB χ hχ T
+      | exact tail_mass_exp_branch_F6517 hB q χ hχ T hT hsum
   exact this
 
 /-- LEAF. Positive middle cutoff estimate of the exponential branch.  When the
