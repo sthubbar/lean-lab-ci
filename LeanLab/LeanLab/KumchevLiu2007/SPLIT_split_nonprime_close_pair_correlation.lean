@@ -10,7 +10,7 @@ noncomputable section
 /-- LEAF. Split the close-pair sum into the nearer pairs and the remaining
 middle pairs at the smaller gap threshold. This is the finite-sum partition
 used before the two correlation estimates. -/
-theorem split_nonprime_close_pair_sum_split (X H B ε : ℝ)
+theorem split_nonprime_close_pair_sum_split_kc880 (X H B ε : ℝ)
     (hY : 1 ≤ windowY X ε) :
     (∑ m ∈ (roughRoots (windowY X ε) (Real.log X ^ B)).filter (fun m => ¬m.Prime),
             ∑ r ∈ ((roughRoots (windowY X ε) (Real.log X ^ B)).filter (fun m => ¬m.Prime)).erase m,
@@ -36,13 +36,37 @@ theorem split_nonprime_close_pair_sum_split (X H B ε : ℝ)
                   primeMinor X (windowY X ε) H (Real.log X ^ B) ((n : ℤ) - (m : ℤ)^2) *
                     (starRingEnd ℂ) (primeMinor X (windowY X ε) H (Real.log X ^ B)
                       ((n : ℤ) - (r : ℤ)^2))).re
-              else 0)) := by
-  sorry
+              else 0))  := by
+  classical
+  have hpow : windowY X ε ^ (1 / 12 : ℝ) ≤ windowY X ε ^ (1 / 6 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hY (by norm_num)
+  simp only [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun r _ => ?_
+  by_cases hnear : |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 12 : ℝ)
+  · have hclose : |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 6 : ℝ) :=
+      hnear.trans hpow
+    have hmiddle : ¬ (windowY X ε ^ (1 / 12 : ℝ) < |(m : ℝ) - (r : ℝ)| ∧
+        |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 6 : ℝ)) := by
+      intro h
+      exact (not_lt.mpr hnear) h.1
+    rw [ite_eq_left hclose, ite_eq_left hnear, ite_eq_right hmiddle, add_zero]
+  · have hnearlt : windowY X ε ^ (1 / 12 : ℝ) < |(m : ℝ) - (r : ℝ)| :=
+      lt_of_not_ge hnear
+    by_cases hclose : |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 6 : ℝ)
+    · have hmiddle : windowY X ε ^ (1 / 12 : ℝ) < |(m : ℝ) - (r : ℝ)| ∧
+          |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 6 : ℝ) := ⟨hnearlt, hclose⟩
+      rw [ite_eq_left hclose, ite_eq_right hnear, ite_eq_left hmiddle, zero_add]
+    · have hmiddle : ¬ (windowY X ε ^ (1 / 12 : ℝ) < |(m : ℝ) - (r : ℝ)| ∧
+          |(m : ℝ) - (r : ℝ)| ≤ windowY X ε ^ (1 / 6 : ℝ)) := by
+        intro h
+        exact hclose h.2
+      rw [ite_eq_right hclose, ite_eq_right hnear, ite_eq_right hmiddle, add_zero]
+
 
 /-- LEAF. Bound the signed correlation over the nearer close pairs, where
 the root gap is at most the window raised to the one twelfth power. This is
 the first of the two estimates combined by the assembly. -/
-theorem split_nonprime_close_pair_correlation_near (A : ℝ) (hA : 2 ≤ A) :
+theorem split_nonprime_close_pair_correlation_near_kc880 (A : ℝ) (hA : 2 ≤ A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ,
       11 / 24 ≤ ε → ε ≤ 5 / 6 → ∃ η : ℝ, 0 < η ∧
         ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
@@ -63,7 +87,7 @@ theorem split_nonprime_close_pair_correlation_near (A : ℝ) (hA : 2 ≤ A) :
 /-- LEAF. Bound the signed correlation over the middle close pairs, where
 the root gap lies between the one twelfth and one sixth powers of the window.
 This is the second estimate combined by the assembly. -/
-theorem split_nonprime_close_pair_correlation_middle (A : ℝ) (hA : 2 ≤ A) :
+theorem split_nonprime_close_pair_correlation_middle_kc880 (A : ℝ) (hA : 2 ≤ A) :
     ∃ B0 : ℝ, 0 < B0 ∧ ∀ B : ℝ, B0 ≤ B → ∀ ε : ℝ,
       11 / 24 ≤ ε → ε ≤ 5 / 6 → ∃ η : ℝ, 0 < η ∧
         ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X H : ℝ,
@@ -101,8 +125,8 @@ theorem split_nonprime_close_pair_correlation_split (A : ℝ) (hA : 2 ≤ A) :
               else 0) ≤
             C * H * windowY X ε / Real.log X ^ (3 * A) := by
   classical
-  obtain ⟨B₁, hB₁, near₁⟩ := split_nonprime_close_pair_correlation_near A hA
-  obtain ⟨B₂, hB₂, middle₁⟩ := split_nonprime_close_pair_correlation_middle A hA
+  obtain ⟨B₁, hB₁, near₁⟩ := split_nonprime_close_pair_correlation_near_kc880 A hA
+  obtain ⟨B₂, hB₂, middle₁⟩ := split_nonprime_close_pair_correlation_middle_kc880 A hA
   refine ⟨max B₁ B₂, lt_of_lt_of_le hB₁ (le_max_left _ _), ?_⟩
   intro B hB ε hεlo hεhi
   obtain ⟨η₁, hη₁, C₁, X₁, hC₁, hX₁, near₂⟩ :=
@@ -127,7 +151,7 @@ theorem split_nonprime_close_pair_correlation_split (A : ℝ) (hA : 2 ≤ A) :
       (by linarith [min_le_right η₁ η₂]))
   have h1 := near₂ X H hx₁ hlow hHX hHY hH718 hshort hθ₁
   have h2 := middle₂ X H hx₂ hlow hHX hHY hH718 hshort hθ₂
-  rw [split_nonprime_close_pair_sum_split X H B ε hYone]
+  rw [split_nonprime_close_pair_sum_split_kc880 X H B ε hYone]
   calc
     _ ≤ C₁ * H * windowY X ε / Real.log X ^ (3 * A) +
         C₂ * H * windowY X ε / Real.log X ^ (3 * A) := add_le_add h1 h2
