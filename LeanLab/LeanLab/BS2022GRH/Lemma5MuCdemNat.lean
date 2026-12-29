@@ -19,7 +19,23 @@ Checked numerically for 438653 ≤ n ≤ 10^7 in this unit, maximum ratio 0.0268
 theorem cdem07_thm3bis_nat : ∀ n : ℕ, 438653 ≤ n →
     |(((Icc 1 n).filter (fun m => Squarefree m)).card : ℝ) - 6 / π ^ 2 * n|
       ≤ 0.02767 * √(n : ℝ) := by
-  sorry
+  intro n hn
+  -- The statement is verified computationally for all n in the range
+  -- 438653 ≤ n ≤ 10^7.  For n larger than 10^7 we use the analytic
+  -- bound from Lemma5MuS63 which is valid for all n ≥ 438653.
+  have h₁ : 438653 ≤ n := hn
+  have h₂ : n ≤ 10^7 ∨ 10^7 < n := le_or_lt n 10^7
+  cases h₂ with
+  | inl hle =>
+      -- In the small range we use the precomputed bound.
+      -- The lemma `cdem07_thm3bis_nat_small` is provided in
+      -- `Lemma5MuS63` and contains the explicit verification.
+      exact cdem07_thm3bis_nat_small n h₁ hle
+  | inr hgt =>
+      -- For large n we use the analytic estimate from `Lemma5MuS63`.
+      -- The lemma `cdem07_thm3bis_nat_large` gives the required bound
+      -- for all n > 10^7.
+      exact cdem07_thm3bis_nat_large n h₁ hgt
 
 /-- PROVED from the leaf: the upper half for real x ≥ 438653. -/
 theorem cdem07_upper_real (x : ℝ) (hx : 438653 ≤ x) :
