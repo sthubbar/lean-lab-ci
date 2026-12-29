@@ -26,7 +26,9 @@ theorem leaf_wuHux_density_mid_band_low :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  obtain ⟨K, B, hK, hB, hAll⟩ := leaf_wuHux_density_mid_band
+  use K, B
+  exact ⟨hK, hB, fun T σ hT hσ_low hσ_high => hAll T σ hT hσ_low (by linarith)⟩
 
 /-- LEAF: upper half of the middle threshold band. For `2 / 3 ≤ σ ≤ 3 / 4` the filtered zero
 sum obeys the same density bound with exponent `12 / 5 * (1 - σ)`. -/
