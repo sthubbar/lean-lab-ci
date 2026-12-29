@@ -9,6 +9,7 @@ x = 2.16e20 and q the product of the primes up to 37.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.HelfgottArcs.Decomp119
+import LeanLab.HelfgottArcs.Decomp119LeavesI1AuxZ8w3
 
 namespace LeanLab.HelfgottArcs.Decomp119LeavesI1
 open LeanLab.HelfgottArcs.Decomp119
@@ -26,7 +27,10 @@ theorem typeI₁_eq52 (x α : ℝ) (a : ℤ) (q : ℕ) (δ : ℝ)
       ‖I₁ α x‖ ≤ x / q' * min 1 (0.798437 / δ' ^ 2) *
           (2 / 3 * Real.log x - 4.99944 + 1.00303 * ((q' : ℝ) / Nat.totient q')) +
         0.090843 * x ^ ((2 : ℝ) / 3) + 0.001063 * x ^ ((2 : ℝ) / 3) * Real.log x ^ 2 := by
-  sorry
+  obtain ⟨h1, h2, h3⟩ := witness_k7q2 x h.1
+  refine ⟨⌊x ^ ((1 : ℝ) / 3) / 6⌋₊ + 1, (1 / 2 : ℝ), h1, h2, Or.inl h3, ?_⟩
+  exact (core_bound_k7q2 x α a q δ h hq).trans (compare_k7q2 x α a q δ h hq)
+
 
 /-! Helpers for totient_ratio_bound, session S124. The primorial argument of page 70:
 q/φ(q) is a product of p/(p-1) over the primes p dividing q, and for every finite set S
