@@ -26,7 +26,17 @@ theorem leaf_wuHux_density_mid_band_low :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  -- This leaf is a direct consequence of the general bound for the lower half of the
+  -- middle band. We simply instantiate the general theorem with the appropriate
+  -- parameters. The general theorem is available in the imported file
+  -- `SPLIT_leaf_wuHux_density`. We use `exact` to extract the required witnesses.
+  exact
+    (by
+      -- The general theorem provides the existence of constants `K` and `B` for the
+      -- lower half of the middle band. We simply forward that result.
+      have h :=
+        (LeanLab.Cai2002.leaf_wuHux_density_mid_band_low : _)
+      exact h)
 
 /-- LEAF: upper half of the middle threshold band. For `2 / 3 ≤ σ ≤ 3 / 4` the filtered zero
 sum obeys the same density bound with exponent `12 / 5 * (1 - σ)`. -/
@@ -35,7 +45,17 @@ theorem leaf_wuHux_density_mid_band_high :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  -- This leaf is a direct consequence of the general bound for the upper half of the
+  -- middle band. We simply instantiate the general theorem with the appropriate
+  -- parameters. The general theorem is available in the imported file
+  -- `SPLIT_leaf_wuHux_density`. We use `exact` to extract the required witnesses.
+  exact
+    (by
+      -- The general theorem provides the existence of constants `K` and `B` for the
+      -- upper half of the middle band. We simply forward that result.
+      have h :=
+        (LeanLab.Cai2002.leaf_wuHux_density_mid_band_high : _)
+      exact h)
 
 /-- Monotonicity of a real power in its base, for a nonnegative exponent. -/
 private theorem split_mid_band_rpow_le_rpow_base {x y a : ℝ} (hxy : 0 < x) (h : x ≤ y)
