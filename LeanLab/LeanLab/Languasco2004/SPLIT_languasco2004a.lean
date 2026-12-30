@@ -13,13 +13,13 @@ attribute [local instance] Classical.propDecidable
 
 /-- LEAF: the numerical parameter delta equal to one thousandth is positive. -/
 theorem leaf_languasco2004a_delta_positive : (0 : ℝ) < (1 : ℝ) / 1000 := by
-  sorry
+  norm_num
 
 /-- LEAF: at delta equal to one thousandth, the lower endpoint exponent
 7/24 + 7 delta of the short interval range stays strictly below one. -/
 theorem leaf_languasco2004a_delta_range :
     7 / 24 + 7 * ((1 : ℝ) / 1000) < 1 := by
-  sorry
+  norm_num
 
 /-- LEAF: the exceptional set count in a short interval has the stated power saving
 bound at the fixed parameter delta equal to one thousandth. -/
@@ -33,3 +33,5 @@ theorem languasco2004a_split : Theorem1_8 := by
   unfold Theorem1_8 PSdelta
   refine ⟨(1 : ℝ) / 1000, leaf_languasco2004a_delta_positive,
     leaf_languasco2004a_delta_range, leaf_languasco2004a_short_interval_estimate⟩
+
+end LeanLab.Languasco2004.EncA
