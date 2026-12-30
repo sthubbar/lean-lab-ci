@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.Recut893_SPLIT_SPLIT_leaf_block_square_semiprime_
+import LeanLab.KumchevLiu2007.P09NonprincipalOneWidthLeaves_t369
 
 /-!
 Kumchev and Liu 2007, P0088 page 5 hypothesis A2.2 and page 15.
@@ -487,7 +488,10 @@ For large X its length times Y is comparable to Y to the five eighths
 divided by P squared. It thus has a fixed exponent margin above seven
 twelfths. Subtract the prime contribution to A2.2. At the cutoff and on
 the equal-factor diagonal the number of terms in this window is bounded.
-https://arxiv.org/abs/0801.0130 -/
+https://arxiv.org/abs/0801.0130
+CONDITIONAL ON leaf_P09_nonprincipal_low_band_t369,
+leaf_P09_nonprincipal_factor_fourth_moment_t369 and
+leaf_P09_nonprincipal_middle_from_fourth_t369. -/
 theorem leaf_P09_nonprincipal_one_width (B ε : ℝ)
     (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
     ∃ K X0 : ℝ, 0 < K ∧ ∀ X : ℝ, X0 ≤ X →
@@ -499,7 +503,123 @@ theorem leaf_P09_nonprincipal_one_width (B ε : ℝ)
       relativeSquareEnergy Y (Real.exp (1 / T) - 1)
         (fun m => (if IsSquare m then 0 else blockSquareSemiprimeWeight X B ε m) * χ m) ≤
         K * (Y / T) ^ 2 * P ^ (-4 : ℤ) := by
-  sorry
+  obtain ⟨D, hD, htail⟩ := leaf_mellin_tail
+  have hPge1 : ∀ᶠ X : ℝ in atTop, (1 : ℝ) ≤ Real.log X ^ B :=
+    ((tendsto_rpow_atTop hB).comp Real.tendsto_log_atTop).eventually
+      (eventually_ge_atTop (1 : ℝ))
+  obtain ⟨X0, hX0⟩ := Filter.eventually_atTop.mp
+    ((leaf_tail_budget B ε hB hε).and
+      ((blockSquareWidth_eventually B ε hB hε).and
+        (hPge1.and
+          ((leaf_P09_nonprincipal_low_band_t369 B ε hB hε hε').and
+            ((leaf_P09_nonprincipal_factor_fourth_moment_t369 B ε hB hε hε').and
+              (leaf_P09_nonprincipal_middle_from_fourth_t369 B ε hB hε hε'))))))
+  refine ⟨32 + 8 * D, X0, by positivity, ?_⟩
+  intro X hX q hq hqP χ hχ
+  obtain ⟨⟨hY, hPpos, hT1, _⟩, ⟨_, hP4Y, _⟩, hP1, hlow, hfourth, hmid⟩ := hX0 X hX
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  let T := highCutoff Y P
+  let T' := T * P ^ 2
+  let δ := Real.exp (1 / T) - 1
+  let c : ℕ → ℂ := fun m =>
+    (if IsSquare m then 0 else blockSquareSemiprimeWeight X B ε m) * χ m
+  let F : ℝ → ℝ := fun t => ‖logPolynomial (squareWindow Y) c t‖ ^ 2
+  have hY0 : 0 < Y := zero_lt_one.trans_le hY
+  have hT0 : 0 < T := zero_lt_one.trans_le hT1
+  have hT'1 : 1 ≤ T' := by
+    have hP2 : (1 : ℝ) ≤ P ^ 2 := one_le_pow₀ hP1
+    dsimp [T']
+    nlinarith
+  have hT'0 : 0 < T' := zero_lt_one.trans_le hT'1
+  have hδ : 0 < δ := sub_pos.mpr (Real.one_lt_exp_iff.mpr (by positivity))
+  have hδle : δ ≤ 2 / T := by
+    have h1T : 0 < 1 / T := by positivity
+    have h1Tle : 1 / T ≤ 1 := (div_le_one hT0).mpr hT1
+    have habs : |1 / T| ≤ 1 := by rwa [abs_of_pos h1T]
+    have h := Real.abs_exp_sub_one_le habs
+    rw [abs_of_pos h1T] at h
+    calc δ ≤ |δ| := le_abs_self _
+      _ ≤ 2 * (1 / T) := h
+      _ = 2 / T := by ring
+  have hc : ∀ m ∈ squareWindow Y, ‖c m‖ ≤ 4 := by
+    intro m _
+    have hw : ‖(if IsSquare m then 0 else blockSquareSemiprimeWeight X B ε m)‖ ≤ 1 := by
+      unfold blockSquareSemiprimeWeight
+      split_ifs <;> simp
+    dsimp [c]
+    rw [norm_mul]
+    calc ‖(if IsSquare m then 0 else blockSquareSemiprimeWeight X B ε m)‖ * ‖χ m‖
+        ≤ 1 * 1 := mul_le_mul hw (DirichletCharacter.norm_le_one χ _)
+          (norm_nonneg _) zero_le_one
+      _ ≤ 4 := by norm_num
+  let s := Icc (-T') T'
+  let low := Icc (-(P ^ (64 : ℕ))) (P ^ (64 : ℕ))
+  have hlow' : (∫ t in low, F t) ≤ Y * P ^ (-4 : ℤ) := hlow q hq hqP χ hχ
+  have hmid' : (∫ t in s \ low, F t) ≤ Y * P ^ (-4 : ℤ) :=
+    hmid q hq hqP χ hχ (hfourth q hq hqP χ hχ)
+  have hcont : Continuous F := by
+    unfold F logPolynomial LeanLab.PNTPort.LargeSieve.e
+    fun_prop
+  have hIs : IntegrableOn F s := hcont.integrableOn_Icc
+  have hIlow : IntegrableOn F low := hcont.integrableOn_Icc
+  have hmeas : MeasurableSet (s ∩ low) := measurableSet_Icc.inter measurableSet_Icc
+  have hpart := setIntegral_sdiff hmeas hIs (inter_subset_left : s ∩ low ⊆ s)
+  have hset : s \ (s ∩ low) = s \ low := by
+    ext t
+    by_cases ht : t ∈ s <;> simp [ht]
+  rw [hset] at hpart
+  have hinter : (∫ t in s ∩ low, F t) ≤ ∫ t in low, F t :=
+    setIntegral_mono_set hIlow (Filter.Eventually.of_forall fun _ => sq_nonneg _)
+      (Filter.Eventually.of_forall inter_subset_right)
+  have hband : (∫ t in s, F t) ≤ 2 * Y * P ^ (-4 : ℤ) := by linarith
+  have hcentral : 4 * Y * (δ ^ 2 * ∫ t in s, F t) ≤
+      32 * (Y / T) ^ 2 * P ^ (-4 : ℤ) := by
+    have hδsq : δ ^ 2 ≤ (2 / T) ^ 2 := pow_le_pow_left₀ hδ.le hδle 2
+    have hint_nn : 0 ≤ ∫ t in s, F t := setIntegral_nonneg measurableSet_Icc (fun _ _ => sq_nonneg _)
+    calc 4 * Y * (δ ^ 2 * ∫ t in s, F t)
+        ≤ 4 * Y * ((2 / T) ^ 2 * (2 * Y * P ^ (-4 : ℤ))) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          exact mul_le_mul hδsq hband hint_nn (by positivity)
+      _ = 32 * (Y / T) ^ 2 * P ^ (-4 : ℤ) := by ring
+  have hratio : Real.sqrt Y / T' = Y ^ (1 / 8 : ℝ) / P ^ 4 := by
+    have hM0 : 0 < Real.sqrt Y := Real.sqrt_pos.mpr hY0
+    have hH0 : 0 < Y ^ (1 / 8 : ℝ) := Real.rpow_pos_of_pos hY0 _
+    dsimp [T', T, highCutoff]
+    field_simp [hM0.ne', hH0.ne', hPpos.ne']
+    <;> ring
+  have hratio_ge1 : 1 ≤ Real.sqrt Y / T' := by
+    rw [hratio, one_le_div (pow_pos hPpos 4)]
+    exact hP4Y.trans (Real.rpow_le_rpow_of_exponent_le hY (by norm_num))
+  have hratio_sq : Real.sqrt Y / T' + (Real.sqrt Y / T') ^ 2 ≤
+      2 * (Real.sqrt Y / T') ^ 2 := by
+    have h1 : Real.sqrt Y / T' ≤ (Real.sqrt Y / T') ^ 2 := by
+      simpa only [pow_one] using pow_le_pow_right₀ hratio_ge1 (show (1 : ℕ) ≤ 2 by norm_num)
+    linarith
+  have htail_scale : Y * (Real.sqrt Y / T') ^ 2 = (Y / T) ^ 2 * P ^ (-4 : ℤ) := by
+    dsimp [T']
+    rw [zpow_neg, zpow_ofNat, div_pow, mul_pow, Real.sq_sqrt hY0.le]
+    field_simp [hT0.ne', hPpos.ne']
+    <;> ring
+  have htail_bound : 4 * Y * (∫ t in {t : ℝ | T' < |t|}, F t / t ^ 2) ≤
+      8 * D * (Y / T) ^ 2 * P ^ (-4 : ℤ) := by
+    have hlast := htail Y T' hY hT'1 c hc
+    calc 4 * Y * (∫ t in {t : ℝ | T' < |t|}, F t / t ^ 2)
+        ≤ 4 * Y * (D * (Real.sqrt Y / T' + (Real.sqrt Y / T') ^ 2)) :=
+          mul_le_mul_of_nonneg_left hlast (by positivity)
+      _ ≤ 4 * Y * (D * (2 * (Real.sqrt Y / T') ^ 2)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hratio_sq hD.le) (by positivity)
+      _ = 8 * D * (Y * (Real.sqrt Y / T') ^ 2) := by ring
+      _ = 8 * D * (Y / T) ^ 2 * P ^ (-4 : ℤ) := by rw [htail_scale]; ring
+  change relativeSquareEnergy Y δ c ≤ (32 + 8 * D) * (Y / T) ^ 2 * P ^ (-4 : ℤ)
+  calc relativeSquareEnergy Y δ c
+      ≤ 4 * Y * (δ ^ 2 * (∫ t in s, F t) + ∫ t in {t : ℝ | T' < |t|}, F t / t ^ 2) :=
+        leaf_mellin_window hY0 hT'0 hδ c
+    _ = 4 * Y * (δ ^ 2 * (∫ t in s, F t)) +
+        4 * Y * (∫ t in {t : ℝ | T' < |t|}, F t / t ^ 2) := by ring
+    _ ≤ 32 * (Y / T) ^ 2 * P ^ (-4 : ℤ) + 8 * D * (Y / T) ^ 2 * P ^ (-4 : ℤ) :=
+        add_le_add hcentral htail_bound
+    _ = (32 + 8 * D) * (Y / T) ^ 2 * P ^ (-4 : ℤ) := by ring
 
 /-- P0088 page 5 hypothesis A2.2 and page 15. The sealed estimate follows
 from the nonprincipal one-width input and the logarithmic window leaves.

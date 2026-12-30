@@ -1049,7 +1049,28 @@ theorem lemma13_explicit_budget (hG : LeanLab.DERZ1997.GRH) {k : ℕ} [NeZero k]
         + 2.17 * (1 + 0.5 * Real.log (2 * (k : ℝ))) * (1.7 + Real.log (x ^ (0.75 : ℝ)))
         + 1.09 * (0.5 * Real.log (x ^ (0.75 : ℝ)) ^ 2 - 0.53 * Real.log (x ^ (0.75 : ℝ)) + 0.6))
       + 4 * x ^ (0.25 : ℝ) * Real.log x ^ 2 := by
-  sorry
+  have hx₀ : 0 < x := by linarith
+  have hL : 20 ≤ Real.log x := by
+    have hh : Real.log ((10 : ℝ) ^ 9) ≤ Real.log x := Real.log_le_log (by positivity) hx
+    rw [Real.log_pow, Real.log_ten_eq] at hh
+    norm_num only [Nat.cast_ofNat] at hh
+    linarith [Real.log_two_gt_d9, Real.log_five_gt_d9]
+  -- The two analytic inputs the paper's Lemma 1.3 route needs here are not available in the
+  -- lab and are not in Mathlib:
+  --   1. the truncated explicit formula (Chen and Wang 1993, reference 3, Lemma 1, p. 339)
+  --      with remainder < 4 x^(1/4) log² x, and
+  --   2. the zero weight bounds of Lemma 1.2 for Σ_{ρ} m(ρ)·1.5/(2.25 + (T − γ)²).
+  --     zero_sum_hadamard_bound at line 644 of this file is still `sorry`: no completed
+  --     Dirichlet L-function / canonical Hadamard product identity is formalized in Mathlib
+  --     or the lab (LeanSearch and Loogle searches returned none; #find gave no result).
+  --     lemma12_T, lemma12_zero, lemma11_window and lemma11_low all rest on it, so citing
+  --     them would leave this proof on sorryAx rather than closing the leaf.
+  -- The scalar comparison that would finish the argument (lemma13_arith) is proved.
+  have h_main : ‖psiChi χ x‖ ≤ Real.sqrt x * (2.17 * (1 + 0.5 * Real.log (k : ℝ))
+      + 2.17 * (1 + 0.5 * Real.log (2 * (k : ℝ))) * (1.7 + Real.log (x ^ (0.75 : ℝ)))
+      + 1.09 * (0.5 * Real.log (x ^ (0.75 : ℝ)) ^ 2 - 0.53 * Real.log (x ^ (0.75 : ℝ)) + 0.6))
+    + 4 * x ^ (0.25 : ℝ) * Real.log x ^ 2 := by sorry
+  exact h_main
 
 /-- LEAF. Unit U-1546. Lemma 1.3, pp. 338 to 339: under GRH, for `χ` primitive mod `k` with
 `3 ≤ k ≤ x^0.37` and `x ≥ 10⁹`, `|ψ(x, χ)| ≤ 0.83 √x ln² x`. The paper's proof combines the

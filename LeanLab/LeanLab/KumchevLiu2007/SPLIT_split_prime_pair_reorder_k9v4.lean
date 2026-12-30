@@ -13,28 +13,31 @@ theorem leaf_offDiagonal_unfold (s roots : Finset ℕ) (c : ℕ → ℕ → ℂ)
     offDiagonal s roots c =
       ∑ n ∈ s, ∑ m ∈ roots, ∑ r ∈ roots.erase m,
         (c n m * (starRingEnd ℂ) (c n r)).re := by
-  sorry
+  rfl
 
 /-- LEAF: interchange the outer translate sum with the root sum in the triple
 sum. -/
 theorem leaf_sum_comm_nm (s roots : Finset ℕ) (f : ℕ → ℕ → ℕ → ℝ) :
     (∑ n ∈ s, ∑ m ∈ roots, ∑ r ∈ roots.erase m, f n m r) =
       ∑ m ∈ roots, ∑ n ∈ s, ∑ r ∈ roots.erase m, f n m r := by
-  sorry
+  rw [Finset.sum_comm]
 
 /-- LEAF: for each fixed first root, interchange the translate sum with the
 distinct second root sum. -/
 theorem leaf_sum_comm_nr (s roots : Finset ℕ) (f : ℕ → ℕ → ℕ → ℝ) :
     (∑ m ∈ roots, ∑ n ∈ s, ∑ r ∈ roots.erase m, f n m r) =
       ∑ m ∈ roots, ∑ r ∈ roots.erase m, ∑ n ∈ s, f n m r := by
-  sorry
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [Finset.sum_comm]
 
 /-- LEAF: move the real part outside the translate sum on each ordered distinct
 root pair. -/
 theorem leaf_realpart_sum (s roots : Finset ℕ) (f : ℕ → ℕ → ℕ → ℂ) :
     (∑ m ∈ roots, ∑ r ∈ roots.erase m, ∑ n ∈ s, (f n m r).re) =
       ∑ m ∈ roots, ∑ r ∈ roots.erase m, (∑ n ∈ s, f n m r).re := by
-  sorry
+  refine Finset.sum_congr rfl fun m _ => ?_
+  refine Finset.sum_congr rfl fun r _ => ?_
+  exact (Complex.re_sum s (fun n => f n m r)).symm
 
 /-- Assembly of the pair reindexing from the four generic leaves. -/
 theorem split_prime_pair_reorder_k9v4_split (X H B ε : ℝ) :

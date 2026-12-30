@@ -7,6 +7,7 @@ exponent sum. The assembly `leaf_cell_principal_upper_split` has the sealed
 statement unchanged and uses no sorry beyond the six leaves.
 -/
 import LeanLab.BHP1997.SPLIT_leaf_cell_principal_asymptotic
+import LeanLab.BHP1997.SPLIT_leaf_cell_principal_upper_aux_r4t7z
 import Mathlib.Tactic
 
 namespace LeanLab.BHP1997.P02Buchstab.Task915
@@ -1377,7 +1378,10 @@ theorem leaf_cell_principal_upper_dim_ge_two_small_exponent
           primeCellCount r δ rows x k) / referenceWidth x -
         cellMass r δ rows / Real.log x ≤ C * Real.log x ^ (-A) := by
   intro A hA
-  sorry
+  obtain ⟨n, hn⟩ : ∃ n, r = n + 2 := ⟨r - 2, by omega⟩
+  subst r
+  obtain ⟨C, X, hC⟩ := cell_principal_ge_two_two_sided_r4t7z n hδ rows A hA
+  exact ⟨C, X, fun x hx => (abs_le.mp (hC x hx)).2⟩
 
 /-- LEAF: multi-prime upper envelope estimate with large exponent sum. For at
 least two prime coordinates whose minimum exponent sum lies strictly between one
@@ -1393,7 +1397,10 @@ theorem leaf_cell_principal_upper_dim_ge_two_large_exponent
           primeCellCount r δ rows x k) / referenceWidth x -
         cellMass r δ rows / Real.log x ≤ C * Real.log x ^ (-A) := by
   intro A hA
-  sorry
+  obtain ⟨n, hn⟩ : ∃ n, r = n + 2 := ⟨r - 2, by omega⟩
+  subst r
+  obtain ⟨C, X, hC⟩ := cell_principal_ge_two_two_sided_r4t7z n hδ rows A hA
+  exact ⟨C, X, fun x hx => (abs_le.mp (hC x hx)).2⟩
 
 /-- The banded upper leaves and the elementary zero cases assemble the sealed
 upper envelope statement unchanged. -/

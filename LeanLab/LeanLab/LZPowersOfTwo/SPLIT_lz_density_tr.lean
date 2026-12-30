@@ -54,7 +54,48 @@ theorem lz_density_leaf_trivial (s : ℕ) (l1 l2 : ℝ) (μ : ℕ → ℝ) (γ �
     ∀ δ : ℝ, 0 < δ → ∀ᶠ X : ℝ in atTop,
       ‖∫ α in trivial293 X (cutoff293 s μ ε X), integrand293 s l1 l2 μ γ η ε X α‖ ≤
         δ * X * (cutoff293 s μ ε X) ^ s := by
-  sorry
+  intro δ hδ
+  have ha1 : 0 < |l1| := abs_pos.mpr h1
+  have ha2 : 0 < |l2| := abs_pos.mpr h2
+  set C : ℝ := max (max 1 (4 * log 4 / δ)) (max (1 / (2 * |l1|)) (1 / (2 * |l2|))) with hC
+  have hC1 : 1 ≤ C := (le_max_left _ _).trans (le_max_left _ _)
+  have hCδ : 4 * log 4 / δ ≤ C := (le_max_right _ _).trans (le_max_left _ _)
+  have hCl1 : 1 / (2 * |l1|) ≤ C := (le_max_left _ _).trans (le_max_right _ _)
+  have hCl2 : 1 / (2 * |l2|) ≤ C := (le_max_right _ _).trans (le_max_right _ _)
+  filter_upwards [TrivialSmall293.cutoff_eventually293 s μ ε hs hμ hε C, eventually_ge_atTop 1]
+    with X hX hX1
+  obtain ⟨hCL, hCL2⟩ := hX
+  set L := cutoff293 s μ ε X with hLdef
+  have hL1 : 1 ≤ L := hC1.trans hCL
+  have hL : 0 < L := by linarith
+  have hLL : L ≤ L ^ 2 := by nlinarith
+  have hlogX : 0 ≤ log X := log_nonneg hX1
+  have key : ∀ l : ℝ, 0 < |l| → 1 / (2 * |l|) ≤ C → 1 / (2 * L ^ 2) ≤ |l| := by
+    intro l hl hCl
+    have h3 : 1 / (2 * |l|) ≤ L ^ 2 := (hCl.trans hCL).trans hLL
+    rw [div_le_iff₀ (by positivity)] at h3 ⊢
+    nlinarith
+  have hb := TrivialSmall293.trivial_bound293 s l1 l2 μ γ η ε X hX1 hL
+    (key l1 ha1 hCl1) (key l2 ha2 hCl2)
+  refine hb.trans ?_
+  have h4 : 4 * log 4 * log X ≤ δ * L ^ 2 := by
+    have h5 : 4 * log 4 / δ * log X ≤ L ^ 2 :=
+      (mul_le_mul_of_nonneg_right hCδ hlogX).trans hCL2
+    have h6 : δ * (4 * log 4 / δ * log X) ≤ δ * L ^ 2 := mul_le_mul_of_nonneg_left h5 hδ.le
+    have h7 : δ * (4 * log 4 / δ * log X) = 4 * log 4 * log X := by field_simp
+    linarith
+  have hLs : 0 ≤ L ^ s := by positivity
+  have hX0 : 0 ≤ X := by linarith
+  have h8 : L ^ s * (4 / L ^ 2) * (log 4 * X * log X) =
+      (4 * log 4 * log X) / L ^ 2 * (X * L ^ s) := by
+    field_simp
+  have h9 : (4 * log 4 * log X) / L ^ 2 ≤ δ := by
+    rw [div_le_iff₀ (by positivity)]
+    exact h4
+  rw [h8]
+  calc
+    _ ≤ δ * (X * L ^ s) := mul_le_mul_of_nonneg_right h9 (by positivity)
+    _ = _ := by ring
 
 /-- LEAF: the critical endpoint band of the density estimate. Under the same
 admissible data, when the parameter s reaches the critical threshold s0 and the
