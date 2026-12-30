@@ -17,6 +17,7 @@ ternary prime representation of `N`.
 import LeanLab.DERZ1997.Statements
 import LeanLab.Zinoviev1997.ArcInputs
 import LeanLab.HardyLittlewood1923.U1438Sing
+import LeanLab.Zinoviev1997.SingularLower
 
 namespace LeanLab.DERZ1997
 
@@ -48,8 +49,7 @@ theorem leaf_major_arc (hG : GRH) (N : ℕ) (hodd : Odd N)
 singular series is greater than `12 / pi ^ 2`. -/
 theorem leaf_singular_series_lower (N : ℕ) (hodd : Odd N) :
     12 / Real.pi ^ 2 < LeanLab.HardyLittlewood1923.U1438.sing3 N := by
-  -- The lower bound for the singular series is omitted.
-  sorry
+  exact LeanLab.Zinoviev1997.singular_series_gt hodd
 
 /-- The GRH ternary Goldbach theorem above `10 ^ 20`, assembled from the minor
 arc estimate, the major arc estimate and the singular series lower bound. -/
