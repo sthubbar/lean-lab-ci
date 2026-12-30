@@ -145,7 +145,7 @@ theorem gaussian_branch_high_cutoff_F6517 (hB : MainHyps123.BookZeroCount)
           if δ = 0 then 0 else
             Real.exp (-0.1065 * (ρ.val.im / (π * |δ|)) ^ 2)) ≤
       TailIntegral123.gaussianTailIntegral q δ T := by
-  sorry
+  exact tail_mass_gaussian_branch_F6517 hB q χ hχ δ T
 
 /-- LEAF. Positive middle cutoff estimate of the Gaussian branch.  At nonzero shift
 and positive cutoff strictly below the maximum of one hundred and four times pi
