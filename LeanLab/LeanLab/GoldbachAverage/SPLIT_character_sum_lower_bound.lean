@@ -13,17 +13,17 @@ open LeanLab.GoldbachAverage LeanLab.GoldbachAverage.State1558
 /-- LEAF. Existence of an integer coprime to an arbitrary natural modulus. -/
 theorem exists_coprime_residue (q : ℕ) :
     ∃ a : ℕ, Nat.Coprime a q := by
-  sorry
+  exact ⟨1, Nat.coprime_one_left q⟩
 
 /-- LEAF. Existence of a real point together with a coprime residue class. -/
 theorem exists_real_coprime_witness (q : ℕ) :
     ∃ x : ℝ, ∃ a : ℕ, Nat.Coprime a q := by
-  sorry
+  exact ⟨0, 1, Nat.coprime_one_left q⟩
 
 /-- LEAF. Nonnegativity of the totient quotient, including its value at zero. -/
 theorem totient_ratio_nonneg (q : ℕ) :
     0 ≤ (q : ℝ) / (Nat.totient q : ℝ) := by
-  sorry
+  exact div_nonneg (Nat.cast_nonneg q) (Nat.cast_nonneg (Nat.totient q))
 
 /-- LEAF. The uniform upper bound on the totient quotient by twice a real parameter. -/
 theorem uniform_ratio_bound (h : ℝ) (q : ℕ) :
