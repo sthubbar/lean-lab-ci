@@ -1,0 +1,226 @@
+{
+ "run_id": "52793655063",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "9a377b4039b1832a979a0a4f88a6549c9c515671",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "KumchevLiu2007",
+   "file": "LeanLab/LeanLab/KumchevLiu2007/PrimeShortIntervalCharacter_Leaves.lean",
+   "declaration": "psc_leaf_siegel_walfisz_short",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 249,
+   "old": "  sorry",
+   "new": "  have hBp : 0 < B + 1 := by linarith\n  obtain \u27e8Csw, Xsw, hCsw, hXsw, hparent\u27e9 :=\n    prime_short_interval_character (B + 1) \u03b5 hBp h\u03b5 h\u03b51\n  obtain \u27e8Xt, hXt\u27e9 := Filter.eventually_atTop.mp (psc_tail_log_absorb B \u03b5 h\u03b5)\n  obtain \u27e8Xw, hXw\u27e9 := Filter.eventually_atTop.mp\n    (psc_window_log_absorb (B + 1) \u03b5 hBp h\u03b5 h\u03b51)\n  refine \u27e8Csw + 2, max 3 (max Xsw (max Xt Xw)), by linarith [hCsw],\n    (by norm_num : (2 : \u211d) \u2264 3).trans (le_max_left _ _), ?_\u27e9\n  intro X hX q hq hqB \u03c7 h\u03c7 u v hu huv hv\n  have hX3 : 3 \u2264 X := le_trans (le_max_left _ _) hX\n  have hrest : max Xsw (max Xt Xw) \u2264 X := le_trans (le_max_right _ _) hX\n  have hXsw' : Xsw \u2264 X := le_trans (le_max_left _ _) hrest\n  have hXtw : max Xt Xw \u2264 X := le_trans (le_max_right _ _) hrest\n  have hXt' : Xt \u2264 X := le_trans (le_max_left _ _) hXtw\n  have hXw' : Xw \u2264 X := le_trans (le_max_right _ _) hXtw\n  have hXpos : 0 < X := by linarith\n  have hL1 : 1 \u2264 Real.log X := by\n    rw [Real.le_log_iff_exp_le hXpos]\n    exact (Real.exp_one_lt_d9.trans (by norm_num)).le.trans hX3\n  have hLpos : 0 < Real.log X := by linarith\n  let Y : \u211d := windowY X \u03b5\n  let S : Finset \u2115 :=\n    (primeWindow X Y).filter (fun m : \u2115 => u \u2264 (m : \u211d) \u2227 (m : \u211d) < v)\n  let a : \u2115 \u2192 \u2102 := fun m => \u03c7 m\n  have ha : \u2200 m, \u2016a m\u2016 \u2264 1 := fun m => DirichletCharacter.norm_le_one \u03c7 _\n  obtain \u27e8hY1, h2YX, herr\u27e9 := hXw X hXw'\n  have hYpos : 0 < Y := by dsimp [Y]; linarith\n  have hYnn : 0 \u2264 Y := hYpos.le\n  have hX1 : 1 \u2264 X := by linarith\n  have hXY : 0 < X - Y := by linarith\n  have htail := hXt X hXt'\n  have hS : \u2200 m \u2208 S, X - Y \u2264 (m : \u211d) \u2227 (m : \u211d) \u2264 X := by\n    intro m hm\n    have hm' := Finset.mem_filter.mp hm\n    have hmw := Finset.mem_filter.mp hm'.1\n    exact \u27e8hmw.2.1, hmw.2.2.le\u27e9\n  have hc : (S.card : \u211d) \u2264 2 * Y := by\n    have hsub : S \u2286 primeWindow X Y := Finset.filter_subset _ _\n    have hcard_nat : S.card \u2264 (primeWindow X Y).card := Finset.card_le_card hsub\n    have hcard := LeanLab.KumchevLiu2007.Task556d.primeWindow_card_le (X := X) (Y := Y)\n      (by linarith) (by linarith)\n    calc\n      (S.card : \u211d) \u2264 ((primeWindow X Y).card : \u211d) := by exact_mod_cast hcard_nat\n      _ \u2264 2 * Y := hcard\n  have hqBp : (q : \u211d) \u2264 Real.log X ^ (B + 1) := by\n    have hpow := Real.rpow_le_rpow_of_exponent_le hL1 (by linarith : B \u2264 B + 1)\n    exact hqB.trans hpow\n  have hdef := hparent X hXsw' q hq hqBp \u03c7 u v hu huv hv\n  have hdefeq : primeCharacterDefect \u03c7 X Y u v =\n      \u2211 m \u2208 S, (if m.Prime then \u03c7 m else 0) := by\n    dsimp [primeCharacterDefect, S]\n    refine Finset.sum_congr rfl ?_\n    intro m hm\n    rw [if_neg h\u03c7, sub_zero]\n    by_cases hmp : m.Prime <;> simp [hmp]\n  let P0 : \u2102 := \u2211 m \u2208 S, if m.Prime then a m else 0\n  let Q : \u2102 := \u2211 m \u2208 S, if m.Prime then a m * (Real.log (m : \u211d) : \u2102) else 0\n  have hP0norm : \u2016P0\u2016 \u2264 Csw * Y * (Real.log X ^ (B + 1)) ^ (-5 : \u2124) := by\n    have hEq : P0 = primeCharacterDefect \u03c7 X Y u v := by\n      rw [hdefeq]\n    rw [hEq]\n    dsimp [Y]\n    exact hdef\n  have hswap := psc_log_swap_bound S X Y hXpos hL1 hYnn h2YX hS hc a ha\n  have hswap' : \u2016P0 - Q / (Real.log X : \u2102)\u2016 \u2264 4 * Y ^ 2 / X := by\n    simpa [P0, Q, a] using hswap\n  have hLc : (Real.log X : \u2102) \u2260 0 := by\n    exact_mod_cast (show Real.log X \u2260 0 by linarith)\n  let E : \u2102 := P0 - Q / (Real.log X : \u2102)\n  have hEnorm : \u2016E\u2016 \u2264 4 * Y ^ 2 / X := by\n    simpa [E] using hswap'\n  have hQeq : Q = (P0 - E) * (Real.log X : \u2102) := by\n    dsimp [E]\n    field_simp [hLc]\n    ring\n  have hshift : Real.log X * (Real.log X ^ (B + 1)) ^ (-5 : \u2124) \u2264\n      (Real.log X ^ B) ^ (-5 : \u2124) := by\n    have hpowB : (Real.log X ^ B) ^ (-5 : \u2124) = Real.log X ^ (-(5 * B)) := by\n      rw [\u2190 Real.rpow_mul_intCast hLpos.le]\n      congr 1\n      norm_num\n      ring\n    have hpowBp : (Real.log X ^ (B + 1)) ^ (-5 : \u2124) =\n        Real.log X ^ (-(5 * (B + 1))) := by\n      rw [\u2190 Real.rpow_mul_intCast hLpos.le]\n      congr 1\n      norm_num\n      ring\n    calc\n      Real.log X * (Real.log X ^ (B + 1)) ^ (-5 : \u2124) =\n          Real.log X ^ (1 : \u211d) * Real.log X ^ (-(5 * (B + 1))) := by\n        rw [Real.rpow_one, \u2190 hpowBp]\n      _ = Real.log X ^ ((1 : \u211d) + (-(5 * (B + 1)))) :=\n        (Real.rpow_add hLpos 1 (-(5 * (B + 1)))).symm\n      _ \u2264 Real.log X ^ (-(5 * B)) :=\n        Real.rpow_le_rpow_of_exponent_le hL1 (by linarith)\n      _ = (Real.log X ^ B) ^ (-5 : \u2124) := by rw [hpowB]\n  have hQbound : \u2016Q\u2016 \u2264\n      Real.log X * (Csw * Y * (Real.log X ^ (B + 1)) ^ (-5 : \u2124) + 4 * Y ^ 2 / X) := by\n    calc\n      \u2016Q\u2016 = \u2016(P0 - E) * (Real.log X : \u2102)\u2016 := by rw [hQeq]\n      _ = \u2016P0 - E\u2016 * Real.log X := by\n        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hLpos]\n      _ \u2264 (Csw * Y * (Real.log X ^ (B + 1)) ^ (-5 : \u2124) + 4 * Y ^ 2 / X) *\n            Real.log X := by\n        apply mul_le_mul_of_nonneg_right\n        \u00b7 exact (norm_sub_le P0 E).trans (add_le_add hP0norm hEnorm)\n        \u00b7 exact hLpos.le\n      _ = Real.log X * (Csw * Y * (Real.log X ^ (B + 1)) ^ (-5 : \u2124) +\n            4 * Y ^ 2 / X) := by ring\n  have hterm1 : Real.log X * (Csw * Y * (Real.log X ^ (B + 1)) ^ (-5 : \u2124)) \u2264\n      Csw * Y * (Real.log X ^ B) ^ (-5 : \u2124) := by\n    calc\n      _ = Csw * Y * (Real.log X * (Real.log X ^ (B + 1)) ^ (-5 : \u2124)) := by ring\n      _ \u2264 Csw * Y * (Real.log X ^ B) ^ (-5 : \u2124) :=\n        mul_le_mul_of_nonneg_left hshift (mul_nonneg hCsw.le hYnn)\n  have hterm2 : Real.log X * (4 * Y ^ 2 / X) \u2264 Y * (Real.log X ^ B) ^ (-5 : \u2124) := by\n    have herr' : 4 * Y ^ 2 / X \u2264 Y * (Real.log X ^ (B + 1)) ^ (-5 : \u2124) := by\n      simpa [Y] using herr\n    calc\n      Real.log X * (4 * Y ^ 2 / X) \u2264\n          Real.log X * (Y * (Real.log X ^ (B + 1)) ^ (-5 : \u2124)) :=\n        mul_le_mul_of_nonneg_left herr' hLpos.le\n      _ = Y * (Real.log X * (Real.log X ^ (B + 1)) ^ (-5 : \u2124)) := by ring\n      _ \u2264 Y * (Real.log X ^ B) ^ (-5 : \u2124) :=\n        mul_le_mul_of_nonneg_left hshift hYnn\n  have hQnorm : \u2016Q\u2016 \u2264 (Csw + 1) * Y * (Real.log X ^ B) ^ (-5 : \u2124) := by\n    calc\n      \u2016Q\u2016 \u2264 Real.log X * (Csw * Y * (Real.log X ^ (B + 1)) ^ (-5 : \u2124) +\n          4 * Y ^ 2 / X) := hQbound\n      _ = Real.log X * (Csw * Y * (Real.log X ^ (B + 1)) ^ (-5 : \u2124)) +\n            Real.log X * (4 * Y ^ 2 / X) := by ring\n      _ \u2264 Csw * Y * (Real.log X ^ B) ^ (-5 : \u2124) +\n            Y * (Real.log X ^ B) ^ (-5 : \u2124) := add_le_add hterm1 hterm2\n      _ = (Csw + 1) * Y * (Real.log X ^ B) ^ (-5 : \u2124) := by ring\n  let N : \u2102 := \u2211 m \u2208 S,\n    (if m.Prime then 0 else ((ArithmeticFunction.vonMangoldt m : \u211d) : \u2102) * \u03c7 m)\n  let V : \u2102 := \u2211 m \u2208 S, ((ArithmeticFunction.vonMangoldt m : \u211d) : \u2102) * \u03c7 m\n  have hsplit : V = Q + N := by\n    dsimp [V, Q, N, a]\n    rw [\u2190 Finset.sum_add_distrib]\n    refine Finset.sum_congr rfl ?_\n    intro m hm\n    by_cases hp : m.Prime\n    \u00b7 rw [if_pos hp, if_pos hp, ArithmeticFunction.vonMangoldt_apply_prime hp]\n      ring\n    \u00b7 rw [if_neg hp, if_neg hp]\n      ring\n  have hNnorm : \u2016N\u2016 \u2264 Y * (Real.log X ^ B) ^ (-5 : \u2124) := by\n    have hNtri : \u2016N\u2016 \u2264 \u2211 m \u2208 S,\n        (if m.Prime then 0 else (ArithmeticFunction.vonMangoldt m : \u211d)) := by\n      dsimp [N]\n      refine (norm_sum_le _ _).trans (Finset.sum_le_sum ?_)\n      intro m hm\n      by_cases hp : m.Prime\n      \u00b7 simp [hp]\n      \u00b7 simp only [hp, if_false]\n        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,\n          abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]\n        exact mul_le_of_le_one_right ArithmeticFunction.vonMangoldt_nonneg\n          (DirichletCharacter.norm_le_one \u03c7 _)\n    have hglobal : \u2211 m \u2208 S,\n        (if m.Prime then 0 else (ArithmeticFunction.vonMangoldt m : \u211d)) \u2264\n        2 * Real.sqrt X * Real.log X := by\n      simpa [S, Y] using psc_tail_global_bound X Y u v hX1 hXY\n    have htail' : 2 * Real.sqrt X * Real.log X \u2264\n        Y * (Real.log X ^ B) ^ (-5 : \u2124) := by\n      simpa [Y] using htail\n    exact hNtri.trans (hglobal.trans htail')\n  have hVnorm : \u2016V\u2016 \u2264 (Csw + 2) * Y * (Real.log X ^ B) ^ (-5 : \u2124) := by\n    calc\n      \u2016V\u2016 \u2264 \u2016Q\u2016 + \u2016N\u2016 := by rw [hsplit]; exact norm_add_le Q N\n      _ \u2264 (Csw + 1) * Y * (Real.log X ^ B) ^ (-5 : \u2124) +\n            Y * (Real.log X ^ B) ^ (-5 : \u2124) := add_le_add hQnorm hNnorm\n      _ = (Csw + 2) * Y * (Real.log X ^ B) ^ (-5 : \u2124) := by ring\n  simpa [V, S, Y] using hVnorm",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_tail_mass_gaussian_branch_F6517.lean",
+   "declaration": "gaussian_branch_high_cutoff_F6517",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 148,
+   "old": "  sorry",
+   "new": "  exact tail_mass_gaussian_branch_F6517 hB q \u03c7 h\u03c7 \u03b4 T",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler_lj1.lean",
+   "result": "0 sites closed",
+   "seconds": 613
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_leaf_quarter_second_250.lean",
+   "result": "0 sites closed",
+   "seconds": 2259
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_zero_multiplicity_subexponential.lean",
+   "result": "0 sites closed",
+   "seconds": 690
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Decomp312aCut1210.lean",
+   "result": "0 sites closed",
+   "seconds": 94
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/PrimeShortIntervalCharacter_Leaves.lean",
+   "result": "1 sites closed",
+   "seconds": 261
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bulk_mass_tail_le.lean",
+   "result": "0 sites closed",
+   "seconds": 234
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/Decomp564c.lean",
+   "result": "SKIP imports failed: import build killed, memory 11017 MB"
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/DecompF8732.lean",
+   "result": "0 sites closed",
+   "seconds": 468
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_tail_mass_gaussian_branch_F6517.lean",
+   "result": "1 sites closed",
+   "seconds": 196
+  },
+  {
+   "file": "LeanLab/LeanLab/Tao2012/Decomp1555b.lean",
+   "result": "0 sites closed",
+   "seconds": 3092
+  },
+  {
+   "file": "LeanLab/LeanLab/HardyLittlewood1923/Decomp276a.lean",
+   "result": "0 sites closed",
+   "seconds": 793
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_logConv_excess1622.lean",
+   "result": "0 sites closed",
+   "seconds": 462
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_montgomery_zeta1129.lean",
+   "result": "0 sites closed",
+   "seconds": 845
+  },
+  {
+   "file": "LeanLab/LeanLab/DERZ1997/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 913
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/SPLIT_perelliPintzMikawa.lean",
+   "result": "0 sites closed",
+   "seconds": 739
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118SieveTwoFirst.lean",
+   "result": "0 sites closed",
+   "seconds": 257
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_l34s_gs_iterate.lean",
+   "result": "0 sites closed",
+   "seconds": 158
+  }
+ ],
+ "summary": {
+  "requests": 49,
+  "http429": 18,
+  "http_other": 8,
+  "empty": 0,
+  "tried": 25,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 17,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 1,
+  "seconds": 13742
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 24,
+   "errors": 16,
+   "http429": 16,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 8,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 14,
+   "errors": 12,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 1,
+   "http429": 2,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 51859
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
