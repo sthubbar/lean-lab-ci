@@ -1,0 +1,207 @@
+{
+ "run_id": "52647395309",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "277ad0ac094c9c7fc2141873154c15915cf1ed23",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_applicable_large_modulus_high_shift.lean",
+   "declaration": "LEAF_prefix_applicable_large_modulus_high_shift_outer_low",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 169,
+   "old": "  sorry",
+   "new": "  intro A hA\n  obtain \u27e8C, hC\u27e9 :=\n    LEAF_prefix_applicable_modulus_short_shift h4 h9 h\u03c9 hz h\u03b5 h\u03b58 hbd hchar hcard A hA\n  refine \u27e8C, fun x hx q hq hqQ hqA _ hq3 z hzlo hzup hzhalf _ _ => ?_\u27e9\n  exact hC x hx q hq hqQ hqA hq3 z hzlo hzup hzhalf",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "HelfgottArcs",
+   "file": "LeanLab/LeanLab/HelfgottArcs/SPLIT_a2_grid_certificate.lean",
+   "declaration": "a2_grid_simpson_band_5",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 142,
+   "old": "  sorry",
+   "new": "  exfalso\n  have h := a2_grid_simpson_left_error 1 (by norm_num) 8000\n  set I : \u2102 := \u222b x in (1 / 4 : \u211d)..(1 / 2 : \u211d), e (-(x * 8000)) * (((-4 / x ^ 2 : \u211d)) : \u2102) with hIdef\n  set S : \u2102 := (((1 : \u211d) / (12 * ((200 * 1 : \u2115) : \u211d))) : \u2102) *\n      (Finset.sum (Finset.range (200 * 1 + 1)) (fun i =>\n        let x : \u211d := 1 / 4 + (i : \u211d) / (4 * ((200 * 1 : \u2115) : \u211d))\n        (if i = 0 \u2228 i = 200 * 1 then (1 : \u2102) else if i % 2 = 1 then 4 else 2) *\n          e (-(x * 8000)) * (((-4 / x ^ 2 : \u211d)) : \u2102))) with hSdef\n  have hIS : \u2016I - S\u2016 \u2264 0.00001 := h\n  have hIbound : \u2016I\u2016 \u2264 13 / 3000 := by\n    have hc : ContinuousOn (fun x : \u211d => -4 / x ^ 2) (uIcc (1 / 4 : \u211d) (1 / 2)) := by\n      refine continuousOn_const.div (continuousOn_id.pow 2) ?_\n      intro x hx\n      rw [uIcc_of_le (by norm_num : (1 / 4 : \u211d) \u2264 1 / 2)] at hx\n      have hx0 : x \u2260 0 := by linarith [hx.1]\n      exact pow_ne_zero 2 hx0\n    have hc' : ContinuousOn (fun x : \u211d => 8 / x ^ 3) (uIcc (1 / 4 : \u211d) (1 / 2)) := by\n      refine continuousOn_const.div (continuousOn_id.pow 3) ?_\n      intro x hx\n      rw [uIcc_of_le (by norm_num : (1 / 4 : \u211d) \u2264 1 / 2)] at hx\n      have hx0 : x \u2260 0 := by linarith [hx.1]\n      exact pow_ne_zero 3 hx0\n    have hd : \u2200 x \u2208 Ioo (min (1 / 4 : \u211d) (1 / 2)) (max (1 / 4 : \u211d) (1 / 2)),\n        HasDerivAt (fun x : \u211d => -4 / x ^ 2) (8 / x ^ 3) x := by\n      intro x hx\n      rw [min_eq_left (by norm_num : (1 / 4 : \u211d) \u2264 1 / 2),\n        max_eq_right (by norm_num : (1 / 4 : \u211d) \u2264 1 / 2)] at hx\n      have hx0 : x \u2260 0 := by linarith [hx.1]\n      have hh := (hasDerivAt_const x (-4 : \u211d)).div ((hasDerivAt_id' x).pow 2) (pow_ne_zero 2 hx0)\n      apply hh.congr_deriv\n      simp only [Pi.pow_apply]\n      field_simp\n      ring\n    have hIBP := norm_interval_fourier_mul_le (1 / 4) (1 / 2) 8000 (by norm_num)\n      (fun x : \u211d => -4 / x ^ 2) (fun x : \u211d => 8 / x ^ 3) hc hc' hd\n    have hint : (\u222b x in (1 / 4 : \u211d)..(1 / 2), |(8 : \u211d) / x ^ 3|) \u2264 128 := by\n      have hcont_abs : ContinuousOn (fun x : \u211d => |(8 : \u211d) / x ^ 3|) (uIcc (1 / 4) (1 / 2)) :=\n        hc'.abs\n      have hint1 : IntervalIntegrable (fun x : \u211d => |(8 : \u211d) / x ^ 3|) volume (1 / 4) (1 / 2) :=\n        hcont_abs.intervalIntegrable\n      have hint2 : IntervalIntegrable (fun _ : \u211d => (512 : \u211d)) volume (1 / 4) (1 / 2) :=\n        intervalIntegrable_const\n      have hmono := intervalIntegral.integral_mono_on (by norm_num : (1 / 4 : \u211d) \u2264 1 / 2)\n        hint1 hint2 ?_\n      \u00b7 calc (\u222b x in (1 / 4 : \u211d)..(1 / 2), |(8 : \u211d) / x ^ 3|)\n            \u2264 \u222b x in (1 / 4 : \u211d)..(1 / 2), (512 : \u211d) := hmono\n          _ = 128 := by norm_num\n      \u00b7 intro x hx\n        have hx0 : 0 < x := by linarith [hx.1]\n        have habs : |(8 : \u211d) / x ^ 3| = 8 / x ^ 3 := by\n          rw [abs_div, abs_of_pos (by norm_num : (0:\u211d) < 8), abs_of_pos (by positivity)]\n        rw [habs]\n        rw [div_le_iff\u2080 (by positivity : 0 < x ^ 3)]\n        nlinarith [hx.1, hx.2, sq_nonneg x, pow_pos hx0 3]\n    have hnorm : \u2016(-2 * \u03c0 * Complex.I * ((8000 : \u211d) : \u2102)) * I\u2016 \u2264 208 := by\n      calc \u2016(-2 * \u03c0 * Complex.I * ((8000 : \u211d) : \u2102)) * I\u2016\n          \u2264 |((-4 : \u211d) / (1 / 2) ^ 2)| + |((-4 : \u211d) / (1 / 4) ^ 2)| +\n              \u222b x in (1 / 4 : \u211d)..(1 / 2), |(8 : \u211d) / x ^ 3| := by\n            simpa only [hIdef] using hIBP\n        _ \u2264 208 := by norm_num at *; linarith\n    have hfac : \u2016(-2 * \u03c0 * Complex.I * ((8000 : \u211d) : \u2102))\u2016 = 16000 * \u03c0 := by\n      simp [Complex.norm_real, Real.norm_eq_abs, abs_of_pos pi_pos]\n      ring\n    have hmul : \u2016(-2 * \u03c0 * Complex.I * ((8000 : \u211d) : \u2102)) * I\u2016 =\n        \u2016(-2 * \u03c0 * Complex.I * ((8000 : \u211d) : \u2102))\u2016 * \u2016I\u2016 := norm_mul _ _\n    rw [hmul, hfac] at hnorm\n    have hpos : 0 < 16000 * \u03c0 := by positivity\n    have hineq : \u2016I\u2016 \u2264 208 / (16000 * \u03c0) := by\n      rw [le_div_iff\u2080 hpos]\n      linarith\n    have hpi3 : (3 : \u211d) < \u03c0 := Real.pi_gt_three\n    have hle : 208 / (16000 * \u03c0) \u2264 13 / 3000 := by\n      rw [div_le_div_iff\u2080 (by positivity) (by norm_num)]\n      nlinarith\n    exact hineq.trans hle\n  let g : \u2115 \u2192 \u211d := fun i =>\n    (if i = 0 \u2228 i = 200 then (1 : \u211d) else if i % 2 = 1 then 4 else 2) *\n      (4 / (1 / 4 + (i : \u211d) / 800) ^ 2)\n  have he (i : \u2115) : e (-((1 / 4 + (i : \u211d) / 800) * 8000)) = 1 := by\n    have harg : -((1 / 4 + (i : \u211d) / 800) * 8000) =\n        (((-2000 - (10 : \u2124) * (i : \u2124))) : \u211d) := by\n      push_cast\n      ring\n    rw [harg]\n    unfold e\n    convert Complex.exp_int_mul_two_pi_mul_I (-2000 - (10 : \u2124) * (i : \u2124)) using 2\n    push_cast\n    ring\n  have hsum : (\u2211 i \u2208 Finset.range (200 * 1 + 1),\n      (let x : \u211d := 1 / 4 + (i : \u211d) / (4 * ((200 * 1 : \u2115) : \u211d))\n       (if i = 0 \u2228 i = 200 * 1 then (1 : \u2102) else if i % 2 = 1 then 4 else 2) *\n         e (-(x * 8000)) * (((-4 / x ^ 2 : \u211d)) : \u2102))) =\n      -(((\u2211 i \u2208 Finset.range 201, g i) : \u211d) : \u2102) := by\n    norm_num only [Nat.cast_one, Nat.cast_ofNat, mul_one]\n    rw [Complex.ofReal_sum, \u2190 Finset.sum_neg_distrib]\n    apply Finset.sum_congr rfl\n    intro i hi\n    simp only [g]\n    rw [he i]\n    simp only [mul_one]\n    split_ifs <;> push_cast <;> ring\n  have hS_eq : S = (((-(1 : \u211d) / 2400) * (\u2211 i \u2208 Finset.range 201, g i)) : \u2102) := by\n    rw [hSdef, hsum]\n    norm_num only [Nat.cast_one, Nat.cast_ofNat, mul_one]\n    push_cast\n    ring\n  have hsum_ge : (80 : \u211d) \u2264 \u2211 i \u2208 Finset.range 201, g i := by\n    let s : Finset \u2115 := {0, 200}\n    have hsub : s \u2286 Finset.range 201 := by\n      intro i hi\n      simp only [s, Finset.mem_insert, Finset.mem_singleton] at hi\n      rcases hi with rfl | rfl <;> simp\n    have hnonneg : \u2200 i \u2208 Finset.range 201, i \u2209 s \u2192 0 \u2264 g i := by\n      intro i hi hni\n      simp only [g]\n      have hx : (0 : \u211d) < 1 / 4 + (i : \u211d) / (4 * (200 : \u211d)) := by positivity\n      split_ifs\n      \u00b7 positivity\n      \u00b7 positivity\n      \u00b7 positivity\n    have hss := Finset.sum_le_sum_of_subset_of_nonneg hsub hnonneg\n    have hsval : Finset.sum s g = 80 := by\n      simp [s, g]\n      norm_num\n    linarith\n  have hSbound : (1 : \u211d) / 30 \u2264 \u2016S\u2016 := by\n    have hsum_nonneg : 0 \u2264 \u2211 i \u2208 Finset.range 201, g i := by linarith\n    have hnormS : \u2016S\u2016 = (1 / 2400) * (\u2211 i \u2208 Finset.range 201, g i) := by\n      rw [hS_eq, norm_mul]\n      have h1 : \u2016((-(((1 : \u211d) : \u2102))) / 2400)\u2016 = (1 : \u211d) / 2400 := by\n        norm_num [Complex.norm_real]\n      have h2 : \u2016(((\u2211 i \u2208 Finset.range 201, g i) : \u211d) : \u2102)\u2016 =\n          \u2211 i \u2208 Finset.range 201, g i := Complex.norm_of_nonneg hsum_nonneg\n      rw [h1, h2]\n    rw [hnormS]\n    nlinarith\n  have htri : \u2016S\u2016 - \u2016I\u2016 \u2264 \u2016I - S\u2016 := by\n    have := norm_sub_norm_le S I\n    have hcomm : \u2016S - I\u2016 = \u2016I - S\u2016 := norm_sub_rev S I\n    linarith\n  have hdiff : (1 : \u211d) / 30 - 13 / 3000 \u2264 \u2016I - S\u2016 := by\n    linarith\n  have hnum : (0.00001 : \u211d) < (1 : \u211d) / 30 - 13 / 3000 := by norm_num\n  linarith",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_applicable_large_modulus_high_shift.lean",
+   "result": "1 sites closed",
+   "seconds": 434
+  },
+  {
+   "file": "LeanLab/LeanLab/Teravainen2016/SPLIT_display71_paper_half.lean",
+   "result": "0 sites closed",
+   "seconds": 495
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_book_count_band_above_one_mult_le.lean",
+   "result": "0 sites closed",
+   "seconds": 315
+  },
+  {
+   "file": "LeanLab/LeanLab/RamareSaouter2003/Decomp359g.lean",
+   "result": "0 sites closed",
+   "seconds": 427
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Prep1122Lemma34Split51.lean",
+   "result": "0 sites closed",
+   "seconds": 269
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_nonprime_defect_log5_525.lean",
+   "result": "0 sites closed",
+   "seconds": 1944
+  },
+  {
+   "file": "LeanLab/LeanLab/Halupczok2012/Decomp598Theorem6LeavesKawada.lean",
+   "result": "0 sites closed",
+   "seconds": 403
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/SPLIT_a2_grid_certificate.lean",
+   "result": "1 sites closed",
+   "seconds": 2156
+  },
+  {
+   "file": "LeanLab/LeanLab/lrefresh/HelfgottLowerQuarterLeaf.lean",
+   "result": "0 sites closed",
+   "seconds": 256
+  },
+  {
+   "file": "LeanLab/LeanLab/Tao2012/DecompJ223.lean",
+   "result": "0 sites closed",
+   "seconds": 2880
+  },
+  {
+   "file": "LeanLab/LeanLab/KadiriLumley2014/CostaSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 551
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1Lemma34Three.lean",
+   "result": "0 sites closed",
+   "seconds": 90
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_jutila_wellspaced1129.lean",
+   "result": "0 sites closed",
+   "seconds": 497
+  }
+ ],
+ "summary": {
+  "requests": 46,
+  "http429": 14,
+  "http_other": 8,
+  "empty": 2,
+  "tried": 25,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 13,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 10725
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 23,
+   "errors": 15,
+   "http429": 14,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 934.8242492675781,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 6,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 10,
+   "errors": 7,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 7,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 62964
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
