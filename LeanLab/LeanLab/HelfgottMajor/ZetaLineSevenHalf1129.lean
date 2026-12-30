@@ -1,4 +1,5 @@
 import LeanLab.HelfgottMajor.SPLIT_zeta_em6_six_seven_half
+import LeanLab.HelfgottMajor.ZetaLineEM4N1129
 
 /-!
 # The critical line above height `15/2`, burst fable-20261129 S3
@@ -15,7 +16,8 @@ Section 4.6 page 56 through Platt.
   positive root `u ≈ 68.304`, `t ≈ 8.2646`, so `33/4` is close to the end of the reach of the
   formula of `riemannZeta_eq_EM6` on the line.
 * PROVED `riemannZeta_critical_line_ne_zero_seven_half_33_4`: the range `(15/2, 33/4]`.
-* LEAF, five ranges `(33/4, 10]`, `(10, 12]`, `(12, 13]`, `(13, 14]`, `(14, 14.134)`.
+* The ranges `(33/4, 10]` and `(10, 12]` use the Euler Maclaurin certificates from
+  `ZetaLineEM4N1129`. The ranges `(12, 13]`, `(13, 14]` and `(14, 14.134)` have separate bounds.
 * PROVED twin `riemannZeta_critical_line_ne_zero_seven_half_first_zero_of_leaves`, exactly the
   statement of the open leaf.
 
@@ -161,7 +163,7 @@ Euler Maclaurin formula started at `N = 3` with two Bernoulli terms has remainde
 `0.094`: for `33/4 < t ≤ 10`, `ζ(1/2 + it) ≠ 0`. -/
 theorem riemannZeta_critical_line_ne_zero_33_4_ten {t : ℝ} (ht0 : 33 / 4 < t) (ht : t ≤ 10) :
     riemannZeta (1 / 2 + t * I) ≠ 0 := by
-  sorry
+  exact ZetaLineEMN1129.riemannZeta_critical_line_ne_zero_33_4_ten_proved ht0 ht
 
 /-- LEAF: Gram, Acta Math. 27 1903, cited in Helfgott arXiv 1305.2897v4 Section 4.6 page 56
 through Platt's verification [Pla11], the range `(10, 12]` of the critical line. Class MEDIUM:
@@ -169,7 +171,7 @@ through Platt's verification [Pla11], the range `(10, 12]` of the critical line.
 terms has remainder at most `0.19`: for `10 < t ≤ 12`, `ζ(1/2 + it) ≠ 0`. -/
 theorem riemannZeta_critical_line_ne_zero_ten_twelve {t : ℝ} (ht0 : 10 < t) (ht : t ≤ 12) :
     riemannZeta (1 / 2 + t * I) ≠ 0 := by
-  exact LeanLab.HelfgottMajor.SplitGramLineBelowFirstZero.riemannZeta_critical_line_ne_zero_six_first_zero (by linarith) (by linarith)
+  exact ZetaLineEMN1129.riemannZeta_critical_line_ne_zero_ten_twelve_proved ht0 ht
 
 /-- LEAF: Gram, Acta Math. 27 1903, cited in Helfgott arXiv 1305.2897v4 Section 4.6 page 56
 through Platt's verification [Pla11], the range `(12, 13]` of the critical line. Class MEDIUM:
