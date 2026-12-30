@@ -3,12 +3,17 @@ import LeanLab.KumchevLiu2007.BlockSquareCoefficient628
 import LeanLab.KumchevLiu2007.Gallagher634
 import LeanLab.Linnik.HilbertCosecant
 import LeanLab.KumchevLiu2007.Recut893Aux2_k7q2
+import LeanLab.KumchevLiu2007.Recut893Aux3_r7v3
 
 /-!
 A frequency decomposition of the centered distinct-semiprime step.
 P0088 page 5 hypothesis A2.2 and page 15.
 AI wrote the Lean code. Goldbach is open.
 -/
+
+namespace LeanLab.KumchevLiu2007.BlockSplit628
+export LeanLab.PNTPort.LargeSieve (e norm_e)
+end LeanLab.KumchevLiu2007.BlockSplit628
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.Recut893
 
@@ -452,7 +457,25 @@ theorem leaf_centered_low (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
         ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive →
           (∫ t in Icc (-(P ^ (64 : ℕ))) (P ^ (64 : ℕ)), centeredSpectrum X B ε χ t) ≤
             windowY X ε * P ^ (-4 : ℤ) := by
-  sorry
+  filter_upwards [lowPrincipal_r7v3 B ε _hB _hε, lowNonprincipal_r7v3 B ε _hB _hε]
+    with X hprinc hnonprin
+  intro P q hq hqP χ hχPrim
+  by_cases heq : χ = 1
+  · have hq1 : q = 1 := by
+      haveI : NeZero q := ⟨by omega⟩
+      rw [DirichletCharacter.isPrimitive_def, heq, DirichletCharacter.conductor_one]
+        at hχPrim
+      exact hχPrim.symm
+    subst q
+    subst heq
+    have hone (n : ℕ) : (1 : DirichletCharacter ℂ 1) n = 1 :=
+      MulChar.one_apply ((ZMod.isUnit_iff_coprime n 1).mpr (Nat.coprime_one_right n))
+    have h := hprinc (1 : DirichletCharacter ℂ 1)
+    simpa only [centeredSpectrum, logPolynomial, centeredCoefficient, ite_true, hone, mul_one,
+      windowY, P] using h
+  · have h := hnonprin q hq hqP χ heq
+    simpa only [centeredSpectrum, logPolynomial, centeredCoefficient, if_neg heq,
+      sub_zero, windowY, P] using h
 
 /-- LEAF: HARD. P0088 page 15, the high frequency prime input to the semiprime term.
 The prime polynomial has a small fourth moment on the enlarged intermediate band.
