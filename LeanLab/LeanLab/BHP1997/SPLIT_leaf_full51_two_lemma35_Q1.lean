@@ -86,6 +86,66 @@ theorem leaf_full51_two_lemma35_Q1_aMid (h4 : Thm4.Theorem4Paper)
       (3 : ℝ)/10 < a ∧ a ≤ (7 : ℝ)/20) ε) := by
   sorry
 
+
+/-- Arithmetic: the high exponent strip `a > 7/20` is disjoint from `pairBase` and `regionQ1`
+for `ε ≤ 1/10^8`. -/
+private theorem q1_aHigh_empty_arith_q1x7k9 {ε a b : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hp : pairBase ε a b) (hq : regionQ1 ε a b) : ¬ ((7 : ℝ) / 20 < a) := by
+  intro ha
+  unfold pairBase at hp
+  unfold regionQ1 at hq
+  norm_num at hε8 ⊢
+  nlinarith [ha, hp.1, hq.1, hε, hε8]
+
+/-- The high exponent predicate of `leaf_full51_two_lemma35_Q1_aHigh` is empty. -/
+private theorem q1_aHigh_pred_false_q1x7k9 {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (a b : ℝ) :
+    ¬ ((pairBase ε a b ∧ ¬regionD ε a b ∧ ¬upperPairRegion ε a b ∧ regionQ1 ε a b) ∧
+      (7 : ℝ) / 20 < a) := by
+  rintro ⟨⟨hp, -, -, hq⟩, ha⟩
+  exact q1_aHigh_empty_arith_q1x7k9 hε hε8 hp hq ha
+
+/-- A twoSum with an empty predicate vanishes identically. -/
+private theorem q1_twoSum_false_q1x7k9 {P : ℝ → ℝ → Prop} (hP : ∀ a b, ¬ P a b)
+    (ε x : ℝ) (m : ℕ) : twoSum P ε x m = 0 := by
+  unfold twoSum
+  refine Finset.sum_eq_zero (fun p1 _ => Finset.sum_eq_zero (fun p2 _ => ?_))
+  have hnot : ¬ (p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 ∣ m ∧
+      P (expo ε x p1) (expo ε x p2)) := fun h => hP _ _ h.2.2.2.2
+  simp [hnot]
+
+/-- Display 5.1 for the zero coefficient family. -/
+private theorem q1_full51_zero_q1x7k9 (ε : ℝ) : Full51 ε (fun _ _ => (0 : ℝ)) := by
+  intro A' hA'
+  refine ⟨1, fun x hx q hq1 hq2 => ?_⟩
+  have hx0 : 0 ≤ x := by linarith
+  have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (lt_of_lt_of_le zero_lt_one hq1)
+  have hqQ : (q : ℝ) ≤ (sieveQ ε x : ℝ) := by exact_mod_cast hq2
+  have hQpos : (0 : ℝ) < (sieveQ ε x : ℝ) := lt_of_lt_of_le hqpos hqQ
+  have hY0 : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg hx0 _
+  have hden : 0 < (q * sieveQ ε x : ℕ) := Nat.mul_pos hq1 (le_trans hq1 hq2)
+  have hR0 : 0 ≤ (x ^ (11 / 20 + ε) /
+      (x ^ (11 / 20 + ε) / ((q * sieveQ ε x : ℕ) : ℝ)) ^ 2) *
+      Real.log x ^ (-A') := by
+    have hd : (0 : ℝ) < ((q * sieveQ ε x : ℕ) : ℝ) := by exact_mod_cast hden
+    have hYpos : 0 < x ^ (11 / 20 + ε) :=
+      Real.rpow_pos_of_pos (lt_of_lt_of_le zero_lt_one hx) _
+    have hkpos : 0 < x ^ (11 / 20 + ε) / ((q * sieveQ ε x : ℕ) : ℝ) := div_pos hYpos hd
+    have hsq : 0 < (x ^ (11 / 20 + ε) / ((q * sieveQ ε x : ℕ) : ℝ)) ^ 2 := sq_pos_of_pos hkpos
+    exact mul_nonneg (div_nonneg hYpos.le hsq.le)
+      (Real.rpow_nonneg (Real.log_nonneg hx) (-A'))
+  have hlhs : (∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \
+      excSet ε x q).filter (· ≠ 1),
+      ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
+        ‖∑ m ∈ rightInterval ε x,
+            (((fun _ _ => (0 : ℝ)) x m : ℂ) * χ (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2 /
+          ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) = 0 := by
+    refine Finset.sum_eq_zero (fun χ _ => ?_)
+    simp
+  rw [hlhs]
+  simpa using hR0
+
 /-- LEAF: 3 of 3, the high exponent strip. The step of the proof that treats
 the two prime family in Q1 whose larger prime has exponent a with 7/20 < a.
 Full sum over J, off the exceptional set, for the part of the Q1 family in
@@ -95,7 +155,16 @@ theorem leaf_full51_two_lemma35_Q1_aHigh (h4 : Thm4.Theorem4Paper)
     Full51 ε (twoSum (fun a b => (pairBase ε a b ∧ ¬regionD ε a b ∧
       ¬upperPairRegion ε a b ∧ regionQ1 ε a b) ∧
       (7 : ℝ)/20 < a) ε) := by
-  sorry
+  have hpred : ∀ a b : ℝ, ¬ ((pairBase ε a b ∧ ¬regionD ε a b ∧
+      ¬upperPairRegion ε a b ∧ regionQ1 ε a b) ∧ (7 : ℝ)/20 < a) :=
+    fun a b => q1_aHigh_pred_false_q1x7k9 hε hε8 a b
+  have hfun : twoSum (fun a b => (pairBase ε a b ∧ ¬regionD ε a b ∧
+      ¬upperPairRegion ε a b ∧ regionQ1 ε a b) ∧ (7 : ℝ)/20 < a) ε =
+      (fun _ _ => (0 : ℝ)) := by
+    funext x m
+    exact q1_twoSum_false_q1x7k9 hpred ε x m
+  rw [hfun]
+  exact q1_full51_zero_q1x7k9 ε
 
 /-- The three disjoint a-strips assemble along the pointwise union identity. The
 parent family splits as a at most 3/10, then 3/10 < a at most 7/20, then
