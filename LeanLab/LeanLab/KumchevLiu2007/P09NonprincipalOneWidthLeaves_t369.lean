@@ -1,6 +1,7 @@
 import LeanLab.KumchevLiu2007.Recut893_SPLIT_SPLIT_leaf_block_square_semiprime_
 import LeanLab.PNTPort.PsiChi.SiegelWalfisz
 import LeanLab.KumchevLiu2007.SemiprimeMellinLow913
+import LeanLab.KumchevLiu2007.P09NonprincipalFactorFourthLeaves_t372
 
 /-!
 Split leaves for `leaf_P09_nonprincipal_one_width` in `SPLIT_P09_nonprincipal_one_width.lean`.
@@ -745,7 +746,10 @@ Fourth moment of the twisted prime factor polynomial on the enlarged middle band
 for a primitive character of conductor from 2 to P, the fourth power integral of
 the prime factor polynomial over frequencies between half of P to the 64 and
 twice the enlarged cutoff `highCutoff Y P * P ^ 2` is at most Y times P to the
-minus 12 for all sufficiently large X. -/
+minus 12 for all sufficiently large X.
+CONDITIONAL ON leaf_P09_factor_fourth_decompose_t372,
+leaf_P09_factor_fourth_diagonal_t372, leaf_P09_factor_fourth_small_B_t372 and
+leaf_P09_factor_fourth_offdiag_t372. -/
 theorem leaf_P09_nonprincipal_factor_fourth_moment_t369 (B ε : ℝ)
     (hB : 0 < B) (hε : 0 < ε) (hε' : ε ≤ 7 / 18) :
     ∀ᶠ X : ℝ in atTop, let Y := windowY X ε
@@ -756,7 +760,25 @@ theorem leaf_P09_nonprincipal_factor_fourth_moment_t369 (B ε : ℝ)
           (∫ t in {t : ℝ | P ^ (64 : ℕ) / 2 ≤ |t| ∧ |t| ≤ 2 * T'},
             ‖logPolynomial (factorSupport (Real.sqrt Y) (Task506b.z0 X B ε))
               (fun p => χ p) t‖ ^ 4) ≤ Y * P ^ (-12 : ℤ) := by
-  sorry
+  by_cases hsmall : B < 1 / 10
+  · exact leaf_P09_factor_fourth_small_B_t372 B ε hB hsmall hε
+  · have hB10 : (1 / 10 : ℝ) ≤ B := le_of_not_gt hsmall
+    filter_upwards [leaf_P09_factor_fourth_diagonal_t372 B ε hB hε,
+      leaf_P09_factor_fourth_offdiag_t372 B ε hB10 hε hε'] with X hdiag hoff
+    intro Y P T' q hq hqP χ hχ
+    have hS : ∀ p ∈ factorSupport (Real.sqrt Y) (Task506b.z0 X B ε), p.Prime := by
+      intro p hp
+      exact (Finset.mem_filter.mp hp).2.1
+    have hc : ∀ p ∈ factorSupport (Real.sqrt Y) (Task506b.z0 X B ε), ‖(χ p : ℂ)‖ ≤ 1 := by
+      intro p _
+      exact DirichletCharacter.norm_le_one χ _
+    have hdec := leaf_P09_factor_fourth_decompose_t372
+      (factorSupport (Real.sqrt Y) (Task506b.z0 X B ε)) hS (fun p => χ p) hc
+      (P ^ (64 : ℕ) / 2) (2 * T')
+    have hoff' := hoff q hq hqP χ hχ
+    dsimp only at hdiag hoff'
+    have hhalf : Y * P ^ (-12 : ℤ) / 2 + Y * P ^ (-12 : ℤ) / 2 = Y * P ^ (-12 : ℤ) := by ring
+    exact hdec.trans ((add_le_add hdiag hoff').trans hhalf.le)
 
 /-! Private helper lemmas for `leaf_P09_nonprincipal_middle_from_fourth_t369` (tag p8v3). -/
 
