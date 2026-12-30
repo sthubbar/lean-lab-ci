@@ -1,3 +1,5 @@
+import LeanLab.ExceptionalSet.SPLIT_leaf_vaaler_sawtooth_S133base
+import LeanLab.ExceptionalSet.VaalerCoeffNatAbs940
 import LeanLab.ExceptionalSet.Feed1122p3_S133_vaaler_hj0
 
 /-!
@@ -17,7 +19,7 @@ coefficients on the range `|m| ≤ H`. -/
 theorem leaf_vaaler_coeff_bound_S133hj0 (H : ℕ) (hH : 1 ≤ H) :
     ∀ m ∈ Finset.Icc (-(H : ℤ)) H,
       ‖(if m = 0 then (0 : ℂ) else Complex.I * ((1 - ((Int.natAbs m : ℕ) : ℝ) / ((H : ℝ) + 1)) * (Real.cos (π * (m : ℝ) / ((H : ℝ) + 1)) / Real.sin (π * (m : ℝ) / ((H : ℝ) + 1))) / (2 * ((H : ℝ) + 1)) + (((Int.natAbs (m + 1) : ℕ) : ℝ) - ((Int.natAbs (m - 1) : ℕ) : ℝ)) / (4 * π * ((H : ℝ) + 1))))‖ ≤ 1 := by
-  sorry
+  exact vaaler_coeff_bound_natAbs940 H hH
 
 /-- LEAF: Fourier identity expressing the degree `H` exponential sum with
 the explicit coefficients as the Vaaler polynomial written with Fejer
