@@ -1,4 +1,4 @@
-import LeanLab.LPZ2007.SPLIT_iwaniec_faithful
+import LeanLab.LPZ2007.SPLIT_leaf_isRealChar
 
 /-!
 Split of `leaf_character_unique` in `LeanLab.LPZ2007.SPLIT_iwaniec_faithful`.
@@ -23,14 +23,13 @@ theorem leaf_zero_imaginary_part {q : ℕ} (hq : 3 ≤ q) (χ : DirichletCharact
     ρ.im = 0 := by
   sorry
 
-/-- LEAF: step two, a non-principal character with a zero in the region is real valued. -/
+/-- CONDITIONAL on `leaf_distinct_chars_no_zeros`. The conjugation proof supplies real-valuedness. -/
 theorem leaf_character_real_part {q : ℕ} (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q) (ρ : ℂ)
     (hχ : χ ≠ 1) (hre : 1 - 1 / thetaInv q ρ.im < ρ.re) (hzero : Lfun χ ρ = 0) :
     ∀ a, (χ a).im = 0 := by
-  sorry
+  exact leaf_isRealChar_split hq χ ρ hχ hre hzero
 
-/-- LEAF: step three, at most one real valued non-principal character modulo `q ≥ 3` has a
-real zero in the region. -/
+/-- CONDITIONAL on `leaf_distinct_chars_no_zeros` in Iwaniec's region. -/
 theorem leaf_real_characters_unique {q : ℕ} (hq : 3 ≤ q) :
     ∀ χ χ' : DirichletCharacter ℂ q,
       χ ≠ 1 → (∀ a, (χ a).im = 0) →
@@ -38,7 +37,13 @@ theorem leaf_real_characters_unique {q : ℕ} (hq : 3 ≤ q) :
       χ' ≠ 1 → (∀ a, (χ' a).im = 0) →
       (∃ ρ' : ℂ, ρ'.im = 0 ∧ 1 - 1 / thetaInv q ρ'.im < ρ'.re ∧ Lfun χ' ρ' = 0) →
       χ' = χ := by
-  sorry
+  intro χ χ' hχ _ hρ hχ' _ hρ'
+  obtain ⟨ρ, _, hre, hzero⟩ := hρ
+  obtain ⟨ρ', _, hre', hzero'⟩ := hρ'
+  by_contra hne
+  rcases leaf_distinct_chars_no_zeros hq χ χ' ρ ρ' hχ hχ' hne hzero hzero' with hout | hout
+  · exact (not_lt_of_ge hout) hre
+  · exact (not_lt_of_ge hout) hre'
 
 /-- Assembly of `leaf_character_unique` from the three leaves. -/
 theorem leaf_character_unique_split {q : ℕ} (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q) (ρ : ℂ)

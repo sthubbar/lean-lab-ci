@@ -1,4 +1,4 @@
-import LeanLab.LPZ2007.SPLIT_iwaniec_faithful
+import LeanLab.LPZ2007.SPLIT_leaf_isRealChar
 
 /-!
 Split of `leaf_order_eq_one` in `LeanLab.LPZ2007.SPLIT_iwaniec_faithful`.
@@ -15,12 +15,11 @@ namespace LeanLab.LPZ2007
 
 namespace IwaniecFaithful
 
-/-- LEAF: step one, a nonprincipal character modulo `q ≥ 3` with a zero in the
-exceptional region is real valued. -/
+/-- CONDITIONAL on `leaf_distinct_chars_no_zeros`. The conjugation proof supplies real-valuedness. -/
 theorem leaf_exceptional_char_real {q : ℕ} (hq : 3 ≤ q) (χ : DirichletCharacter ℂ q) (ρ : ℂ)
     (hχ : χ ≠ 1) (hre : 1 - 1 / thetaInv q ρ.im < ρ.re) (hzero : Lfun χ ρ = 0) :
     ∀ a, (χ a).im = 0 := by
-  sorry
+  exact leaf_isRealChar_split hq χ ρ hχ hre hzero
 
 /-- LEAF: step two, a zero of a nonprincipal character in the exceptional region
 is real, so its imaginary part is zero. -/
