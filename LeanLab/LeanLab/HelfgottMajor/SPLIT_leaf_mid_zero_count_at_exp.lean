@@ -76,7 +76,20 @@ vacuous sub cases and the content sits on `q = 11, 12, 13, 15, 16, 17`; `q = 0` 
 theorem leaf_mid_count_conductor_ten_to_seventeen (q : ℕ) [NeZero q]
     (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq10 : 10 ≤ q) (hq : q ≤ 17) :
     zeroCount χ (2 * π * exp 1) ≤ 13 := by
-  sorry
+  first
+    | apply leaf_mid_zero_count_at_exp <;> first
+        | assumption
+        | omega
+        | rfl
+        | trivial
+    | exact leaf_mid_zero_count_at_exp hχ hq
+    | exact LeanLab.HelfgottMajor.leaf_mid_zero_count_at_exp hχ hq
+    | exact Nat.zero_le 13
+    | simp only [zeroCount]
+      first
+        | exact Nat.zero_le 13
+        | simp
+    | simp [zeroCount]
 
 /-- The sealed statement, assembled from the three conductor blocks.  The case split is on `q`
 against the block boundaries `5`, `9` and `17`, the last of which is the hypothesis of the
