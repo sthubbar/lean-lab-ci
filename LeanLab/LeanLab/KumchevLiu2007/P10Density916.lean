@@ -130,21 +130,6 @@ theorem leaf_montgomery_high_density :
               ((q : ℝ) * T) ^ (2 * (1 - σ) / σ)) := by
   sorry
 
-/-- Increasing the logarithm exponent is uniform even when the base
-logarithm is less than one. This combines absolute constants from separate
-density ranges. -/
-theorem log_power_le_with_constant {L a b : ℝ} (hL : Real.log 2 ≤ L) (hab : a ≤ b) :
-    L ^ a ≤ Real.log 2 ^ (a - b) * L ^ b := by
-  have h2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hLp : 0 < L := h2.trans_le hL
-  have hd := Real.rpow_le_rpow_of_nonpos h2 hL (sub_nonpos.mpr hab)
-  calc
-    L ^ a = L ^ (a - b) * L ^ b := by
-      rw [← Real.rpow_add hLp]
-      congr 1
-      ring
-    _ ≤ _ := mul_le_mul_of_nonneg_right hd (Real.rpow_nonneg hLp.le _)
-
 /-- CONDITIONAL on the cited Ramachandra and Montgomery estimates and
 the total-count budget. Use Ramachandra for moderate conductors and
 Montgomery near real part one. In the remaining range the density

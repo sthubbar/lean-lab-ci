@@ -219,16 +219,16 @@ theorem prime_fourth_moment_mean_value_t12874 (S : Finset ℕ) (c : ℕ → ℂ)
     _ ≤ 2 * (R + ((N * N : ℕ) : ℝ)) * (2 * (S.card : ℝ) ^ 2) := by gcongr
     _ = 4 * (R + (N : ℝ) ^ 2) * (S.card : ℝ) ^ 2 := by push_cast; ring
 
-/-- For a logarithmic exponent B below one tenth, the Chebyshev prime count and
-the mean value theorem on the squared prime polynomial give the fourth moment
-bound on the intermediate band for every Dirichlet character. -/
-theorem factor_fourth_moment_small_B_t12874 (B ε : ℝ) (hB : 0 < B) (hB' : B < 1 / 10)
+/-- Kumchev and Liu page 15 and Montgomery and Vaughan page 74 Corollary 2 display 1.8.
+For B below one tenth the fourth moment bound holds on the full symmetric
+interval with twice the enlarged cutoff as its radius. -/
+theorem factor_fourth_moment_small_B_wide956 (B ε : ℝ) (hB : 0 < B) (hB' : B < 1 / 10)
     (hε : 0 < ε) :
     ∀ᶠ X : ℝ in atTop, let Y := windowY X ε
       let P := Real.log X ^ B
-      let T := highCutoff Y P
+      let T := highCutoff Y P * P ^ 2
       ∀ (q : ℕ) (χ : DirichletCharacter ℂ q),
-        (∫ t in {t : ℝ | P ^ (64 : ℕ) / 2 ≤ |t| ∧ |t| ≤ 2 * T},
+        (∫ t in Set.Icc (-(2 * T)) (2 * T),
           ‖logPolynomial (factorSupport (Real.sqrt Y) (Task506b.z0 X B ε))
             (fun p => χ p) t‖ ^ 4) ≤ Y * P ^ (-12 : ℤ) := by
   obtain ⟨M0, hM0⟩ := eventually_atTop.mp
@@ -266,8 +266,8 @@ theorem factor_fourth_moment_small_B_t12874 (B ε : ℝ) (hB : 0 < B) (hB' : B <
     rw [hY2, hY4, zpow_neg, zpow_ofNat]
     dsimp only [M]
     field_simp
-  have hTeq : T = E ^ 3 * P ^ 2 := by
-    change Real.sqrt Y * P ^ 2 / E = _
+  have hTeq : T = E ^ 3 * P ^ 4 := by
+    change Real.sqrt Y * P ^ 2 / E * P ^ 2 = _
     rw [hY2]
     field_simp
   have hP2 : 1 ≤ P ^ 2 := one_le_pow₀ hP1
@@ -311,15 +311,6 @@ theorem factor_fourth_moment_small_B_t12874 (B ε : ℝ) (hB : 0 < B) (hB' : B <
         apply div_le_div_of_nonneg_right _ hL0.le
         linarith
   have hT0 : 0 ≤ T := by rw [hTeq]; positivity
-  have hcont : Continuous (fun t : ℝ => ‖logPolynomial S (fun p => χ p) t‖ ^ 4) := by
-    unfold logPolynomial LeanLab.PNTPort.LargeSieve.e
-    fun_prop
-  have hband : (∫ t in {t : ℝ | P ^ (64 : ℕ) / 2 ≤ |t| ∧ |t| ≤ 2 * T},
-      ‖logPolynomial S (fun p => χ p) t‖ ^ 4) ≤
-      ∫ t in Set.Icc (-(2 * T)) (2 * T), ‖logPolynomial S (fun p => χ p) t‖ ^ 4 :=
-    setIntegral_mono_set hcont.integrableOn_Icc
-      (Eventually.of_forall fun t => by positivity)
-      (Eventually.of_forall fun t ht => abs_le.mp ht.2)
   have hmv := prime_fourth_moment_mean_value_t12874 S (fun p => χ p) N hN hS
     (fun p _ => χ.norm_le_one _) (2 * T) (by positivity)
   have hM2 : M ^ 2 = E ^ 4 * P ^ 4 := by dsimp only [M]; ring
@@ -327,9 +318,8 @@ theorem factor_fourth_moment_small_B_t12874 (B ε : ℝ) (hB : 0 < B) (hB' : B <
     have hN2 : (N : ℝ) ^ 2 ≤ M ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _) hNM 2
     have hT2 : 2 * T ≤ M ^ 2 := by
       rw [hTeq, hM2]
-      have h3 : 0 ≤ E ^ 3 * P ^ 2 := by positivity
-      have h4 : 2 ≤ E * P ^ 2 := by nlinarith
-      nlinarith [mul_le_mul_of_nonneg_left h4 h3]
+      have hE3P4 : 0 ≤ E ^ 3 * P ^ 4 := by positivity
+      nlinarith [mul_le_mul_of_nonneg_right hE2 hE3P4]
     linarith
   have hP20 : P ^ 20 = L ^ (20 * B) := by
     change (L ^ B) ^ 20 = _
@@ -341,7 +331,7 @@ theorem factor_fourth_moment_small_B_t12874 (B ε : ℝ) (hB : 0 < B) (hB' : B <
     calc 8 * 40 ^ 2 * P ^ 20 ≤ L ^ (2 - 20 * B) * P ^ 20 := by gcongr
       _ = L ^ 2 := by
         rw [hP20, ← Real.rpow_add hL0, sub_add_cancel, Real.rpow_two]
-  refine hband.trans (hmv.trans ?_)
+  refine hmv.trans ?_
   calc 4 * (2 * T + (N : ℝ) ^ 2) * (S.card : ℝ) ^ 2
       ≤ 4 * (2 * M ^ 2) * (40 * M / L) ^ 2 := by gcongr
     _ = 8 * 40 ^ 2 * P ^ 8 * Y / L ^ 2 := by
@@ -351,6 +341,52 @@ theorem factor_fourth_moment_small_B_t12874 (B ε : ℝ) (hB : 0 < B) (hB' : B <
       have : 8 * 40 ^ 2 * P ^ 8 * Y * P ^ 12 = (8 * 40 ^ 2 * P ^ 20) * Y := by ring
       rw [this, mul_comm Y]
       gcongr
+
+/-- The mean value comparison for the page 15 fourth moment route uses the
+logarithm budget with exponent twenty times B. At B at least one tenth,
+the resulting majorant strictly exceeds the available square logarithm. -/
+theorem factor_fourth_moment_mean_value_budget_insufficient956 {L B : ℝ}
+    (hL : 1 ≤ L) (hB : 1 / 10 ≤ B) :
+    L ^ (2 : ℕ) < (8 * 40 ^ 2 : ℝ) * (L ^ B) ^ (20 : ℕ) := by
+  have hLpos : 0 < L := by linarith
+  have hL0 : 0 ≤ L := hLpos.le
+  have hPow : L ^ (2 : ℕ) ≤ (L ^ B) ^ (20 : ℕ) := by
+    rw [← Real.rpow_natCast L 2, ← Real.rpow_mul_natCast hL0]
+    apply Real.rpow_le_rpow_of_exponent_le hL
+    norm_num
+    linarith
+  exact hPow.trans_lt (lt_mul_of_one_lt_left (by positivity) (by norm_num))
+
+/-- For a logarithmic exponent B below one tenth, the Chebyshev prime count and
+the mean value theorem on the squared prime polynomial give the fourth moment
+bound on the intermediate band for every Dirichlet character. -/
+theorem factor_fourth_moment_small_B_t12874 (B ε : ℝ) (hB : 0 < B) (hB' : B < 1 / 10)
+    (hε : 0 < ε) :
+    ∀ᶠ X : ℝ in atTop, let Y := windowY X ε
+      let P := Real.log X ^ B
+      let T := highCutoff Y P
+      ∀ (q : ℕ) (χ : DirichletCharacter ℂ q),
+        (∫ t in {t : ℝ | P ^ (64 : ℕ) / 2 ≤ |t| ∧ |t| ≤ 2 * T},
+          ‖logPolynomial (factorSupport (Real.sqrt Y) (Task506b.z0 X B ε))
+            (fun p => χ p) t‖ ^ 4) ≤ Y * P ^ (-12 : ℤ) := by
+  filter_upwards [factor_fourth_moment_small_B_wide956 B ε hB hB' hε,
+    Real.tendsto_log_atTop.eventually (eventually_ge_atTop (1 : ℝ)),
+    eventually_ge_atTop (0 : ℝ)] with X hWide hLog hX
+  intro Y P T q χ
+  have hP : 1 ≤ P := Real.one_le_rpow hLog hB.le
+  have hY : 0 ≤ Y := Real.rpow_nonneg hX _
+  have hT : 0 ≤ T := div_nonneg (mul_nonneg (Real.sqrt_nonneg Y) (sq_nonneg P))
+    (Real.rpow_nonneg hY _)
+  have hRad : 2 * T ≤ 2 * (T * P ^ 2) :=
+    mul_le_mul_of_nonneg_left (le_mul_of_one_le_right hT (one_le_pow₀ hP)) (by norm_num)
+  have hCont : Continuous (fun t : ℝ =>
+      ‖logPolynomial (factorSupport (Real.sqrt Y) (Task506b.z0 X B ε))
+        (fun p => χ p) t‖ ^ 4) := by
+    unfold logPolynomial LeanLab.PNTPort.LargeSieve.e
+    fun_prop
+  refine (setIntegral_mono_set hCont.integrableOn_Icc
+    (Eventually.of_forall fun _ => by positivity)
+    (Eventually.of_forall fun t ht => abs_le.mp (ht.2.trans hRad))).trans (hWide q χ)
 
 /-- LEAF. Conductor one case of the fourth-moment bound: for q equal to one,
 under the ordered band endpoint condition, the unique primitive character at

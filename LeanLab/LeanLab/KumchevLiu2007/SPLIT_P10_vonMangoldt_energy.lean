@@ -1,3 +1,4 @@
+import LeanLab.KumchevLiu2007.SmallConductorPositive956
 import LeanLab.KumchevLiu2007.VonMangoldtWindow870
 import LeanLab.KumchevLiu2007.SquareZeroWeighted870
 import LeanLab.KumchevLiu2007.SquareZeroDensity870
@@ -27,17 +28,6 @@ namespace LeanLab.KumchevLiu2007.BlockSplit628.P10
 
 open Task556a MeasureTheory Filter
 open scoped Classical
-
-/-! ## The zero set and its multiplicities -/
-
-/-- The nontrivial zeros of `L(s, χ)` up to height `T`, as a membership
-predicate for a finite set. -/
-def IsZeroSet {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (T : ℝ) (Z : Finset ℂ) : Prop :=
-  ∀ ρ : ℂ, ρ ∈ Z ↔ χ.LFunction ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T
-
-/-- The multiplicity of a zero. -/
-noncomputable def mult {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (ρ : ℂ) : ℕ :=
-  analyticOrderNatAt χ.LFunction ρ
 
 /-- The centered von Mangoldt coefficient of Liu and Zhan 1997 page 389, with
 `Λ(m, χ0) = Λ(m) - 1` for the principal character. -/
