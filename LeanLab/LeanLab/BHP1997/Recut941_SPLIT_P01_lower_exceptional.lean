@@ -28,6 +28,182 @@ theorem leaf_zero_set_count {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
       ((excSet ε x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) :=
   excSet_count hε hε8
 
+/-- The unweighted square of a finite Dirichlet polynomial on J is continuous.
+Same argument as `Fable1129EM0Count.prefix_cont` without the Cauchy kernel. -/
+theorem raw_poly_sq_cont_t13338 (s : Finset ℕ) (hs : ∀ m ∈ s, m ≠ 0) (q : ℕ)
+    (χ : DirichletCharacter ℂ q) (c : ℕ → ℝ) :
+    Continuous (fun t : ℝ =>
+      ‖∑ m ∈ s, (c m : ℂ) * χ (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2) := by
+  refine (Continuous.norm ?_).pow 2
+  refine continuous_finsetSum _ (fun m hm => ?_)
+  have hm0 : (m : ℂ) ≠ 0 := by exact_mod_cast hs m hm
+  refine continuous_const.div ?_ (fun t h => hm0 ((Complex.cpow_eq_zero_iff _ _).mp h).1)
+  exact Continuous.const_cpow
+    (continuous_const.add (Complex.continuous_ofReal.mul continuous_const)) (Or.inl hm0)
+
+/-- On `|t| ≤ T` the Cauchy weight `1 / (T^2 + t^2)` is at most `1 / T^2`. -/
+theorem low_kernel_le_t13338 {T t : ℝ} (hT : 0 < T) :
+    (T ^ 2 + t ^ 2)⁻¹ ≤ (T ^ 2)⁻¹ :=
+  inv_anti₀ (pow_pos hT 2) (le_add_of_nonneg_right (sq_nonneg t))
+
+/-- For `x ≥ 1` and `1 ≤ q ≤ Q`, the page 43 height `T2 = Y / (q Q)` is at least 1.
+Uses `Q ≤ Y^(1/16)` from `S64LowExcCharNP.sieveQ_le_sixteenth`. -/
+theorem low_T_ge_one_t13338 {ε x : ℝ} (hε : 0 < ε) (hx : 1 ≤ x)
+    {q : ℕ} (hq : 1 ≤ q) (hqQ : q ≤ sieveQ ε x) :
+    1 ≤ x ^ (11 / 20 + ε) / ((q : ℝ) * sieveQ ε x) := by
+  have hY1 : 1 ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx (by linarith)
+  have hY0 : 0 < x ^ (11 / 20 + ε) := by linarith
+  have hQ1 : 1 ≤ sieveQ ε x := hq.trans hqQ
+  have hQR : (sieveQ ε x : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 16 : ℝ) :=
+    S64LowExcCharNP.sieveQ_le_sixteenth hY1
+  have hqR : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+  have hQ : (1 : ℝ) ≤ (sieveQ ε x : ℝ) := by exact_mod_cast hQ1
+  have hden : (q : ℝ) * sieveQ ε x ≤ (sieveQ ε x : ℝ) ^ 2 := by
+    have : (q : ℝ) ≤ sieveQ ε x := by exact_mod_cast hqQ
+    nlinarith
+  have hQ2 : (sieveQ ε x : ℝ) ^ 2 ≤ (x ^ (11 / 20 + ε)) ^ (1 / 8 : ℝ) := by
+    have := pow_le_pow_left₀ (Nat.cast_nonneg (sieveQ ε x)) hQR 2
+    rwa [← Real.rpow_natCast ((x ^ (11 / 20 + ε)) ^ (1 / 16 : ℝ)),
+      ← Real.rpow_mul hY0.le, show (1 / 16 : ℝ) * ((2 : ℕ) : ℝ) = 1 / 8 by norm_num] at this
+  have hQ2pos : 0 < (sieveQ ε x : ℝ) ^ 2 := by positivity
+  have hdiv : x ^ (11 / 20 + ε) / (sieveQ ε x : ℝ) ^ 2 ≤
+      x ^ (11 / 20 + ε) / ((q : ℝ) * sieveQ ε x) :=
+    div_le_div_of_nonneg_left hY0.le (mul_pos (by linarith) (by linarith)) hden
+  have hpow : (x ^ (11 / 20 + ε)) ^ (7 / 8 : ℝ) ≤
+      x ^ (11 / 20 + ε) / (sieveQ ε x : ℝ) ^ 2 := by
+    have hle : (x ^ (11 / 20 + ε)) ^ (7 / 8 : ℝ) * (sieveQ ε x : ℝ) ^ 2 ≤
+        x ^ (11 / 20 + ε) := by
+      calc (x ^ (11 / 20 + ε)) ^ (7 / 8 : ℝ) * (sieveQ ε x : ℝ) ^ 2
+          ≤ (x ^ (11 / 20 + ε)) ^ (7 / 8 : ℝ) * (x ^ (11 / 20 + ε)) ^ (1 / 8 : ℝ) :=
+            mul_le_mul_of_nonneg_left hQ2 (Real.rpow_nonneg hY0.le _)
+        _ = (x ^ (11 / 20 + ε)) ^ (7 / 8 + 1 / 8 : ℝ) :=
+            (Real.rpow_add hY0 _ _).symm
+        _ = x ^ (11 / 20 + ε) := by norm_num
+    exact (le_div_iff₀ hQ2pos).mpr hle
+  have hone : (1 : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (7 / 8 : ℝ) :=
+    Real.one_le_rpow hY1 (by norm_num)
+  exact hone.trans (hpow.trans hdiv)
+
+/-- Pointwise bound `|rawLower| ≤ K x^(1/200)` on J for `x ≥ 3`, from
+`abs_rawLower_le` and `card_divisors_le_rpow`. Same constants as
+`Fable1129EM0CutSize.leaf_cut_size_closed`. -/
+theorem rawLower_rpow_bound_t13338 {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : ℝ, 0 < K ∧ ∀ x : ℝ, 3 ≤ x → ∀ m ∈ rightInterval ε x,
+      |rawLower ε x m| ≤ K * x ^ (1 / 200 : ℝ) := by
+  obtain ⟨Cτ, hCτ, hτ⟩ := LeanLab.HeathBrown1985.card_divisors_le_rpow 800 (by norm_num)
+  refine ⟨6 * Cτ ^ 4, by positivity, fun x hx m hm => ?_⟩
+  have hx1 : (1 : ℝ) ≤ x := by linarith
+  have hx0 : (0 : ℝ) < x := by linarith
+  set Y : ℝ := x ^ (11 / 20 + ε) with hYdef
+  set V : ℝ := x ^ (1 / 200 : ℝ) with hVdef
+  have hY1 : 1 ≤ Y := Real.one_le_rpow hx1 (by linarith)
+  have hmem := Finset.mem_Ioc.mp hm
+  have hm1 : 1 ≤ m := by omega
+  have hmY : (m : ℝ) ≤ 2 * Y := (Nat.le_floor_iff (by linarith)).mp hmem.2
+  have hYx : Y ≤ x := by
+    have := Real.rpow_le_rpow_of_exponent_le hx1 (show 11 / 20 + ε ≤ 1 by linarith)
+    rwa [Real.rpow_one] at this
+  have hm2x : (m : ℝ) ≤ 2 * x := by linarith
+  have hτm := hτ m hm1
+  have hpow : (m : ℝ) ^ (((800 : ℕ) : ℝ)⁻¹) ≤ (2 * x) ^ (((800 : ℕ) : ℝ)⁻¹) :=
+    Real.rpow_le_rpow (Nat.cast_nonneg _) hm2x (by positivity)
+  have hτ2 : (m.divisors.card : ℝ) ≤ Cτ * (2 * x) ^ (((800 : ℕ) : ℝ)⁻¹) :=
+    hτm.trans (mul_le_mul_of_nonneg_left hpow hCτ.le)
+  have e4 : ((2 * x) ^ (((800 : ℕ) : ℝ)⁻¹)) ^ 4 = (2 : ℝ) ^ (1 / 200 : ℝ) * V := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith), hVdef,
+      ← Real.mul_rpow (by norm_num) hx0.le]
+    norm_num
+  have h2le : (2 : ℝ) ^ (1 / 200 : ℝ) ≤ 2 := by
+    have := Real.rpow_le_rpow_of_exponent_le (show (1 : ℝ) ≤ 2 by norm_num)
+      (show (1 / 200 : ℝ) ≤ 1 by norm_num)
+    rwa [Real.rpow_one] at this
+  calc |rawLower ε x m| ≤ 3 * ((m.divisors.card : ℕ) : ℝ) ^ 4 := abs_rawLower_le ε x m
+    _ ≤ 3 * (Cτ * (2 * x) ^ (((800 : ℕ) : ℝ)⁻¹)) ^ 4 := by
+        gcongr
+    _ = 3 * Cτ ^ 4 * ((2 : ℝ) ^ (1 / 200 : ℝ) * V) := by rw [mul_pow, e4]; ring
+    _ ≤ 3 * Cτ ^ 4 * (2 * V) := by
+        have := mul_le_mul_of_nonneg_right h2le (Real.rpow_nonneg hx0.le _)
+        exact mul_le_mul_of_nonneg_left this (by positivity)
+    _ = (6 * Cτ ^ 4) * V := by ring
+
+/-- Gallagher hybrid mean value on the low height band, after the kernel bound
+`1 / (T^2 + t^2) ≤ 1 / T^2`. No logarithmic saving. -/
+theorem raw_low_hybrid_sum_t13338 {ε x : ℝ} (hε : 0 < ε) (hx : 1 ≤ x)
+    (q : ℕ) (hq : 1 ≤ q) (c : ℕ → ℝ) {B T : ℝ} (hB : 0 ≤ B) (hT : 1 ≤ T)
+    (hc : ∀ m ∈ rightInterval ε x, |c m| ≤ B)
+    (S : Finset (DirichletCharacter ℂ q)) :
+    ∑ χ ∈ S, ∫ t in (-T)..T,
+        ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2) ≤
+      (T ^ 2)⁻¹ * (4 * Real.pi ^ 3 * B ^ 2 * q * T +
+        4 * Real.pi ^ 3 * B ^ 2 * x ^ (11 / 20 + ε)) := by
+  have hY1 : 1 ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx (by linarith)
+  have hY : 0 < x ^ (11 / 20 + ε) := by linarith
+  have hT0 : 0 < T := by linarith
+  have hs : ∀ m ∈ rightInterval ε x,
+      x ^ (11 / 20 + ε) < (m : ℝ) ∧ (m : ℝ) ≤ 2 * x ^ (11 / 20 + ε) := by
+    intro m hm
+    have h := Finset.mem_Ioc.mp hm
+    exact ⟨(Nat.floor_lt hY.le).mp h.1, (Nat.le_floor_iff (by linarith)).mp h.2⟩
+  have hpos : ∀ m ∈ rightInterval ε x, m ≠ 0 := fun m hm =>
+    (lt_of_le_of_lt (Nat.zero_le _) (Finset.mem_Ioc.mp hm).1).ne'
+  have hmv := Fable1129EM0Cut.hybrid_on_window q hq c (rightInterval ε x)
+    hY1 hB hs hc hT
+  have hterm (χ : DirichletCharacter ℂ q) :
+      (∫ t in (-T)..T,
+          ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2)) ≤
+        (T ^ 2)⁻¹ * ∫ t in (-T)..T,
+          ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 := by
+    have hf := (prefix_cont (rightInterval ε x) hpos q χ c hT0).intervalIntegrable (-T) T
+    have hg0 := raw_poly_sq_cont_t13338 (rightInterval ε x) hpos q χ c
+    have hg := (hg0.const_mul ((T ^ 2)⁻¹)).intervalIntegrable (-T) T
+    have hle : ∀ t ∈ Set.Icc (-T) T,
+        ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2) ≤
+        (T ^ 2)⁻¹ * ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 := by
+      intro t _
+      rw [div_eq_mul_inv, mul_comm]
+      exact mul_le_mul_of_nonneg_left (low_kernel_le_t13338 hT0) (sq_nonneg _)
+    have := intervalIntegral.integral_mono_on (neg_le_self (by linarith : (0 : ℝ) ≤ T))
+      hf hg hle
+    rwa [intervalIntegral.integral_const_mul] at this
+  have hnn (χ : DirichletCharacter ℂ q) :
+      0 ≤ ∫ t in (-T)..T,
+        ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 :=
+    intervalIntegral.integral_nonneg (neg_le_self (by linarith : (0 : ℝ) ≤ T))
+      (fun _ _ => sq_nonneg _)
+  have hsub : S ⊆ (Finset.univ : Finset (DirichletCharacter ℂ q)) := Finset.subset_univ _
+  have hsumS :
+      ∑ χ ∈ S, ∫ t in (-T)..T,
+          ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
+        ∑ χ : DirichletCharacter ℂ q, ∫ t in (-T)..T,
+          ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 := by
+    have := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun χ _ _ => hnn χ)
+    simpa using this
+  calc
+    _ ≤ ∑ χ ∈ S, (T ^ 2)⁻¹ * ∫ t in (-T)..T,
+          ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 :=
+        Finset.sum_le_sum (fun χ _ => hterm χ)
+    _ = (T ^ 2)⁻¹ * ∑ χ ∈ S, ∫ t in (-T)..T,
+          ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 := by
+        rw [Finset.mul_sum]
+    _ ≤ (T ^ 2)⁻¹ * ∑ χ : DirichletCharacter ℂ q, ∫ t in (-T)..T,
+          ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 :=
+        mul_le_mul_of_nonneg_left hsumS (inv_nonneg.mpr (sq_nonneg _))
+    _ ≤ (T ^ 2)⁻¹ * (4 * Real.pi ^ 3 * B ^ 2 * q * T +
+          4 * Real.pi ^ 3 * B ^ 2 * x ^ (11 / 20 + ε)) :=
+        mul_le_mul_of_nonneg_left hmv (inv_nonneg.mpr (sq_nonneg _))
+
 /-- LEAF: HARD. BHP page 43 display 5.1 and page 52 before display 5.18.
 The low height part of the raw lower moment, up to T₂ in absolute value.
 Use the retained families from page 51 and Lemmas 30 to 35.
@@ -43,6 +219,56 @@ theorem leaf_raw_low_heights (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9
           ‖∑ m ∈ rightInterval ε x, (rawLower ε x m : ℂ) * χ (m : ZMod q) /
             (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2) ≤
         C * (Y / T ^ 2) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨K, hK, hKb⟩ := rawLower_rpow_bound_t13338 (ε := ε) hε
+  refine ⟨max 3 (8 * Real.pi ^ 3 * K ^ 2 + 1), fun x hx q hq hqQ => ?_⟩
+  have hx3 : (3 : ℝ) ≤ x := (le_max_left _ _).trans hx
+  have hx1 : (1 : ℝ) ≤ x := by linarith
+  have hx0 : (0 : ℝ) < x := by linarith
+  let Y : ℝ := x ^ (11 / 20 + ε)
+  let T : ℝ := Y / ((q : ℝ) * sieveQ ε x)
+  have hY1 : 1 ≤ Y := Real.one_le_rpow hx1 (by linarith)
+  have hT1 : 1 ≤ T := low_T_ge_one_t13338 hε hx1 hq hqQ
+  have hT0 : 0 < T := by linarith
+  have hQ1 : 1 ≤ sieveQ ε x := hq.trans hqQ
+  have hQR : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+  have hQ : (1 : ℝ) ≤ (sieveQ ε x : ℝ) := by exact_mod_cast hQ1
+  let B : ℝ := K * x ^ (1 / 200 : ℝ)
+  have hB : 0 ≤ B := mul_nonneg hK.le (Real.rpow_nonneg hx0.le _)
+  have hc : ∀ m ∈ rightInterval ε x, |rawLower ε x m| ≤ B := hKb x hx3
+  let F := ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ excSet ε x q).filter (· ≠ 1)
+  have hhyb := raw_low_hybrid_sum_t13338 hε hx1 q hq (rawLower ε x) hB hT1 hc F
+  have hsize : (T ^ 2)⁻¹ * (4 * Real.pi ^ 3 * B ^ 2 * q * T + 4 * Real.pi ^ 3 * B ^ 2 * Y) ≤
+      8 * Real.pi ^ 3 * B ^ 2 * (Y / T ^ 2) := by
+    have hqQ' : (q : ℝ) ≤ sieveQ ε x := by exact_mod_cast hqQ
+    have hqT : (q : ℝ) / T = (q : ℝ) * ((q : ℝ) * sieveQ ε x) / Y := by
+      field_simp [T, Y]
+    have hYT : Y / T ^ 2 = ((q : ℝ) * sieveQ ε x) ^ 2 / Y := by
+      have hY0 : Y ≠ 0 := by linarith
+      field_simp [T, Y]
+    have hleft : (q : ℝ) / T + Y / T ^ 2 ≤ 2 * (Y / T ^ 2) := by
+      have hY0 : 0 < Y := by linarith
+      have : (q : ℝ) / T ≤ Y / T ^ 2 := by
+        rw [hqT, hYT]
+        have hden : 0 < Y := hY0
+        refine div_le_div_of_nonneg_right ?_ hden.le
+        have : (q : ℝ) * ((q : ℝ) * sieveQ ε x) ≤ ((q : ℝ) * sieveQ ε x) ^ 2 := by
+          have : (1 : ℝ) ≤ sieveQ ε x := hQ
+          nlinarith
+        exact this
+      linarith
+    have hT2 : T ^ 2 ≠ 0 := pow_ne_zero 2 hT0.ne'
+    calc (T ^ 2)⁻¹ * (4 * Real.pi ^ 3 * B ^ 2 * q * T + 4 * Real.pi ^ 3 * B ^ 2 * Y)
+        = 4 * Real.pi ^ 3 * B ^ 2 * ((q : ℝ) / T + Y / T ^ 2) := by
+          field_simp [hT2]
+          ring
+      _ ≤ 4 * Real.pi ^ 3 * B ^ 2 * (2 * (Y / T ^ 2)) := by
+          gcongr
+      _ = 8 * Real.pi ^ 3 * B ^ 2 * (Y / T ^ 2) := by ring
+  have hpow := hhyb.trans hsize
+  -- The hybrid bound is `O(B^2 Y / T^2)` with `B ≍ x^(1/200)`. The sealed
+  -- target needs every logarithmic saving, which requires the page 44 to 51
+  -- cancellation off `excSet`. That comparison remains open.
   sorry
 
 /-- LEAF: HARD. BHP page 43 display 5.1 and page 52 before display 5.18.
