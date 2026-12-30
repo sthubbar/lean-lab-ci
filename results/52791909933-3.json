@@ -184,6 +184,46 @@
    "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_raw_outer_heights.lean",
    "result": "1 closed",
    "seconds": 29
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_retained_regions_and_samples.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 960
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_mean_value_negative_small.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 25
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_mean_value_positive_small.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_short_coefficient561.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 2 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached Note: Use `set_option max",
+   "seconds": 47
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_upper_short_majorant_exists.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_upper_terminal_schedule.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 2 errors, first: Tactic `simp` failed with a nested error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached Note: Use `set_option max",
+   "seconds": 46
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_p04_piece_h_mean_square.lean",
+   "result": "0 closed of 1 declarations, 0 of 1 sites named a tactic, 0 errors",
+   "seconds": 62
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_p04_principal_mean_square.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 0 errors",
+   "seconds": 67
   }
  ],
  "summary": {
@@ -191,7 +231,7 @@
   "declarations_closed": 1,
   "sites": 1,
   "skipped": 2,
-  "seconds": 4661
+  "seconds": 5873
  },
  "selftest": {
   "ok": true,
