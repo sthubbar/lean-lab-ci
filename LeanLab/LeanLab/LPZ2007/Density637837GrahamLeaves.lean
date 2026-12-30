@@ -2,6 +2,7 @@ import Mathlib
 import LeanLab.LPZ2007.Density637837GrahamArithmetic
 import LeanLab.LPZ2007.GrahamSharpSmall942
 import LeanLab.LPZ2007.GrahamSharpLarge942
+import LeanLab.LPZ2007.GrahamCoprime939
 
 /-!
 Leaves of SplitDensity837.graham_sieve_energy, moved out of SPLIT_Density637_837.lean.
@@ -46,7 +47,8 @@ theorem graham_bilinear_large_prod_t348 :
           (∑ e ∈ n.divisors.filter (fun e : ℕ => (e : ℝ) ≤ z2),
             (ArithmeticFunction.moebius e : ℝ) * Real.log (z2 / e))) -
           (m : ℝ) * Real.log z1| ≤ C * (m : ℝ) := by
-  sorry
+  obtain ⟨C, hC, h⟩ := graham_log_bilinear_uniform_t939
+  exact ⟨C, hC, fun z₁ z₂ hz₁ hz₁₂ m hm _ => h m z₁ z₂ hz₁.le hz₁₂ (hz₁₂.trans hm)⟩
 
 /-- CONDITIONAL on `graham_bilinear_large_prod_t348`. The floor expansion
 and an admissible large-product comparison give the direct-range result.
