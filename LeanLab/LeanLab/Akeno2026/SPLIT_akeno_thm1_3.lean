@@ -6,16 +6,17 @@ Split of `akeno_thm1_3` of `LeanLab.Akeno2026.Statements` into four leaves.
 `N ∈ (X/2, X]` divisible by `6` fail to be a sum of two primes `p₁ + p₂` with
 `2 p₁ p₂ + 1` a product of at most thirteen primes.
 
-The split follows the laboratory route for this conclusion. The weighted sieve applied to the
-Goldbach primes produces an exceptional set that is much smaller than any power of a logarithm,
-but only from a threshold on `X`; the range below that threshold is settled by the trivial
-count `excCount ≤ ⌊X⌋`, and the two are glued by the real-variable comparison
-`t e^{-(log t)^{1/100}} ≪ t (log t)^{-A}`.
+The weighted sieve applied to the Goldbach primes bounds the exceptional set from a threshold on
+`X`; the range below that threshold is settled by the trivial count `excCount ≤ ⌊X⌋`.
 
-* LEAF 1, the analytic half: the exceptional set of the product form, among the `N` divisible
-  by `6`, is `O(X e^{-(log X)^{1/100}})` from some threshold `X₀ ≥ 2` on.
+STATEMENT REPAIR 2026-12-30: leaf 1 used to ask for `O(X e^{-(log X)^{1/100}})`, which is stronger
+than the paper. It now asks for the rate of Theorem 1.3, every power of the logarithm, from a
+threshold that may depend on the power. Leaf 2 served the old form and is kept, unused.
+
+* LEAF 1, the analytic half: for every `A > 0` the exceptional set of the product form, among
+  the `N` divisible by `6`, is `O(X (log X)^{-A})` from some threshold `X₀ ≥ 2` on.
 * LEAF 2, the real-variable half: `c t e^{-(log t)^{1/100}}` is dominated by `C t (log t)^{-A}`
-  for every `A > 0` and every `t ≥ 2`, so leaf 1 gives all logarithmic savings at once.
+  for every `A > 0` and every `t ≥ 2`.
 * LEAF 3, the bounded range: below the threshold the trivial count gives the same shape of
   bound, with the single constant `(log X₀)^A`.
 * LEAF 4, the count itself: `excCount` never exceeds `⌊X⌋`, which is what leaf 3 uses.
@@ -23,7 +24,7 @@ count `excCount ≤ ⌊X⌋`, and the two are glued by the real-variable compari
 Leaves 2, 3 and 4 are proved here; leaf 1 is open. `akeno_thm1_3_split` is proved from
 the four leaves with no direct `sorry` and does not use the sealed statement.
 
-The comparison lemmas below show why logarithmic savings alone do not supply leaf 1.
+The comparison lemmas below show why logarithmic savings alone do not supply the old form of leaf 1.
 The slower envelope `X exp(-(log X)^{1/200})` has every logarithmic saving but exceeds
 every constant multiple of the requested envelope at arbitrarily large `X`.
 Taking its natural floor gives the same obstruction for natural-valued counts below
@@ -286,27 +287,22 @@ theorem leaf_log_savings_insufficient320 :
     change 2 * C * X * Real.exp (-(Real.log X) ^ ((1 : ℝ) / 100)) < f X at hlt
     linarith
 
-/-- LEAF 1 of 4, the analytic half: from some threshold `X₀ ≥ 2` on, the integers `N` in the
-window `(X/2, X]` divisible by `6` which are not a sum of two primes `p₁ + p₂` with
-`2 p₁ p₂ + 1` in `P₁₃` number at most `C X e^{-(log X)^{1/100}}`. This asks for a weighted
-sieve estimate stronger than the logarithmic exceptional rate stated in the paper's
-Lemma 4.6 and Theorem 1.3. Lemma 4.5 has this exponential exceptional rate for a different
-quadratic-character condition. No uniformity in `A` is asked of this leaf. -/
+/-- LEAF 1 of 4, the analytic half: for every `A > 0` there are `C ≥ 0` and a threshold `X₀ ≥ 2`
+such that for `X ≥ X₀` the integers `N` in the window `(X/2, X]` divisible by `6` which are not a
+sum of two primes `p₁ + p₂` with `2 p₁ p₂ + 1` in `P₁₃` number at most `C X (log X)^{-A}`. This is
+the rate of Theorem 1.3 of arXiv 2606.29559; both `C` and `X₀` may depend on `A`. -/
 theorem leaf_sieve_exception_decay :
-    ∃ (C X₀ : ℝ), 0 ≤ C ∧ 2 ≤ X₀ ∧ ∀ X : ℝ, X₀ ≤ X →
-      (excCount (fun N => 6 ∣ N) (ProdForm 13) X : ℝ) ≤
-        C * X * Real.exp (-(Real.log X) ^ ((1 : ℝ) / 100)) := by
+    ∀ A : ℝ, 0 < A → ∃ (C X₀ : ℝ), 0 ≤ C ∧ 2 ≤ X₀ ∧ ∀ X : ℝ, X₀ ≤ X →
+      (excCount (fun N => 6 ∣ N) (ProdForm 13) X : ℝ) ≤ C * X / Real.log X ^ A := by
   sorry
 
-/-- Assembly: `akeno_thm1_3` from the four leaves. Write `C` for the larger of the constant of
-leaf 2 and `(log X₀)^A`. For `X ≥ X₀` the decay of leaf 1 is turned into the logarithmic
-saving by leaf 2; for `2 ≤ X ≤ X₀` the trivial count of leaf 4, through leaf 3, gives the same
-bound, because `log X ≤ log X₀`. -/
+/-- Assembly: `akeno_thm1_3` from leaves 1, 3 and 4. Write `C` for the larger of the constant of
+leaf 1 and `(log X₀)^A`. For `X ≥ X₀` leaf 1 is the bound asked for; for `2 ≤ X ≤ X₀` the trivial
+count of leaf 4, through leaf 3, gives the same bound, because `log X ≤ log X₀`. -/
 theorem akeno_thm1_3_split : AlmostAllDyadic (fun N => 6 ∣ N) (ProdForm 13) := by
   classical
   intro A hA
-  obtain ⟨C₀, X₀, hC₀, hX₀, hdecay⟩ := leaf_sieve_exception_decay
-  obtain ⟨C₁, hC₁pos, hC₁⟩ := leaf_exp_decay_dominates_log_powers C₀ A hA hC₀
+  obtain ⟨C₁, X₀, _hC₁, hX₀, hdecay⟩ := leaf_sieve_exception_decay A hA
   refine ⟨max C₁ (Real.log X₀ ^ A), ?_⟩
   intro X hX
   rcases le_total X X₀ with h | h
@@ -319,7 +315,6 @@ theorem akeno_thm1_3_split : AlmostAllDyadic (fun N => 6 ∣ N) (ProdForm 13) :=
       gcongr
     exact hmono
   · refine le_trans (hdecay X h) ?_
-    refine le_trans (hC₁ X hX) ?_
     have hlogX : 0 < Real.log X := Real.log_pos (by linarith)
     have hpos : 0 < Real.log X ^ A := Real.rpow_pos_of_pos hlogX A
     have hmax : C₁ ≤ max C₁ (Real.log X₀ ^ A) := le_max_left _ _
