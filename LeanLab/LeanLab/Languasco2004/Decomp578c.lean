@@ -9,6 +9,7 @@ import LeanLab.Languasco2004.Reserve578
 import LeanLab.Languasco2004.Buchstab578
 import LeanLab.Languasco2004.Decomp578e
 import LeanLab.Languasco2004.Decomp588c
+import LeanLab.Languasco2004.Decomp588a
 
 namespace LeanLab.Languasco2004.Decomp578c
 open Real Finset intervalIntegral Decomp279a Decomp316a Source565 Numeric565 Reserve578
@@ -53,7 +54,8 @@ theorem lemma21_rough_asymptotic :
     ∀ η : ℝ, 0 < η → ∃ T Z : ℝ, 1 < T ∧ 1 < Z ∧
       ∀ t z : ℝ, T ≤ t → Z ≤ z → z ≤ t →
         |((Sieve565.sieved (Ioc ⌊t⌋₊ ⌊2 * t⌋₊) 1 z).card : ℝ) -
-            w (log t / log z) * (t / log z)| ≤ η * (t / log z) := by sorry
+            w (log t / log z) * (t / log z)| ≤ η * (t / log z) := by
+  exact LeanLab.Languasco2004.Decomp588a.lemma21_from_ranges
 
 /-- LEAF. Jia page 283 display 60, first model equality and application of Lemma 20.
 CONDITIONAL ON the explicit Buchstab existence, global bounds and Lemma 21 inputs.

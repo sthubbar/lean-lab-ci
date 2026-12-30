@@ -49,7 +49,81 @@ theorem leaf_sifted_fourteen_half_reflect {N : ℕ} (hN : Even N) (hN4 : 4 ≤ N
     ((((TogashiUchiyamaSection5.Aset N).filter (fun n =>
         ∀ p : ℕ, p.Prime → (p : ℝ) ≤ (N : ℝ) ^ ((1 : ℝ) / 14) →
           ¬ p ∣ n * (N - n))).filter (fun n => 2 * n < N)).card : ℝ) := by
-  sorry
+  let S : Finset ℕ := (TogashiUchiyamaSection5.Aset N).filter (fun n =>
+    ∀ p : ℕ, p.Prime → (p : ℝ) ≤ (N : ℝ) ^ ((1 : ℝ) / 14) →
+      ¬ p ∣ n * (N - n))
+  change (((S.filter (fun n => ¬ 2 * n < N)).card : ℝ) =
+    ((S.filter (fun n => 2 * n < N)).card : ℝ))
+  norm_cast
+  apply Finset.card_bij (fun a _ => N - a)
+  · intro a ha
+    have haH := Finset.mem_filter.mp ha
+    have haS := Finset.mem_filter.mp haH.1
+    have haA : a ∈ TogashiUchiyamaSection5.Aset N := haS.1
+    have hPa : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ (N : ℝ) ^ ((1 : ℝ) / 14) →
+        ¬ p ∣ a * (N - a) := haS.2
+    have hhigh : ¬ 2 * a < N := haH.2
+    have ha_mem := (TogashiUchiyamaSection5.mem_Aset.mp haA)
+    have hlt : a < N := TogashiUchiyamaSection5.lt_of_mem_Aset (by omega) haA
+    have hcop : a.Coprime N := ha_mem.2.2
+    have hc1 : (N - a).Coprime a :=
+      (Nat.coprime_sub_self_left ha_mem.2.1).mpr hcop.symm
+    have hc2 : (N - a).Coprime (a + (N - a)) :=
+      (Nat.coprime_add_self_right).mpr hc1
+    have hsum : a + (N - a) = N := by omega
+    have hcop' : (N - a).Coprime N := by simpa [hsum] using hc2
+    have hsub : N - (N - a) = a := by omega
+    have hPa' : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ (N : ℝ) ^ ((1 : ℝ) / 14) →
+        ¬ p ∣ (N - a) * (N - (N - a)) := by
+      intro p hp hle
+      rw [hsub, Nat.mul_comm]
+      exact hPa p hp hle
+    have hne : 2 * a ≠ N := by
+      intro h2
+      have hdvd : a ∣ N := ⟨2, by omega⟩
+      have hone := Nat.Coprime.eq_one_of_dvd hcop hdvd
+      omega
+    have hlow : 2 * (N - a) < N := by omega
+    refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨?_, hPa'⟩, hlow⟩
+    rw [TogashiUchiyamaSection5.mem_Aset]
+    exact ⟨by omega, by omega, hcop'⟩
+  · intro a ha b hb hab
+    have haH := Finset.mem_filter.mp ha
+    have hbH := Finset.mem_filter.mp hb
+    have halt : a < N := TogashiUchiyamaSection5.lt_of_mem_Aset (by omega)
+      (Finset.mem_filter.mp haH.1).1
+    have hblt : b < N := TogashiUchiyamaSection5.lt_of_mem_Aset (by omega)
+      (Finset.mem_filter.mp hbH.1).1
+    change N - a = N - b at hab
+    omega
+  · intro b hb
+    have hbL := Finset.mem_filter.mp hb
+    have hbS := Finset.mem_filter.mp hbL.1
+    have hbA : b ∈ TogashiUchiyamaSection5.Aset N := hbS.1
+    have hPb : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ (N : ℝ) ^ ((1 : ℝ) / 14) →
+        ¬ p ∣ b * (N - b) := hbS.2
+    have hblow : 2 * b < N := hbL.2
+    have hb_mem := (TogashiUchiyamaSection5.mem_Aset.mp hbA)
+    have hblt : b < N := TogashiUchiyamaSection5.lt_of_mem_Aset (by omega) hbA
+    have hcop : b.Coprime N := hb_mem.2.2
+    refine ⟨N - b, ?_, ?_⟩
+    · have hc1 : (N - b).Coprime b :=
+        (Nat.coprime_sub_self_left hb_mem.2.1).mpr hcop.symm
+      have hc2 : (N - b).Coprime (b + (N - b)) :=
+        (Nat.coprime_add_self_right).mpr hc1
+      have hsum : b + (N - b) = N := by omega
+      have hcop' : (N - b).Coprime N := by simpa [hsum] using hc2
+      have hsub : N - (N - b) = b := by omega
+      have hPa : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ (N : ℝ) ^ ((1 : ℝ) / 14) →
+          ¬ p ∣ (N - b) * (N - (N - b)) := by
+        intro p hp hle
+        rw [hsub, Nat.mul_comm]
+        exact hPb p hp hle
+      have hhigh : ¬ 2 * (N - b) < N := by omega
+      refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨?_, hPa⟩, hhigh⟩
+      rw [TogashiUchiyamaSection5.mem_Aset]
+      exact ⟨by omega, by omega, hcop'⟩
+    · omega
 
 /-- The exponent-fourteen upper seed follows from the three leaves: rewrite the
 strict sifted set through the cutoff leaf, split the finite set into its two

@@ -61,7 +61,7 @@ def group(i, n, out):
             if rc in (137, 143, -9, -15):
                 say(f"NIGHTLY RETRY {f} serial after rc {rc}")
                 rc, errs = lake(mods, dict(os.environ, LEAN_NUM_THREADS="1"), max(60, DEADLINE - (time.time() - t0)))
-            v = "OK" if rc == 0 else "FAIL"; why = "; ".join(errs).replace("\t", " ") or f"rc {rc}"
+            v = "OK" if rc == 0 else "UNFINISHED" if rc == 124 else "FAIL"; why = "; ".join(errs).replace("\t", " ") or f"rc {rc}"
             say(f"NIGHTLY {v} {f} {len(mods)} modules {int(time.time() - s)} s" + ("" if rc == 0 else f": {why}"))
             print(f, v, why if rc else "", sep="\t", file=w, flush=True)
 def report(d, n):

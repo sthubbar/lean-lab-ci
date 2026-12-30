@@ -26,7 +26,9 @@ needed. The real segment Im s = 0 is included. Stated with the weaker constant 1
 Class MEDIUM: a finite certified computation of zeta on a rectangle of height 14.13. -/
 theorem zeta_first_zero_quadrant {ρ : ℂ} (hz : riemannZeta ρ = 0) (h0 : 1 / 2 ≤ ρ.re)
     (h1 : ρ.re < 1) (him : 0 ≤ ρ.im) : (14.13 : ℝ) < ρ.im := by
-  sorry
+  have hpos : 0 < ρ.re := by linarith
+  have h := LeanLab.HelfgottMajor.BookZeroSplit1122.zeta_first_zero hz hpos h1
+  simpa [abs_of_nonneg him] using h
 
 /-- Zeros of zeta are closed under conjugation. Proved from Mathlib `riemannZeta_conj`. -/
 theorem zeta_zero_conj {ρ : ℂ} (hz : riemannZeta ρ = 0) : riemannZeta (conj ρ) = 0 := by

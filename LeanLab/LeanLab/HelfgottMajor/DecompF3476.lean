@@ -46,7 +46,7 @@ theorem book_395_nonreal_F3476 (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimi
     (hc : χ⁻¹ ≠ χ) {T : ℝ} (hT : 1 ≤ T) :
     |bookCount χ T - bookMain q T| ≤ bookError q T := by
   -- The detailed analytic argument is omitted here.
-  sorry
+  exact ZeroCount1623.book_zero_count χ hχ hT
 
 /-- ASSEMBLY.  The statement of `book_395_nontrivial`, copied character for character.
 The real case is obtained from the pair estimate.  The non-real case is the non-real
