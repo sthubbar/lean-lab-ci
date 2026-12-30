@@ -283,7 +283,9 @@ theorem vacuity_theoremB : TheoremBInput (fun _ => False) := ⟨0, fun _ _ h => 
 
 /-- Case 8, (9.36), for every weight `e^{-2Aλ}` with `A ≥ 7/2`, so for `ϑ = 1/A ≤ 2/7`, a
 range that contains `ϑ' ∈ (0.28, 0.2857]`. The second term `2.87 · 10.4 · λ^{11/7}` is taken as
-printed at `A = 25/7`; Section 9 was not reachable this run to check whether it depends on `A`. -/
+printed at `A = 25/7`. In the paper it depends on `A`: page 43, (9.33) and (9.34), bounds the
+`bᵢ` by `e^{-(A - 8/3)Λ*}` and `e^{-(A - 2)Λ*}` at `A = 25/7`, so for `A < 25/7` this inequality
+alone is not the paper's Case 8. See research/q50/T20.md, third pass, for the check. -/
 theorem case8_A {A l : ℝ} (hA : 7 / 2 ≤ A) (h0 : 0 < l) (h1 : l ≤ 0.04) :
     exp (-(2 * A) * l) + 2.87 * 10.4 * l ^ (11 / 7 : ℝ) < 1 := by
   have he : exp (-(2 * A) * l) ≤ exp (-(50 / 7) * l) + (exp (-7 * l) - exp (-(50 / 7) * l)) := by
