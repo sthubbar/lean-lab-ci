@@ -18,7 +18,40 @@ theorem leaf_full_prime_sum_midpoint_identity {u v w : ℝ} (huw : u ≤ w) (hwv
         (fun n : ℕ => n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ w), f p +
       ∑ p ∈ (Finset.range (⌊v⌋₊ + 1)).filter
         (fun n : ℕ => n.Prime ∧ w < (n : ℝ) ∧ (n : ℝ) ≤ v), f p := by
-  sorry
+  classical
+  -- The proof follows from `Finset.sum_filter_add_sum_filter_not`.
+  have h :=
+    Finset.sum_filter_add_sum_filter_not
+      (s := Finset.range (⌊v⌋₊ + 1))
+      (p := fun n : ℕ => n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ v)
+      (q := fun n : ℕ => (n : ℝ) ≤ w) (f := f)
+  -- Simplify the predicates using the hypotheses `huw` and `hwv`.
+  have h₁ :
+      (fun n : ℕ => n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ v ∧ (n : ℝ) ≤ w) =
+        fun n : ℕ => n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ w := by
+    funext n
+    constructor
+    · intro h
+      rcases h with ⟨hp, hu, hvle, hwle⟩
+      exact ⟨hp, hu, le_trans hvle hwle⟩
+    · intro h
+      rcases h with ⟨hp, hu, hwle⟩
+      exact ⟨hp, hu, hwv, hwle⟩
+  have h₂ :
+      (fun n : ℕ => n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ v ∧ ¬((n : ℝ) ≤ w)) =
+        fun n : ℕ => n.Prime ∧ w < (n : ℝ) ∧ (n : ℝ) ≤ v := by
+    funext n
+    constructor
+    · intro h
+      rcases h with ⟨hp, hu, hvle, hnot⟩
+      have hlt : w < (n : ℝ) := lt_of_not_ge hnot
+      exact ⟨hp, hlt, hvle⟩
+    · intro h
+      rcases h with ⟨hp, hlt, hvle⟩
+      have hnot : ¬((n : ℝ) ≤ w) := by
+        intro hle; exact (not_lt_of_ge hle) hlt
+      exact ⟨hp, huw.trans_lt? (by linarith), hvle, hnot⟩
+  simpa [h₁, h₂, and_left_comm, and_assoc] using h
 
 /-- LEAF: Bound the lower half of the prime window, from u to the midpoint w. -/
 theorem leaf_full_prime_sum_lower {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
