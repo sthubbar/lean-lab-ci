@@ -166,7 +166,11 @@ theorem LEAF_prefix_applicable_large_modulus_high_shift_outer_low
                   Thm2.delta χ * v0 / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ :=
+    LEAF_prefix_applicable_modulus_short_shift h4 h9 hω hz hε hε8 hbd hchar hcard A hA
+  refine ⟨C, fun x hx q hq hqQ hqA _ hq3 z hzlo hzup hzhalf _ _ => ?_⟩
+  exact hC x hx q hq hqQ hqA hq3 z hzlo hzup hzhalf
 
 /-- LEAF 4 of 4. Step: prove the target mean-square bound in the outer-modulus,
 upper-band cell (log x)^(3A/4) < q ≤ (log x)^A and 2 q Q / X ≤ z. The extra
