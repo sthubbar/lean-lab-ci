@@ -13,6 +13,7 @@ It is CONDITIONAL ON the LEAFs. Chen's theorem is known; binary Goldbach is OPEN
 -/
 import LeanLab.ChenExplicit.Decomp324a
 import LeanLab.ChenExplicit.Decomp1552bL72Small
+import LeanLab.ChenExplicit.Decomp1552bL72PrimeSum
 
 open Finset Real
 open scoped Classical
@@ -26,46 +27,15 @@ explicit zero free region with one exceptional modulus `k₁` whose largest prim
 eq 46. For even `N > exp exp 36` there is an admissible `q₁` such that for every `Y, Z` in the
 range of Lemma 7.2 and every nonprincipal primitive character `χ` of conductor `r < log¹⁰ Y`
 with `q₁ ∤ r`, the twisted prime sum over `Z ≤ p < Y` is at most `e^{-147} Y / log¹⁶ Y`.
-The true bound is of size `Y exp(-c √log Y)`, far smaller since `log Y > e^36 / 8`. Class HARD. -/
+CONDITIONAL on the McCurley region, the Bordignon exceptional gap with Platt,
+the two-sided zero count and the truncated Bordignon formula with its majorant. -/
 theorem small_cond_prime_sum (N : ℕ) (hE : Even N) (hN : exp (exp 36) < N) :
     ∃ q₁ : ℕ, Adm N q₁ ∧
       ∀ (Y Z : ℝ), z8 N < Y → Y ≤ 2 * N → z8 N ≤ Z →
         ∀ (r : ℕ) [NeZero r] (χ : DirichletCharacter ℂ r), χ.IsPrimitive → χ ≠ 1 →
           (r : ℝ) < log Y ^ 10 → ¬ q₁ ∣ r →
           ‖∑ p ∈ primesIco Z Y, χ (p : ZMod r)‖ ≤ exp (-147) * Y / log Y ^ 16 := by
-  refine ⟨0, adm_zero N, ?_⟩
-  intro Y Z hY hYupper hZ r _ χ hχprim hχne hr hq
-  -- With q₁ = 0 the exclusion hypothesis `¬ q₁ ∣ r` is `¬ 0 ∣ r`, i.e. `r ≠ 0`, already
-  -- given by the `NeZero r` instance, so no conductor is excluded and the bound must hold
-  -- for every nonprincipal primitive character of conductor r < log¹⁰ Y.
-  have hNpos : (0 : ℝ) < N := (exp_pos _).trans hN
-  have hN1 : (1 : ℝ) < N := by
-    have he : 1 < exp (exp (36 : ℝ)) := one_lt_exp_iff.mpr (exp_pos _)
-    exact he.trans hN
-  have hL : exp 36 < log N := by simpa using log_lt_log (exp_pos _) hN
-  have hzpos : 0 < z8 N := rpow_pos_of_pos hNpos _
-  have hYpos : 0 < Y := lt_trans hzpos hY
-  have hY1 : (1 : ℝ) < Y := by
-    have hz1 : (1 : ℝ) ≤ z8 N := by
-      apply one_le_rpow (by linarith) (by norm_num : (0 : ℝ) ≤ 1 / 8)
-    linarith
-  have hlogYpos : 0 < log Y := log_pos hY1
-  -- log Y > e³⁶ / 8, so log¹⁶ Y > 0 and the right hand side e⁻¹⁴⁷ Y / log¹⁶ Y is positive.
-  have hlogz8 : log (z8 N) = log N / 8 := by
-    change log ((N : ℝ) ^ ((1 : ℝ) / 8)) = log N / 8
-    rw [log_rpow hNpos]
-    linarith
-  have hlogYbig : exp (36 : ℝ) / 8 < log Y := by
-    have hzy : log (z8 N) < log Y := log_lt_log hzpos hY
-    rw [hlogz8] at hzy
-    linarith
-  -- The analytic core: the bound for the twisted prime sum itself. With all conductors in
-  -- scope (r < log¹⁰ Y ≤ (log (2N))¹⁰, log Y > e³⁶/8) this is the explicit Siegel-Walfisz
-  -- estimate of Yamada eqs (101) to (102), needing an effective zero-free region for
-  -- Dirichlet L-functions with explicit absolute constants (McCurley 1984 class), absent
-  -- from Mathlib and from the lab, where every zero-free region constant is an unknown
-  -- existential (PNTPort.DirichletZF.zero_free_region_all, PNTPort.PsiChi.SiegelWalfisz).
-  sorry
+  exact L72PrimeSum.repaired_small_prime_sum (N : ℝ) hN
 
 /-- LEAF: Yamada 2015, Lemma 7.2 proof, eq 100 and the sum over small conductors before eq 103,
 pages 23 and 24. Given the prime sum bound of `small_cond_prime_sum` for `q₁`, the small

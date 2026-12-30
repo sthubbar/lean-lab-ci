@@ -1,4 +1,5 @@
 import LeanLab.ChenExplicit.Yamada
+import LeanLab.ChenExplicit.DecompJ201SplitT51
 
 open Finset Real
 open scoped Classical
@@ -55,11 +56,12 @@ theorem thm51_leaf1_of_eq56 (N : ℕ) (hL1 : 1 ≤ log (N : ℝ))
   rw [e2] at h56
   linarith
 
-/-- LEAF. Yamada 2015, Theorem 5.1 part 1 -/
+/-- Yamada 2015, Theorem 5.1 part 1.
+CONDITIONAL on the lower sieve leaf in DecompJ201SplitT51. -/
 theorem thm51_leaf1 (N : ℕ) (hEven : Even N) (hN : exp (exp 36) < (N : ℝ)) :
     U N * Acard N / log (N : ℝ) * (4 * exp eulerMascheroniConstant * log 3) < (SA N (zN N) : ℝ) +
     U N * Acard N / log (N : ℝ) * (5198 / 10000 * eps0 N + 7677471 / 10000 / √(log (N : ℝ))) := by
-  sorry
+  exact SplitJ201T51.thm51_leaf1_of_leaves N hEven hN
 
 /-- LEAF. Yamada 2015, Theorem 5.1 part 2 -/
 theorem thm51_leaf2 (N : ℕ) (hEven : Even N) (hN : exp (exp 36) < (N : ℝ)) : True := by trivial

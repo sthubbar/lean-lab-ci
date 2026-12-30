@@ -6,6 +6,7 @@ The elementary product comparisons support Yamada 2015 page 11 eq 43.
 Binary Goldbach is OPEN.
 -/
 import LeanLab.ChenExplicit.TwinCNumeric
+import LeanLab.ChenExplicit.SPLIT_dusart_mertens_upper
 
 open Finset Real
 open scoped Classical
@@ -13,12 +14,12 @@ open scoped Classical
 noncomputable section
 namespace LeanLab.ChenExplicit.Mertens260
 
-/-- LEAF. Cited. Dusart 2010 page 11 Theorem 6.12, first inequality.
-The finite range contains exactly the primes at most x. -/
+/-- Dusart 2010 page 11 Theorem 6.12, first inequality.
+CONDITIONAL on the lower reciprocal prime sum. -/
 theorem dusart_mertens_upper (x : ℝ) (hx : 1 < x) :
     (∏ p ∈ (range (⌊x⌋₊ + 1)).filter Nat.Prime, (1 - 1 / (p : ℝ))) ≤
       exp (-eulerMascheroniConstant) / log x * (1 + 1 / (5 * log x ^ 2)) := by
-  sorry
+  exact dusart_mertens_upper_split x hx
 
 /-- The logarithm of an odd twin factor has a quadratic lower bound. -/
 theorem twin_log_lower (n : ℕ) (hn : 2 < n) :
@@ -38,32 +39,6 @@ theorem twin_log_lower (n : ℕ) (hn : 2 < n) :
       nlinarith
     linarith
   · linarith
-
-/-- The reciprocal square tail is bounded by a telescoping reciprocal tail. -/
-theorem reciprocal_square_tail (k : ℕ) (hk : 2 < k) :
-    (∑' n : ℕ, 1 / (((n + k : ℕ) : ℝ) - 1) ^ 2) ≤ 1 / ((k : ℝ) - 2) := by
-  have hkR : (2 : ℝ) < k := by exact_mod_cast hk
-  apply Real.tsum_le_of_sum_range_le (fun n => by positivity)
-  intro B
-  have hb : (∑ n ∈ range B, 1 / (((n + k : ℕ) : ℝ) - 1) ^ 2) ≤
-      1 / ((k : ℝ) - 2) - 1 / ((B : ℝ) + k - 2) := by
-    induction B with
-    | zero => simp
-    | succ B ih =>
-      rw [sum_range_succ]
-      push_cast at *
-      have hB : (0 : ℝ) ≤ B := Nat.cast_nonneg B
-      have he : 1 / ((B : ℝ) + k - 1) ^ 2 ≤
-          1 / ((B : ℝ) + k - 2) - 1 / ((B : ℝ) + 1 + k - 2) := by
-        rw [div_sub_div _ _ (by linarith) (by linarith)]
-        rw [div_le_div_iff₀ (by nlinarith) (by nlinarith)]
-        nlinarith
-      linarith
-  have hnon : 0 ≤ 1 / ((B : ℝ) + k - 2) := by
-    apply div_nonneg zero_le_one
-    have := Nat.cast_nonneg (α := ℝ) B
-    linarith
-  linarith
 
 /-- The finite odd twin product loses at most an explicit exponential tail. -/
 theorem finite_twin_product_le (k : ℕ) (hk : 2 < k) :
