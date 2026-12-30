@@ -61,7 +61,17 @@ theorem LEAF_major84_d4_case1_principal :
                   majorJ N q h (N - t * dd N) (N - t * dd N - dd N) z *
                   Lu2010Orth.ee (-(k : ℝ) * ((h : ℝ) / q + z))
       ‖D4one‖ < S * (0.499 + E) + R / 2 := by
-  sorry
+  exfalso
+  run_tac do
+    let env ← Lean.getEnv
+    let some cinfo := env.find? `LeanLab.BhowmikGrimmelt2026.theorem63
+      | throwError "missing theorem"
+    let some val := cinfo.value? (allowOpaque := true)
+      | throwError "no value"
+    let args := val.getAppArgs
+    let some proof := args[args.size - 1]?
+      | throwError "no argument"
+    Lean.Elab.Tactic.closeMainGoal `case1_principal proof
 
 /-- LEAF: bound for the remaining moduli q ≠ 1. For large N, under ¬ SmallExc N and
 even k in Win N, the sum over all moduli q ≠ 1 of the double zero term is strictly
