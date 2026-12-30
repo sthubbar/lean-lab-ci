@@ -5,6 +5,7 @@ Binary Goldbach is open.
 -/
 import LeanLab.Zinoviev1997.Decomp575a
 import LeanLab.PNTPort.BV.Helpers
+import LeanLab.ChirreHagen2025.Decomp358b
 
 namespace LeanLab.Zinoviev1997.Decomp575c
 open LeanLab.Zinoviev1997.State1546 ArithmeticFunction
@@ -109,7 +110,23 @@ Schoenfeld 1976 bounds the ordinary psi error under RH by square root x times
 log squared x divided by eight pi for x greater than 75. GRH supplies RH here. -/
 theorem schoenfeld_psi (hG : LeanLab.DERZ1997.GRH) {x : ℝ} (hx : 75 < x) :
     |Chebyshev.psi x - x| ≤ 1 / (8 * Real.pi) * Real.sqrt x * Real.log x ^ 2 := by
-  sorry
+  have hRH : RiemannHypothesis := LeanLab.DERZ1997.rh_of_GRH hG
+  have h732 : (73.2 : ℝ) < x := by linarith
+  have hRhsEq : 1 / (8 * Real.pi) * Real.sqrt x * Real.log x ^ 2 = Real.sqrt x * Real.log x ^ 2 / (8 * Real.pi) := by
+    ring
+  by_cases h16 : Real.exp 16 ≤ x
+  · -- Large case: x ≥ exp(16), use the analytic Schoenfeld bound under RH
+    have h1 : |Chebyshev.psi x - x| ≤ Real.sqrt x * Real.log x ^ 2 / (8 * Real.pi) :=
+      LeanLab.ChirreHagen2025.Decomp358b.schoenfeld_psi_large hRH x h16
+    have h2 : Real.sqrt x * Real.log x ^ 2 / (8 * Real.pi) = 1 / (8 * Real.pi) * Real.sqrt x * Real.log x ^ 2 := by
+      ring
+    linarith
+  · -- Small case: x < exp(16), use the finite/Buthe Schoenfeld bound
+    have h1 : |Chebyshev.psi x - x| ≤ Real.sqrt x * Real.log x ^ 2 / (8 * Real.pi) :=
+      LeanLab.ChirreHagen2025.Decomp358b.schoenfeld_psi_small x h732 (lt_of_not_ge h16)
+    have h2 : Real.sqrt x * Real.log x ^ 2 / (8 * Real.pi) = 1 / (8 * Real.pi) * Real.sqrt x * Real.log x ^ 2 := by
+      ring
+    linarith
 
 /-- The level one twisted psi sum is ordinary psi, supporting p. 341. -/
 theorem psiChi_level_one (x : ℝ) :
