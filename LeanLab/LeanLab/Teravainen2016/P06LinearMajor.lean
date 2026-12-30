@@ -6,6 +6,8 @@ AI wrote the Lean code. Goldbach is open.
 import LeanLab.Teravainen2016.P06Hypotheses
 import LeanLab.Teravainen2016.Display71Discrepancy
 import LeanLab.Teravainen2016.HalfIntervalRefinement
+import LeanLab.Teravainen2016.P06LinearMajorTools
+import LeanLab.Teravainen2016.LinearMajorArcResidue
 
 open Finset
 open scoped Classical
@@ -224,6 +226,32 @@ private theorem linArcScales_mem_bound_z3m9 {K b : ℤ} {X d ℓ : ℕ}
       Int.gcd (ℓ : ℤ) K = Int.gcd (b - 1) K ∧ Nat.Coprime ℓ d := by
   rw [linArcScales, mem_filter, mem_Icc] at hℓ
   exact ⟨hℓ.1.1, hℓ.1.2, hℓ.2.1, hℓ.2.2⟩
+
+/-- Re-index the prime part of display 10.9 in the reduced class of display 10.10.
+The logarithmic model and the eligible convolution scales are kept exactly. -/
+theorem linear_prefix_reduced_class (K b : ℤ) (hK : 0 < K) {X k : ℕ} (hk : k ≤ X)
+    (g : ℕ → ℂ) {ρ : ℝ} {d : ℕ} (hd : d ∈ linArcModuli K X ρ) :
+    let δ : ℤ := Int.gcd (b - 1) K
+    ∃ c : ℤ, IsCoprime c ((K / δ) * (d : ℤ)) ∧
+      (∑ j ∈ range k, linArcPoint K b X g d (X + j)) =
+        ∑ ℓ ∈ linArcScales K b X d, g ℓ *
+          ((((range ((K * (↑(X + k) : ℤ) + b - 1).toNat + 1)).filter fun p : ℕ =>
+              p.Prime ∧ K * (X : ℤ) + b - 1 ≤ (ℓ : ℤ) * p ∧
+                (ℓ : ℤ) * p < K * (↑(X + k) : ℤ) + b - 1 ∧
+                ((ℓ : ℤ) / δ) * p ≡ c [ZMOD (K / δ) * (d : ℤ)]).card : ℂ) -
+            linArcModelCoeff K b d * ∑ n ∈ Ico X (X + k), 1 / linArcDenominator K ℓ n) := by
+  obtain ⟨c, hc, hres⟩ := linear_major_arc_residue (b := b) hK
+    (linArcModuli_mem_bound_z3m9 hd).2.2.symm
+  refine ⟨c, hc, ?_⟩
+  rw [linArc_prefix_expand_z3m9 K b X k hk]
+  refine sum_congr rfl fun ℓ hℓ => ?_
+  obtain ⟨hpos, _, hgcd, _⟩ := linArcScales_mem_bound_z3m9 hℓ
+  have hdiv : (Int.gcd (b - 1) K : ℤ) ∣ (ℓ : ℤ) := by
+    rw [← hgcd]
+    exact Int.gcd_dvd_left _ _
+  have hdivNat : Int.gcd (b - 1) K ∣ ℓ := by exact_mod_cast hdiv
+  rw [sum_const, nsmul_eq_mul, mul_one,
+    linear_prime_count_of_reduced_class (L := X) (U := X + k) hK hpos hdivNat hres]
 
 /-- LEAF. CONDITIONAL. Published estimate of Section 10.3, displays 10.9 and 10.10 and the reductions on pages
 39 to 40. Uniformity in the endpoint is the input to partial summation. The convolution range is
