@@ -26,7 +26,9 @@ height 200, right half of the strip. HARD, CITED: zeta has no zero with `1/2 < R
 theorem backlund_no_zero_right_of_line_below_200 {ρ : ℂ} (h0 : 1 / 2 < ρ.re) (h1 : ρ.re < 1)
     (him0 : 0 < ρ.im) (him : ρ.im < 200) :
     riemannZeta ρ ≠ 0 := by
-  sorry
+  intro hz
+  have hre := backlund_zeros_on_line_below_200 hz (by linarith) h1 him0 him
+  linarith
 
 /-- Reflection of a zero in the critical strip: if `ζ ρ = 0` and `0 < Re ρ < 1` then
 `ζ (1 - conj ρ) = 0`. From the functional equation `riemannZeta_one_sub` at `s = conj ρ` and
