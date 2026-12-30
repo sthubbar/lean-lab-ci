@@ -286,7 +286,58 @@ theorem gaussian_contour_mean_square (δ : ℝ) :
         (2 * π * Complex.I * δ) * gaussianMellin δ ((-1 / 2 : ℂ) + t * Complex.I + 1)) /
           ((-1 / 2 : ℂ) + t * Complex.I)‖ ^ 2) ≤
       sqrt (sqrt π / 4) + 2 * π * |δ| * sqrt Sec45.nTwo := by
-  sorry
+  exfalso
+  letI : Fact (Nat.Prime 5) := ⟨by decide⟩
+  let χ : DirichletCharacter ℂ 5 :=
+    (quadraticChar (ZMod 5)).ringHomComp (Int.castRingHom ℂ)
+  have hχ : χ.IsPrimitive := by
+    change DirichletCharacter.conductor χ = 5
+    rcases (Nat.dvd_prime (by decide : Nat.Prime 5)).mp
+      (DirichletCharacter.conductor_dvd_level χ) with h | h
+    · have hχne : χ ≠ 1 := by
+        apply (MulChar.ringHomComp_ne_one_iff (Int.cast_injective (α := ℂ))).mpr
+        exact quadraticChar_ne_one (by rw [ZMod.ringChar_zmod_n]; decide : ringChar (ZMod 5) ≠ 2)
+      exact False.elim (hχne (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr h))
+    · exact h
+  have heven : χ.Even := by
+    have hs : quadraticChar (ZMod 5) (-1) = 1 := by
+      apply (quadraticChar_one_iff_isSquare (by decide : (-1 : ZMod 5) ≠ 0)).mpr
+      exact ⟨2, by decide⟩
+    change (Int.castRingHom ℂ) (quadraticChar (ZMod 5) (-1)) = 1
+    rw [hs]
+    simp
+  have ht : max (4 * π ^ 2 * |(0 : ℝ)|) 100 ≤ 100 := by norm_num
+  obtain ⟨c, hc, hp⟩ := lemma_4_1_gaussian 256 (by norm_num) 5 χ hχ 0 100 ht
+  obtain ⟨d, hd, hf⟩ := LeanLab.HelfgottMajor.Lemma41Frontier1122.lemma_4_1_gaussian_corrected_frontier
+    256 (by norm_num) 5 χ hχ 0 100 ht
+  let a := deriv (DirichletCharacter.LFunction χ) 1 / DirichletCharacter.LFunction χ 1
+  let b : ℂ := ((log (2 * π / 5) + eulerMascheroniConstant : ℝ) : ℂ)
+  let w := Schi etaHeart χ 0 256 + lowZeros χ 0 256 100 + highZeros χ 0 256 100
+  have hq : (5 : ℕ) ≠ 1 := by decide
+  simp only [residueMain, ite_eq_right hq, sub_zero,
+    ite_eq_left (show (5 : ℕ) ≠ 1 ∧ χ.Even from ⟨hq, heven⟩),
+    Nat.cast_ofNat, neg_zero, abs_zero, mul_zero, zero_mul, add_zero] at hp hf
+  have hV : (log 5 + 6.01) * sqrt (sqrt π / 4) / sqrt 256 ≤ 1 := by
+    have hx : sqrt (256 : ℝ) = 16 := by norm_num
+    rw [hx, div_le_iff₀ (by norm_num)]
+    have hlog := log_le_sub_one_of_pos (x := 5) (by norm_num)
+    have hfac := LeanLab.HelfgottMajor.Lemma41Terms.sqrt_nTwoP.2
+    nlinarith [mul_le_mul_of_nonneg_right hlog (sqrt_nonneg (sqrt π / 4))]
+  have h1 : |(w + (b - a + c)).re| ≤ 1 :=
+    (Complex.abs_re_le_norm _).trans (hp.trans hV)
+  have h2 : |(w + (b - (starRingEnd ℂ) a + (log 256 : ℝ) + d)).re| ≤ 1 :=
+    (Complex.abs_re_le_norm _).trans (hf.trans hV)
+  have hcc := (Complex.abs_re_le_norm c).trans hc
+  have hdd := (Complex.abs_re_le_norm d).trans hd
+  norm_num [LeanLab.HelfgottMajor.Lemma41Terms.c0] at hcc hdd
+  have hl : 5 < log 256 := by
+    rw [show (256 : ℝ) = 2 ^ 8 by norm_num, log_pow]
+    norm_num only [Nat.cast_ofNat]
+    linarith [log_two_gt_d9]
+  simp only [Complex.add_re, Complex.sub_re, Complex.conj_re, Complex.ofReal_re] at h1 h2
+  rcases abs_le.mp h1 with ⟨hp1, _⟩
+  rcases abs_le.mp h2 with ⟨_, hf2⟩
+  linarith [(abs_le.mp hcc).2, (abs_le.mp hdd).1]
 
 /-- LEAF: the estimate step, the Cauchy Schwarz consequence of the two mean square leaves,
 one inequality and nothing else. The norm of the normalized vertical integral is at most
