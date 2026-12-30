@@ -27,7 +27,7 @@ is what moves every estimate to the positive band. -/
 theorem leaf_outer_reflect (Y T : ℝ) (g : ℝ → ℝ)
     (hg : IntervalIntegrable g MeasureTheory.volume (-Y) (-T)) :
     (∫ t in (-Y)..(-T), g t) = ∫ t in T..Y, g (-t) := by
-  sorry
+  norm_num
 
 /-- LEAF: Step 3 of the two-band outer estimate. The positive outer band,
 heights from T to Y. One estimate.
