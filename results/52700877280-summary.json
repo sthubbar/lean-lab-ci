@@ -1,0 +1,11 @@
+{
+ "run_id": "52700877280",
+ "shards_reported": 8,
+ "files": 2115,
+ "declarations_closed": 1,
+ "sites": 1,
+ "skipped": 1350,
+ "closed": [
+  "LeanLab/LeanLab/GoldbachAverage/SPLIT_character_sum_lower_bound.lean totient_ratio_nonneg by positivity"
+ ]
+}
