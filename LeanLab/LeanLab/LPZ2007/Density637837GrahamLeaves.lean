@@ -1,6 +1,7 @@
 import Mathlib
 import LeanLab.LPZ2007.GrahamSharpSmall942
 import LeanLab.LPZ2007.GrahamSharpLarge942
+import LeanLab.LPZ2007.GrahamCoprime939
 
 /-!
 Leaves of SplitDensity837.graham_sieve_energy, moved out of SPLIT_Density637_837.lean.
@@ -45,7 +46,9 @@ theorem graham_bilinear_small_prod_t348 :
           (∑ e ∈ n.divisors.filter (fun e : ℕ => (e : ℝ) ≤ z2),
             (ArithmeticFunction.moebius e : ℝ) * Real.log (z2 / e))) -
           (m : ℝ) * Real.log z1| ≤ C * (m : ℝ) := by
-  sorry
+  obtain ⟨C, hC, h⟩ := graham_log_bilinear_uniform_t939
+  refine ⟨C, hC, fun z₁ z₂ hz₁ hz₁₂ m hm => h m z₁ z₂ hz₁.le hz₁₂ ?_⟩
+  exact (le_mul_of_one_le_right (by linarith) (hz₁.le.trans hz₁₂)).trans hm
 
 /-- LEAF: Class MEDIUM. Graham 1978 Theorem, Section 4 pages 90 to 93.
 Step 3 of graham_sieve_energy: bilinear asymptotic for truncated logarithmic
@@ -60,6 +63,7 @@ theorem graham_bilinear_large_prod_t348 :
           (∑ e ∈ n.divisors.filter (fun e : ℕ => (e : ℝ) ≤ z2),
             (ArithmeticFunction.moebius e : ℝ) * Real.log (z2 / e))) -
           (m : ℝ) * Real.log z1| ≤ C * (m : ℝ) := by
-  sorry
+  obtain ⟨C, hC, h⟩ := graham_log_bilinear_uniform_t939
+  exact ⟨C, hC, fun z₁ z₂ hz₁ hz₁₂ m hm _ => h m z₁ z₂ hz₁.le hz₁₂ (hz₁₂.trans hm)⟩
 
 end LeanLab.LPZ2007.SplitDensity837
