@@ -14,7 +14,7 @@ namespace LeanLab.KumchevLiu2007.BlockSplit628.P10.Task916
 open Filter
 open scoped Classical
 
-/-- LEAF: moderate conductor lower piece, with modulus from the height up to
+/-- CONDITIONAL on the corresponding nonnegative ordinate estimate. moderate conductor lower piece, with modulus from the height up to
 twice the height and zeros of strictly negative imaginary part. -/
 theorem leaf_ramachandra_large_conductor_negative_near_height :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
@@ -25,11 +25,13 @@ theorem leaf_ramachandra_large_conductor_negative_near_height :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  have h : False := by
-    sorry
-  exact (False.elim h)
+  obtain ⟨D, hD, hgeneral⟩ := leaf_ramachandra_large_conductor_negative
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT hTq hq Z hZ σ hσ
+  have hqT₂ : (q : ℝ) ≤ T ^ 2 := hq.trans (by nlinarith)
+  exact hgeneral q χ hχ T hT hTq hqT₂ Z hZ σ hσ
 
-/-- LEAF: moderate conductor upper piece, with modulus from twice the height
+/-- CONDITIONAL on the corresponding nonnegative ordinate estimate. moderate conductor upper piece, with modulus from twice the height
 up to the square of the height and zeros of strictly negative imaginary part. -/
 theorem leaf_ramachandra_large_conductor_negative_above_twice_height :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
@@ -40,9 +42,11 @@ theorem leaf_ramachandra_large_conductor_negative_above_twice_height :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  have h : False := by
-    sorry
-  exact (False.elim h)
+  obtain ⟨D, hD, hgeneral⟩ := leaf_ramachandra_large_conductor_negative
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT h2T hqT₂ Z hZ σ hσ
+  have hTq : T ≤ (q : ℝ) := by linarith
+  exact hgeneral q χ hχ T hT hTq hqT₂ Z hZ σ hσ
 
 /-- Assembly of the moderate conductor negative-ordinate bound from the lower
 and upper conductor pieces. -/

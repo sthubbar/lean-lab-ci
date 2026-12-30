@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.P10Density916
+import LeanLab.HelfgottMajor.ZeroCount1623
 
 /-!
 Split of `leaf_ramachandra_moderate_conductor_density`.
@@ -13,7 +14,64 @@ real part at least one.
 namespace LeanLab.KumchevLiu2007.BlockSplit628.P10.Task916
 
 open Filter
-open scoped Classical
+open scoped Classical ComplexConjugate
+
+/-- Conjugation sends the negative ordinates to the nonnegative ones
+of the inverse character with the same multiplicities. -/
+theorem ramachandra_negative_count_le_reflected {q : ℕ} [NeZero q]
+    {χ : DirichletCharacter ℂ q} {T σ : ℝ} {Z : Finset ℂ} (hZ : IsZeroSet χ T Z) :
+    ∃ R : Finset ℂ, IsZeroSet χ⁻¹ T R ∧
+      (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
+      ∑ ρ ∈ (R.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => 0 ≤ ρ.im), (mult χ⁻¹ ρ : ℝ) := by
+  classical
+  let e : ℂ ↪ ℂ := ⟨starRingEnd ℂ, star_injective⟩
+  let N := (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < 0)
+  refine ⟨Z.map e, ?_, ?_⟩
+  · intro ρ
+    constructor
+    · intro hρ
+      obtain ⟨z, hz, rfl⟩ := Finset.mem_map.mp hρ
+      obtain ⟨hzero, hleft, hright, him⟩ := (hZ z).mp hz
+      have hz1 : z ≠ 1 := by
+        intro h
+        simp [h] at hright
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · change χ⁻¹.LFunction (conj z) = 0
+        rw [LeanLab.HelfgottMajor.ZeroCount1623.LFunction_inv_conj χ hz1, hzero, map_zero]
+      · simpa only [e, Function.Embedding.coeFn_mk, Complex.conj_re] using hleft
+      · simpa only [e, Function.Embedding.coeFn_mk, Complex.conj_re] using hright
+      · simpa only [e, Function.Embedding.coeFn_mk, Complex.conj_im, abs_neg] using him
+    · rintro ⟨hzero, hleft, hright, him⟩
+      have hρ1 : ρ ≠ 1 := by
+        intro h
+        simp [h] at hright
+      refine Finset.mem_map.mpr ⟨conj ρ, (hZ _).mpr ⟨?_, ?_, ?_, ?_⟩, by simp [e]⟩
+      · rw [← inv_inv χ, LeanLab.HelfgottMajor.ZeroCount1623.LFunction_inv_conj χ⁻¹ hρ1, hzero, map_zero]
+      · simpa only [Complex.conj_re] using hleft
+      · simpa only [Complex.conj_re] using hright
+      · simpa only [Complex.conj_im, abs_neg] using him
+  have hsubset : N.map e ⊆ ((Z.map e).filter (fun ρ => σ ≤ ρ.re)).filter
+      (fun ρ => 0 ≤ ρ.im) := by
+    intro ρ hρ
+    obtain ⟨z, hz, rfl⟩ := Finset.mem_map.mp hρ
+    obtain ⟨hz', him⟩ := Finset.mem_filter.mp hz
+    obtain ⟨hzZ, hre⟩ := Finset.mem_filter.mp hz'
+    exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_map.mpr ⟨z, hzZ, rfl⟩,
+      by simpa only [e, Function.Embedding.coeFn_mk, Complex.conj_re] using hre⟩,
+      by simpa only [e, Function.Embedding.coeFn_mk, Complex.conj_im] using neg_nonneg.mpr him.le⟩
+  change (∑ ρ ∈ N, (mult χ ρ : ℝ)) ≤ _
+  calc
+    _ = ∑ ρ ∈ N.map e, (mult χ⁻¹ ρ : ℝ) := by
+      rw [Finset.sum_map]
+      apply Finset.sum_congr rfl
+      intro z hz
+      have hzZ := (Finset.mem_filter.mp (Finset.mem_filter.mp hz).1).1
+      have hright := ((hZ z).mp hzZ).2.2.1
+      have hz1 : z ≠ 1 := by
+        intro h
+        simp [h] at hright
+      exact_mod_cast (LeanLab.HelfgottMajor.ZeroCount1623.mult_inv_conj χ hz1).symm
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsubset (fun _ _ _ => Nat.cast_nonneg _)
 
 /-- LEAF: small conductor range with nonnegative ordinate. For a primitive
 character whose modulus is at most the height, the zero density estimate with
@@ -32,7 +90,8 @@ theorem leaf_ramachandra_small_conductor_positive :
 
 /-- LEAF: small conductor range with negative ordinate. The same zero density
 estimate on the small conductor range and half open threshold interval, now
-for zeros with strictly negative imaginary part. -/
+for zeros with strictly negative imaginary part.
+CONDITIONAL on the corresponding nonnegative-ordinate density estimate. -/
 theorem leaf_ramachandra_small_conductor_negative :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
       χ.IsPrimitive → ∀ T : ℝ, 2 ≤ T → (q : ℝ) ≤ T →
@@ -42,7 +101,14 @@ theorem leaf_ramachandra_small_conductor_negative :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  obtain ⟨D, hD, hpos⟩ := leaf_ramachandra_small_conductor_positive
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT hq Z hZ σ hσ
+  have hχinv : χ⁻¹.IsPrimitive := by
+    rw [DirichletCharacter.isPrimitive_def, DirichletCharacter.conductor_inv]
+    exact hχ
+  obtain ⟨R, hR, hreflect⟩ := ramachandra_negative_count_le_reflected (σ := σ) hZ
+  exact hreflect.trans (hpos q χ⁻¹ hχinv T hT hq R hR σ hσ)
 
 /-- LEAF: moderate conductor range with nonnegative ordinate. For a primitive
 character whose modulus lies between the height and its square, the zero
@@ -61,7 +127,8 @@ theorem leaf_ramachandra_large_conductor_positive :
 
 /-- LEAF: moderate conductor range with negative ordinate. The same estimate
 on the range from the height to its square and the half open threshold
-interval, for zeros with strictly negative imaginary part. -/
+interval, for zeros with strictly negative imaginary part.
+CONDITIONAL on the corresponding nonnegative-ordinate density estimate. -/
 theorem leaf_ramachandra_large_conductor_negative :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
       χ.IsPrimitive → ∀ T : ℝ, 2 ≤ T → T ≤ (q : ℝ) → (q : ℝ) ≤ T ^ 2 →
@@ -71,7 +138,14 @@ theorem leaf_ramachandra_large_conductor_negative :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  obtain ⟨D, hD, hpos⟩ := leaf_ramachandra_large_conductor_positive
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT hq₁ hq₂ Z hZ σ hσ
+  have hχinv : χ⁻¹.IsPrimitive := by
+    rw [DirichletCharacter.isPrimitive_def, DirichletCharacter.conductor_inv]
+    exact hχ
+  obtain ⟨R, hR, hreflect⟩ := ramachandra_negative_count_le_reflected (σ := σ) hZ
+  exact hreflect.trans (hpos q χ⁻¹ hχinv T hT hq₁ hq₂ R hR σ hσ)
 
 /-- Assembly of the moderate conductor density leaf from the four pieces:
 small and moderate conductor ranges, and nonnegative and negative ordinates.

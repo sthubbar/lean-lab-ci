@@ -20,7 +20,7 @@ theorem split_nonprime_leaf_unfold_offDiagonal_r8k4 (X H B ε : ℝ) :
             (primeMinor X (windowY X ε) H (Real.log X ^ B) ((n : ℤ) - (m : ℤ)^2) *
               (starRingEnd ℂ) (primeMinor X (windowY X ε) H (Real.log X ^ B)
                 ((n : ℤ) - (r : ℤ)^2))).re := by
-  sorry
+  rfl
 
 /-- LEAF. Step two of the reindexing: interchange the outer finite sum over
 the translate integers with the finite sum over the nonprime roots, leaving
@@ -38,7 +38,7 @@ theorem split_nonprime_leaf_swap_outer_sum_r8k4 (X H B ε : ℝ) :
             (primeMinor X (windowY X ε) H (Real.log X ^ B) ((n : ℤ) - (m : ℤ)^2) *
               (starRingEnd ℂ) (primeMinor X (windowY X ε) H (Real.log X ^ B)
                 ((n : ℤ) - (r : ℤ)^2))).re := by
-  sorry
+  exact Finset.sum_comm
 
 /-- LEAF. Step three of the reindexing: for each fixed root, interchange the
 inner finite sum over the translate integers with the finite sum over the
@@ -54,7 +54,7 @@ theorem split_nonprime_leaf_swap_inner_sum_r8k4 (X H B ε : ℝ) (m : ℕ) :
           (primeMinor X (windowY X ε) H (Real.log X ^ B) ((n : ℤ) - (m : ℤ)^2) *
             (starRingEnd ℂ) (primeMinor X (windowY X ε) H (Real.log X ^ B)
               ((n : ℤ) - (r : ℤ)^2))).re := by
-  sorry
+  exact Finset.sum_comm
 
 /-- LEAF. Step four of the reindexing: pull the real part out of the finite
 sum over the translate integers for each ordered pair of distinct roots. -/
@@ -67,7 +67,7 @@ theorem split_nonprime_leaf_real_part_sum_r8k4 (X H B ε : ℝ) (m r : ℕ) :
         (primeMinor X (windowY X ε) H (Real.log X ^ B) ((n : ℤ) - (m : ℤ)^2) *
           (starRingEnd ℂ) (primeMinor X (windowY X ε) H (Real.log X ^ B)
             ((n : ℤ) - (r : ℤ)^2))).re := by
-  sorry
+  exact Complex.re_sum _ _
 
 /-- Assemble the reindexing from the four leaves: unfold the off diagonal,
 interchange the outer and inner finite sums and pull out the real part. -/

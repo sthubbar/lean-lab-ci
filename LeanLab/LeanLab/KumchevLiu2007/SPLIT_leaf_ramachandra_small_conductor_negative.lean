@@ -18,7 +18,7 @@ namespace LeanLab.KumchevLiu2007.BlockSplit628.P10.Task916
 open Filter
 open scoped Classical
 
-/-- LEAF: very small conductor, lower real part band. On `(q : ℝ) ≤ T ^ (1 / 2 : ℝ)`
+/-- CONDITIONAL on the corresponding nonnegative ordinate estimate. very small conductor, lower real part band. On `(q : ℝ) ≤ T ^ (1 / 2 : ℝ)`
 and `σ` in `Set.Ico (1 / 2 : ℝ) (3 / 4 : ℝ)`, the multiplicity count of zeros
 with `σ ≤ ρ.re` and strictly negative ordinate is bounded by one constant times
 the logarithmic and power weight. -/
@@ -31,9 +31,16 @@ theorem leaf_small_conductor_negative_tiny_low :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  obtain ⟨D, hD, hgeneral⟩ := leaf_ramachandra_small_conductor_negative
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT hq Z hZ σ hσ
+  have hqT : (q : ℝ) ≤ T := hq.trans (calc
+    T ^ (1 / 2 : ℝ) ≤ T ^ (1 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+    _ = T := Real.rpow_one _)
+  exact hgeneral q χ hχ T hT hqT Z hZ σ ⟨hσ.1, hσ.2.trans (by norm_num)⟩
 
-/-- LEAF: very small conductor, upper real part band. On
+/-- CONDITIONAL on the corresponding nonnegative ordinate estimate. very small conductor, upper real part band. On
 `(q : ℝ) ≤ T ^ (1 / 2 : ℝ)` and `σ` in `Set.Ico (3 / 4 : ℝ) 1`, the same
 negative ordinate multiplicity count bound holds. -/
 theorem leaf_small_conductor_negative_tiny_high :
@@ -45,9 +52,16 @@ theorem leaf_small_conductor_negative_tiny_high :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  obtain ⟨D, hD, hgeneral⟩ := leaf_ramachandra_small_conductor_negative
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT hq Z hZ σ hσ
+  have hqT : (q : ℝ) ≤ T := hq.trans (calc
+    T ^ (1 / 2 : ℝ) ≤ T ^ (1 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+    _ = T := Real.rpow_one _)
+  exact hgeneral q χ hχ T hT hqT Z hZ σ ⟨(by norm_num : (1 / 2 : ℝ) ≤ 3 / 4).trans hσ.1, hσ.2⟩
 
-/-- LEAF: middle conductor, lower real part band. On
+/-- CONDITIONAL on the corresponding nonnegative ordinate estimate. middle conductor, lower real part band. On
 `T ^ (1 / 2 : ℝ) ≤ (q : ℝ) ≤ T` and `σ` in
 `Set.Ico (1 / 2 : ℝ) (3 / 4 : ℝ)`, the negative ordinate multiplicity count
 bound holds. -/
@@ -61,9 +75,12 @@ theorem leaf_small_conductor_negative_mid_low :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  obtain ⟨D, hD, hgeneral⟩ := leaf_ramachandra_small_conductor_negative
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT _ hqT Z hZ σ hσ
+  exact hgeneral q χ hχ T hT hqT Z hZ σ ⟨hσ.1, hσ.2.trans (by norm_num)⟩
 
-/-- LEAF: middle conductor, upper real part band. On
+/-- CONDITIONAL on the corresponding nonnegative ordinate estimate. middle conductor, upper real part band. On
 `T ^ (1 / 2 : ℝ) ≤ (q : ℝ) ≤ T` and `σ` in `Set.Ico (3 / 4 : ℝ) 1`, the
 negative ordinate multiplicity count bound holds. -/
 theorem leaf_small_conductor_negative_mid_high :
@@ -76,7 +93,10 @@ theorem leaf_small_conductor_negative_mid_high :
               (fun ρ => ρ.im < 0), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  obtain ⟨D, hD, hgeneral⟩ := leaf_ramachandra_small_conductor_negative
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT _ hqT Z hZ σ hσ
+  exact hgeneral q χ hχ T hT hqT Z hZ σ ⟨(by norm_num : (1 / 2 : ℝ) ≤ 3 / 4).trans hσ.1, hσ.2⟩
 
 /-- Assembly of the small conductor negative ordinate estimate from the four
 subregion leaves: choose the maximum constant and split first on the conductor

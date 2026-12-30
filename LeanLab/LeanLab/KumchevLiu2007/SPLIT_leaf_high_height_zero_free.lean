@@ -36,12 +36,22 @@ theorem leaf_conductor_regime_zero_free :
 theorem leaf_height_term_positive (t : ℝ) (ht : 10 ≤ t) :
     0 < Real.log t ^ (2 / 3 : ℝ) *
       Real.log (Real.log t) ^ (1 / 3 : ℝ) := by
-  sorry
+  have ht0 : (0 : ℝ) < t := by linarith
+  have hlog10 : (1 : ℝ) < Real.log 10 := by
+    rw [← Real.log_exp 1]
+    exact Real.log_lt_log (Real.exp_pos _) (by linarith [Real.exp_one_lt_d9])
+  have hlogt : (1 : ℝ) < Real.log t :=
+    lt_of_lt_of_le hlog10 (Real.log_le_log (by norm_num) ht)
+  have hloglog : 0 < Real.log (Real.log t) := Real.log_pos hlogt
+  exact mul_pos (Real.rpow_pos_of_pos (by linarith) _)
+    (Real.rpow_pos_of_pos hloglog _)
 
 /-- LEAF. Positivity of the conductor logarithm for nonzero modulus. -/
 theorem leaf_conductor_term_positive (q : ℕ) [NeZero q] :
     0 < Real.log (2 * (q : ℝ)) := by
-  sorry
+  have hq : (1 : ℝ) ≤ (q : ℝ) := by
+    exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+  exact Real.log_pos (by linarith)
 
 /-- Assembly of the split statement from the four leaves. -/
 theorem leaf_high_height_zero_free_split :

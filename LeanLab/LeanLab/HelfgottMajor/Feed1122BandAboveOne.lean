@@ -261,7 +261,8 @@ theorem band_above_one_card_level_five (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 5) :
     ((stripZeros_finite χ (2 * Real.pi * Real.exp 1 / (q : ℝ))).toFinset.filter
       (fun ρ => 0 ≤ ρ.im ∧ 1 < ρ.im)).card ≤ 1 := by
-  sorry
+  rw [card6_window_empty_five χ hχ hq]
+  simp
 
 /-- Conductor `6` carries no primitive character, so this case is empty. Proved. -/
 theorem band_above_one_card_level_six (χ : DirichletCharacter ℂ q)
