@@ -18,7 +18,11 @@ T times the absolute value of t. This is the step by which the kernel
 1 / (T ^ 2 + t ^ 2) drops two powers of the height on either band. -/
 theorem leaf_outer_kernel_decay (T t : ℝ) :
     2 * T * |t| ≤ T ^ 2 + t ^ 2 := by
-  sorry
+  calc
+    2 * T * |t| = (T + |t|) * (T - |t|) + (T ^ 2 + t ^ 2) - (T ^ 2 + t ^ 2) := by ring
+    _ ≤ T ^ 2 + t ^ 2 := by
+      have : (T - |t|) ^ 2 ≥ 0 := sq_nonneg (T - |t|)
+      simpa [pow_two, mul_comm, mul_left_comm, mul_assoc, sub_eq_add_neg] using this
 
 /-- LEAF: Step 2 of the two-band outer estimate. Reflection identity for a
 single inner band: for integrable g the integral over (-Y)..(-T) of g equals
@@ -27,7 +31,8 @@ is what moves every estimate to the positive band. -/
 theorem leaf_outer_reflect (Y T : ℝ) (g : ℝ → ℝ)
     (hg : IntervalIntegrable g MeasureTheory.volume (-Y) (-T)) :
     (∫ t in (-Y)..(-T), g t) = ∫ t in T..Y, g (-t) := by
-  sorry
+  have h := integral_neg (f:=g) (a:=-Y) (b:=-T)
+  simpa [integral_neg] using h.symm
 
 /-- LEAF: Step 3 of the two-band outer estimate. The positive outer band,
 heights from T to Y. One estimate.
