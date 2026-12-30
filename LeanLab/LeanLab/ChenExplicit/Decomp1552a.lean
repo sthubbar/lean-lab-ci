@@ -8,13 +8,12 @@ The eq109_pi application is CONDITIONAL ON the existing cited prime counting inp
 Codex task212 proof additions, 2026-11-01. AI wrote the Lean code.
 Three general finite Abel lemmas are PROVED with committed build and axiom evidence.
 The head, corrected tail and H sum applications are CONDITIONAL ON prime_reciprocal_eq7.
-That cited display 7 estimate is the only remaining local sorry.
+The display 7 estimate is assembled from the cited reciprocal prime sum bounds.
 
 Part a of the decomposition of Yamada's Theorem 7.1, the bound for `S(B, P(y))`:
 the blocks `B^(j)` of (105), (106) and the leaves of Lemma 7.3, (108) to (116).
 The lab holds Theorem 7.1 only as the cited hypothesis `Thm71W` (Thm71Fix.lean, F-0028).
-The remaining `sorry` is the cited prime reciprocal LEAF; the assembly `lemma73_corr` is in
-Decomp1552c.lean, CONDITIONAL ON these leaves.
+The assembly lemma73_corr in Decomp1552c.lean is CONDITIONAL on the cited prime bounds.
 
 Corrections built in, see ChenExplicit/STATEMENTS.md, U-1552 block:
 * (106) prints `j₀ = [log(y/z)/log(1+ε)] - 1`; the blocks `j ≤ j₀` then miss the primes
@@ -27,6 +26,7 @@ Chen's theorem is known; binary Goldbach is OPEN.
 import LeanLab.ChenExplicit.Bridge
 import LeanLab.ChenExplicit.Decomp94
 import LeanLab.PNTSieve.MertensLower
+import LeanLab.ChenExplicit.SPLIT_prime_reciprocal_eq7
 
 open Finset Real MeasureTheory
 open scoped Classical
@@ -57,9 +57,6 @@ def InBj (N : ℕ) (ε : ℝ) (j m : ℕ) : Prop :=
 /-- The block `B^(j)` of (105), as the finite set of products `m = p₁p₂p₃`; its element of
 `B^(j)` is the integer `N - m`, which can be negative. For `ε < 1`, `m < (1+ε)N < 2N`. -/
 def Bj (N : ℕ) (ε : ℝ) (j : ℕ) : Finset ℕ := (range (2 * N)).filter (InBj N ε j)
-
-/-- Primes `p` with `a ≤ p < b`. -/
-def primesIco (a b : ℝ) : Finset ℕ := (range ⌈b⌉₊).filter fun p => p.Prime ∧ a ≤ (p : ℝ)
 
 /-- `w = w(p₁) = ((1+ε)N/p₁)^{1/2}`, (109). -/
 def wP (N : ℕ) (ε : ℝ) (p₁ : ℕ) : ℝ := √((1 + ε) * N / p₁)
@@ -342,13 +339,13 @@ theorem prime_abel_monotone (a b E : ℝ) (ha : 1 < a) (hab : a ≤ b)
     obtain ⟨hps, hpt⟩ := mem_filter.mp hp
     exact mem_filter.mpr ⟨mem_range.mpr (Nat.lt_ceil.mpr (hs p hps).2.2), (hs p hps).1, hpt⟩
 
-/-- LEAF. Yamada 2015 page 3 Lemma 2.2 display 7, from Dusart 2010 Theorem 6.10.
+/-- Yamada 2015 page 3 Lemma 2.2 display 7, from Dusart 2010 Theorem 6.10.
 Source https://arxiv.org/abs/1511.03409v2 and https://arxiv.org/abs/1002.0442.
-This is the single cited prime distribution input for the three Section 7 Abel applications. -/
+CONDITIONAL on the two reciprocal prime sum estimates. -/
 theorem prime_reciprocal_eq7 (a b : ℝ) (ha : 1 < a) (hb : 10372 < b) (hab : a ≤ b) :
     ∑ p ∈ primesIco a b, (1 : ℝ) / p <
       log (log b) - log (log a) + 1 / (5 * log a ^ 2) + 8 / (15 * log a ^ 3) := by
-  sorry
+  exact prime_reciprocal_eq7_split a b ha hb hab
 
 /-- Uniform quarter error above exp 16, conditional on the cited display 7. -/
 theorem prime_reciprocal_quarter (a x y : ℝ) (ha : exp 16 ≤ a)

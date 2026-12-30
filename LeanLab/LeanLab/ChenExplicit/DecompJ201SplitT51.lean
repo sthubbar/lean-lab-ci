@@ -11,7 +11,7 @@ is f₁(s) = s - 2e^γ log(s - 1) on 2 ≤ s ≤ 4, from eq 41 with f₁(2) = 2.
 `thm51_leaf1_of_leaves` has exactly the statement of `thm51_leaf1` and no sorry of its own;
 it is CONDITIONAL ON the two LEAFs. Chen's theorem is known; binary Goldbach is OPEN.
 -/
-import LeanLab.ChenExplicit.DecompJ201
+import LeanLab.ChenExplicit.Yamada
 import LeanLab.BS2022GRH.PortedMertens
 -- Import note: `LeanLab.BS2022GRH.PortedMertens` is Mathlib-only and `sorry`-free; it supplies
 -- the explicit first-order form of Mertens' estimate that the proof of `eq79_bound` uses.

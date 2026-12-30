@@ -5,7 +5,9 @@ On the large range it combines the logarithm of the finite product, an explicit
 lower bound for the reciprocal prime sum, a tail comparison for the second order
 logarithmic factors, and one real-variable comparison.
 -/
-import LeanLab.ChenExplicit.MertensProduct260
+import LeanLab.ChenExplicit.Reductions
+import LeanLab.ChenExplicit.DecompDusartMertensFinite
+import LeanLab.ChenExplicit.SPLIT_prime_reciprocal_eq7
 
 open Finset Real
 open scoped Classical
@@ -13,8 +15,34 @@ open scoped Classical
 noncomputable section
 namespace LeanLab.ChenExplicit.Mertens260
 
-/-- LEAF: the short range step, checking the product bound directly for all real
-`x` with `1 < x` and `x ≤ 10372`. -/
+/-- The reciprocal square tail is bounded by a telescoping reciprocal tail. -/
+theorem reciprocal_square_tail (k : ℕ) (hk : 2 < k) :
+    (∑' n : ℕ, 1 / (((n + k : ℕ) : ℝ) - 1) ^ 2) ≤ 1 / ((k : ℝ) - 2) := by
+  have hkR : (2 : ℝ) < k := by exact_mod_cast hk
+  apply Real.tsum_le_of_sum_range_le (fun n => by positivity)
+  intro B
+  have hb : (∑ n ∈ range B, 1 / (((n + k : ℕ) : ℝ) - 1) ^ 2) ≤
+      1 / ((k : ℝ) - 2) - 1 / ((B : ℝ) + k - 2) := by
+    induction B with
+    | zero => simp
+    | succ B ih =>
+      rw [sum_range_succ]
+      push_cast at *
+      have hB : (0 : ℝ) ≤ B := Nat.cast_nonneg B
+      have he : 1 / ((B : ℝ) + k - 1) ^ 2 ≤
+          1 / ((B : ℝ) + k - 2) - 1 / ((B : ℝ) + 1 + k - 2) := by
+        rw [div_sub_div _ _ (by linarith) (by linarith)]
+        rw [div_le_div_iff₀ (by nlinarith) (by nlinarith)]
+        nlinarith
+      linarith
+  have hnon : 0 ≤ 1 / ((B : ℝ) + k - 2) := by
+    apply div_nonneg zero_le_one
+    have := Nat.cast_nonneg (α := ℝ) B
+    linarith
+  linarith
+
+/-- The short range of Dusart 2010 page 11 Theorem 6.12.
+The finite certificate covers from two through 10372. -/
 theorem leaf_small_range (x : ℝ) (hx : 1 < x) (hxle : x ≤ 10372) :
     (∏ p ∈ (range (⌊x⌋₊ + 1)).filter Nat.Prime, (1 - 1 / (p : ℝ))) ≤
       exp (-eulerMascheroniConstant) / log x * (1 + 1 / (5 * log x ^ 2)) := by
@@ -72,8 +100,7 @@ theorem leaf_small_range (x : ℝ) (hx : 1 < x) (hxle : x ≤ 10372) :
           have h : 0 ≤ 1 / (p : ℝ) := by positivity
           linarith
       _ = 1 := by simp
-  ·
-    sorry
+  · exact DusartMertensFinite.small_mertens_product (le_of_not_ge hx2) hxle
 
 /-- LEAF: the logarithm step, rewriting the logarithm of the finite product at
 most `x` as the sum of the logarithms of its factors. -/
@@ -89,18 +116,22 @@ theorem leaf_log_prod_eq (x : ℝ) (hx : 1 < x) :
   linarith
 
 /-- LEAF: the reciprocal prime sum step, giving the explicit lower estimate
-with the Euler constant and the convergent prime correction series for `x ≥ 10372`. -/
+with the Euler constant and the convergent prime correction series for `x ≥ 10372`.
+CONDITIONAL on D1552.prime_reciprocal_abs_lower. -/
 theorem leaf_reciprocal_sum_lower (x : ℝ) (hx : 10372 ≤ x) :
     log (log x) +
         (eulerMascheroniConstant +
           ∑' n : ℕ, (if n.Prime then log (1 - 1 / (n : ℝ)) + 1 / (n : ℝ) else 0)) -
       1 / (10 * log x ^ 2) - 4 / (15 * log x ^ 3) ≤
     ∑ p ∈ (range (⌊x⌋₊ + 1)).filter Nat.Prime, (1 : ℝ) / p := by
-  have hlogpos : 0 < log x := Real.log_pos (by linarith)
-  have hsum0 : 0 ≤ ∑ p ∈ (range (⌊x⌋₊ + 1)).filter Nat.Prime, (1 : ℝ) / p :=
-    Finset.sum_nonneg (fun p _ => by positivity)
-  have hgamma := Real.eulerMascheroniConstant_lt_two_thirds
-  sorry
+  refine (D1552.prime_reciprocal_abs_lower x (by linarith)).trans ?_
+  apply sum_le_sum_of_subset_of_nonneg
+  · intro p hp
+    obtain ⟨hceil, hprime, _⟩ := mem_filter.mp hp
+    have hpx : (p : ℝ) < x := Nat.lt_ceil.mp (mem_range.mp hceil)
+    exact mem_filter.mpr ⟨mem_range.mpr (Nat.lt_succ_of_le (Nat.le_floor hpx.le)), hprime⟩
+  · intro p _ _
+    positivity
 
 /-- LEAF: the tail step, bounding the finite sum of the second order logarithmic
 factors by its full series plus the explicit tail term `2 / x` for `x ≥ 10372`. -/
@@ -210,7 +241,7 @@ theorem leaf_error_comparison (x : ℝ) (hx : 10372 ≤ x) :
   linarith
 
 /-- Assembly of the split bound from the five leaves above, without any `sorry`.
-CONDITIONAL on leaf_small_range and leaf_reciprocal_sum_lower. -/
+CONDITIONAL on leaf_reciprocal_sum_lower. -/
 theorem dusart_mertens_upper_split (x : ℝ) (hx : 1 < x) :
     (∏ p ∈ (range (⌊x⌋₊ + 1)).filter Nat.Prime, (1 - 1 / (p : ℝ))) ≤
       exp (-eulerMascheroniConstant) / log x * (1 + 1 / (5 * log x ^ 2)) := by

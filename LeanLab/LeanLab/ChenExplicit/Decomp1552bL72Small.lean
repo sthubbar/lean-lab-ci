@@ -12,7 +12,7 @@ Split of the LEAF `Split1552bL72.small_sector_of_prime_sum`.
 `small_sector_of_leaves` has exactly the statement of `small_sector_of_prime_sum`.
 It is CONDITIONAL ON the one LEAF `recip_totient_sum_le`. Chen's theorem is known; binary Goldbach is OPEN.
 -/
-import LeanLab.ChenExplicit.Decomp324a
+import LeanLab.ChenExplicit.Decomp1552bL72Core
 
 open Finset Real
 open scoped Classical

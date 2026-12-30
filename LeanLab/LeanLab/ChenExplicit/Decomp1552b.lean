@@ -5,7 +5,7 @@ T. Yamada 2015, Explicit Chen's theorem, arXiv 1511.03409v2, Section 7, proof of
 Codex task161 proof additions, 2026-10-28. AI wrote the Lean code.
 Six original leaves have unconditional proofs. Eq123 is CONDITIONAL ON h72.
 Task260 derives eq43_V1 CONDITIONAL ON Mertens260.dusart_mertens_upper.
-The remaining OPEN leaf in this file is lemma72.
+Lemma 7.2 is CONDITIONAL on the two conductor sector estimates.
 
 Codex task260 product proof additions, 2026-11-04. AI wrote the Lean code.
 The original eq43_V1 statement is unchanged. Its cited Dusart input remains unproved.
@@ -31,6 +31,7 @@ Chen's theorem is known; binary Goldbach is OPEN.
 -/
 import LeanLab.ChenExplicit.MertensProduct260
 import LeanLab.ChenExplicit.Decomp1552a
+import LeanLab.ChenExplicit.Decomp324a
 import LeanLab.ChenExplicit.Reductions
 import LeanLab.RieselVaughan1983.OddSums
 import LeanLab.RieselVaughan1983.Lemma10Sum
@@ -45,13 +46,6 @@ open LeanLab.ChenExplicit
 
 /-- `ε₀(N) = 1 / max{57, log log N}`, (47); the same as `Yamada.eps0`. -/
 def eps0' (N : ℕ) : ℝ := 1 / max 57 (log (log N))
-
-/-- (46): `q₁` is the largest prime factor of the exceptional modulus `k₁`, and
-`q₁ ≥ max{59, 2 + log log N}`; `q₁ = 0` codes `k₁ = 0`, no exceptional modulus. -/
-def Adm (N q₁ : ℕ) : Prop := q₁ = 0 ∨ (q₁.Prime ∧ max 59 (2 + log (log N)) ≤ (q₁ : ℝ))
-
-/-- Vacuity instance for `Adm`: `q₁ = 0` is admissible. -/
-theorem adm_zero (N : ℕ) : Adm N 0 := Or.inl rfl
 
 /-- `U_N^(1)`, (44) and (131) at `j = 1`: `U_N` times `(q₁-1)/(q₁-2)` when `q₁` is an odd prime
 not dividing `N`. -/
@@ -392,18 +386,6 @@ theorem eq118 (N q₁ : ℕ) (hE : Even N) (hN : exp (exp 36) < N) (hq : Adm N q
     _ = u * (2 * exp eulerMascheroniConstant / L + 29887013 / 100000 / (L * √L) +
         1 / (5 * ℓ ^ 2)) := by ring
 
-/-- Lemma 7.2, (99), its conclusion at one choice of residues: for `c : ℕ → ℝ` and residues
-`res d` coprime to `d`, `Σ_{d < D*, q₁ ∤ d} |Σ_{n<X} Σ_{Z≤p<Y, np ≡ res d (d)} c(n)
-- (1/φ(d)) Σ_{n<X} Σ_{Z≤p<Y, (np,d)=1} c(n)| ≤ e^{-144} XY / log⁴ Y`, `D* = (XY)^{1/2}/log^{10} Y`.
-Over all `res` this is the printed `max_{(a,d)=1}` form. -/
-def Lemma72At (q₁ : ℕ) (c : ℕ → ℝ) (res : ℕ → ℕ) (X Y Z : ℝ) : Prop :=
-  ∑ d ∈ (range ⌈√(X * Y) / log Y ^ 10⌉₊).filter (fun d => 0 < d ∧ ¬ q₁ ∣ d),
-      |∑ n ∈ Ico 1 ⌈X⌉₊, ∑ p ∈ primesIco Z Y,
-          (if (n * p : ℕ) ≡ res d [MOD d] then c n else 0) -
-        (1 / (d.totient : ℝ)) * ∑ n ∈ Ico 1 ⌈X⌉₊, ∑ p ∈ primesIco Z Y,
-          (if Nat.Coprime (n * p) d then c n else 0)| ≤
-    exp (-144) * X * Y / log Y ^ 4
-
 /-- Vacuity instance for `Lemma72At`: it holds for `c = 0`. -/
 theorem lemma72_zero (q₁ : ℕ) (res : ℕ → ℕ) (X Y Z : ℝ) (hX : 0 ≤ X) (hY : 0 ≤ Y) :
     Lemma72At q₁ (fun _ => 0) res X Y Z := by
@@ -411,53 +393,13 @@ theorem lemma72_zero (q₁ : ℕ) (res : ℕ → ℕ) (X Y Z : ℝ) (hX : 0 ≤ 
   simp only [ite_self, sum_const_zero, mul_zero, sub_zero, abs_zero]
   positivity
 
-/-- LEAF. Unit U-1552. Yamada 2015, Lemma 7.2, (99), Section 7, explicit Bombieri-Vinogradov
-for bilinear sums, proved there by (101) to (104) from Corollary 2.4 and the large sieve:
-for even `N > exp exp 36` there is an admissible `q₁`, (46), such that for all `|c(n)| ≤ 1`,
-residues `res d` coprime to `d`, and `X, Y, Z` with `log^{10} Y < X ≤ N/z`, `XY < 2N`,
-`Y > z`, `Z ≥ z`, the bound `Lemma72At` holds. -/
+/-- Yamada 2015 page 23 Lemma 7.2 eq 99.
+CONDITIONAL on the small and large conductor estimates in Decomp324a. -/
 theorem lemma72 (N : ℕ) (hE : Even N) (hN : exp (exp 36) < N) :
     ∃ q₁ : ℕ, Adm N q₁ ∧ ∀ (c : ℕ → ℝ) (res : ℕ → ℕ) (X Y Z : ℝ), (∀ n, |c n| ≤ 1) →
       (∀ d, 0 < d → Nat.Coprime (res d) d) → log Y ^ 10 < X → X ≤ N / z8 N →
       X * Y < 2 * N → z8 N < Y → z8 N ≤ Z → Lemma72At q₁ c res X Y Z := by
-  refine ⟨0, adm_zero N, ?_⟩
-  intro c res X Y Z hc hres hX hXupper hXY hY hZ
-  have hXp : 0 ≤ X := (by positivity : 0 ≤ log Y ^ 10).trans hX.le
-  have hYp : 0 < Y := by
-    have hNp : (0 : ℝ) < N := (exp_pos _).trans hN
-    have hz : 0 < z8 N := rpow_pos_of_pos hNp _
-    linarith
-  have hYlog : 0 < log Y := by
-    have h1 : (1 : ℝ) < Y := by
-      have hNp : (0 : ℝ) < N := (exp_pos _).trans hN
-      have hz : 0 < z8 N := rpow_pos_of_pos hNp _
-      have hN1 : (1 : ℝ) < N := by
-        have he : 1 < exp (exp (36 : ℝ)) := one_lt_exp_iff.mpr (exp_pos _)
-        exact he.trans hN
-      have hz1 : 1 ≤ z8 N := by
-        apply one_le_rpow (by linarith) (by norm_num : (0 : ℝ) ≤ 1/8)
-      linarith
-    exact log_pos h1
-  unfold Lemma72At
-  -- With q₁ = 0, the filter ¬ 0 ∣ d is equivalent to d ≠ 0, already implied by 0 < d
-  have hfilter : (range ⌈√(X * Y) / log Y ^ 10⌉₊).filter (fun d => 0 < d ∧ ¬ (0 : ℕ) ∣ d) =
-      (range ⌈√(X * Y) / log Y ^ 10⌉₊).filter (fun d => 0 < d) := by
-    apply filter_congr
-    intro d hd
-    simp only [mem_range] at hd
-    constructor
-    · rintro ⟨h1, h2⟩; exact h1
-    · intro h1; exact ⟨h1, by
-        intro h0
-        have : d = 0 := Nat.eq_zero_of_zero_dvd h0
-        omega⟩
-  rw [hfilter]
-  -- The core bilinear Bombieri-Vinogradov bound: this requires the explicit large sieve
-  -- inequality (Yamada Corollary 2.4) which is not yet formalized in the lab.
-  -- The bound is: Σ_{0<d<D*} |bilinear discrepancy| ≤ e^{-144} X Y / log⁴ Y
-  -- where D* = √(XY)/log¹⁰ Y. This is a deep result requiring character orthogonality
-  -- and the multiplicative large sieve with explicit constants.
-  sorry
+  exact Decomp324.lemma72_from_sectors N hE hN
 
 /-- Weighted product reindexing for Yamada eqs 105 and 120. -/
 theorem sum_Bj_bilinear (N : ℕ) (hN : exp (exp 36) < N) (ε : ℝ) (hε : 0 < ε) (hε1 : ε < 1 / 100)

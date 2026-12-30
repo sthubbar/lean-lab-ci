@@ -13,6 +13,8 @@ Decomp1552b.lean and this file, and on the Cited Theorem 3.1 application `thm31_
 Chen's theorem is known; binary Goldbach is OPEN.
 -/
 import LeanLab.ChenExplicit.Decomp1552b
+import LeanLab.ChenExplicit.Decomp1552bLarge
+import LeanLab.ChenExplicit.Decomp1552bSplitL72
 import LeanLab.ChenExplicit.Thm71Fix
 import LeanLab.ChenExplicit.BJSCbar
 
@@ -334,14 +336,12 @@ theorem lemma73_corr (N : ℕ) (hE : Even N) (hN : exp (exp 36) < N) (ε : ℝ) 
     _ = (1 + ε) * N * ((I + 1 / 10 ^ 8) / L + (2207 / 1000 + 5 * ε) / L ^ 2) := by
         rw [hA]; ring
 
-/-- (124) to (126) together: for even `N > exp exp 36`, `0 < ε < 1/100`, `q₁` from `lemma72`,
-`Σ_j Σ_{d<D, d ∣ P^(1)(y)} |r_d^(j)| ≤ e^{-138} N/(ε log³ N)`. PROVED, CONDITIONAL ON the
-leaves `eq123`, `eq124`, `eq126`, `eq125_phi`, `eq125_num`. -/
-theorem remainder_le (N q₁ : ℕ) (hE : Even N) (hN : exp (exp 36) < N) (hq : Adm N q₁)
-    (h72 : ∀ (c : ℕ → ℝ) (res : ℕ → ℕ) (X Y Z : ℝ), (∀ n, |c n| ≤ 1) →
-      (∀ d, 0 < d → Nat.Coprime (res d) d) → log Y ^ 10 < X → X ≤ N / z8 N →
-      X * Y < 2 * N → z8 N < Y → z8 N ≤ Z → Lemma72At q₁ c res X Y Z)
-    (ε : ℝ) (hε : 0 < ε) (hε1 : ε < 1 / 100) :
+/-- Yamada 2015 pages 28 and 29 eqs 123 to 126.
+Sum the remainder using the local estimate on each geometric block. -/
+theorem remainder_le_of_blocks (N q₁ : ℕ) (hE : Even N) (hN : exp (exp 36) < N) (hq : Adm N q₁)
+    (ε : ℝ) (hε : 0 < ε) (hε1 : ε < 1 / 100)
+    (hblock : ∀ j < Jblk N ε, ∑ d ∈ Dset N q₁, |r1 N ε j d| ≤
+      exp (-144) * (1 + ε) * N / log (Yj N ε j) ^ 4) :
     ∑ j ∈ range (Jblk N ε), ∑ d ∈ Dset N q₁, |rj N ε j d| ≤
       exp (-138) * N / (ε * log N ^ 3) := by
   have hN0 : (0 : ℝ) < N := lt_trans (exp_pos _) hN
@@ -359,7 +359,7 @@ theorem remainder_le (N q₁ : ℕ) (hE : Even N) (hN : exp (exp 36) < N) (hq : 
   have h2 : ∑ j ∈ range (Jblk N ε), ∑ d ∈ Dset N q₁, |r1 N ε j d| ≤
       6 / 5 * exp (-139) * N / (ε * log N ^ 3) :=
     (Finset.sum_le_sum fun j hj =>
-      eq123 N q₁ hE hN hq h72 ε hε hε1 j (Finset.mem_range.mp hj)).trans (eq124 N hN ε hε hε1)
+      hblock j (Finset.mem_range.mp hj)).trans (eq124 N hN ε hε hε1)
   have h3 : ∑ d ∈ Dset N q₁, ∑ j ∈ range (Jblk N ε), |r2 N ε j d| ≤
       8 * (N : ℝ) ^ ((7 : ℝ) / 8) * log N := by
     calc ∑ d ∈ Dset N q₁, ∑ j ∈ range (Jblk N ε), |r2 N ε j d|
@@ -386,12 +386,26 @@ theorem remainder_le (N q₁ : ℕ) (hE : Even N) (hN : exp (exp 36) < N) (hq : 
     nlinarith
   linarith
 
+/-- (124) to (126) together: for even `N > exp exp 36`, `0 < ε < 1/100`, `q₁` from `lemma72`,
+`Σ_j Σ_{d<D, d ∣ P^(1)(y)} |r_d^(j)| ≤ e^{-138} N/(ε log³ N)`. PROVED, CONDITIONAL ON the
+leaves `eq123`, `eq124`, `eq126`, `eq125_phi`, `eq125_num`. -/
+theorem remainder_le (N q₁ : ℕ) (hE : Even N) (hN : exp (exp 36) < N) (hq : Adm N q₁)
+    (h72 : ∀ (c : ℕ → ℝ) (res : ℕ → ℕ) (X Y Z : ℝ), (∀ n, |c n| ≤ 1) →
+      (∀ d, 0 < d → Nat.Coprime (res d) d) → log Y ^ 10 < X → X ≤ N / z8 N →
+      X * Y < 2 * N → z8 N < Y → z8 N ≤ Z → Lemma72At q₁ c res X Y Z)
+    (ε : ℝ) (hε : 0 < ε) (hε1 : ε < 1 / 100) :
+    ∑ j ∈ range (Jblk N ε), ∑ d ∈ Dset N q₁, |rj N ε j d| ≤
+      exp (-138) * N / (ε * log N ^ 3) := by
+  refine remainder_le_of_blocks N q₁ hE hN hq ε hε hε1 ?_
+  intro j hj
+  exact eq123 N q₁ hE hN hq h72 ε hε hε1 j hj
+
 /-- Yamada 2015, Theorem 7.1, in the form `Thm71W` that its proof gives, F-0028.
 PROVED, CONDITIONAL ON the leaves of Decomp1552a, Decomp1552b and this file and on the Cited
 `thm31_upper_applied`; `c2Bound` is PROVED in C2Bound.lean. -/
 theorem thm71W_of_leaves : Thm71W := by
   intro N hE hN ε hε hε1
-  obtain ⟨q₁, hq, h72⟩ := lemma72 N hE hN
+  obtain ⟨q₁, hq, hprime⟩ := Split1552bL72.small_cond_prime_sum N hE hN
   have hN0 : (0 : ℝ) < N := lt_trans (exp_pos _) hN
   obtain ⟨hy, hD, hU1⟩ := logs_pos N q₁ hN
   have hL : 1 < log N := by
@@ -430,7 +444,39 @@ theorem thm71W_of_leaves : Thm71W := by
       (∑ j ∈ range (Jblk N ε), ((Bj N ε j).card : ℝ)) * (U1 N q₁ * K) +
         ∑ j ∈ range (Jblk N ε), ∑ d ∈ Dset N q₁, |rj N ε j d| := by
     rw [Finset.sum_add_distrib, Finset.sum_mul]
-  have hR := remainder_le N q₁ hE hN hq h72 ε hε hε1
+  have hR : ∑ j ∈ range (Jblk N ε), ∑ d ∈ Dset N q₁, |rj N ε j d| ≤
+      exp (-138) * N / (ε * log N ^ 3) := by
+    refine remainder_le_of_blocks N q₁ hE hN hq ε hε hε1 ?_
+    intro j hj
+    obtain ⟨hX, _, hXY, hY, hZ, _⟩ := eq123_block_sizes N hN ε hε hε1 j hj
+    refine eq123_of_block_discrepancy N q₁ hN hq ε hε hε1 j hj ?_
+    intro c res hc hr
+    let X := (N : ℝ)/wj N ε j
+    let Y := Yj N ε j
+    let Z := wj N ε j
+    have hYpos : 0 < Y := (rpow_pos_of_pos hN0 _).trans hY
+    have hYlog : 1 ≤ log Y := by
+      have h := log_lt_log (rpow_pos_of_pos hN0 ((1 : ℝ)/8)) hY
+      rw [log_rpow hN0] at h
+      have hLn : exp 36 < log (N : ℝ) := by simpa using log_lt_log (exp_pos _) hN
+      linarith [add_one_le_exp (36 : ℝ)]
+    have hN1 : 1 ≤ (N : ℝ) := by
+      rw [← exp_zero, ← exp_log hN0]
+      exact exp_le_exp.mpr (by linarith)
+    have hYmax : Y ≤ 2*N := by
+      calc
+        _ ≤ y3 N := min_le_left _ _
+        _ ≤ (N : ℝ) := by
+          unfold y3
+          exact (rpow_le_rpow_of_exponent_le hN1 (by norm_num : (1 : ℝ)/3 ≤ 1)).trans_eq (rpow_one _)
+        _ ≤ _ := by linarith
+    have hX10 := (pow_le_pow_right₀ hYlog (by decide : 10 ≤ 22)).trans_lt hX
+    change Lemma72At q₁ c res X Y Z
+    exact (Decomp324.discrepancy_le_sectors q₁ c res X Y Z hr).trans
+      ((add_le_add (small_sector_of_individual_prime_bound N q₁ hN c X Y Z hc hX10 hXY hY
+        (hprime Y Z hY hYmax hZ))
+        (large_conductor_sector_of_log_pow N q₁ hN c X Y Z hc hX.le hXY hY)).trans
+        (Decomp324.sector_budget X Y ((by positivity : 0 ≤ log Y ^ 22).trans hX.le) hYpos.le))
   have h73 := lemma73_corr N hE hN ε hε hε1
   have hc2lo := c2_ge
   have hc2hi := c2Bound

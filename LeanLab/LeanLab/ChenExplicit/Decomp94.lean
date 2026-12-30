@@ -9,17 +9,18 @@ Binary Goldbach is OPEN.
 -/
 import LeanLab.ChenExplicit.PrintedWiring
 import LeanLab.ChenExplicit.Thm48
+import LeanLab.ChenExplicit.SPLIT_prime_counting_bounds
 
 open Real Finset
 
 namespace LeanLab.ChenExplicit.Decomp94
 
-/-- LEAF. P0009 page 40, eq 130, from reference 46 Theorem 2.
-Rosser and Schoenfeld explicit prime counting bounds. This outside input is not proved. -/
+/-- P0009 page 40 eq 130, from Rosser and Schoenfeld Theorem 2.
+CONDITIONAL on the cited Dusart theta estimate used in the split. -/
 theorem prime_counting_bounds (N : ℕ) (hL : (40000 : ℝ) ≤ log N) :
     (N : ℝ) / (log N - 1 / 2) < Nat.primeCounting N ∧
       (Nat.primeCounting N : ℝ) < N / (log N - 3 / 2) := by
-  sorry
+  exact prime_counting_bounds_split N hL
 
 /-- LEAF. P0009 page 40, first display of the proof of Lemma 42.
 Discarding primes dividing N loses at most the number of distinct prime factors. -/
@@ -108,6 +109,54 @@ The assembly has no sorry but inherits sorryAx from that leaf. -/
 theorem lemma42 : PrintedWiring.PrintedLemma42 :=
   lemma42_of_bounds prime_counting_bounds
 
+/-- Yamada 2015 page 11. The primes through N partition into the primes
+which are counted by A and the prime divisors of N. -/
+theorem acard_eq_primeCounting_sub (N : ℕ) (hN : N ≠ 0) :
+    Yamada.Acard N = Nat.primeCounting N - #N.primeFactors := by
+  classical
+  have hdiv : (Nat.primesLE N).filter (fun p => p ∣ N) = N.primeFactors := by
+    ext p
+    simp only [Finset.mem_filter, Nat.primesLE, Nat.primesBelow, Finset.mem_range,
+      Nat.mem_primeFactors]
+    constructor
+    · rintro ⟨⟨_, hp⟩, hd⟩
+      exact ⟨hp, hd, hN⟩
+    · rintro ⟨hp, hd, _⟩
+      exact ⟨⟨Nat.lt_succ_of_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hN) hd), hp⟩, hd⟩
+  have hndiv : (Nat.primesLE N).filter (fun p => ¬ p ∣ N) =
+      (range N).filter (fun p => p.Prime ∧ ¬ p ∣ N) := by
+    ext p
+    simp only [Finset.mem_filter, Nat.primesLE, Nat.primesBelow, Finset.mem_range]
+    constructor
+    · rintro ⟨⟨hple, hp⟩, hnd⟩
+      refine ⟨lt_of_le_of_ne (Nat.le_of_lt_succ hple) ?_, hp, hnd⟩
+      rintro rfl
+      exact hnd dvd_rfl
+    · rintro ⟨hlt, hp, hnd⟩
+      exact ⟨⟨hlt.trans (Nat.lt_succ_self N), hp⟩, hnd⟩
+  have hpart := card_filter_add_card_filter_not (s := Nat.primesLE N) (fun p => p ∣ N)
+  rw [hdiv, hndiv, Nat.primesLE_card_eq_primeCounting] at hpart
+  unfold Yamada.Acard
+  omega
+
+/-- Yamada 2015 page 12 eq 48. CONDITIONAL on Dusart's explicit theta bound. -/
+theorem yamada_eq48_of_dusart : Yamada.Thm48 := by
+  intro N _ hN
+  have hpos : (0 : ℝ) < N := (exp_pos _).trans hN
+  have hN0 : N ≠ 0 := by exact_mod_cast hpos.ne'
+  have hlarge : exp 36 < log (N : ℝ) := (lt_log_iff_exp_lt hpos).mpr hN
+  have h40000 : (40000 : ℝ) ≤ log N := by
+    have hpow := Real.pow_div_factorial_le_exp (36 : ℝ) (by norm_num) 5
+    norm_num at hpow
+    linarith
+  have hp := (prime_counting_bounds N h40000).1
+  have hc := Yamada.primeCounting_le_Acard_add N hN0
+  have hcast : (Nat.primeCounting N : ℝ) ≤ (Yamada.Acard N : ℝ) + #N.primeFactors := by
+    exact_mod_cast hc
+  have hg := lower_gap (log (N : ℝ)) h40000
+  rw [exp_log hpos] at hg
+  linarith [excluded_primes_le N hN0]
+
 /-- Concrete count instance from the statement twin. -/
 example : PrintedWiring.cardA 6 = 1 := by decide
 
@@ -122,5 +171,7 @@ example : Nat.primeCounting 6 = 3 := by decide
 #print axioms upper_gap
 #print axioms lemma42_of_bounds
 #print axioms lemma42
+#print axioms acard_eq_primeCounting_sub
+#print axioms yamada_eq48_of_dusart
 
 end LeanLab.ChenExplicit.Decomp94
