@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.P10Density916
+import LeanLab.KumchevLiu2007.RamachandraPositive953
 import LeanLab.HelfgottMajor.ZeroCount1623
 
 /-!
@@ -113,7 +114,8 @@ theorem leaf_ramachandra_small_conductor_negative :
 /-- LEAF: moderate conductor range with nonnegative ordinate. For a primitive
 character whose modulus lies between the height and its square, the zero
 density estimate holds on the half open threshold interval for zeros with
-nonnegative imaginary part. -/
+nonnegative imaginary part.
+CONDITIONAL on the remaining middle-range leaf and the Montgomery separated count. -/
 theorem leaf_ramachandra_large_conductor_positive :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
       χ.IsPrimitive → ∀ T : ℝ, 2 ≤ T → T ≤ (q : ℝ) → (q : ℝ) ≤ T ^ 2 →
@@ -123,7 +125,7 @@ theorem leaf_ramachandra_large_conductor_positive :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  sorry
+  exact leaf_ramachandra_large_conductor_positive_task953
 
 /-- LEAF: moderate conductor range with negative ordinate. The same estimate
 on the range from the height to its square and the half open threshold

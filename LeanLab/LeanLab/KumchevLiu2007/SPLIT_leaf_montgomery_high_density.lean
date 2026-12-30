@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.P10Density916
+import LeanLab.KumchevLiu2007.SPLIT_leaf_separated_high_density
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.P10.Task916
 
@@ -255,7 +256,8 @@ private lemma thinning_separated_selection_z4m9q (S : Finset ℂ) (w : ℂ → �
 /-- LEAF. Separated high-density zero count: for a primitive character, a
 finite set of zeros whose distinct ordinates are at least one apart obeys the
 high real-part density bound with logarithm power thirteen. This is the
-counting step after thinning the zero set to separated ordinates. -/
+counting step after thinning the zero set to separated ordinates.
+CONDITIONAL on the positive-ordinate lower and upper separated counts. -/
 theorem leaf_separated_high_density :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
       χ.IsPrimitive → ∀ T : ℝ, 2 ≤ T → ∀ R : Finset ℂ,
@@ -265,7 +267,7 @@ theorem leaf_separated_high_density :
           (∑ ρ ∈ R.filter (fun ρ => σ ≤ ρ.re), (mult χ ρ : ℝ)) ≤
             C * (Real.log ((q : ℝ) * T) ^ (13 : ℝ) *
               ((q : ℝ) * T) ^ (2 * (1 - σ) / σ)) := by
-  sorry
+  exact leaf_separated_high_density_split
 
 /-- LEAF. Unit-height thinning step: from any finite zero set one selects a
 subset of zeros with pairwise separated ordinates, preserving the high
