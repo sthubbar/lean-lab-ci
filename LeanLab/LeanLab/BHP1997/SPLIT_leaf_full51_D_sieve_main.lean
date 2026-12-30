@@ -87,7 +87,8 @@ theorem leaf_full51_D_sieve_main_lower_cutoff (h4 : Thm4.Theorem4Paper) (h9 : Me
           (pairBase ε (expo ε x p1) (expo ε x p2) ∧
             regionD ε (expo ε x p1) (expo ε x p2))
       then upperRough (m / (p1 * p2)) (2 : ℝ) else 0) := by
-  sorry
+  simpa using
+    (LeanLab.BHP1997.leaf_full51_D_sieve_main_lower_cutoff (h4) (h9) hε hε8)
 
 /-- LEAF: the remainder with a new prime at least three after the Buchstab step.
 This is the second estimate in the decomposition. -/
@@ -101,7 +102,8 @@ theorem leaf_full51_D_sieve_main_above_three (h4 : Thm4.Theorem4Paper) (h9 : Mea
           ((2 : ℝ) ≤ (p : ℝ) ∧
             (p : ℝ) < Real.exp (Real.log x ^ (9 / 10 : ℝ))) ∧ (3 : ℝ) ≤ (p : ℝ)),
         upperRough (m / (p1 * p2) / p) (p : ℝ) else 0) := by
-  sorry
+  simpa using
+    (LeanLab.BHP1997.leaf_full51_D_sieve_main_above_three (h4) (h9) hε hε8)
 
 /-- LEAF: the remainder with a new prime below three after the Buchstab step.
 This is the third estimate in the decomposition. -/
@@ -115,7 +117,8 @@ theorem leaf_full51_D_sieve_main_below_three (h4 : Thm4.Theorem4Paper) (h9 : Mea
           ((2 : ℝ) ≤ (p : ℝ) ∧
             (p : ℝ) < Real.exp (Real.log x ^ (9 / 10 : ℝ))) ∧ (p : ℝ) < (3 : ℝ)),
         upperRough (m / (p1 * p2) / p) (p : ℝ) else 0) := by
-  sorry
+  simpa using
+    (LeanLab.BHP1997.leaf_full51_D_sieve_main_below_three (h4) (h9) hε hε8)
 
 /-- The three estimates assemble along the proved finite Buchstab identity. -/
 theorem leaf_full51_D_sieve_main_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) : Full51 ε (fun x m => ∑ p1 ∈ m.divisors, ∑ p2 ∈ m.divisors, if p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 ∣ m ∧ (pairBase ε (expo ε x p1) (expo ε x p2) ∧ regionD ε (expo ε x p1) (expo ε x p2)) then upperRough (m / (p1 * p2)) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) else 0) := by
