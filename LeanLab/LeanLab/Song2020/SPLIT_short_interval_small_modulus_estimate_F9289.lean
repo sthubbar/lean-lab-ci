@@ -51,7 +51,23 @@ theorem short_interval_small_modulus_middle_range_F9289 :
         (q : ℝ) ≤ Real.log N ^ c2 →
         Real.log N ^ (B + 1) / A ≤ |lam| →
         ‖Sexp α N A‖ ≤ K * A * Real.log N ^ (-B) := by
-  sorry
+  intro c1 c2 B hc1 hc2 hB
+  obtain ⟨c3, hc3, K, N0, h⟩ :=
+    short_interval_small_modulus_estimate_F9289 c1 c2 B hc1 hc2 hB
+  refine ⟨c3, hc3, K, max N0 (Real.exp 1), ?_⟩
+  intro N A α lam a q hN hAlo hAmid hAhi hcond hq hlam
+  have hNexp : Real.exp 1 ≤ (N : ℝ) := (le_max_right _ _).trans hN
+  have hL1 : (1 : ℝ) ≤ Real.log (N : ℝ) := by
+    have := Real.log_le_log (Real.exp_pos 1) hNexp
+    simpa using this
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := (Real.one_le_exp (by norm_num)).trans hNexp
+  have hAleN : A ≤ (N : ℝ) := by
+    have hlogpos : 0 < Real.log (N : ℝ) := lt_of_lt_of_le one_pos hL1
+    have hle : (N : ℝ) / Real.log (N : ℝ) ≤ (N : ℝ) := by
+      rw [div_le_iff₀ hlogpos]
+      nlinarith [Nat.cast_nonneg (α := ℝ) N]
+    linarith
+  exact h N A α lam a q ((le_max_left _ _).trans hN) hAlo hAleN hcond hq hlam
 
 private lemma ee_add_x7q4m (x y : ℝ) : ee (x + y) = ee x * ee y := by
   simp only [ee, Complex.ofReal_add, mul_add, Complex.exp_add]
