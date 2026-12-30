@@ -1,4 +1,4 @@
-import LeanLab.HelfgottMajor.SPLIT_bennett_two_sided_zero_count
+import LeanLab.HelfgottMajor.SPLIT_book_zero_count_large_height_upper_short_conductor_le_height
 
 /-!
 # Split of the large-logarithm zero-count estimate
