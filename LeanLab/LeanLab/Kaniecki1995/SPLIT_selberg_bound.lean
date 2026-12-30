@@ -273,6 +273,100 @@ theorem leaf_selberg_trivial_sum_bound (x a c t : ℝ)
   rw [hgtarget] at hb
   exact hb
 
+private lemma zero_sum_identity_of_residual_k7q2 (x a c t : ℝ) (z : ℂ)
+    (hx : 1 < x) (ha : 1 < a) (hc : 0 < c) (hσ : sigma x c ≤ 3 / 4)
+    (hdec : logDerivZeta ((sigma x c : ℂ) + (t : ℂ) * I) + polynomial x a c t =
+      ((1 / ((a - 1) * Real.log x) : ℝ) : ℂ) *
+        ((((x : ℂ) ^ ((a : ℂ) * (1 - ((sigma x c : ℂ) + (t : ℂ) * I))) -
+            (x : ℂ) ^ (1 - ((sigma x c : ℂ) + (t : ℂ) * I))) /
+            (1 - ((sigma x c : ℂ) + (t : ℂ) * I)) ^ 2) +
+          (∑' q : ℕ,
+            (((x : ℂ) ^ (-(2 * ((q : ℂ) + 1) + ((sigma x c : ℂ) + (t : ℂ) * I))) -
+              (x : ℂ) ^ (-((a : ℂ) * (2 * ((q : ℂ) + 1) + ((sigma x c : ℂ) + (t : ℂ) * I))))) /
+             (2 * ((q : ℂ) + 1) + ((sigma x c : ℂ) + (t : ℂ) * I)) ^ 2)) +
+          z))
+    (hz : ‖z‖ ≤ (Real.exp (-c) + Real.exp (-(a * c))) * zeroMass x c t)
+    (hzm : 0 ≤ zeroMass x c t) :
+    ∃ v : ℂ, ‖v‖ ≤ 1 ∧
+      logDerivZeta ((sigma x c : ℂ) + (t : ℂ) * I) + polynomial x a c t =
+        ((1 / ((a - 1) * Real.log x) : ℝ) : ℂ) *
+          ((((x : ℂ) ^ ((a : ℂ) * (1 - ((sigma x c : ℂ) + (t : ℂ) * I))) -
+              (x : ℂ) ^ (1 - ((sigma x c : ℂ) + (t : ℂ) * I))) /
+              (1 - ((sigma x c : ℂ) + (t : ℂ) * I)) ^ 2) +
+            (∑' q : ℕ,
+              (((x : ℂ) ^ (-(2 * ((q : ℂ) + 1) + ((sigma x c : ℂ) + (t : ℂ) * I))) -
+                (x : ℂ) ^ (-((a : ℂ) * (2 * ((q : ℂ) + 1) + ((sigma x c : ℂ) + (t : ℂ) * I))))) /
+               (2 * ((q : ℂ) + 1) + ((sigma x c : ℂ) + (t : ℂ) * I)) ^ 2)) +
+            v * ((Real.exp (-c) + Real.exp (-(a * c)) : ℝ) : ℂ) *
+              (zeroMass x c t : ℂ)) := by
+  have hEp : 0 < Real.exp (-c) + Real.exp (-(a * c)) := by positivity
+  by_cases hD : (Real.exp (-c) + Real.exp (-(a * c))) * zeroMass x c t = 0
+  · have hzm0 : zeroMass x c t = 0 := by
+      rcases mul_eq_zero.mp hD with h | h
+      · exfalso
+        linarith
+      · exact h
+    have hz0 : z = 0 := by
+      have hle0 : ‖z‖ ≤ 0 := by
+        rw [hzm0, mul_zero] at hz
+        exact hz
+      exact norm_eq_zero.mp (le_antisymm hle0 (norm_nonneg z))
+    refine ⟨0, by norm_num, ?_⟩
+    simpa [hz0] using hdec
+  · have hzmpos : 0 < zeroMass x c t := by
+      rcases eq_or_lt_of_le hzm with h | h
+      · exfalso
+        apply hD
+        rw [← h, mul_zero]
+      · exact h
+    let D : ℂ := ((Real.exp (-c) + Real.exp (-(a * c)) : ℝ) : ℂ) *
+      (zeroMass x c t : ℂ)
+    have hDne : D ≠ 0 := by
+      dsimp [D]
+      have hEne : ((Real.exp (-c) + Real.exp (-(a * c)) : ℝ) : ℂ) ≠ 0 := by
+        exact_mod_cast hEp.ne'
+      have hzmne : (zeroMass x c t : ℂ) ≠ 0 := by
+        exact_mod_cast hzmpos.ne'
+      exact mul_ne_zero hEne hzmne
+    refine ⟨z / D, ?_, ?_⟩
+    · have hDnorm : ‖D‖ = (Real.exp (-c) + Real.exp (-(a * c))) * zeroMass x c t := by
+        dsimp [D]
+        rw [norm_mul, Complex.norm_real, Complex.norm_real,
+          Real.norm_of_nonneg hEp.le, Real.norm_of_nonneg hzm]
+      rw [norm_div, hDnorm]
+      rw [div_le_one (mul_pos hEp hzmpos)]
+      exact hz
+    · have hzD : z = (z / D) * ((Real.exp (-c) + Real.exp (-(a * c)) : ℝ) : ℂ) *
+          (zeroMass x c t : ℂ) := by
+        symm
+        calc
+          (z / D) * ((Real.exp (-c) + Real.exp (-(a * c)) : ℝ) : ℂ) *
+              (zeroMass x c t : ℂ)
+              = (z / D) * (((Real.exp (-c) + Real.exp (-(a * c)) : ℝ) : ℂ) *
+                  (zeroMass x c t : ℂ)) := by ring
+          _ = (z / D) * D := rfl
+          _ = z := div_mul_cancel₀ z hDne
+      rw [hdec]
+      conv_lhs => rw [hzD]
+
+private lemma zeroMass_nonneg_of_real_identity_k7q2 {x c t S : ℝ}
+    (hx : 1 < x) (hc : 0 < c)
+    (hS : (logDerivZeta ((sigma x c : ℂ) + (t : ℂ) * I)).re =
+      (1 - sigma x c) / ((1 - sigma x c) ^ 2 + t ^ 2) +
+        kOne + Real.log (2 * π) - 1 - trivialCorrection (sigma x c) t + S)
+    (hS0 : 0 ≤ S) :
+    0 ≤ zeroMass x c t := by
+  have hlog : 0 < Real.log x := Real.log_pos hx
+  unfold zeroMass
+  apply mul_nonneg (div_nonneg hlog.le hc.le)
+  rw [hS]
+  have h : (1 - sigma x c) / ((1 - sigma x c) ^ 2 + t ^ 2) +
+      kOne + Real.log (2 * π) - 1 - trivialCorrection (sigma x c) t + S -
+      (1 - sigma x c) / ((1 - sigma x c) ^ 2 + t ^ 2) -
+      kOne - Real.log (2 * π) + 1 + trivialCorrection (sigma x c) t = S := by ring
+  rw [h]
+  exact hS0
+
 /-- LEAF: rewrites the Selberg explicit formula as the finite polynomial plus
 the explicit pole and trivial-zero terms and a zero sum absorbed into the zero
 mass with a complex coefficient of norm at most one. -/
