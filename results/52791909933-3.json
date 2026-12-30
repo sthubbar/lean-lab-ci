@@ -279,6 +279,36 @@
    "file": "LeanLab/LeanLab/BS2022GRH/MassInputs236.lean",
    "result": "SKIP imports failed: import build killed, timeout",
    "seconds": 3600
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Feed1122_SPLIT_prop75_leaf_rphi_major.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/S10_prop75poles.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_linnik_weighted_gap150.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_mm525b_S10.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_prop52Corrected_S10.lean",
+   "result": "no candidate sites",
+   "seconds": 0
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_r2_large_conductor.lean",
+   "result": "0 closed of 2 declarations, 0 of 2 sites named a tactic, 3 errors, first: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached Note: Use `set_option maxHeartbeats <num>` to set the limit. Hint: Add",
+   "seconds": 1276
   }
  ],
  "summary": {
@@ -286,7 +316,7 @@
   "declarations_closed": 1,
   "sites": 1,
   "skipped": 4,
-  "seconds": 9609
+  "seconds": 10888
  },
  "selftest": {
   "ok": true,
