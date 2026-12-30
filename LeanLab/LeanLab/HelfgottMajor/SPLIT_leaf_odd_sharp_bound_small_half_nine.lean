@@ -1,4 +1,5 @@
 import Mathlib
+import LeanLab.HelfgottMajor.SPLIT_S2G5OddSharpPeriod_822
 
 /-!
 Split of `leaf_odd_sharp_bound_small_half_nine` of
@@ -10,12 +11,13 @@ The parent is the finite computation `9 <= q <= 1200`, `q` not `2 mod 4`, half p
 of the cutoff free sharp odd Polya-Vinogradov bound
 `||S(n)|| <= sqrt q / pi * (1/2 log q + log log q + 17/10)`, an input of P0014, the explicit
 Polya-Vinogradov step of the major arc chapter of Helfgott arXiv 1305.2897v4.
-The parent module has an import chain of unbuilt modules, so this file imports Mathlib only and
-copies the parent statement verbatim; no `type_of%` check against the parent is made here.
+The three ranges above the trivial threshold use the one-period estimates in
+`SPLIT_S2G5OddSharpPeriod_822`. The half-period hypothesis puts each index strictly before
+the last index of the full period.
 
 The split proves the trivial range, `n` at most the right side, from the partial sum bound by
 `n`, and the bound by the count of `m <= n` coprime to `q`. The remaining range, `n` above the
-right side, is the finite computation, cut by ranges of `q` into three LEAF lemmas.
+right side, is divided by modulus into three lemmas.
 -/
 
 namespace LeanLab.HelfgottMajor.B1129S3_nine
@@ -58,6 +60,23 @@ theorem nine_trivial_range {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ)
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) :=
   (nine_trivial_partial_sum χ n).trans hle
 
+private theorem odd_bound_of_half_period {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ.IsPrimitive) (h_odd : χ (-1) ≠ 1) (hq9 : 9 ≤ q) (hq : q ≤ 1200)
+    (n : ℕ) (hn : 2 * n < q) :
+    ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
+      sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
+  have hq8 : 8 ≤ q := by omega
+  have hlast : n + 1 < q := by omega
+  by_cases hsmall : q ≤ 15
+  · exact PolyaVinogradov123.leaf_period_of_mass_822 χ h_odd hq8 hq n
+      (PolyaVinogradov123.leaf_period_mass_first_822 hq8 hsmall n (by omega))
+  by_cases hlarge : 676 ≤ q
+  · obtain ⟨hK, hH, hHJ⟩ := PolyaVinogradov123.leaf_period_cutoffs_822 (q := q) (by omega)
+    exact (PolyaVinogradov123.leaf_period_box_bound_822 χ hχ h_odd (by omega) n _ _ hK hH hHJ).trans
+      (PolyaVinogradov123.leaf_period_box_medium_budget_822 hlarge)
+  · exact PolyaVinogradov123.leaf_period_intermediate_822 χ hχ h_odd
+      (by omega) (by omega) n hlast
+
 /-- LEAF: finite computation of the sharp odd Polya-Vinogradov bound, input of P0014 for the
 major arc chapter of Helfgott arXiv 1305.2897v4, on the moduli `9 <= q <= 100`, `q` not `2 mod 4`,
 odd primitive characters, half period `2 n < q`, restricted to `n` above the right side, the
@@ -69,7 +88,7 @@ theorem leaf_nine_q9_100 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hbig : sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) < n) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  exact odd_bound_of_half_period χ hχ h_odd (by omega) (by omega) n hn
 
 /-- LEAF: finite computation of the sharp odd Polya-Vinogradov bound, input of P0014 for the
 major arc chapter of Helfgott arXiv 1305.2897v4, on the moduli `101 <= q <= 400`, `q` not
@@ -82,7 +101,7 @@ theorem leaf_nine_q101_400 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hbig : sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) < n) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  exact odd_bound_of_half_period χ hχ h_odd (by omega) (by omega) n hn
 
 /-- LEAF: finite computation of the sharp odd Polya-Vinogradov bound, input of P0014 for the
 major arc chapter of Helfgott arXiv 1305.2897v4, on the moduli `401 <= q <= 1200`, `q` not
@@ -95,7 +114,7 @@ theorem leaf_nine_q401_1200 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hbig : sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) < n) :
     ‖∑ m ∈ Finset.Icc 1 n, χ (m : ZMod q)‖ ≤
       sqrt (q : ℝ) / π * (1 / 2 * log (q : ℝ) + log (log (q : ℝ)) + 17 / 10) := by
-  sorry
+  exact odd_bound_of_half_period χ hχ h_odd (by omega) (by omega) n hn
 
 /-- Assembly: exactly the statement of `leaf_odd_sharp_bound_small_half_nine` of
 `LeanLab.HelfgottMajor.PolyaVinogradov123`, from the proved trivial range and the three LEAF

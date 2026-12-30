@@ -1,5 +1,5 @@
 import Mathlib
-import LeanLab.HelfgottMajor.SPLIT_S1_hurwitzZeta_EM2_eq
+import LeanLab.HelfgottMajor.LFunctionEM2Proved
 
 /-!
 # Upper grid finite certificate helpers for conductor 13, tag q3m8v
@@ -1267,56 +1267,6 @@ lemma block_short4_error_q3m8v (a : ZMod 13) (ha : a.val ≠ 0)
     _ ≤ 13 / 500000 + ((487 / 5000 : ℝ) * (1 / 10 ^ 5) + (487 / 5000 : ℝ) * q) := by
         linarith [hC100b, hR100b, hRNb]
     _ = (487 / 5000 : ℝ) * (q + 1 / 10 ^ 5) + 13 / 500000 := by ring
-lemma thirteen_units_powers_q3m8v (a : ZMod 13) (ha : a ≠ 0) :
-    ∃ j : Fin 12, a = (2 : ZMod 13) ^ (j : ℕ) := by
-  have h : ∀ a : ZMod 13, a ≠ 0 → ∃ j : Fin 12, a = (2 : ZMod 13) ^ (j : ℕ) := by decide
-  exact h a ha
-
-lemma thirteen_character_root_q3m8v (χ : DirichletCharacter ℂ 13) :
-    χ 2 ^ 12 = 1 := by
-  have h := map_pow χ (2 : ZMod 13) 12
-  rw [show (2 : ZMod 13) ^ 12 = 1 by decide, map_one] at h
-  exact h.symm
-
-lemma thirteen_primitive_ne_one_q3m8v (χ : DirichletCharacter ℂ 13)
-    (hχ : χ.IsPrimitive) : χ ≠ 1 := by
-  intro h
-  have hc : χ.conductor = 1 := by rw [h, DirichletCharacter.conductor_one]
-  have hp : χ.conductor = 13 := hχ
-  omega
-
-lemma thirteen_primitive_generator_ne_one_q3m8v (χ : DirichletCharacter ℂ 13)
-    (hχ : χ.IsPrimitive) : χ 2 ≠ 1 := by
-  have : Nontrivial (ZMod 13) := ⟨⟨0, 1, by decide⟩⟩
-  intro h
-  apply thirteen_primitive_ne_one_q3m8v χ hχ
-  ext a
-  obtain ⟨j, hj⟩ := thirteen_units_powers_q3m8v (a : ZMod 13) (Units.ne_zero a)
-  rw [hj, map_pow, map_pow, h, MulChar.one_apply (show IsUnit (2 : ZMod 13) from
-      ⟨⟨2, 7, by decide, by decide⟩, rfl⟩)]
-
-lemma thirteen_primitive_generator_exp_q3m8v (χ : DirichletCharacter ℂ 13)
-    (hχ : χ.IsPrimitive) :
-    ∃ j : Fin 12, 0 < (j : ℕ) ∧ χ 2 = Complex.exp (2 * Real.pi * Complex.I / 12) ^ (j : ℕ) := by
-  obtain ⟨j, hj, he⟩ := (Complex.isPrimitiveRoot_exp 12 (by decide)).eq_pow_of_pow_eq_one
-    (thirteen_character_root_q3m8v χ)
-  have hj0 : j ≠ 0 := by
-    intro hz
-    rw [hz, pow_zero] at he
-    exact thirteen_primitive_generator_ne_one_q3m8v χ hχ he.symm
-  exact ⟨⟨j, hj⟩, Nat.pos_of_ne_zero hj0, he.symm⟩
-
-lemma thirteen_generator_radical_q3m8v :
-    Complex.exp (2 * Real.pi * Complex.I / 12) =
-      (Real.sqrt 3 : ℂ) / 2 + Complex.I / 2 := by
-  have he : (2 * Real.pi * Complex.I / 12 : ℂ) =
-      ((Real.pi / 6 : ℝ) : ℂ) * Complex.I := by
-    push_cast
-    ring
-  rw [he, Complex.exp_ofReal_mul_I, Real.cos_pi_div_six, Real.sin_pi_div_six]
-  push_cast
-  ring
-
 lemma thirteenApprox_reindex_q3m8v (χ : DirichletCharacter ℂ 13) (s : ℂ) :
     (fun (χ : DirichletCharacter ℂ 13) (s : ℂ) => ∑ a : ZMod 13, χ a * (fun (a : ℕ) (s : ℂ) => (∑ m ∈ Finset.range 100, ((13 * m + a : ℕ) : ℂ) ^ (-s)) + ((1300 + a : ℕ) : ℂ) ^ (1 - s) / (13 * (s - 1)) + ((1300 + a : ℕ) : ℂ) ^ (-s) / 2) a.val s) χ s =
       ∑ j : Fin 12, χ 2 ^ (j : ℕ) * (fun (a : ℕ) (s : ℂ) => (∑ m ∈ Finset.range 100, ((13 * m + a : ℕ) : ℂ) ^ (-s)) + ((1300 + a : ℕ) : ℂ) ^ (1 - s) / (13 * (s - 1)) + ((1300 + a : ℕ) : ℂ) ^ (-s) / 2) ((2 : ZMod 13) ^ (j : ℕ)).val s := by

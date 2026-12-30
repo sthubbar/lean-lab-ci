@@ -23,7 +23,7 @@ The minor arc half is PP1993 p. 44 displays 3 and 5, with the proof of display 5
 section 5 on pages 46 to 48.
 
 Plan: the reread note of 2026-11-22, Part 2, leaves B1 to B14, which was checked against the
-page images of PP1993. No copy of PP1993 is in `papers/`; that note is the source authority.
+page images of PP1993. The paper itself is `papers/PP1993.pdf`; check the leaves against it.
 
 Route, in the notation of PP1993 p. 43, with `L = log N`, `H = Y^(1/3+ε)`, `Q = sqrt H / 2`
 and `B = 3/ε (2A + 25)`.

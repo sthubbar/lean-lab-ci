@@ -1,7 +1,8 @@
 import LeanLab.HelfgottMajor.SPLIT_low_zero_localized_thirteen_seventeen
-import LeanLab.HelfgottMajor.SPLIT_S1_hurwitzZeta_EM2_eq
+import LeanLab.HelfgottMajor.LFunctionEM2Proved
 import LeanLab.HelfgottMajor.SPLIT_critical_zero_height_grid_u13_q3m8v
 import LeanLab.HelfgottMajor.SPLIT_critical_zero_height_grid_u17grid_e9w4
+import LeanLab.HelfgottMajor.ThirteenDerivativeEM2
 
 /-!
 # Critical zero height at conductors `13` and `17` by grid plus Lipschitz, burst 20261129 S3-05
@@ -147,44 +148,14 @@ theorem value_le_mul_of_cauchy_ratio (χ : DirichletCharacter ℂ q) {r M : ℝ}
 /-- LEAF: Helfgott arXiv 1305.2897v4 Section 4.6 page 56, Platt's verification [Pla11], critical
 line step at conductor `13`, standard numerical reduction, derivative bound for the grid plus
 Lipschitz argument: for `χ` primitive modulo `13` and `0 ≤ t ≤ 1`,
-`‖L'(1/2 + t i, χ)‖ ≤ 3/2`. Numerically the maximum over the `11` characters on a grid of step
-`1/400` is about `1.2560`, at the character with `χ(2) = exp(2πi/3)`, and for the two characters
-with the largest `‖L'‖` the second derivative is at most about `1.36` on a grid of step `1/50`.
-Class MEDIUM: Cauchy estimate on a disk around the segment from a certified bound for `L`
-there. -/
+`‖L'(1/2 + t i, χ)‖ ≤ 3/2`. The largest sampled norm on the grid of step `1/400` is
+`1.2560` after rounding, at the character with `χ(2) = exp(2πi/3)`.
+CONDITIONAL on ThirteenDerivativeEM2.em2_mode_cell_bound. The proof applies Cauchy's
+estimate to the Euler Maclaurin remainder. -/
 theorem thirteen_deriv_bound (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : q = 13)
     (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     ‖deriv (DirichletCharacter.LFunction χ) ⟨1 / 2, t⟩‖ ≤ 3 / 2 := by
-  have hχ1 : χ ≠ 1 := ne_one_of_isPrimitive χ hχ (by rw [hq]; norm_num)
-  have hpt : (⟨1 / 2, t⟩ : ℂ) = 1 / 2 + t * I := by
-    apply Complex.ext <;> simp
-  rw [hpt]
-  -- `norm_deriv_le_of_critical_rect` turns a rectangle bound `‖L‖ ≤ M` into `‖L'‖ ≤ M / r`.
-  -- `value_le_mul_of_cauchy_ratio` shows any such bound with `M / r ≤ 3/2` needs
-  -- `‖L(1/2 + it)‖ ≤ (3/2) * r`. No Mathlib majorant supplies a pair `(r, M)` in that range.
-  have _hstep : (∀ z : ℂ, 1 / 2 - 1 ≤ z.re → z.re ≤ 1 / 2 + 1 → -(1 : ℝ) ≤ z.im →
-      z.im ≤ 1 + 1 → ‖DirichletCharacter.LFunction χ z‖ ≤ 3 / 2) →
-      ‖deriv (DirichletCharacter.LFunction χ) (1 / 2 + t * I)‖ ≤ 3 / 2 := by
-    intro hrect
-    have hdiff : Differentiable ℂ (DirichletCharacter.LFunction χ) := DirichletCharacter.differentiable_LFunction hχ1
-    have hrect' : ∀ z : ℂ, 1 / 2 - 1 ≤ z.re → z.re ≤ 1 / 2 + 1 → -(1 : ℝ) ≤ z.im → z.im ≤ 1 + 1 →
-        ‖DirichletCharacter.LFunction χ z‖ ≤ 3 / 2 := hrect
-    simpa using norm_deriv_le_of_critical_rect χ hχ1 (r := 1) (M := 3 / 2) (by norm_num) hrect'
-      ht0 ht1
-  -- Attempt to prove the rectangle bound ‖L(z, χ)‖ ≤ 3/2 on [1/2-1, 1/2+1] × [-1, 2].
-  -- For Re z > 1 the Dirichlet series converges absolutely and ‖L(z)‖ ≤ ζ (Re z), but ζ (Re z) > 3/2
-  -- for Re z close to 1, so this does not yield the required 3/2. For Re z ≤ 1 the Dirichlet series
-  -- does not converge absolutely, and no quantitative bound on ‖L(z, χ)‖ is available in Mathlib v4.35.
-  -- Establishing ‖L‖ ≤ 3/2 on the whole rectangle requires certified interval-arithmetic evaluation of
-  -- L (Euler–Maclaurin plus the functional equation), which is not formalized for Dirichlet L-functions.
-  have hrect_bound : ∀ z : ℂ, 1 / 2 - 1 ≤ z.re → z.re ≤ 1 / 2 + 1 → -(1 : ℝ) ≤ z.im →
-      z.im ≤ 1 + 1 → ‖DirichletCharacter.LFunction χ z‖ ≤ 3 / 2 := by
-    intro z hReLo hReHi hImLo hImHi
-    have h₁ : z.re ≤ 1 / 2 + 1 := by linarith
-    have h₂ : z.re ≥ 1 / 2 - 1 := by linarith
-    sorry
-  have hderiv : ‖deriv (DirichletCharacter.LFunction χ) (1 / 2 + t * I)‖ ≤ 3 / 2 := _hstep hrect_bound
-  exact hderiv
+  exact ThirteenDerivativeEM2.thirteen_deriv_bound_of_em2 χ hχ hq t ht0 ht1
 
 open MeasureTheory Filter Topology HurwitzZeta
 section TailF5996

@@ -1,5 +1,6 @@
 import LeanLab.HelfgottMajor.ZetaLineSevenHalf1129
 import LeanLab.HelfgottMajor.ZetaLineThirteen1129
+import LeanLab.HelfgottMajor.ZetaLineThirteenCertificates1129
 
 /-!
 # The critical line range `(13, 14]`: split at `27/2` and `55/4`
@@ -14,7 +15,8 @@ Burst fable-20261129 S3, step zetaline-p3. Source: Gram 1903 as cited in Helfgot
   statement of `ZetaLineSevenHalf1129.riemannZeta_critical_line_ne_zero_thirteen_fourteen`,
   from the proved range and the two leaves.
 
-Two open steps in this file, the two leaves. AI wrote this Lean code. Binary Goldbach is open.
+The two leaves use the certificates in `ZetaLineThirteenCertificates1129`.
+AI wrote this Lean code. Binary Goldbach is open.
 -/
 
 namespace LeanLab.HelfgottMajor.ZetaLineThirteenSplit1129
@@ -30,7 +32,7 @@ with minus its imaginary part at least `0.282`, against the remainder bound `0.1
 theorem riemannZeta_critical_line_ne_zero_27_2_55_4 {t : ℝ} (ht0 : 27 / 2 < t)
     (ht : t ≤ 55 / 4) :
     riemannZeta (1 / 2 + t * I) ≠ 0 := by
-  sorry
+  exact ZetaLine27Half1129.riemannZeta_critical_line_ne_zero_27_2_55_4_proved ht0 ht
 
 /-- LEAF: Gram, Acta Math. 27 1903, cited in Helfgott arXiv 1305.2897v4 Section 4.6 page 56
 through Platt's verification [Pla11], the range `(55/4, 14]` of the critical line. Class HARD:
@@ -43,7 +45,7 @@ derivative bound of the imaginary part. For `55/4 < t ≤ 14`, `ζ(1/2 + it) ≠
 theorem riemannZeta_critical_line_ne_zero_55_4_fourteen {t : ℝ} (ht0 : 55 / 4 < t)
     (ht : t ≤ 14) :
     riemannZeta (1 / 2 + t * I) ≠ 0 := by
-  sorry
+  exact S16ZetaLine55Fourteen.riemannZeta_critical_line_ne_zero_55_4_fourteen_proved ht0 ht
 
 /-- `ZetaLineSevenHalf1129.riemannZeta_critical_line_ne_zero_thirteen_fourteen`, exactly its
 statement: Gram 1903 through Helfgott arXiv 1305.2897v4 Section 4.6 page 56, the range
