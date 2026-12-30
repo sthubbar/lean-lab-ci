@@ -13,13 +13,17 @@ attribute [local instance] Classical.propDecidable
 
 /-- LEAF: the parameter delta equal to one thousandth is positive. -/
 theorem leaf_languasco2004b_delta_positive : (0 : ℝ) < (1 : ℝ) / 1000 := by
-  sorry
+  norm_num
 
 /-- LEAF: for every integer k at least two, the base exponent
 7/12 * (1 - 1/k) shifted by the fixed parameter one thousandth stays strictly below one. -/
 theorem leaf_languasco2004b_base_range :
     ∀ k : ℕ, 2 ≤ k → 7 / 12 * (1 - 1 / (k : ℝ)) + (1 : ℝ) / 1000 < 1 := by
-  sorry
+  intro k hk
+  have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+  have hpos : (0 : ℝ) < 1 / (k : ℝ) := by positivity
+  have hlt : 7 / 12 * (1 - 1 / (k : ℝ)) < 7 / 12 := by nlinarith
+  linarith
 
 /-- LEAF: the short interval exceptional count for k equal to two obeys the power saving
 estimate at the shifted base exponent 7/24 + 1/1000 with saving 1/5000. -/
