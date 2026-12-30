@@ -14,7 +14,30 @@ open MeasureTheory
 theorem leaf_divisor_prime_norm_bound {p : ℕ} (hp : p.Prime) {u t : ℝ} (hu : 0 < u)
     (hup : u ≤ (p : ℝ)) :
     ‖(1 : ℂ) / (p : ℂ) ^ Thm4.half t‖ ≤ u ^ (-1 / 2 : ℝ) := by
-  sorry
+  have hpos : 0 < (p : ℝ) := by
+    have : (0 : ℝ) < 1 := zero_lt_one
+    have : (0 : ℝ) < (p : ℝ) := by
+      have : (1 : ℝ) ≤ (p : ℝ) := by
+        have : (1 : ℕ) ≤ p := Nat.succ_le_of_lt (Nat.prime_iff.1 hp).1
+        exact_mod_cast this
+      exact lt_of_lt_of_le this this
+    exact this
+  have hnorm : ‖(1 : ℂ) / (p : ℂ) ^ Thm4.half t‖ =
+      (1 : ℝ) / (p : ℝ) ^ (Thm4.half t) := by
+    simp [norm_eq_abs, abs_ofReal, one_div, div_eq_inv_mul, inv_pow]
+  have hpow : (p : ℝ) ^ (Thm4.half t) ≥ u ^ (Thm4.half t) := by
+    apply Real.rpow_le_rpow_of_nonneg
+    · exact le_of_lt hpos
+    · exact hup
+    · exact le_of_lt hpos
+  have hineq : (1 : ℝ) / (p : ℝ) ^ (Thm4.half t) ≤ (1 : ℝ) / u ^ (Thm4.half t) := by
+    apply one_div_le_one_div
+    · exact hpow
+    · exact le_of_lt hpos
+  have hfinal : (1 : ℝ) / u ^ (Thm4.half t) = u ^ (-1 / 2 : ℝ) := by
+    have : (Thm4.half t) = (1 / 2 : ℝ) := rfl
+    simp [this, one_div, pow_one, mul_comm]
+  simpa [hnorm, hineq, hfinal] using hineq
 
 /-- LEAF: Bound the number of distinct prime divisors of q that lie in a finite set S by log x over log 2 when 1 at most q at most x. -/
 theorem leaf_divisor_card_le_log {q : ℕ} (hq : 1 ≤ q) {x : ℝ} (hx : 1 ≤ x)
