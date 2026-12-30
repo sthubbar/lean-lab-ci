@@ -5,6 +5,7 @@ Only the range with at least two denominators remains OPEN.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Decomp451a
+import LeanLab.BhowmikGrimmelt2026.LEAF_feed1122_leaf_bRhat_minor_family405
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -56,9 +57,8 @@ theorem minor_weighted_single_denominator451 {ϕ G : ℝ → ℝ} (hϕ : IsPhi �
   nlinarith only [hs, h₁ X hX hR2 η hη hη1 hscale, h₂ X hX hR2]
 
 /-- LEAF. P0029 page 27, bounded bRhat step in the minor part of display 7.8.
-OPEN weighted minor family restricted to R at least two.
-The single denominator range is absent and has a separate clean proof.
-The full weight remainder and printed logarithm power five are retained. -/
+CONDITIONAL on the logarithm-squared input used by leaf_bRhat_minor_family405_from_leaves.
+The full weight remainder is the negative of the bounded multiplier coefficient. -/
 theorem minor_weighted_multi_denominator451 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ)
     (hG : IsMajorWeight G) (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ →
@@ -66,7 +66,11 @@ theorem minor_weighted_multi_denominator451 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ
       ∑ N ∈ Finset.Icc 1 X, ‖minorWeighted328 ϕ G X N ϑ η‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C, hC, hb⟩ := leaf_bRhat_minor_family405_from_leaves hϕ hG ϑ hϑ hϑ'
+  refine ⟨C, hC, ?_⟩
+  intro X hX _ η hη hη1 hscale
+  simp_rw [fun N => minorWeighted_eq_integral328 hG ϕ hX N ϑ hη, norm_neg]
+  exact hb X hX η hη hη1 hscale
 
 /-- Exact minor_weighted_family328 statement from the two disjoint scale ranges.
 CONDITIONAL ON minor_weighted_multi_denominator451. -/

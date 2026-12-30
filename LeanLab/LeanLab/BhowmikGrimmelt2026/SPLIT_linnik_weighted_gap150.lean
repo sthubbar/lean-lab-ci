@@ -193,6 +193,109 @@ theorem linnik_weighted_gap150_split : ∃ L C : ℝ, 0 < C ∧
   refine ⟨X, hXle, ?_⟩
   linarith
 
+private theorem theta_sub_log_two_ge943 {X : ℕ} (hX : 64 ≤ X) :
+    (X : ℝ) / 200 ≤ Chebyshev.theta (X : ℝ) - Real.log 2 := by
+  by_cases hlarge : 1024 ≤ X
+  · have hXlarge : (1024 : ℝ) ≤ X := by exact_mod_cast hlarge
+    have hXpos : (0 : ℝ) < X := by linarith
+    let y : ℝ := Real.sqrt X / 32
+    have hsy : (32 : ℝ) ≤ Real.sqrt X := by
+      apply (Real.le_sqrt (by norm_num) hXpos.le).mpr
+      norm_num
+      exact hlarge
+    have hy : 1 ≤ y := by dsimp [y]; linarith
+    have hypos : 0 < y := by linarith
+    have hXeq : (X : ℝ) = (32 * y) ^ 2 := by
+      rw [show (32 : ℝ) * y = Real.sqrt X by dsimp [y]; ring, Real.sq_sqrt hXpos.le]
+    have hlog32 : Real.log 32 ≤ 4 := by
+      rw [show (32 : ℝ) = 2 ^ (5 : ℕ) by norm_num, Real.log_pow]
+      norm_num
+      linarith [Real.log_two_lt_d9]
+    have hlog : Real.log X ≤ Real.sqrt X / 4 := by
+      have heq : Real.log (X : ℝ) = 2 * (Real.log 32 + Real.log y) := by
+        conv_lhs => rw [hXeq, Real.log_pow, Real.log_mul (by norm_num : (32 : ℝ) ≠ 0) hypos.ne']
+        norm_num
+      rw [heq]
+      have hlogy := Real.log_le_sub_one_of_pos hypos
+      dsimp [y] at hy hlogy
+      linarith only [hlog32, hy, hlogy]
+    have herror : 2 * Real.sqrt X * Real.log X ≤ (X : ℝ) / 2 := calc
+      _ ≤ 2 * Real.sqrt X * (Real.sqrt X / 4) :=
+        mul_le_mul_of_nonneg_left hlog (by positivity)
+      _ = _ := by nlinarith only [Real.sq_sqrt hXpos.le]
+    have hsqrtp : Real.sqrt ((X : ℝ) + 1) ≤ X / 24 := by
+      refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+      nlinarith only [mul_nonneg (show 0 ≤ (X : ℝ) - 1024 by linarith) hXpos.le, hXlarge]
+    have hlogp : Real.log ((X : ℝ) + 1) ≤ X / 12 := by
+      have hl := Real.log_le_rpow_div (by positivity : 0 ≤ (X : ℝ) + 1)
+        (by norm_num : (0 : ℝ) < 1 / 2)
+      rw [← Real.sqrt_eq_rpow] at hl
+      linarith only [hl, hsqrtp]
+    have hmain : (X : ℝ) * (2 / 3) ≤ X * Real.log 2 :=
+      mul_le_mul_of_nonneg_left (by linarith [Real.log_two_gt_d9]) hXpos.le
+    have hlo := (sub_le_sub (sub_le_sub hmain hlogp) herror).trans (Chebyshev.theta_ge X)
+    linarith only [hlo, hXlarge, Real.log_two_lt_d9]
+  · have hmono := Chebyshev.theta_mono (show (17 : ℝ) ≤ X by
+      exact_mod_cast (show 17 ≤ X by omega))
+    have hsmall : Nat.primesLE 17 = {2, 3, 5, 7, 11, 13, 17} := by decide
+    have hlog p (hp : (3 : ℝ) ≤ p) : 1 ≤ Real.log p := by
+      have h := Real.log_le_log (Real.exp_pos 1) (Real.exp_one_lt_three.le.trans hp)
+      simpa using h
+    have htheta := Chebyshev.theta_eq_sum_primesLE_log 17
+    norm_num [hsmall] at htheta
+    have hbound : (X : ℝ) < 1024 := by exact_mod_cast (by omega : X < 1024)
+    linarith only [hmono, htheta, hbound, hlog 3 (by norm_num), hlog 5 (by norm_num),
+      hlog 7 (by norm_num), hlog 11 (by norm_num), hlog 13 (by norm_num),
+      hlog 17 (by norm_num)]
+
+/-- The Mangoldt mass in the odd class is at least one two-hundredth of the cutoff
+from cutoff 64 onward. This supplies the modulus-two case of the lab's page 21 input. -/
+theorem odd_mangoldt_mass_lower943 {X : ℕ} (hX : 64 ≤ X) :
+    (X : ℝ) / 200 ≤ ∑ n ∈ (Finset.Icc 1 X).filter (fun n => n % 2 = 1), vonMangoldt n := by
+  classical
+  let s := X.primesLE \ {2}
+  have htwo : ({2} : Finset ℕ) ⊆ X.primesLE :=
+    Finset.singleton_subset_iff.mpr (Nat.mem_primesLE.mpr ⟨by omega, Nat.prime_two⟩)
+  have hθ := Finset.sum_sdiff (f := fun n : ℕ => Real.log n) htwo
+  rw [Finset.sum_singleton, ← Chebyshev.theta_eq_sum_primesLE_log] at hθ
+  have hmass : ∑ n ∈ s, vonMangoldt n = Chebyshev.theta X - Real.log 2 := by
+    calc
+      _ = ∑ n ∈ s, Real.log n :=
+        Finset.sum_congr rfl (fun n hn =>
+          vonMangoldt_apply_prime (Nat.prime_of_mem_primesLE (Finset.mem_sdiff.mp hn).1))
+      _ = _ := eq_sub_of_add_eq hθ
+  have hsub : s ⊆ (Finset.Icc 1 X).filter (fun n => n % 2 = 1) := by
+    intro n hn
+    obtain ⟨hnX, hn2⟩ := Finset.mem_sdiff.mp hn
+    obtain ⟨hnX, hnprime⟩ := Nat.mem_primesLE.mp hnX
+    have hne : n ≠ 2 := by simpa using hn2
+    exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hnprime.pos, hnX⟩,
+      Nat.odd_iff.mp (hnprime.odd_of_ne_two hne)⟩
+  exact ((theta_sub_log_two_ge943 hX).trans hmass.ge).trans
+    (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => vonMangoldt_nonneg))
+
+/-- The modulus-two specialization of the progression mass leaf on page 21. -/
+theorem leaf_ap_mass_lower_mod_two943 (L C : ℝ) (hL : 6 ≤ L) (hC : 1 ≤ C)
+    (a : ℕ) (ha : Nat.Coprime a 2) :
+    (∑ n ∈ (Finset.Icc 1 (Nat.floor (C * (2 : ℝ) ^ L))).filter
+        (fun n => n % 2 = a % 2), vonMangoldt n)
+      ≥ (1 / 100) * (Nat.floor (C * (2 : ℝ) ^ L) : ℝ) / 2 := by
+  have hpow : (64 : ℝ) ≤ 2 ^ L := by
+    calc
+      _ = (2 : ℝ) ^ (6 : ℝ) := by
+        rw [show (6 : ℝ) = ((6 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+        norm_num
+      _ ≤ _ := Real.rpow_le_rpow_of_exponent_le (by norm_num) hL
+  have hfloor : 64 ≤ Nat.floor (C * (2 : ℝ) ^ L) := by
+    apply Nat.le_floor
+    norm_num only [Nat.cast_ofNat]
+    exact hpow.trans (le_mul_of_one_le_left (by positivity) hC)
+  have haodd : a % 2 = 1 := Nat.odd_iff.mp ha.odd_of_right
+  rw [haodd]
+  convert odd_mangoldt_mass_lower943 hfloor using 1
+  ring
+
+
 end LeanLab.BhowmikGrimmelt2026
 
 set_option format.width 1000
@@ -200,3 +303,7 @@ set_option format.width 1000
 #print axioms LeanLab.BhowmikGrimmelt2026.linnik_weighted_gap150_split
 
 #print axioms LeanLab.BhowmikGrimmelt2026.leaf_nonprime_mass_upper
+
+#print axioms LeanLab.BhowmikGrimmelt2026.theta_sub_log_two_ge943
+#print axioms LeanLab.BhowmikGrimmelt2026.odd_mangoldt_mass_lower943
+#print axioms LeanLab.BhowmikGrimmelt2026.leaf_ap_mass_lower_mod_two943

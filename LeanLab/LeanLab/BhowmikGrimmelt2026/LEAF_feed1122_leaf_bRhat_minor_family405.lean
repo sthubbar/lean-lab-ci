@@ -9,7 +9,7 @@ The second fact, phrased for any measurable bounded multiplier, is the one open 
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BhowmikGrimmelt2026.Decomp405b
+import LeanLab.BhowmikGrimmelt2026.Decomp405a
 import LeanLab.BhowmikGrimmelt2026.UniformMinorWeight451
 import LeanLab.BhowmikGrimmelt2026.MinorUniform451
 import LeanLab.BhowmikGrimmelt2026.SPLIT_minor_bare_family328

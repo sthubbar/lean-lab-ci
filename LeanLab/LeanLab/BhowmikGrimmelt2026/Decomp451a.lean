@@ -5,6 +5,7 @@ Only the range with at least two denominators remains OPEN.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Decomp328b
+import LeanLab.BhowmikGrimmelt2026.SPLIT_minor_bare_family328
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -76,16 +77,16 @@ theorem minor_bare_single_denominator451 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
   nlinarith only [hf X hX hR2, hh]
 
 /-- LEAF. P0029 page 27, minor fourth moment step in display 7.8.
-OPEN bare minor family restricted to R at least two.
-The single denominator range is absent and has a separate clean proof.
-The changing N smoothing and printed logarithm power five are retained. -/
+CONDITIONAL on the logarithm-squared input used by minor_bare_family328_split.
+Restricting that family bound to R at least two gives this estimate. -/
 theorem minor_bare_multi_denominator451 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
     (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ →
       ∑ N ∈ Finset.Icc 1 X, ‖minorBare328 ϕ X N ϑ‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C, hC, hb⟩ := minor_bare_family328_split hϕ ϑ hϑ hϑ'
+  exact ⟨C, hC, fun X hX _ => hb X hX⟩
 
 /-- Exact minor_bare_family328 statement from the two disjoint scale ranges.
 CONDITIONAL ON minor_bare_multi_denominator451. -/

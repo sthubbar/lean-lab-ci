@@ -6,6 +6,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Decomp405a
 import LeanLab.BhowmikGrimmelt2026.Decomp328b
+import LeanLab.BhowmikGrimmelt2026.LEAF_feed1122_leaf_bRhat_minor_family405
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -100,9 +101,8 @@ theorem continuousWeighted_eq_integral405 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ)
     simp [F, H, s, R, T, Set.indicator, hh']
 
 /-- LEAF. P0029 page 27, the bounded multiplier step in the minor part of 7.8.
-OPEN centered continuous rational multiplier estimate with logarithm power five.
-The full rational sum Poisson aliases are absent and have a separate proved bound.
-The exact remaining integral is given by continuousWeighted_eq_integral405. -/
+CONDITIONAL on the logarithm-squared input used by leaf_bRhat_minor_family405_from_leaves.
+Subtract the proved alias contribution from the full minor multiplier. -/
 theorem continuous_weighted_family405 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG : IsMajorWeight G)
     (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → ∀ η : ℝ, 0 < η → η ≤ 1 →
@@ -110,7 +110,43 @@ theorem continuous_weighted_family405 {ϕ G : ℝ → ℝ} (hϕ : IsPhi ϕ) (hG 
       ∑ N ∈ Finset.Icc 1 X, ‖continuousWeighted405 ϕ G X N ϑ η‖ ^ 2 ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) *
           (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨Cb, hCb, hb⟩ := leaf_bRhat_minor_family405_from_leaves hϕ hG ϑ hϑ hϑ'
+  obtain ⟨Ca, hCa, ha⟩ := minor_alias_family405 hϕ hG ϑ hϑ
+  refine ⟨2 * (Cb + 16 * Ca), by positivity, ?_⟩
+  intro X hX η hη hη1 hscale
+  let J := Finset.Icc 1 X
+  let R : ℝ := (X : ℝ) ^ ϑ
+  let A (N : ℕ) := aliasOn405 ϕ G X N ϑ η {α | ¬ MajorArc X R α}
+  let W (N : ℕ) := minorWeighted328 ϕ G X N ϑ η
+  have hsplit := coefficient_split328 J (fun N => continuousWeighted405 ϕ G X N ϑ η) W
+  have hdiff (N : ℕ) : continuousWeighted405 ϕ G X N ϑ η - W N = -A N := by
+    dsimp [continuousWeighted405, W, A, R]
+    ring
+  simp_rw [hdiff, norm_neg] at hsplit
+  have hdisc : (∑ N ∈ J, ‖W N‖ ^ 2) ≤
+      Cb * (R⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+    dsimp only [W, J, R]
+    simp_rw [fun N => minorWeighted_eq_integral328 hG ϕ hX N ϑ hη, norm_neg]
+    exact hb X hX η hη hη1 hscale
+  have halias := ha X hX η hη hscale
+  change (∑ N ∈ J, ‖A N‖ ^ 2) ≤ _ at halias
+  have hhalf : (1 / 2 : ℝ) ≤ Real.log X := by
+    have hl := Real.log_le_log (by norm_num : (0 : ℝ) < 2)
+      (show (2 : ℝ) ≤ X by exact_mod_cast hX)
+    linarith [Real.log_two_gt_d9]
+  have hlog : Real.log (X : ℝ) ≤ 16 * Real.log X ^ 5 := by
+    have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1 / 2) hhalf 4
+    have ht := mul_le_mul_of_nonneg_right hp (Real.log_natCast_nonneg X)
+    norm_num at ht
+    nlinarith only [ht]
+  have hlogA := mul_le_mul_of_nonneg_left hlog
+    (by positivity : 0 ≤ Ca * (X : ℝ) ^ (-(2 / 5) : ℝ) * (X : ℝ) ^ 3)
+  have hRbudget : 0 ≤ 16 * Ca * R⁻¹ * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
+    dsimp [R]
+    positivity
+  change (∑ N ∈ J, ‖continuousWeighted405 ϕ G X N ϑ η‖ ^ 2) ≤
+    2 * (Cb + 16 * Ca) * (R⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) * (X : ℝ) ^ 3 * Real.log X ^ 5
+  nlinarith only [hsplit, hdisc, halias, hlogA, hRbudget]
 
 /-- Exact minor_weighted_family328 statement assembled from the continuous leaf and
 proved aliases. CONDITIONAL ON continuous_weighted_family405. -/

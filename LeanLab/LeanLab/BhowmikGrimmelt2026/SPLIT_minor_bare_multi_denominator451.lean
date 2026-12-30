@@ -9,13 +9,13 @@ assembly pays, and the second moment of the family is then bounded by
   twice the second moment of the prime restricted family, plus
   twice the second moment of the defect where the prime part is removed.
 
-The second piece is smaller by a square root of X, so it fits the second term of
-the printed power budget with the fifth logarithm power; that is one leaf. The
-prime restricted family is the genuine open obligation and is the other leaf.
-Both leaves are open, the assembly is complete, and nothing here is assumed.
+The supported defect bound uses the support of the weight in display 7.1.
+The prime restricted family uses the logarithm-squared minor arc input.
+AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Decomp451a
 import LeanLab.BhowmikGrimmelt2026.LEAF_feed1122_prime_minor_multi_451
+import LeanLab.BhowmikGrimmelt2026.LEAF_feed1122_nonprime_defect_log5_525_supp
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -23,7 +23,7 @@ open MeasureTheory ArithmeticFunction
 
 attribute [local instance] Classical.propDecidable
 
-/-! ## The two open pieces -/
+/-! ## The prime and defect estimates -/
 
 /-- LEAF. Prime restricted family on the range where the minor scale is at least two.
 For admissible phi and fixed theta strictly between zero and one half, one
@@ -116,8 +116,8 @@ private lemma sum_sq_split_451 {ι : Type*} (s : Finset ι) (c p d : ι → ℂ)
 
 /-! ## Assembly -/
 
-/-- The bare multi denominator statement, from the prime restricted family and the
-higher prime power defect. -/
+/-- The bare multi denominator statement of page 27.
+CONDITIONAL on prime_minor_multi_451. The defect uses the support of the paper's weight. -/
 theorem minor_bare_multi_denominator451_split {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
     (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ →
@@ -187,7 +187,8 @@ theorem minor_bare_multi_denominator451_split {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ
             ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n)) ^ 2) * ee (-(N * α)))
     (fun N _ => hsplit N)
   have hP := h₁ X hX hR2
-  have hD := nonprime_defect_log5_451 hM hbound hX ϑ
+  have hsupp (x : ℝ) (hx : 1 < x) : ϕ x = 0 := phi_zero_ge_one261 hϕ hx.le
+  have hD := nonprime_defect_log5_525_of_supp hM hbound hsupp hX ϑ
   have hpow : (X : ℝ) ^ (13 / 5 : ℝ) =
       (X : ℝ) ^ 3 * (X : ℝ) ^ (-(2 / 5) : ℝ) := by
     rw [← Real.rpow_natCast (X : ℝ) 3, ← Real.rpow_add hXpos]
