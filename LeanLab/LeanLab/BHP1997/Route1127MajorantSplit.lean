@@ -43,7 +43,7 @@ theorem leaf_upper_discarded_excess (h4 : Thm4.Theorem4Paper) (ε : ℝ) (hε : 
       ReferenceDensity v (section4SiftedFamily D) ∧
       MeanValue41 ε (fun x k => upperTaperBump ((k : ℝ) / x) *
         section4SiftedFamily (fun x k => primeWeight k + D x k) x k) := by
-  sorry
+  exact LeanLab.BHP1997.T131DiscardedSplit1208.t131_leaf_upper_discarded_excess_of_leaves h4 ε hε hε10
 
 /-- The sifted family is additive in the coefficient family. PROVED. -/
 theorem section4SiftedFamily_add (a b : ℝ → ℕ → ℝ) (x : ℝ) (k : ℕ) :
