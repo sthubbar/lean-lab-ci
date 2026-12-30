@@ -19,6 +19,7 @@ display 4.8 at length m. Here:
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.Minor84
+import Mathlib.NumberTheory.Chebyshev
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -167,9 +168,96 @@ theorem ssum_minor_log2_from_leaves :
   · have hm01 : m = 0 ∨ m = 1 := by omega
     rcases hm01 with rfl | rfl <;> norm_num [Ssum] <;> positivity
 
+/-- Page 16, display 4.8. The logarithm squared goal holds at either denominator edge.
+It follows from the total von Mangoldt mass without a Diophantine approximation. -/
+theorem vaughan_log2_polylog_edges943 {N q : ℕ} (hq : 1 ≤ q) (α : ℝ)
+    (hedge : (q : ℝ) ≤ Real.log N ^ 4 ∨ (N : ℝ) ≤ q * Real.log N ^ 4) :
+    ‖Ssum N α‖ ≤ 6 * (N / Real.sqrt q + (N : ℝ) ^ (4 / 5 : ℝ) + Real.sqrt (N * q)) *
+      Real.log N ^ 2 := by
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  let L : ℝ := Real.log N
+  let A : ℝ := N / Real.sqrt q
+  let B : ℝ := (N : ℝ) ^ (4 / 5 : ℝ)
+  let D : ℝ := Real.sqrt (N * q)
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  have hB : 0 ≤ B := by dsimp [B]; positivity
+  have hD : 0 ≤ D := Real.sqrt_nonneg _
+  have hmass : ‖Ssum N α‖ ≤ 6 * N := by
+    unfold Ssum
+    refine (norm_sum_le _ _).trans ?_
+    simp_rw [norm_mul, ee_eq_library84, LeanLab.PNTPort.LargeSieve.norm_e, mul_one,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+    have hsub : Finset.Icc 1 N ⊆ Finset.Icc 0 N := by
+      intro n hn
+      exact Finset.mem_Icc.mpr ⟨Nat.zero_le _, (Finset.mem_Icc.mp hn).2⟩
+    calc
+      _ ≤ ∑ n ∈ Finset.Icc 0 N, ArithmeticFunction.vonMangoldt n :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsub
+          (fun _ _ _ => ArithmeticFunction.vonMangoldt_nonneg)
+      _ = Chebyshev.psi N := by rw [Chebyshev.psi_eq_sum_Icc, Nat.floor_natCast]
+      _ ≤ _ := by
+        have hlog := LeanLab.PNTPort.Vinogradov.log4_bounds.2.le
+        nlinarith only [Chebyshev.psi_le_const_mul_self hN0,
+          mul_le_mul_of_nonneg_right hlog hN0]
+  have hbudget : (N : ℝ) ≤ (A + B + D) * L ^ 2 := by
+    rcases hedge with hsmall | hlarge
+    · have hs : Real.sqrt q ≤ L ^ 2 := by
+        refine Real.sqrt_le_iff.mpr ⟨sq_nonneg L, ?_⟩
+        rw [← pow_mul]
+        exact hsmall
+      have heq : A * Real.sqrt q = N :=
+        div_mul_cancel₀ _ (Real.sqrt_pos_of_pos hq0).ne'
+      rw [← heq]
+      exact (mul_le_mul_of_nonneg_left hs hA).trans
+        (mul_le_mul_of_nonneg_right (by linarith only [hB, hD]) (sq_nonneg L))
+    · have hbig : (N : ℝ) ≤ D * L ^ 2 := by
+        apply (sq_le_sq₀ hN0 (mul_nonneg hD (sq_nonneg L))).mp
+        dsimp only [D]
+        rw [mul_pow, Real.sq_sqrt (by positivity), ← pow_mul]
+        change (N : ℝ) ^ 2 ≤ (N : ℝ) * q * L ^ 4
+        change (N : ℝ) ≤ q * L ^ 4 at hlarge
+        calc
+          _ = (N : ℝ) * N := pow_two _
+          _ ≤ (N : ℝ) * (q * L ^ 4) := mul_le_mul_of_nonneg_left hlarge hN0
+          _ = _ := by ring
+      exact hbig.trans (mul_le_mul_of_nonneg_right
+        (by linarith only [hA, hB]) (sq_nonneg L))
+  change ‖Ssum N α‖ ≤ 6 * (A + B + D) * L ^ 2
+  nlinarith only [hmass, hbudget]
+
+
+/-- Page 16, display 4.8. The logarithm-squared variant is equivalent to
+its restriction to denominators strictly between the two fourth-power edges. -/
+theorem vaughan_log2_iff_middle_denominators943 :
+    (∃ C : ℝ, 0 ≤ C ∧ ∀ (N q : ℕ), 2 ≤ N → 1 ≤ q → q ≤ N →
+      Real.log N ^ 4 < (q : ℝ) → (q : ℝ) * Real.log N ^ 4 < N →
+      ∀ (a : ℤ), Int.gcd a q = 1 → ∀ α : ℝ, |α - a / q| < 1 / (q : ℝ) ^ 2 →
+        ‖Ssum N α‖ ≤ C * (N / Real.sqrt q + (N : ℝ) ^ (4 / 5 : ℝ) + Real.sqrt (N * q)) *
+          Real.log N ^ 2) ↔ (type_of% @leaf_vaughan_log2_feed1124) := by
+  constructor
+  · intro hmid
+    obtain ⟨C, hC, hb⟩ := hmid
+    refine ⟨max C 6, hC.trans (le_max_left _ _), ?_⟩
+    intro N q hN hq hqN a ha α hα
+    let B : ℝ := (N : ℝ) / Real.sqrt q + (N : ℝ) ^ (4 / 5 : ℝ) + Real.sqrt (N * q)
+    have hB : 0 ≤ B := by dsimp [B]; positivity
+    have hlog : 0 ≤ Real.log N ^ 2 := sq_nonneg _
+    change ‖Ssum N α‖ ≤ max C 6 * B * Real.log N ^ 2
+    by_cases hedge : (q : ℝ) ≤ Real.log N ^ 4 ∨ (N : ℝ) ≤ q * Real.log N ^ 4
+    · exact (vaughan_log2_polylog_edges943 hq α hedge).trans
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _) hB) hlog)
+    · obtain ⟨hsmall, hlarge⟩ := not_or.mp hedge
+      exact (hb N q hN hq hqN (lt_of_not_ge hsmall) (lt_of_not_ge hlarge) a ha α hα).trans
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) hB) hlog)
+  · rintro ⟨C, hC, hb⟩
+    exact ⟨C, hC, fun N q hN hq hqN _ _ => hb N q hN hq hqN⟩
+
 end LeanLab.BhowmikGrimmelt2026
 
 #print axioms LeanLab.BhowmikGrimmelt2026.leaf_vaughan_log2_feed1124
 #print axioms LeanLab.BhowmikGrimmelt2026.vaughan_large_log2_feed1124
 #print axioms LeanLab.BhowmikGrimmelt2026.vaughan_log2_trivial_range_t11815
 #print axioms LeanLab.BhowmikGrimmelt2026.ssum_minor_log2_from_leaves
+#print axioms LeanLab.BhowmikGrimmelt2026.vaughan_log2_polylog_edges943
+#print axioms LeanLab.BhowmikGrimmelt2026.vaughan_log2_iff_middle_denominators943

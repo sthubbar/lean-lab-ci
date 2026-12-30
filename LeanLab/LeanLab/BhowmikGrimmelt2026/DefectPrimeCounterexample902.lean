@@ -323,6 +323,405 @@ theorem not_defect_prime_part_coefficient_525_902 :
   exact (not_le_of_gt (by norm_num : (2 : ℝ) ^ (246 : ℕ) * (164 : ℝ) ^ 5 <
     ((2 : ℝ) ^ (153 : ℕ)) ^ 2)) ((pow_le_pow_left₀ (by positivity) hamplitude 2).trans hU)
 
+private theorem theta_lower_at_defect_scale943 :
+    (2 : ℝ) ^ (244 : ℕ) ≤ Chebyshev.theta ((2 : ℝ) ^ (245 : ℕ)) := by
+  have hx : (0 : ℝ) < 2 ^ (245 : ℕ) := by positivity
+  have hlog2 : Real.log 2 ≤ 1 := by
+    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have hlog : Real.log ((2 : ℝ) ^ (245 : ℕ)) ≤ 245 := by
+    rw [Real.log_pow]
+    norm_num
+    linarith
+  have hlogp : Real.log ((2 : ℝ) ^ (245 : ℕ) + 1) ≤ 246 := by
+    calc
+      _ ≤ Real.log ((2 : ℝ) ^ (246 : ℕ)) := Real.log_le_log (by positivity) (by norm_num)
+      _ ≤ _ := by rw [Real.log_pow]; norm_num; linarith
+  have hsqrt : Real.sqrt ((2 : ℝ) ^ (245 : ℕ)) ≤ (2 : ℝ) ^ (123 : ℕ) := by
+    apply Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+    norm_num
+  have herror : 2 * Real.sqrt ((2 : ℝ) ^ (245 : ℕ)) *
+      Real.log ((2 : ℝ) ^ (245 : ℕ)) ≤ 2 * (2 : ℝ) ^ (123 : ℕ) * 245 :=
+    mul_le_mul (mul_le_mul_of_nonneg_left hsqrt (by norm_num)) hlog
+      (Real.log_nonneg (by norm_num)) (by positivity)
+  have hmain : (2 : ℝ) ^ (245 : ℕ) * (2 / 3) ≤
+      (2 : ℝ) ^ (245 : ℕ) * Real.log 2 :=
+    mul_le_mul_of_nonneg_left (by linarith [Real.log_two_gt_d9]) hx.le
+  have htheta : (2 : ℝ) ^ (245 : ℕ) * Real.log 2 -
+      Real.log ((2 : ℝ) ^ (245 : ℕ) + 1) -
+      2 * Real.sqrt ((2 : ℝ) ^ (245 : ℕ)) * Real.log ((2 : ℝ) ^ (245 : ℕ)) ≤
+      Chebyshev.theta ((2 : ℝ) ^ (245 : ℕ)) := by
+    have h := Chebyshev.theta_ge (2 ^ 245)
+    rw [Nat.cast_pow] at h
+    exact h
+  calc
+    _ ≤ (2 : ℝ) ^ (245 : ℕ) * (2 / 3) - 246 - 2 * (2 : ℝ) ^ (123 : ℕ) * 245 := by norm_num
+    _ ≤ _ := (sub_le_sub (sub_le_sub hmain hlogp) herror).trans htheta
+
+/-- The bounded smoothing leaf for the nonprime family fails without support below one.
+The paper's supported smoothing on page 25 excludes this example. -/
+theorem not_nonprime_defect_log5_451_943 :
+    ¬ (∀ {ϕ : ℝ → ℝ} {M : ℝ}, 0 ≤ M →
+        (∀ x, |ϕ x| ≤ M) → ∀ {X : ℕ}, 2 ≤ X → ∀ ϑ : ℝ,
+      (∑ N ∈ Finset.Icc 1 X,
+        ‖∫ α in (0 : ℝ)..1,
+          if MajorArc X ((X : ℝ) ^ ϑ) α then 0 else
+            (smoothedSumForDefect902 ϕ N α ^ 2 -
+              (∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime),
+                ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * CircleOrth.ee (α * n)) ^ 2) *
+              CircleOrth.ee (-(N * α))‖ ^ 2)
+        ≤ 192 * M ^ 4 * (X : ℝ) ^ (13 / 5 : ℝ) * Real.log X ^ 5) := by
+  classical
+  intro h
+  generalize hYdef : (2 ^ 241 : ℕ) = Y
+  generalize hXdef : (512 * Y : ℕ) = X
+  have hY : (Y : ℝ) = (2 : ℝ) ^ (241 : ℕ) := by rw [← hYdef, Nat.cast_pow]; rfl
+  have hXY : (X : ℝ) = 512 * Y := by simp [← hXdef]
+  have hXval : (X : ℝ) = (2 : ℝ) ^ (250 : ℕ) := by norm_num [← hXdef, ← hYdef]
+  have hYpos : 0 < Y := by rw [← hYdef]; positivity
+  have hX : 2 ≤ X := by rw [← hXdef]; omega
+  have hXR : (2 : ℝ) ≤ X := by exact_mod_cast hX
+  let ϕ : ℝ → ℝ := fun t => if 1 < t ∧ t ≤ 16 then 1 else 0
+  have hϕ (t : ℝ) : |ϕ t| ≤ 1 := by dsimp [ϕ]; split_ifs <;> norm_num
+  let P (N : ℕ) (α : ℝ) : ℂ :=
+    ∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime),
+      ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * CircleOrth.ee (α * n)
+  let V (N : ℕ) : ℝ := ‖∫ α in (0 : ℝ)..1,
+    if MajorArc X 1 α then 0 else (smoothedSumForDefect902 ϕ N α ^ 2 - P N α ^ 2) * CircleOrth.ee (-(N * α))‖
+  have hbudget := h (ϕ := ϕ) (M := 1) (by norm_num) hϕ hX 0
+  simp only [Real.rpow_zero, one_pow, mul_one] at hbudget
+  change (∑ N ∈ Finset.Icc 1 X, V N ^ 2) ≤ 192 * (X : ℝ) ^ (13 / 5 : ℝ) *
+    Real.log X ^ 5 at hbudget
+  have mass_eq (k : ℕ) : ∑ p ∈ k.primesLE, vonMangoldt p = Chebyshev.theta (k : ℝ) := by
+    rw [Chebyshev.theta_eq_sum_primesLE_log]
+    exact Finset.sum_congr rfl fun p hp => vonMangoldt_apply_prime (Nat.prime_of_mem_primesLE hp)
+  let common := (16 * Y).primesLE \ (2 * Y).primesLE
+  have hcommon : 4 * (Y : ℝ) ≤ ∑ p ∈ common, vonMangoldt p := by
+    have hsub := Nat.primesLE_mono (show 2 * Y ≤ 16 * Y by omega)
+    have hsum := Finset.sum_sdiff (f := vonMangoldt) hsub
+    change (∑ p ∈ common, vonMangoldt p) + ∑ p ∈ (2 * Y).primesLE, vonMangoldt p =
+      ∑ p ∈ (16 * Y).primesLE, vonMangoldt p at hsum
+    rw [mass_eq, mass_eq] at hsum
+    have hlarge : (8 * Y : ℝ) ≤ Chebyshev.theta ((16 * Y : ℕ) : ℝ) := by
+      rw [Nat.cast_mul, Nat.cast_ofNat, hY]
+      have harg : (16 : ℝ) * 2 ^ (241 : ℕ) = 2 ^ (245 : ℕ) := by norm_num
+      rw [harg]
+      convert theta_lower_at_defect_scale943 using 1
+      norm_num
+    have hlog4 : Real.log 4 ≤ 2 := by
+      rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]
+      norm_num
+      linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+    have hsmall : Chebyshev.theta ((2 * Y : ℕ) : ℝ) ≤ 4 * (Y : ℝ) := by
+      refine (Chebyshev.theta_le_log4_mul_x (by positivity)).trans ?_
+      rw [Nat.cast_mul, Nat.cast_ofNat]
+      nlinarith only [mul_le_mul_of_nonneg_right hlog4 (by positivity : 0 ≤ (Y : ℝ))]
+    linarith
+  let J := Finset.Ioc Y (2 * Y)
+  have hpoint (N : ℕ) (hN : N ∈ J) : (Y : ℝ) / 64 ≤ V N := by
+    obtain ⟨hNY, hNtop⟩ := Finset.mem_Ioc.mp hN
+    have hNpos : (0 : ℝ) < N := by exact_mod_cast hYpos.trans hNY
+    have hNX : 16 * N ≤ X := by rw [← hXdef]; omega
+    let s := (16 * N).primesLE \ N.primesLE
+    have hϕcond (p : ℕ) : (1 < (p : ℝ) / N ∧ (p : ℝ) / N ≤ 16) ↔ N < p ∧ p ≤ 16 * N := by
+      rw [lt_div_iff₀ hNpos, div_le_iff₀ hNpos, one_mul]
+      norm_cast
+    have hs : X.primesLE.filter (fun p => N < p ∧ p ≤ 16 * N) = s := by
+      ext p
+      simp only [s, Finset.mem_filter, Finset.mem_sdiff, Nat.mem_primesLE]
+      constructor
+      · rintro ⟨⟨_, hp⟩, hlow, hhigh⟩
+        exact ⟨⟨hhigh, hp⟩, fun hh => (not_le_of_gt hlow) hh.1⟩
+      · rintro ⟨⟨hhigh, hp⟩, hlow⟩
+        exact ⟨⟨hhigh.trans hNX, hp⟩, lt_of_not_ge (fun hh => hlow ⟨hh, hp⟩), hhigh⟩
+    have hP (α : ℝ) : P N α = ∑ p ∈ s, (vonMangoldt p : ℂ) * CircleOrth.ee ((p : ℝ) * α) := by
+      dsimp only [P]
+      rw [← Nat.primesLE_eq_filter_range, ← hs, Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro p _
+      by_cases hp : N < p ∧ p ≤ 16 * N
+      · simp [ϕ, (hϕcond p).2 hp, hp, mul_comm α]
+      · have hnot := mt (hϕcond p).1 hp
+        simp only [ϕ, ite_eq_right hnot, ite_eq_right hp, mul_zero, Complex.ofReal_zero, zero_mul]
+    have hzero (α : ℝ) : smoothedSumForDefect902 ϕ N α = 0 := by
+      unfold smoothedSumForDefect902
+      apply Finset.sum_eq_zero
+      intro p hp
+      have hle : p ≤ N := by have := Finset.mem_range.mp hp; omega
+      have hnot : ¬(1 < (p : ℝ) / N ∧ (p : ℝ) / N ≤ 16) :=
+        fun hh => (not_lt_of_ge hle) ((hϕcond p).1 hh).1
+      simp [ϕ, hnot]
+    have hs_mem {p : ℕ} (hp : p ∈ s) : N < p ∧ p ≤ 16 * N := by
+      obtain ⟨hp', hnot⟩ := Finset.mem_sdiff.mp hp
+      obtain ⟨hle, hprime⟩ := Nat.mem_primesLE.mp hp'
+      exact ⟨lt_of_not_ge (fun h => hnot (Nat.mem_primesLE.mpr ⟨h, hprime⟩)), hle⟩
+    have hfreq (p : ℕ) (hp : p ∈ s) (q : ℕ) (hq : q ∈ s) :
+        p + q ≠ N ∧ |(((p : ℤ) + q - N : ℤ) : ℝ)| ≤ (X : ℝ) / 8 := by
+      obtain ⟨hp₁, hp₂⟩ := hs_mem hp
+      obtain ⟨hq₁, hq₂⟩ := hs_mem hq
+      have hnonneg : 0 ≤ ((p : ℤ) + q - N : ℤ) := by omega
+      refine ⟨by omega, ?_⟩
+      rw [abs_of_nonneg (by exact_mod_cast hnonneg)]
+      have hfreq_le : (p : ℤ) + q - N ≤ (64 * Y : ℕ) := by omega
+      have hfreq_real : (((p : ℤ) + q - N : ℤ) : ℝ) ≤ ((64 * Y : ℕ) : ℝ) := by
+        exact_mod_cast hfreq_le
+      calc
+        _ ≤ ((64 * Y : ℕ) : ℝ) := hfreq_real
+        _ = _ := by rw [hXY]; push_cast; ring
+    have hlower := unit_major_mask_lower902 s s vonMangoldt
+      (fun _ => vonMangoldt_nonneg) hXR N hfreq
+    have hV : (∑ p ∈ s, vonMangoldt p) ^ 2 / (2 * X) ≤ V N := by
+      rw [pow_two]
+      simpa only [V, hzero, zero_pow (by decide : 2 ≠ 0), hP, zero_sub, neg_mul,
+        pow_two, zero_mul] using hlower
+    have hcommon_s : common ⊆ s := by
+      intro p hp
+      obtain ⟨hp₁, hp₂⟩ := Finset.mem_sdiff.mp hp
+      obtain ⟨hple, hprime⟩ := Nat.mem_primesLE.mp hp₁
+      refine Finset.mem_sdiff.mpr ⟨Nat.mem_primesLE.mpr ⟨by omega, hprime⟩, ?_⟩
+      intro hmem
+      exact hp₂ (Nat.primesLE_mono hNtop hmem)
+    have hmass := hcommon.trans
+      (Finset.sum_le_sum_of_subset_of_nonneg hcommon_s (fun _ _ _ => vonMangoldt_nonneg))
+    calc
+      _ = (4 * (Y : ℝ)) ^ 2 / (2 * X) := by
+        rw [hXY]
+        field_simp
+        norm_num
+      _ ≤ _ := (div_le_div_of_nonneg_right
+        (pow_le_pow_left₀ (by positivity) hmass 2) (by positivity)).trans hV
+  have hJsub : J ⊆ Finset.Icc 1 X := by
+    intro N hN
+    obtain ⟨hleft, hright⟩ := Finset.mem_Ioc.mp hN
+    exact Finset.mem_Icc.mpr ⟨by omega, by rw [← hXdef]; omega⟩
+  have htotal : (Y : ℝ) * ((Y : ℝ) / 64) ^ 2 ≤ ∑ N ∈ Finset.Icc 1 X, V N ^ 2 := by
+    calc
+      _ = ∑ N ∈ J, ((Y : ℝ) / 64) ^ 2 := by
+        simp [J, Nat.card_Ioc, show 2 * Y - Y = Y by omega]
+      _ ≤ ∑ N ∈ J, V N ^ 2 :=
+        Finset.sum_le_sum (fun N hN => pow_le_pow_left₀ (by positivity) (hpoint N hN) 2)
+      _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hJsub (fun _ _ _ => sq_nonneg _)
+  have hpow : (X : ℝ) ^ (13 / 5 : ℝ) = (2 : ℝ) ^ (650 : ℕ) := by
+    rw [hXval, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
+      show ((250 : ℕ) : ℝ) * (13 / 5) = ((650 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  have hlog : Real.log X ≤ 250 := by
+    rw [hXval, Real.log_pow]
+    norm_num
+    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have hbound' : 192 * (X : ℝ) ^ (13 / 5 : ℝ) * Real.log X ^ 5 ≤
+      192 * (2 : ℝ) ^ (650 : ℕ) * (250 : ℝ) ^ 5 := by
+    rw [hpow]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Real.log_natCast_nonneg _) hlog 5)
+      (by positivity)
+  have hcap : 192 * (2 : ℝ) ^ (650 : ℕ) * (250 : ℝ) ^ 5 ≤ (2 : ℝ) ^ (698 : ℕ) := by
+    calc
+      _ ≤ (2 : ℝ) ^ (8 : ℕ) * 2 ^ (650 : ℕ) * (2 ^ (8 : ℕ)) ^ (5 : ℕ) := by
+        gcongr <;> norm_num
+      _ = _ := by rw [← pow_mul, ← pow_add, ← pow_add]
+  have hfloor : (Y : ℝ) * ((Y : ℝ) / 64) ^ 2 = (2 : ℝ) ^ (711 : ℕ) := by
+    rw [hY, show (64 : ℝ) = 2 ^ (6 : ℕ) by norm_num, div_eq_mul_inv,
+      ← pow_sub₀ _ (by norm_num : (2 : ℝ) ≠ 0) (by decide : (6 : ℕ) ≤ 241),
+      ← pow_mul, ← pow_add]
+  have hcontr := htotal.trans ((hbudget.trans hbound').trans hcap)
+  rw [hfloor] at hcontr
+  exact (not_le_of_gt (pow_lt_pow_right₀ (by norm_num : (1 : ℝ) < 2)
+    (by decide : (698 : ℕ) < 711))) hcontr
+
+
+/-- Page 25, display 7.2. Prime-restricted von Mangoldt mass on an interval. -/
+private theorem prime_mangoldt_interval943 {L U : ℕ} (hLU : L ≤ U) :
+    ∑ p ∈ U.primesLE \ L.primesLE, vonMangoldt p =
+      Chebyshev.theta (U : ℝ) - Chebyshev.theta (L : ℝ) := by
+  have hm (k : ℕ) : ∑ p ∈ k.primesLE, vonMangoldt p = Chebyshev.theta (k : ℝ) := by
+    rw [Chebyshev.theta_eq_sum_primesLE_log]
+    exact Finset.sum_congr rfl fun p hp => vonMangoldt_apply_prime (Nat.prime_of_mem_primesLE hp)
+  have h := Finset.sum_sdiff (f := vonMangoldt) (Nat.primesLE_mono hLU)
+  rw [hm, hm] at h
+  linarith only [h]
+
+/-- Page 25, display 7.2. Two selected ranges of primes give a lower bound
+for the minor-arc product when the smoothing may reach beyond the cutoff. -/
+private theorem selected_prime_cutoff_lower943 {N X : ℕ} {s t : Finset ℕ}
+    (hX : 2 ≤ X) (hNX : N ∈ Finset.Icc 1 X)
+    (hs_mem : ∀ {p : ℕ}, p ∈ s → p ≤ N ∧ p.Prime)
+    (ht_mem : ∀ {p : ℕ}, p ∈ t → N < p ∧ p ≤ X ∧ p.Prime)
+    (hfreq : ∀ p ∈ t, ∀ q ∈ s,
+      p + q ≠ N ∧ |(((p : ℤ) + q - N : ℤ) : ℝ)| ≤ (X : ℝ) / 8) :
+    ∃ ϕ : ℝ → ℝ, (∀ x, |ϕ x| ≤ 1) ∧
+      (∑ p ∈ t, vonMangoldt p) * (∑ p ∈ s, vonMangoldt p) / (2 * X) ≤
+        ‖∫ α in (0 : ℝ)..1,
+          if MajorArc X 1 α then 0 else
+            (smoothedSumForDefect902 ϕ N α -
+              (∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime),
+                ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * CircleOrth.ee (α * n))) *
+              smoothedSumForDefect902 ϕ N α * CircleOrth.ee (-(N * α))‖ := by
+  classical
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by have := (Finset.mem_Icc.mp hNX).1; omega : 0 < N)
+  have hNle := (Finset.mem_Icc.mp hNX).2
+  let ϕ : ℝ → ℝ := fun x => if ⌊(N : ℝ) * x⌋₊ ∈ s ∪ t then 1 else 0
+  have hϕ (x : ℝ) : |ϕ x| ≤ 1 := by dsimp [ϕ]; split_ifs <;> norm_num
+  have hdisj : Disjoint s t := Finset.disjoint_left.mpr (fun _ hp hq => by
+    have := (hs_mem hp).1
+    have := (ht_mem hq).1
+    omega)
+  have hsupp (p : ℕ) : ⌊(N : ℝ) * ((p : ℝ) / N)⌋₊ = p := by
+    have heq : (N : ℝ) * ((p : ℝ) / N) = p := by field_simp
+    rw [heq, Nat.floor_natCast]
+  have hs_eq : (Finset.range (N + 1)).filter (fun p => p ∈ s ∪ t) = s := by
+    ext p
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_union]
+    constructor
+    · rintro ⟨hrange, hp | hp⟩
+      · exact hp
+      · have := (ht_mem hp).1
+        omega
+    · intro hp
+      have := (hs_mem hp).1
+      exact ⟨by omega, Or.inl hp⟩
+  have hst_eq : X.primesLE.filter (fun p => p ∈ s ∪ t) = s ∪ t := by
+    ext p
+    simp only [Finset.mem_filter, Nat.mem_primesLE, Finset.mem_union]
+    constructor
+    · exact And.right
+    · intro hp
+      refine ⟨?_, hp⟩
+      rcases hp with hp | hp
+      · obtain ⟨hle, hprime⟩ := hs_mem hp
+        exact ⟨by omega, hprime⟩
+      · obtain ⟨_, hle, hprime⟩ := ht_mem hp
+        exact ⟨by omega, hprime⟩
+  let P (w : Finset ℕ) (α : ℝ) : ℂ :=
+    ∑ p ∈ w, (vonMangoldt p : ℂ) * CircleOrth.ee ((p : ℝ) * α)
+  have hmask (u : Finset ℕ) (α : ℝ) :
+      (∑ p ∈ u, ((vonMangoldt p * ϕ (p / N) : ℝ) : ℂ) * CircleOrth.ee (α * p)) =
+        P (u.filter (fun p => p ∈ s ∪ t)) α := by
+    unfold P
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro p _
+    by_cases hp : p ∈ s ∪ t
+    · simp only [ϕ, hsupp, ite_eq_left hp, mul_one]
+      rw [mul_comm α]
+    · simp only [ϕ, hsupp, ite_eq_right hp, mul_zero, Complex.ofReal_zero, zero_mul]
+  have hS (α : ℝ) : smoothedSumForDefect902 ϕ N α = P s α :=
+    (hmask (Finset.range (N + 1)) α).trans (congrArg (fun u => P u α) hs_eq)
+  have hP (α : ℝ) :
+      (∑ p ∈ (Finset.range (X + 1)).filter (fun p => p.Prime),
+        ((vonMangoldt p * ϕ (p / N) : ℝ) : ℂ) * CircleOrth.ee (α * p)) = P s α + P t α := by
+    have hunion : P (s ∪ t) α = P s α + P t α := Finset.sum_union hdisj
+    rw [← Nat.primesLE_eq_filter_range]
+    exact (hmask X.primesLE α).trans ((congrArg (fun u => P u α) hst_eq).trans hunion)
+  refine ⟨ϕ, hϕ, ?_⟩
+  simp only [hS, hP, sub_add_cancel_left]
+  exact unit_major_mask_lower902 t s vonMangoldt (fun _ => vonMangoldt_nonneg)
+    (by exact_mod_cast hX) N hfreq
+
+/-- The separate higher power coefficient bound fails for the bounded smoothing leaf.
+The weight selects two finite ranges of primes. The upper range is beyond the cutoff.
+The paper's support assumption on page 25 excludes this weight. -/
+theorem not_defect_higher_power_coefficient_525_943 :
+    ¬ (∀ {ϕ : ℝ → ℝ} {M : ℝ}, 0 ≤ M →
+        (∀ x, |ϕ x| ≤ M) → ∀ {X : ℕ}, 2 ≤ X → ∀ ϑ : ℝ,
+        ∀ {N : ℕ}, N ∈ Finset.Icc 1 X →
+        ‖∫ α in (0 : ℝ)..1,
+          if MajorArc X ((X : ℝ) ^ ϑ) α then 0 else
+            (smoothedSumForDefect902 ϕ N α -
+              (∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime),
+                ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * CircleOrth.ee (α * n))) *
+              smoothedSumForDefect902 ϕ N α * CircleOrth.ee (-(N * α))‖ ^ 2 ≤
+          M ^ 4 * (X : ℝ) ^ (3 / 2 : ℝ) * Real.log X ^ 5) := by
+  classical
+  intro h
+  generalize hUdef : (2 ^ 156 : ℕ) = U
+  generalize hVdef : (2 ^ 160 : ℕ) = V
+  generalize hNdef : (2 * U : ℕ) = N
+  generalize hXdef : (16 * V : ℕ) = X
+  generalize hLdef : (2 ^ 153 : ℕ) = L
+  have hU : (U : ℝ) = (2 : ℝ) ^ (156 : ℕ) := by rw [← hUdef, Nat.cast_pow]; rfl
+  have hV : (V : ℝ) = (2 : ℝ) ^ (160 : ℕ) := by rw [← hVdef, Nat.cast_pow]; rfl
+  have hL : (L : ℝ) = (2 : ℝ) ^ (153 : ℕ) := by rw [← hLdef, Nat.cast_pow]; rfl
+  have hVR : (V : ℝ) = 16 * U := by rw [hV, hU]; norm_num
+  have hVRN : V = 16 * U := by exact_mod_cast hVR
+  have hXR : (X : ℝ) = 16 * V := by simp [← hXdef]
+  have hXval : (X : ℝ) = (2 : ℝ) ^ (164 : ℕ) := by rw [hXR, hV]; norm_num
+  have hNR : (N : ℝ) = 2 * U := by simp [← hNdef]
+  have hUpos : 0 < U := by rw [← hUdef]; positivity
+  have hUlow : 2 ^ 156 ≤ U := by rw [← hUdef]
+  have hUhigh : U ≤ 2 ^ 160 := by norm_num [← hUdef]
+  have hVlow : 2 ^ 156 ≤ V := by norm_num [← hVdef]
+  have hVhigh : V ≤ 2 ^ 160 := by rw [← hVdef]
+  have hLU : L ≤ U := by norm_num [← hLdef, ← hUdef]
+  have hXeq : X = 16 * V := hXdef.symm
+  have hNeq : N = 2 * U := hNdef.symm
+  clear hUdef hVdef hLdef hXdef hNdef
+  have hX : 2 ≤ X := by omega
+  have hNX : N ∈ Finset.Icc 1 X := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  let s := U.primesLE \ L.primesLE
+  let t := V.primesLE \ N.primesLE
+  have hs_mem {p : ℕ} (hp : p ∈ s) : p ≤ U ∧ p.Prime :=
+    Nat.mem_primesLE.mp (Finset.mem_sdiff.mp hp).1
+  have ht_mem {p : ℕ} (hp : p ∈ t) : N < p ∧ p ≤ V ∧ p.Prime := by
+    obtain ⟨hp', hnot⟩ := Finset.mem_sdiff.mp hp
+    obtain ⟨hle, hprime⟩ := Nat.mem_primesLE.mp hp'
+    exact ⟨lt_of_not_ge (fun hh => hnot (Nat.mem_primesLE.mpr ⟨hh, hprime⟩)), hle, hprime⟩
+  have hfreq (p : ℕ) (hp : p ∈ t) (q : ℕ) (hq : q ∈ s) :
+      p + q ≠ N ∧ |(((p : ℤ) + q - N : ℤ) : ℝ)| ≤ (X : ℝ) / 8 := by
+    obtain ⟨hp₁, hp₂, _⟩ := ht_mem hp
+    have hq₁ := (hs_mem hq).1
+    have hnonneg : 0 ≤ ((p : ℤ) + q - N : ℤ) := by omega
+    have hle : (p : ℤ) + q - N ≤ (2 * V : ℕ) := by omega
+    refine ⟨by omega, ?_⟩
+    rw [abs_of_nonneg (by exact_mod_cast hnonneg)]
+    calc
+      _ ≤ ((2 * V : ℕ) : ℝ) := by exact_mod_cast hle
+      _ = _ := by rw [hXR]; push_cast; ring
+  obtain ⟨ϕ, hϕ, hlower⟩ := selected_prime_cutoff_lower943 (s := s) (t := t) hX hNX
+    (fun hp => ⟨by have := (hs_mem hp).1; omega, (hs_mem hp).2⟩)
+    (fun hp => ⟨(ht_mem hp).1, by have := (ht_mem hp).2.1; omega, (ht_mem hp).2.2⟩)
+    hfreq
+  have hZ := h (ϕ := ϕ) (M := 1) (by norm_num) hϕ hX 0 hNX
+  rw [Real.rpow_zero, one_pow, one_mul] at hZ
+  generalize hdefZ : ‖∫ α in (0 : ℝ)..1,
+    if MajorArc X 1 α then 0 else
+      (smoothedSumForDefect902 ϕ N α -
+        (∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime),
+          ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * CircleOrth.ee (α * n))) *
+        smoothedSumForDefect902 ϕ N α * CircleOrth.ee (-(N * α))‖ = Z at hZ hlower
+  have hlog4 : Real.log 4 ≤ 2 := by
+    rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]
+    norm_num
+    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have hupper (k : ℕ) : Chebyshev.theta (k : ℝ) ≤ 2 * k :=
+    (Chebyshev.theta_le_log4_mul_x (by positivity)).trans
+      (mul_le_mul_of_nonneg_right hlog4 (Nat.cast_nonneg k))
+  have ht : (2 : ℝ) ^ (158 : ℕ) ≤ ∑ p ∈ t, vonMangoldt p := by
+    rw [prime_mangoldt_interval943 (by omega : N ≤ V)]
+    have hlo := theta_ge_half_dyadic_range902 V hVlow hVhigh
+    have hu := hupper N
+    rw [hV] at hlo
+    rw [hNR, hU] at hu
+    rw [hV, hNR, hU]
+    exact (by norm_num : (2 : ℝ) ^ (158 : ℕ) ≤ 2 ^ (160 : ℕ) / 2 -
+      2 * (2 * 2 ^ (156 : ℕ))).trans (sub_le_sub hlo hu)
+  have hs : (2 : ℝ) ^ (154 : ℕ) ≤ ∑ p ∈ s, vonMangoldt p := by
+    rw [prime_mangoldt_interval943 hLU]
+    have hlo := theta_ge_half_dyadic_range902 U hUlow hUhigh
+    have hu := hupper L
+    rw [hU] at hlo
+    rw [hL] at hu
+    rw [hU, hL]
+    exact (by norm_num : (2 : ℝ) ^ (154 : ℕ) ≤ 2 ^ (156 : ℕ) / 2 -
+      2 * 2 ^ (153 : ℕ)).trans (sub_le_sub hlo hu)
+  have hZlower : (2 : ℝ) ^ (147 : ℕ) ≤ Z := by
+    calc
+      _ = (2 : ℝ) ^ (158 : ℕ) * (2 : ℝ) ^ (154 : ℕ) / (2 * X) := by rw [hXval]; norm_num
+      _ ≤ _ := (div_le_div_of_nonneg_right (mul_le_mul ht hs (by positivity)
+        ((by positivity : (0 : ℝ) ≤ 2 ^ (158 : ℕ)).trans ht)) (by positivity)).trans hlower
+  have hZupper : Z ^ 2 ≤ (2 : ℝ) ^ (246 : ℕ) * (164 : ℝ) ^ 5 := by
+    exact hZ.trans (by rw [hXval]; exact defect_witness_budget902)
+  exact (not_le_of_gt (by norm_num : (2 : ℝ) ^ (246 : ℕ) * (164 : ℝ) ^ 5 <
+    ((2 : ℝ) ^ (147 : ℕ)) ^ 2)) ((pow_le_pow_left₀ (by positivity) hZlower 2).trans hZupper)
+
+
 end LeanLab.BhowmikGrimmelt2026
 
 #print axioms LeanLab.BhowmikGrimmelt2026.major_one_phase_re_ge902
@@ -330,3 +729,10 @@ end LeanLab.BhowmikGrimmelt2026
 #print axioms LeanLab.BhowmikGrimmelt2026.not_defect_prime_part_coefficient_525_902
 #print axioms LeanLab.BhowmikGrimmelt2026.theta_ge_half_dyadic_range902
 #print axioms LeanLab.BhowmikGrimmelt2026.defect_witness_budget902
+
+#print axioms LeanLab.BhowmikGrimmelt2026.theta_lower_at_defect_scale943
+#print axioms LeanLab.BhowmikGrimmelt2026.not_nonprime_defect_log5_451_943
+
+#print axioms LeanLab.BhowmikGrimmelt2026.prime_mangoldt_interval943
+#print axioms LeanLab.BhowmikGrimmelt2026.selected_prime_cutoff_lower943
+#print axioms LeanLab.BhowmikGrimmelt2026.not_defect_higher_power_coefficient_525_943

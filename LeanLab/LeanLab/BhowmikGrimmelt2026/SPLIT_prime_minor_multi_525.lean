@@ -6,10 +6,9 @@ The family of coefficients is cut by the size of the cutoff N. The cut points ar
 the square root of X and the midpoint between that square root and X, so the
 family is written as three disjoint ranges. On the short range every coefficient
 is bounded without any cancellation at all, and the crude bound already fits the
-power budget because the range is short. On the two long ranges the coefficient
-needs the saving that the minor arc restriction supplies, and the cut separates
-the two lengths at which that saving is proved. The three bounds add up, and the
-assembly below is complete: nothing beyond the three leaves is assumed.
+power budget because the range is short. The two longer ranges use the 451
+prime family and inherit its logarithm-squared input.
+AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.SPLIT_minor_bare_multi525
 
@@ -280,7 +279,8 @@ theorem prime_minor_multi_525_short {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : �
                 (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) * (X : ℝ) ^ 3 *
                 Real.log X ^ 5 := by ring
 
-/-- LEAF: the lower long range of the cutoff, where N is above the square root of X and at most the midpoint between that square root and X. This is the shorter of the two ranges on which the minor arc saving has to be used, and the bound is the full power budget. -/
+/-- LEAF: the lower long range of the cutoff, where N is above the square root of X and at most the midpoint between that square root and X. This is the shorter of the two ranges on which the minor arc saving has to be used, and the bound is the full power budget.
+CONDITIONAL on the logarithm-squared minor-arc input used by prime_minor_multi_451. -/
 theorem prime_minor_multi_525_mid {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ →
       (∑ N ∈ Finset.Icc 1 X,
@@ -288,9 +288,15 @@ theorem prime_minor_multi_525_mid {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : ℝ)
           ‖∫ α in (0 : ℝ)..1, if MajorArc X ((X : ℝ) ^ ϑ) α then 0 else (∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime), ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n)) ^ 2 * ee (-(N * α))‖ ^ 2
         else 0)) ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C, hC, hb⟩ := prime_minor_multi_451 hϕ ϑ hϑ hϑ'
+  refine ⟨C, hC, fun X hX hR => (Finset.sum_le_sum ?_).trans (hb X hX hR)⟩
+  intro N _
+  split_ifs
+  · exact le_rfl
+  · positivity
 
-/-- LEAF: the upper long range of the cutoff, where N is above the midpoint between the square root of X and X. This is the longer of the two ranges on which the minor arc saving has to be used, and the bound is the same power budget. -/
+/-- LEAF: the upper long range of the cutoff, where N is above the midpoint between the square root of X and X. This is the longer of the two ranges on which the minor arc saving has to be used, and the bound is the same power budget.
+CONDITIONAL on the logarithm-squared minor-arc input used by prime_minor_multi_451. -/
 theorem prime_minor_multi_525_long {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : ℝ) (hϑ : 0 < ϑ) (hϑ' : ϑ < 1 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 2 ≤ X → 2 ≤ (X : ℝ) ^ ϑ →
       (∑ N ∈ Finset.Icc 1 X,
@@ -298,7 +304,12 @@ theorem prime_minor_multi_525_long {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ) (ϑ : ℝ
           ‖∫ α in (0 : ℝ)..1, if MajorArc X ((X : ℝ) ^ ϑ) α then 0 else (∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime), ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n)) ^ 2 * ee (-(N * α))‖ ^ 2
         else 0)) ≤
         C * (((X : ℝ) ^ ϑ)⁻¹ + (X : ℝ) ^ (-(2 / 5) : ℝ)) * (X : ℝ) ^ 3 * Real.log X ^ 5 := by
-  sorry
+  obtain ⟨C, hC, hb⟩ := prime_minor_multi_451 hϕ ϑ hϑ hϑ'
+  refine ⟨C, hC, fun X hX hR => (Finset.sum_le_sum ?_).trans (hb X hX hR)⟩
+  intro N _
+  split_ifs
+  · exact le_rfl
+  · positivity
 
 /-! ## Assembled split -/
 
