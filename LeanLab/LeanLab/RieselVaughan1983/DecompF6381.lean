@@ -1,6 +1,7 @@
 import LeanLab.RieselVaughan1983.Decomp93
 import LeanLab.RieselVaughan1983.Lemma4From393
 import LeanLab.RieselVaughan1983.DecompF6381AuxV9n4c
+import LeanLab.RieselVaughan1983.DecompF6381AuxK7q2
 import LeanLab.task10053.S106SplitDecomp93Leaves
 
 /-! Split of the weighted lower leaf `Decomp93.weighted_lower`.
@@ -2856,7 +2857,7 @@ private theorem bracket_A7_lower_of_sharp_8553
 Only the lower side is used. Strictly easier than the target: a numeric inequality
 about the constant A7(3/2). -/
 theorem leaf_A7_lower : -(9260623 / 1000000 : ℝ) ≤ A7 (3 / 2) := by
-  sorry
+  exact LeanLab.RieselVaughan1983.DecompF6381AuxK7q2.leaf_A7_lower_k7q2
 
 private lemma rpow_inv_le_of_le_pow_8553 {x c : ℝ} {n : ℕ}
     (hn : n ≠ 0) (hx : 0 ≤ x) (hc : 0 ≤ c) (h : x ≤ c ^ n) :

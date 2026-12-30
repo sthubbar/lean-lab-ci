@@ -1,9 +1,10 @@
-import LeanLab.KumchevLiu2007.SPLIT_leaf_montgomery_high_density
+import LeanLab.KumchevLiu2007.SPLIT_P10_vonMangoldt_energy
+import LeanLab.HelfgottMajor.ZeroCount1623
 
 namespace LeanLab.KumchevLiu2007.BlockSplit628.P10.Task916
 
 open Filter
-open scoped Classical
+open scoped Classical ComplexConjugate
 
 /-- LEAF. Lower-range positive-ordinate separated zero count: for a primitive
 character and a finite set of zeros in the strip with nonnegative ordinates at
@@ -39,11 +40,63 @@ theorem leaf_separated_high_density_positive_high :
               ((q : ℝ) * T) ^ (2 * (1 - σ) / σ)) := by
   sorry
 
+/-- Montgomery 1971 page 98 display 12.10. Reflection preserves the
+separation of ordinates and the multiplicities at each real-part threshold
+when the character is replaced by its inverse. -/
+theorem montgomery_reflect_separated_task953 {q : ℕ} [NeZero q]
+    {χ : DirichletCharacter ℂ q} {T : ℝ} {S : Finset ℂ}
+    (hzero : ∀ ρ ∈ S, χ.LFunction ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T)
+    (hsep : ∀ z ∈ S, ∀ w ∈ S, z ≠ w → 1 ≤ |z.im - w.im|)
+    (hsign : ∀ ρ ∈ S, ρ.im < 0) :
+    ∃ R : Finset ℂ,
+      (∀ ρ ∈ R, χ⁻¹.LFunction ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T) ∧
+      (∀ z ∈ R, ∀ w ∈ R, z ≠ w → 1 ≤ |z.im - w.im|) ∧
+      (∀ ρ ∈ R, 0 ≤ ρ.im) ∧
+      ∀ σ : ℝ,
+        (∑ ρ ∈ R.filter (fun ρ => σ ≤ ρ.re), (mult χ⁻¹ ρ : ℝ)) =
+          ∑ ρ ∈ S.filter (fun ρ => σ ≤ ρ.re), (mult χ ρ : ℝ) := by
+  let e : ℂ ↪ ℂ := ⟨starRingEnd ℂ, star_injective⟩
+  have hne_one (ρ : ℂ) (hρ : ρ ∈ S) : ρ ≠ 1 := by
+    intro h
+    have hright := (hzero ρ hρ).2.2.1
+    simp [h] at hright
+  refine ⟨S.map e, ?_, ?_, ?_, ?_⟩
+  · intro ρ hρ
+    obtain ⟨z, hz, rfl⟩ := Finset.mem_map.mp hρ
+    obtain ⟨hL, hleft, hright, him⟩ := hzero z hz
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · change χ⁻¹.LFunction (conj z) = 0
+      rw [LeanLab.HelfgottMajor.ZeroCount1623.LFunction_inv_conj χ (hne_one z hz), hL,
+        map_zero]
+    · simpa only [e, Function.Embedding.coeFn_mk, Complex.conj_re] using hleft
+    · simpa only [e, Function.Embedding.coeFn_mk, Complex.conj_re] using hright
+    · simpa only [e, Function.Embedding.coeFn_mk, Complex.conj_im, abs_neg] using him
+  · intro z hz w hw hne
+    obtain ⟨z', hz', rfl⟩ := Finset.mem_map.mp hz
+    obtain ⟨w', hw', rfl⟩ := Finset.mem_map.mp hw
+    have hne' : z' ≠ w' := fun h => hne (congrArg e h)
+    have hd := hsep z' hz' w' hw' hne'
+    simp only [e, Function.Embedding.coeFn_mk, Complex.conj_im]
+    rw [show -z'.im - -w'.im = -(z'.im - w'.im) by ring, abs_neg]
+    exact hd
+  · intro ρ hρ
+    obtain ⟨z, hz, rfl⟩ := Finset.mem_map.mp hρ
+    simpa only [e, Function.Embedding.coeFn_mk, Complex.conj_im] using
+      (neg_nonneg.mpr (hsign z hz).le)
+  · intro σ
+    rw [Finset.filter_map, Finset.sum_map]
+    simp only [Function.comp_apply, e, Function.Embedding.coeFn_mk, Complex.conj_re]
+    apply Finset.sum_congr rfl
+    intro ρ hρ
+    exact_mod_cast LeanLab.HelfgottMajor.ZeroCount1623.mult_inv_conj χ
+      (hne_one ρ (Finset.mem_filter.mp hρ).1)
+
 /-- LEAF. Lower-range negative-ordinate separated zero count: for a primitive
 character and a finite set of zeros in the strip with strictly negative
 ordinates at least one apart, the multiplicity sum above a threshold in the
 lower real-part range is bounded by one absolute constant times the thirteenth
-logarithm power and the power factor. -/
+logarithm power and the power factor.
+CONDITIONAL on leaf_separated_high_density_positive_low. -/
 theorem leaf_separated_high_density_negative_low :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
       χ.IsPrimitive → ∀ T : ℝ, 2 ≤ T → ∀ R : Finset ℂ,
@@ -54,13 +107,23 @@ theorem leaf_separated_high_density_negative_low :
           (∑ ρ ∈ R.filter (fun ρ => σ ≤ ρ.re), (mult χ ρ : ℝ)) ≤
             C * (Real.log ((q : ℝ) * T) ^ (13 : ℝ) *
               ((q : ℝ) * T) ^ (2 * (1 - σ) / σ)) := by
-  sorry
+  obtain ⟨C, hC, hpos⟩ := leaf_separated_high_density_positive_low
+  refine ⟨C, hC, ?_⟩
+  intro q _ χ hχ T hT S hzero hsep hsign σ hσ
+  have hχinv : χ⁻¹.IsPrimitive := by
+    rw [DirichletCharacter.isPrimitive_def, DirichletCharacter.conductor_inv]
+    exact hχ
+  obtain ⟨R, hRzero, hRsep, hRsign, hsum⟩ :=
+    montgomery_reflect_separated_task953 hzero hsep hsign
+  rw [← hsum σ]
+  exact hpos q χ⁻¹ hχinv T hT R hRzero hRsep hRsign σ hσ
 
 /-- LEAF. Upper-range negative-ordinate separated zero count: for a primitive
 character and a finite set of zeros in the strip with strictly negative
 ordinates at least one apart, the multiplicity sum above a threshold strictly
 below one in the upper real-part range is bounded by one absolute constant
-times the thirteenth logarithm power and the power factor. -/
+times the thirteenth logarithm power and the power factor.
+CONDITIONAL on leaf_separated_high_density_positive_high. -/
 theorem leaf_separated_high_density_negative_high :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
       χ.IsPrimitive → ∀ T : ℝ, 2 ≤ T → ∀ R : Finset ℂ,
@@ -71,7 +134,16 @@ theorem leaf_separated_high_density_negative_high :
           (∑ ρ ∈ R.filter (fun ρ => σ ≤ ρ.re), (mult χ ρ : ℝ)) ≤
             C * (Real.log ((q : ℝ) * T) ^ (13 : ℝ) *
               ((q : ℝ) * T) ^ (2 * (1 - σ) / σ)) := by
-  sorry
+  obtain ⟨C, hC, hpos⟩ := leaf_separated_high_density_positive_high
+  refine ⟨C, hC, ?_⟩
+  intro q _ χ hχ T hT S hzero hsep hsign σ hσ
+  have hχinv : χ⁻¹.IsPrimitive := by
+    rw [DirichletCharacter.isPrimitive_def, DirichletCharacter.conductor_inv]
+    exact hχ
+  obtain ⟨R, hRzero, hRsep, hRsign, hsum⟩ :=
+    montgomery_reflect_separated_task953 hzero hsep hsign
+  rw [← hsum σ]
+  exact hpos q χ⁻¹ hχinv T hT R hRzero hRsep hRsign σ hσ
 
 /-- Assembly of the separated high-density zero count from the four ordinate
 and real-part range pieces, with the endpoint at one handled by the empty
