@@ -119,6 +119,7 @@ lemma window_empty_of_nine_r8k2d (χ : DirichletCharacter ℂ 9) (hχ : χ.IsPri
     have hzim : z.im = ρ.im := by simp [z]
     exact hzf z (by rw [hzre]; linarith) (by rw [hzre]; linarith)
       (by rw [hzim]; exact hρim1) (by rw [hzim]; exact hleT) hrefl
+variable {q : ℕ}
 lemma band_window_zero_free_level_nine_aux_r8k2d (χ : DirichletCharacter ℂ q) [NeZero q]
     (hχ : χ.IsPrimitive) (hq : q = 9) :
     ∀ ρ ∈ stripZeros χ (2 * Real.pi * Real.exp 1 / (q : ℝ)), ρ.im ≤ 1 := by
