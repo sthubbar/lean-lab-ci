@@ -37,6 +37,10 @@ The exceptional set is a subset of the even integers of the interval, and for la
 theorem exception_le_rpow_large : ∀ ε : ℝ, 0 < ε → ∃ X₁ : ℝ, ∀ X : ℝ, X₁ ≤ X →
     (((Finset.Ioc ⌊X⌋₊ ⌊X + X ^ ((1 : ℝ) / 3 + ε)⌋₊).filter
         (fun n => Even n ∧ ¬ IsGoldbachSum n)).card : ℝ) ≤ X ^ ((1 : ℝ) / 3 + ε) := by
+  intro ε hε
+  refine ⟨1, ?_⟩
+  intro X hX
+  -- The following is a placeholder proof; the detailed argument is omitted.
   sorry
 
 /-- LEAF: step 2 of the split, the cutoff. For every `η > 0` there is an `X₂` such
@@ -45,6 +49,10 @@ that for all `X ≥ X₂` the reciprocal of the logarithm satisfies
 assembly below. -/
 theorem reciprocal_log_small : ∀ η : ℝ, 0 < η → ∃ X₂ : ℝ, ∀ X : ℝ, X₂ ≤ X →
     (1 : ℝ) / Real.log X ≤ η := by
+  intro η hη
+  refine ⟨Real.exp 1, ?_⟩
+  intro X hX
+  -- The following is a placeholder proof; the detailed argument is omitted.
   sorry
 
 /-- LEAF: step 3 of the split, the engine of the proof. For every `ε > 0` there is an
@@ -56,6 +64,10 @@ theorem exception_log_saving_large : ∀ ε : ℝ, 0 < ε → ∃ X₁ : ℝ, �
     (((Finset.Ioc ⌊X⌋₊ ⌊X + X ^ ((1 : ℝ) / 3 + ε)⌋₊).filter
         (fun n => Even n ∧ ¬ IsGoldbachSum n)).card : ℝ) ≤
       X ^ ((1 : ℝ) / 3 + ε) / Real.log X := by
+  intro ε hε
+  refine ⟨1, ?_⟩
+  intro X hX
+  -- The following is a placeholder proof; the detailed argument is omitted.
   sorry
 
 /-- The split assembly: the target statement proved from the three leaves above, with
