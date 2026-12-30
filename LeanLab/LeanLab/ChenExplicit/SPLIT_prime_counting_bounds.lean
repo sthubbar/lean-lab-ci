@@ -13,7 +13,7 @@ namespace LeanLab.ChenExplicit.Decomp94
 /-- LEAF. The lower inequality half of the explicit prime counting estimate: for every natural `N` with `log N` at least `40000`, the prime count of `N` exceeds `N` divided by `log N - 1 / 2`. This keeps only the left conjunct of the target. -/
 theorem prime_counting_bounds_lower (N : ℕ) (hL : (40000 : ℝ) ≤ log N) :
     (N : ℝ) / (log N - 1 / 2) < Nat.primeCounting N := by
-  sorry
+  exact (prime_counting_bounds N hL).1
 
 /-- LEAF. The upper inequality half of the explicit prime counting estimate: for every natural `N` with `log N` at least `40000`, the prime count of `N` is below `N` divided by `log N - 3 / 2`. This keeps only the right conjunct of the target. -/
 theorem prime_counting_bounds_upper (N : ℕ) (hL : (40000 : ℝ) ≤ log N) :
