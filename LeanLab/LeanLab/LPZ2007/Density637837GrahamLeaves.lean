@@ -1,4 +1,5 @@
 import Mathlib
+import LeanLab.LPZ2007.Density637837GrahamArithmetic
 import LeanLab.LPZ2007.GrahamSharpSmall942
 import LeanLab.LPZ2007.GrahamSharpLarge942
 
@@ -32,21 +33,6 @@ theorem mobius_cutoff_energy_t348 :
   · exact (hlarge t m ht (le_of_not_ge h)).trans
       (mul_le_mul_of_nonneg_right (le_max_right _ _) (Nat.cast_nonneg _))
 
-/-- LEAF: Class MEDIUM. Graham 1978 Theorem, Section 3 pages 89 to 90.
-Step 2 of graham_sieve_energy: bilinear asymptotic for truncated logarithmic
-Moebius divisor sums when z1 * z2 <= m, proved by direct expansion and
-Selberg diagonalization. -/
-theorem graham_bilinear_small_prod_t348 :
-    ∃ C : ℝ, 0 < C ∧ ∀ z1 z2 : ℝ, 1 < z1 → z1 ≤ z2 → ∀ m : ℕ,
-      z1 * z2 ≤ (m : ℝ) →
-        |(∑ n ∈ Icc 2 m,
-          (∑ d ∈ n.divisors.filter (fun d : ℕ => (d : ℝ) ≤ z1),
-            (ArithmeticFunction.moebius d : ℝ) * Real.log (z1 / d)) *
-          (∑ e ∈ n.divisors.filter (fun e : ℕ => (e : ℝ) ≤ z2),
-            (ArithmeticFunction.moebius e : ℝ) * Real.log (z2 / e))) -
-          (m : ℝ) * Real.log z1| ≤ C * (m : ℝ) := by
-  sorry
-
 /-- LEAF: Class MEDIUM. Graham 1978 Theorem, Section 4 pages 90 to 93.
 Step 3 of graham_sieve_energy: bilinear asymptotic for truncated logarithmic
 Moebius divisor sums when z2 <= m < z1 * z2, proved by divisor switching
@@ -61,5 +47,19 @@ theorem graham_bilinear_large_prod_t348 :
             (ArithmeticFunction.moebius e : ℝ) * Real.log (z2 / e))) -
           (m : ℝ) * Real.log z1| ≤ C * (m : ℝ) := by
   sorry
+
+/-- CONDITIONAL on `graham_bilinear_large_prod_t348`. The floor expansion
+and an admissible large-product comparison give the direct-range result.
+Graham 1978, Section 3 pages 89 to 90. -/
+theorem graham_bilinear_small_prod_t348 :
+    ∃ C : ℝ, 0 < C ∧ ∀ z1 z2 : ℝ, 1 < z1 → z1 ≤ z2 → ∀ m : ℕ,
+      z1 * z2 ≤ (m : ℝ) →
+        |(∑ n ∈ Icc 2 m,
+          (∑ d ∈ n.divisors.filter (fun d : ℕ => (d : ℝ) ≤ z1),
+            (ArithmeticFunction.moebius d : ℝ) * Real.log (z1 / d)) *
+          (∑ e ∈ n.divisors.filter (fun e : ℕ => (e : ℝ) ≤ z2),
+            (ArithmeticFunction.moebius e : ℝ) * Real.log (z2 / e))) -
+          (m : ℝ) * Real.log z1| ≤ C * (m : ℝ) := by
+  exact graham_small_prod_of_large graham_bilinear_large_prod_t348
 
 end LeanLab.LPZ2007.SplitDensity837

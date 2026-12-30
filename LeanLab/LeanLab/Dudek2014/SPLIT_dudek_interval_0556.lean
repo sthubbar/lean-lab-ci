@@ -125,43 +125,71 @@ private theorem scan_gap14_200_499 :
 height below `2` at the right endpoint `3` of the first interval `[2, 3)`. -/
 theorem leaf_sqrt3_log3_ge_one :
     (1 : ℝ) ≤ 0.556 * (√(3 : ℝ) * Real.log 3) := by
-  sorry
+  have h1 : (1.732 : ℝ) ≤ √(3 : ℝ) := sqrt_ge (by norm_num) (by norm_num)
+  have h3 := log_ge_of_pow (b := 3) (j := 2) (k := 3) (by norm_num) (by norm_num) (by norm_num)
+  have h2 := Real.log_two_gt_d9
+  push_cast at h1 h3 ⊢
+  nlinarith
 
 /-- LEAF 2 of the split: the tight endpoint inequality `2 ≤ 0.556 √5 log 5`, which puts
 the height below `3` on `[3, 5)` and starts the floor tier on `[5, 7)`. -/
 theorem leaf_sqrt5_log5_ge_two :
     (2 : ℝ) ≤ 0.556 * (√(5 : ℝ) * Real.log 5) := by
-  sorry
+  have h1 : (2.236 : ℝ) ≤ √(5 : ℝ) := sqrt_ge (by norm_num) (by norm_num)
+  have h3 := log_ge_of_pow (b := 5) (j := 28) (k := 65) (by norm_num) (by norm_num) (by norm_num)
+  have h2 := Real.log_two_gt_d9
+  push_cast at h1 h3 ⊢
+  nlinarith
 
 /-- LEAF 3 of the split: the endpoint inequality `4 ≤ 0.556 √11 log 11`, which puts the
 height below `7` on `[7, 11)` and starts the gap-4 tier on `[11, 23)`. -/
 theorem leaf_sqrt11_log11_ge_four :
     (4 : ℝ) ≤ 0.556 * (√(11 : ℝ) * Real.log 11) := by
-  sorry
+  have h1 : (3.316 : ℝ) ≤ √(11 : ℝ) := sqrt_ge (by norm_num) (by norm_num)
+  have h3 := log_ge_of_pow (b := 11) (j := 3) (k := 10) (by norm_num) (by norm_num) (by norm_num)
+  have h2 := Real.log_two_gt_d9
+  push_cast at h1 h3 ⊢
+  nlinarith
 
 /-- LEAF 4 of the split: the inequality `6 ≤ 0.556 √23 log 23`, starting the gap-6 tier
 on `[23, 47)`. -/
 theorem leaf_sqrt23_log23_ge_six :
     (6 : ℝ) ≤ 0.556 * (√(23 : ℝ) * Real.log 23) := by
-  sorry
+  have h1 : (4.795 : ℝ) ≤ √(23 : ℝ) := sqrt_ge (by norm_num) (by norm_num)
+  have h3 := log_ge_of_pow (b := 23) (j := 2) (k := 9) (by norm_num) (by norm_num) (by norm_num)
+  have h2 := Real.log_two_gt_d9
+  push_cast at h1 h3 ⊢
+  nlinarith
 
 /-- LEAF 5 of the split: the inequality `14 ≤ 0.556 √47 log 47`, starting the gap-14
 tier on `[47, 500)`. -/
 theorem leaf_sqrt47_log47_ge_fourteen :
     (14 : ℝ) ≤ 0.556 * (√(47 : ℝ) * Real.log 47) := by
-  sorry
+  have h1 : (6.855 : ℝ) ≤ √(47 : ℝ) := sqrt_ge (by norm_num) (by norm_num)
+  have h3 := log_ge_of_pow (b := 47) (j := 2) (k := 11) (by norm_num) (by norm_num) (by norm_num)
+  have h2 := Real.log_two_gt_d9
+  push_cast at h1 h3 ⊢
+  nlinarith
 
 /-- LEAF 6 of the split: the inequality `72 ≤ 0.556 √500 log 500`, starting the gap-72
 tier on `[500, 67001)`. -/
 theorem leaf_sqrt500_log500_ge_72 :
     (72 : ℝ) ≤ 0.556 * (√(500 : ℝ) * Real.log 500) := by
-  sorry
+  have h1 : (22.36 : ℝ) ≤ √(500 : ℝ) := sqrt_ge (by norm_num) (by norm_num)
+  have h3 := log_ge_of_pow (b := 500) (j := 2) (k := 17) (by norm_num) (by norm_num) (by norm_num)
+  have h2 := Real.log_two_gt_d9
+  push_cast at h1 h3 ⊢
+  nlinarith
 
 /-- LEAF 7 of the split: the inequality `1477 ≤ 0.556 √67000 log 67000`, starting the
 gap-1477 tier on `[67000, 3999999999999999761)`. -/
 theorem leaf_sqrt67000_log67000_ge_1477 :
     (1477 : ℝ) ≤ 0.556 * (√(67000 : ℝ) * Real.log 67000) := by
-  sorry
+  have h1 : (258 : ℝ) ≤ √(67000 : ℝ) := sqrt_ge (by norm_num) (by norm_num)
+  have h3 := log_ge_of_pow (b := 67000) (j := 1) (k := 16) (by norm_num) (by norm_num) (by norm_num)
+  have h2 := Real.log_two_gt_d9
+  push_cast at h1 h3 ⊢
+  nlinarith
 
 /-- Assembly of the split: the seven endpoint inequalities and the finite scans give
 `dudek_interval_0556_split`. -/

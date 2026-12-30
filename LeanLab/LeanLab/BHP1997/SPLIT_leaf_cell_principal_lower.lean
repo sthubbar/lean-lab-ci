@@ -7,6 +7,7 @@ two elementary zero-dimensional and zero-mass facts. The assembly
 no sorry beyond the five leaves.
 -/
 import LeanLab.BHP1997.SPLIT_leaf_cell_principal_asymptotic
+import LeanLab.BHP1997.SPLIT_leaf_cell_principal_upper_aux_r4t7z
 
 namespace LeanLab.BHP1997.P02Buchstab.Task915
 
@@ -21,7 +22,22 @@ theorem leaf_cell_principal_lower_zero_dim_count
     {δ : ℝ} (rows : List ((Fin 0 → ℝ) × ℝ × Bool)) (x : ℝ)
     {k : ℕ} (hk : k ≠ 1) :
     primeCellCount 0 δ rows x k = 0 := by
-  sorry
+  unfold primeCellCount
+  have hzero : ((Fintype.piFinset fun _ : Fin 0 => k.divisors).filter
+      (fun p : Fin 0 → ℕ =>
+        (∏ i, p i) = k ∧
+        (∀ i, (p i).Prime ∧ δ ≤ Real.log (p i : ℝ) / Real.log x) ∧
+        (∀ row ∈ rows,
+          let α := ∑ i, row.1 i * (Real.log (p i : ℝ) / Real.log x)
+          if row.2.2 then α < row.2.1 else α ≤ row.2.1))).card = 0 := by
+    apply Finset.card_eq_zero.mpr
+    apply Finset.filter_eq_empty_iff.mpr
+    intro p hp hpass
+    apply hk
+    have h := hpass.1
+    simpa using h.symm
+  rw [hzero]
+  simp
 
 /-- LEAF: zero-mass identity in the exponent-sum overflow regime. When the sum
 of the minimum exponents is at least one, the left-section simplex has no
@@ -31,7 +47,7 @@ theorem leaf_cell_principal_lower_mass_zero
     (rows : List ((Fin r → ℝ) × ℝ × Bool))
     (hprod : 1 ≤ (r : ℝ) * δ) :
     cellMass r δ rows = 0 := by
-  sorry
+  exact cellMass_mass_zero_m4x8 r hδ rows hprod
 
 /-- LEAF: one-prime lower envelope estimate. For one prime coordinate the
 window average of the affine cell count is at least the left-section mass
@@ -43,7 +59,11 @@ theorem leaf_cell_principal_lower_dim_one
       cellMass 1 δ rows / Real.log x -
         (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
           primeCellCount 1 δ rows x k) / referenceWidth x ≤ C * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, X, hC⟩ := cell_principal_dim_one_two_sided_m4x8 hδ rows A hA
+  exact ⟨C, X, fun x hx => by
+    have h := (abs_le.mp (hC x hx)).1
+    linarith⟩
 
 /-- LEAF: multi-prime lower envelope estimate with small exponent sum. For at
 least two prime coordinates whose minimum exponent sum is at most one half,
@@ -57,7 +77,13 @@ theorem leaf_cell_principal_lower_dim_ge_two_small_exponent
       cellMass r δ rows / Real.log x -
         (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
           primeCellCount r δ rows x k) / referenceWidth x ≤ C * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨n, hn⟩ : ∃ n, r = n + 2 := ⟨r - 2, by omega⟩
+  subst r
+  obtain ⟨C, X, hC⟩ := cell_principal_ge_two_two_sided_r4t7z n hδ rows A hA
+  exact ⟨C, X, fun x hx => by
+    have h := (abs_le.mp (hC x hx)).1
+    linarith⟩
 
 /-- LEAF: multi-prime lower envelope estimate with large exponent sum. For at
 least two prime coordinates whose minimum exponent sum lies strictly between
@@ -72,7 +98,13 @@ theorem leaf_cell_principal_lower_dim_ge_two_large_exponent
       cellMass r δ rows / Real.log x -
         (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
           primeCellCount r δ rows x k) / referenceWidth x ≤ C * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨n, hn⟩ : ∃ n, r = n + 2 := ⟨r - 2, by omega⟩
+  subst r
+  obtain ⟨C, X, hC⟩ := cell_principal_ge_two_two_sided_r4t7z n hδ rows A hA
+  exact ⟨C, X, fun x hx => by
+    have h := (abs_le.mp (hC x hx)).1
+    linarith⟩
 
 private theorem window_sum_nonneg_lower (r : ℕ) (δ x : ℝ)
     (rows : List ((Fin r → ℝ) × ℝ × Bool)) :
