@@ -1,4 +1,4 @@
-import LeanLab.KumchevLiu2007.SPLIT_leaf_fixed_height_centered_prefix
+import LeanLab.KumchevLiu2007.SPLIT_leaf_fixed_height_high_range
 
 /-!
 Leaf split for `leaf_fixed_height_low_range`. The statement covers the
@@ -22,7 +22,7 @@ theorem leaf_low_range_coeff_increment {q : ℕ} [NeZero q] (χ : DirichletChara
     {T x : ℝ} (hTx : T ≤ x) :
     (∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, coeff χ m) - (∑ m ∈ Finset.Ioc 0 ⌊T⌋₊, coeff χ m) =
       ∑ m ∈ Finset.Ioc ⌊T⌋₊ ⌊x⌋₊, coeff χ m := by
-  sorry
+  exact leaf_high_range_coeff_sum_difference q χ (Nat.floor_le_floor hTx)
 
 /-- LEAF. The zero part of the base point shift: the multiplicity-weighted
 zero sum at `x` minus the sum at `T` is the exponentiated difference sum.
@@ -33,7 +33,7 @@ theorem leaf_low_range_zero_increment {q : ℕ} [NeZero q] (χ : DirichletCharac
     (∑ ρ ∈ Z, (mult χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)) -
       (∑ ρ ∈ Z, (mult χ ρ : ℂ) * ((T : ℂ) ^ ρ / ρ)) =
     ∑ ρ ∈ Z, (mult χ ρ : ℂ) * (((x : ℂ) ^ ρ - (T : ℂ) ^ ρ) / ρ) := by
-  sorry
+  exact leaf_high_range_zero_sum_difference q χ Z T x
 
 /-- LEAF. The zero set with the prescribed membership predicate is unique:
 any two finite sets of zeros up to the same height `T` coincide. This is the
@@ -42,7 +42,7 @@ the zero set given as a hypothesis. -/
 theorem leaf_low_range_zero_set_unique {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (T : ℝ) (Z Z₀ : Finset ℂ) (hZ : IsZeroSet χ T Z) (hZ₀ : IsZeroSet χ T Z₀) :
     Z = Z₀ := by
-  sorry
+  exact leaf_high_range_zero_set_unique χ hZ hZ₀
 
 /-- LEAF. The low range increment bound, the analytic core: there is a
 uniform constant so that for every primitive character, every height at
@@ -58,7 +58,13 @@ theorem leaf_low_range_difference_formula_low :
           ‖(∑ m ∈ Finset.Ioc ⌊T⌋₊ ⌊x⌋₊, coeff χ m) +
             ∑ ρ ∈ Z₀, (mult χ ρ : ℂ) * (((x : ℂ) ^ ρ - (T : ℂ) ^ ρ) / ρ)‖ ≤
             D * (x / T * Real.log ((q : ℝ) * x * T) ^ 2 + Real.log ((q : ℝ) * x)) := by
-  sorry
+  obtain ⟨D, hD, hdiff⟩ := leaf_P10_explicit_formula_difference
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT
+  obtain ⟨Z, hZ, hbd⟩ := hdiff q χ hχ T hT
+  refine ⟨Z, hZ, ?_⟩
+  intro x _ hTx _
+  exact hbd T x hT hTx le_rfl
 
 /-- Assembly of the low range step from the leaf split. Take the center at
 the base point `T`; the remainder is the combined increment, which the two

@@ -2,6 +2,7 @@ import LeanLab.KumchevLiu2007.VonMangoldtWindow870
 import LeanLab.KumchevLiu2007.SquareZeroWeighted870
 import LeanLab.KumchevLiu2007.SquareZeroDensity870
 import LeanLab.Cai2002.Split118WuHuxleyExpl
+import LeanLab.KumchevLiu2007.HuxleyP15947
 
 /-!
 Job P10. Kumchev and Liu 2007, P0088 page 5 hypothesis A2.2 and page 15, the
@@ -2903,5 +2904,52 @@ theorem vonMangoldt_primitive_energy_of_leaves (B ε : ℝ)
           C * u ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) * Real.log X ^ 2 :=
   block_square_vonMangoldt_primitive_energy_of_liu_zhan B ε hB hε hε'
     (short_dyadic_mean_of_leaves B hB)
+
+/-- CONDITIONAL on the fixed-modulus density estimate of Ramachandra
+1973 page 170 Remark 1 and Prachar chapter VIII Satz 6.2. At modulus one the
+real-endpoint prefix in Davenport chapter 17 supplies the zeta formula
+with the complete finite set of zeros. -/
+theorem psc_leaf_huxley_short_of_P15
+    (hDensity : type_of% @LeanLab.Perelli1996.Decomp582a.leaf_zero_density)
+    (hPrachar : LeanLab.Perelli1996.PracharRegion1801.PracharSatz62) :
+    type_of% @psc_leaf_huxley_short := by
+  refine psc_leaf_huxley_short_of_P15_and_formula hDensity hPrachar ?_
+  obtain ⟨D, hD, hprefix⟩ := zeta_prefix_real_w4n7q
+  refine ⟨6 * D + 1, by positivity, ?_⟩
+  intro x T hx hT hTx
+  let χ : DirichletCharacter ℂ 1 := 1
+  let Z := (LeanLab.HelfgottMajor.ZeroCount1623.stripZeros_finite χ T).toFinset
+  have hZ : IsZeroSet χ T Z := by
+    intro ρ
+    simp only [Z, Set.Finite.mem_toFinset, LeanLab.HelfgottMajor.ZeroCount1623.stripZeros,
+      Set.mem_ofPred_eq]
+  have hp := hprefix T hT Z hZ x hx hTx
+  have hx0 : 0 < x := by linarith
+  have hT0 : 0 < T := by linarith
+  have hL : 1 / 2 ≤ Real.log x :=
+    (by linarith [Real.log_two_gt_d9] : (1 / 2 : ℝ) ≤ Real.log 2).trans
+      (Real.log_le_log (by norm_num) hx)
+  have hLt : Real.log T ≤ Real.log x := Real.log_le_log hT0 hTx
+  have hLprod : Real.log (x * T) ≤ 2 * Real.log x := by
+    rw [Real.log_mul hx0.ne' hT0.ne']
+    linarith
+  have hLprod0 : 0 ≤ Real.log (x * T) := Real.log_nonneg (by nlinarith)
+  have hsq := pow_le_pow_left₀ hLprod0 hLprod 2
+  have hmain := mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ x / T)
+  have hratio : 1 ≤ x / T := (one_le_div hT0).mpr hTx
+  have hlogsmall : Real.log x ≤ 2 * (x / T * Real.log x ^ 2) := by
+    have h := mul_le_mul_of_nonneg_right hL (by linarith : 0 ≤ Real.log x)
+    have h' := le_mul_of_one_le_left (sq_nonneg (Real.log x)) hratio
+    nlinarith only [h, h']
+  have herror : x / T * Real.log (x * T) ^ 2 + Real.log x ≤
+      6 * (x / T * Real.log x ^ 2) := by
+    linarith only [hmain, hlogsmall]
+  have hresult : D * (x / T * Real.log (x * T) ^ 2 + Real.log x) ≤
+      (6 * D + 1) * (x / T * Real.log x ^ 2) := calc
+    _ ≤ D * (6 * (x / T * Real.log x ^ 2)) := mul_le_mul_of_nonneg_left herror hD
+    _ = (6 * D) * (x / T * Real.log x ^ 2) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+  simpa only [χ, Z, mult, DirichletCharacter.LFunction_modOne_eq, mul_div_assoc] using
+    hp.trans hresult
 
 end LeanLab.KumchevLiu2007.BlockSplit628.P10
