@@ -1,0 +1,192 @@
+{
+ "run_id": "52745736999",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "20c39a61900e1ce370fde084d1bcdd708d073886",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "AlmostPrimeSums",
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/SPLIT_seed_upper14.lean",
+   "declaration": "leaf_sifted_fourteen_half_reflect",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 52,
+   "old": "  sorry",
+   "new": "  let S : Finset \u2115 := (TogashiUchiyamaSection5.Aset N).filter (fun n =>\n    \u2200 p : \u2115, p.Prime \u2192 (p : \u211d) \u2264 (N : \u211d) ^ ((1 : \u211d) / 14) \u2192\n      \u00ac p \u2223 n * (N - n))\n  change (((S.filter (fun n => \u00ac 2 * n < N)).card : \u211d) =\n    ((S.filter (fun n => 2 * n < N)).card : \u211d))\n  norm_cast\n  apply Finset.card_bij (fun a _ => N - a)\n  \u00b7 intro a ha\n    have haH := Finset.mem_filter.mp ha\n    have haS := Finset.mem_filter.mp haH.1\n    have haA : a \u2208 TogashiUchiyamaSection5.Aset N := haS.1\n    have hPa : \u2200 p : \u2115, p.Prime \u2192 (p : \u211d) \u2264 (N : \u211d) ^ ((1 : \u211d) / 14) \u2192\n        \u00ac p \u2223 a * (N - a) := haS.2\n    have hhigh : \u00ac 2 * a < N := haH.2\n    have ha_mem := (TogashiUchiyamaSection5.mem_Aset.mp haA)\n    have hlt : a < N := TogashiUchiyamaSection5.lt_of_mem_Aset (by omega) haA\n    have hcop : a.Coprime N := ha_mem.2.2\n    have hc1 : (N - a).Coprime a :=\n      (Nat.coprime_sub_self_left ha_mem.2.1).mpr hcop.symm\n    have hc2 : (N - a).Coprime (a + (N - a)) :=\n      (Nat.coprime_add_self_right).mpr hc1\n    have hsum : a + (N - a) = N := by omega\n    have hcop' : (N - a).Coprime N := by simpa [hsum] using hc2\n    have hsub : N - (N - a) = a := by omega\n    have hPa' : \u2200 p : \u2115, p.Prime \u2192 (p : \u211d) \u2264 (N : \u211d) ^ ((1 : \u211d) / 14) \u2192\n        \u00ac p \u2223 (N - a) * (N - (N - a)) := by\n      intro p hp hle\n      rw [hsub, Nat.mul_comm]\n      exact hPa p hp hle\n    have hne : 2 * a \u2260 N := by\n      intro h2\n      have hdvd : a \u2223 N := \u27e82, by omega\u27e9\n      have hone := Nat.Coprime.eq_one_of_dvd hcop hdvd\n      omega\n    have hlow : 2 * (N - a) < N := by omega\n    refine Finset.mem_filter.mpr \u27e8Finset.mem_filter.mpr \u27e8?_, hPa'\u27e9, hlow\u27e9\n    rw [TogashiUchiyamaSection5.mem_Aset]\n    exact \u27e8by omega, by omega, hcop'\u27e9\n  \u00b7 intro a ha b hb hab\n    have haH := Finset.mem_filter.mp ha\n    have hbH := Finset.mem_filter.mp hb\n    have halt : a < N := TogashiUchiyamaSection5.lt_of_mem_Aset (by omega)\n      (Finset.mem_filter.mp haH.1).1\n    have hblt : b < N := TogashiUchiyamaSection5.lt_of_mem_Aset (by omega)\n      (Finset.mem_filter.mp hbH.1).1\n    change N - a = N - b at hab\n    omega\n  \u00b7 intro b hb\n    have hbL := Finset.mem_filter.mp hb\n    have hbS := Finset.mem_filter.mp hbL.1\n    have hbA : b \u2208 TogashiUchiyamaSection5.Aset N := hbS.1\n    have hPb : \u2200 p : \u2115, p.Prime \u2192 (p : \u211d) \u2264 (N : \u211d) ^ ((1 : \u211d) / 14) \u2192\n        \u00ac p \u2223 b * (N - b) := hbS.2\n    have hblow : 2 * b < N := hbL.2\n    have hb_mem := (TogashiUchiyamaSection5.mem_Aset.mp hbA)\n    have hblt : b < N := TogashiUchiyamaSection5.lt_of_mem_Aset (by omega) hbA\n    have hcop : b.Coprime N := hb_mem.2.2\n    refine \u27e8N - b, ?_, ?_\u27e9\n    \u00b7 have hc1 : (N - b).Coprime b :=\n        (Nat.coprime_sub_self_left hb_mem.2.1).mpr hcop.symm\n      have hc2 : (N - b).Coprime (b + (N - b)) :=\n        (Nat.coprime_add_self_right).mpr hc1\n      have hsum : b + (N - b) = N := by omega\n      have hcop' : (N - b).Coprime N := by simpa [hsum] using hc2\n      have hsub : N - (N - b) = b := by omega\n      have hPa : \u2200 p : \u2115, p.Prime \u2192 (p : \u211d) \u2264 (N : \u211d) ^ ((1 : \u211d) / 14) \u2192\n          \u00ac p \u2223 (N - b) * (N - (N - b)) := by\n        intro p hp hle\n        rw [hsub, Nat.mul_comm]\n        exact hPb p hp hle\n      have hhigh : \u00ac 2 * (N - b) < N := by omega\n      refine Finset.mem_filter.mpr \u27e8Finset.mem_filter.mpr \u27e8?_, hPa\u27e9, hhigh\u27e9\n      rw [TogashiUchiyamaSection5.mem_Aset]\n      exact \u27e8by omega, by omega, hcop'\u27e9\n    \u00b7 omega",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_vaaler_sawtooth_S133hj0.lean",
+   "declaration": "leaf_vaaler_error_bound_S133hj0",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 44,
+   "old": "  sorry",
+   "new": "  have hsum_symm : \u2200 (n : \u2115) (f : \u2124 \u2192 \u2102),\n      (\u2211 m \u2208 Finset.Icc (-(n : \u2124)) (n : \u2124), f m) =\n        f 0 + \u2211 j \u2208 Finset.Icc (1 : \u2115) n, (f (j : \u2124) + f (-(j : \u2124))) := by\n    intro n\n    induction n with\n    | zero => intro f; simp\n    | succ n ih =>\n        intro f\n        push_cast\n        have hset : Finset.Icc (-((n : \u2124) + 1)) ((n : \u2124) + 1)\n            = insert (-((n : \u2124) + 1)) (insert ((n : \u2124) + 1) (Finset.Icc (-(n : \u2124)) (n : \u2124))) := by\n          ext h\n          simp only [Finset.mem_Icc, Finset.mem_insert]\n          omega\n        have h1 : -((n : \u2124) + 1) \u2209 insert ((n : \u2124) + 1) (Finset.Icc (-(n : \u2124)) (n : \u2124)) := by\n          simp only [Finset.mem_insert, Finset.mem_Icc]\n          omega\n        have h2 : ((n : \u2124) + 1) \u2209 Finset.Icc (-(n : \u2124)) (n : \u2124) := by\n          simp only [Finset.mem_Icc]; omega\n        rw [hset, Finset.sum_insert h1, Finset.sum_insert h2, ih]\n        rw [Finset.sum_Icc_succ_top (a := 1) (b := n) (by omega)]\n        push_cast\n        ring\n  have hre : \u2200 z : \u211d, (eC z).re = Real.cos (2 * \u03c0 * z) := by\n    intro z\n    simp only [eC]\n    rw [show (2 * (\u03c0 : \u2102) * Complex.I * (z : \u2102)) =\n        ((2 * \u03c0 * z : \u211d) : \u2102) * Complex.I by push_cast; ring]\n    exact Complex.exp_ofReal_mul_I_re _\n  have hK_re : \u2200 x : \u211d,\n      (\u2211 m \u2208 Finset.Icc (-(H : \u2124)) H,\n        ((1 - |(m : \u211d)| / ((H : \u211d) + 1) : \u211d) : \u2102) * eC ((m : \u211d) * x)).re =\n      1 + 2 * \u2211 j \u2208 Finset.Icc (1 : \u2115) H,\n        (1 - (j : \u211d) / ((H : \u211d) + 1)) * Real.cos (2 * \u03c0 * (j : \u211d) * x) := by\n    intro x\n    let f : \u2124 \u2192 \u2102 := fun m =>\n      ((1 - |(m : \u211d)| / ((H : \u211d) + 1) : \u211d) : \u2102) * eC ((m : \u211d) * x)\n    change (\u2211 m \u2208 Finset.Icc (-(H : \u2124)) H, f m).re = _\n    rw [hsum_symm H f, Complex.add_re, Complex.re_sum]\n    have h0 : (f 0).re = 1 := by\n      dsimp only [f]\n      have hc : ((1 - |((0 : \u2124) : \u211d)| / ((H : \u211d) + 1) : \u211d) : \u2102) = 1 := by norm_num\n      rw [hc]\n      have he0 : eC (((0 : \u2124) : \u211d) * x) = 1 := by\n        rw [show ((0 : \u2124) : \u211d) * x = 0 by ring]\n        simp [eC]\n      rw [he0, one_mul]\n      simp\n    rw [h0]\n    have hp : \u2200 j \u2208 Finset.Icc (1 : \u2115) H,\n        (f (j : \u2124) + f (-(j : \u2124))).re =\n          2 * ((1 - (j : \u211d) / ((H : \u211d) + 1)) * Real.cos (2 * \u03c0 * (j : \u211d) * x)) := by\n      intro j hj\n      rw [Complex.add_re]\n      dsimp only [f]\n      have hjR : ((j : \u2124) : \u211d) = (j : \u211d) := by push_cast; ring\n      have hjnegR : ((-(j : \u2124) : \u2124) : \u211d) = -(j : \u211d) := by push_cast; ring\n      rw [hjR, hjnegR]\n      have hj0 : (0 : \u211d) \u2264 (j : \u211d) := by exact_mod_cast (Nat.zero_le j)\n      rw [abs_of_nonneg hj0, abs_neg, abs_of_nonneg hj0]\n      simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, hre,\n        zero_mul, sub_zero]\n      have harg : 2 * Real.pi * (-(j : \u211d) * x) = -(2 * Real.pi * (j : \u211d) * x) := by ring\n      rw [harg, Real.cos_neg]\n      push_cast\n      ring\n    rw [Finset.sum_congr rfl hp, Finset.mul_sum]\n  have hEq : ((1 / ((H : \u211d) + 1)) *\n      (\u2211 k \u2208 Finset.Icc (1 : \u2115) H,\n        ((k : \u211d) / ((H : \u211d) + 1) - 1 / 2) *\n          (1 + 2 * \u2211 j \u2208 Finset.Icc (1 : \u2115) H,\n            (1 - (j : \u211d) / ((H : \u211d) + 1)) *\n              Real.cos (2 * \u03c0 * (j : \u211d) * (t - (k : \u211d) / ((H : \u211d) + 1)))))\n    + 1 / (2 * \u03c0 * ((H : \u211d) + 1)) * Real.sin (2 * \u03c0 * ((H : \u211d) + 1) * t)\n    - 1 / (2 * \u03c0) *\n      (1 + 2 * \u2211 j \u2208 Finset.Icc (1 : \u2115) H,\n        (1 - (j : \u211d) / ((H : \u211d) + 1)) * Real.cos (2 * \u03c0 * (j : \u211d) * t)) *\n      Real.sin (2 * \u03c0 * t))\n    = ((1 / ((H : \u211d) + 1)) *\n        \u2211 k \u2208 Finset.Icc (1 : \u2115) H,\n          ((k : \u211d) / ((H : \u211d) + 1) - 1 / 2) *\n            (\u2211 m \u2208 Finset.Icc (-(H : \u2124)) H,\n              ((1 - |(m : \u211d)| / ((H : \u211d) + 1) : \u211d) : \u2102) *\n                eC ((m : \u211d) * (t - (k : \u211d) / ((H : \u211d) + 1)))).re\n      + 1 / (2 * \u03c0 * ((H : \u211d) + 1)) * Real.sin (2 * \u03c0 * ((H : \u211d) + 1) * t)\n      - 1 / (2 * \u03c0) *\n        (\u2211 m \u2208 Finset.Icc (-(H : \u2124)) H,\n            ((1 - |(m : \u211d)| / ((H : \u211d) + 1) : \u211d) : \u2102) *\n              eC ((m : \u211d) * t)).re *\n        Real.sin (2 * \u03c0 * t)) := by\n    simp_rw [\u2190 hK_re]\n  have hbase := leaf_vaaler_error_bound H hH t\n  rw [\u2190 leaf_vaaler_fejer_identity H t] at hbase\n  rw [hEq]\n  exact hbase",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimeSums/SPLIT_seed_upper14.lean",
+   "result": "1 sites closed",
+   "seconds": 1249
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_split_prime_spread_pair_correlation_k9v4.lean",
+   "result": "0 sites closed",
+   "seconds": 1051
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122_window_energy_four_dvd.lean",
+   "result": "0 sites closed",
+   "seconds": 346
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_vaaler_sawtooth_S133hj0.lean",
+   "result": "1 sites closed",
+   "seconds": 949
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF2078Leaves.lean",
+   "result": "0 sites closed",
+   "seconds": 702
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_518_M1_prefix.lean",
+   "result": "0 sites closed",
+   "seconds": 548
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_LEAF_major84_d5_upper_bound.lean",
+   "result": "0 sites closed",
+   "seconds": 721
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_kept_D_three_sieve.lean",
+   "result": "0 sites closed",
+   "seconds": 1243
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_order_upper_lower_half.lean",
+   "result": "0 sites closed",
+   "seconds": 2659
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/SPLIT_leaf_good_character_mean.lean",
+   "result": "0 sites closed",
+   "seconds": 1656
+  }
+ ],
+ "summary": {
+  "requests": 40,
+  "http429": 0,
+  "http_other": 8,
+  "empty": 4,
+  "tried": 25,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 10,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 11136
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 16,
+   "errors": 13,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 814.1943435668945,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 6,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 10,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 7,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 57900
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
