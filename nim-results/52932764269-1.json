@@ -1,0 +1,194 @@
+{
+ "run_id": "52932764269",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "291367031451ee60228518e640ea982e7049b6d1",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "LZPowersOfTwo",
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/SPLIT_kp_mean_leaf_p3.lean",
+   "declaration": "kp_mean_value_bound_leaf",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 24,
+   "old": "  sorry",
+   "new": "  obtain \u27e8A, hA, hAb\u27e9 := khalfalah_pintz_lemma1_p2\n  have hc := (cesaro_p3 kpF \u03bd h\u03bd).const_mul (2 * twinC0)\n  have hc' := hc.sub_const 1\n  rw [show 2 * twinC0 * (\u03bd / 2) - 1 = twinC0 * \u03bd - 1 by ring] at hc'\n  have hseq : Tendsto (fun N : \u2115 => S1 N / (2 * (N : \u211d) ^ 2) - 1) atTop (nhds (twinC0 * \u03bd - 1)) := by\n    apply hc'.congr'\n    filter_upwards [eventually_ge_atTop 1] with N hN\n    have hN0 : (N : \u211d) \u2260 0 := by positivity\n    rw [S1_eq_p3]\n    field_simp\n    ring\n  have hEq : twinC0 * \u03bd - 1 = A := tendsto_nhds_unique hseq hA\n  rw [hEq]\n  exact hAb",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Recut888_SPLIT_Decomp312a_lower_mean_value_supply.lean",
+   "result": "0 sites closed",
+   "seconds": 1310
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_l34Lsplit_small_high.lean",
+   "result": "0 sites closed",
+   "seconds": 732
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_LEAF_major84_d5_upper_bound.lean",
+   "result": "0 sites closed",
+   "seconds": 869
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF947.lean",
+   "result": "0 sites closed",
+   "seconds": 543
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachAverage/Decomp124.lean",
+   "result": "0 sites closed",
+   "seconds": 605
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/SPLIT_certificate210.lean",
+   "result": "0 sites closed",
+   "seconds": 2296
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuR1.lean",
+   "result": "0 sites closed",
+   "seconds": 139
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_large_dyadic_case1_general.lean",
+   "result": "0 sites closed",
+   "seconds": 921
+  },
+  {
+   "file": "LeanLab/LeanLab/Song2020/DecompF2863.lean",
+   "result": "0 sites closed",
+   "seconds": 307
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/SPLIT_kp_mean_leaf_p3.lean",
+   "result": "1 sites closed",
+   "seconds": 539
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_kept_prime_sieve.lean",
+   "result": "0 sites closed",
+   "seconds": 1121
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/Decomp568a.lean",
+   "result": "0 sites closed",
+   "seconds": 1398
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/DecompF6598.lean",
+   "result": "0 sites closed",
+   "seconds": 341
+  }
+ ],
+ "summary": {
+  "requests": 49,
+  "http429": 12,
+  "http_other": 8,
+  "empty": 0,
+  "tried": 25,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 13,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 11133
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 16,
+   "errors": 16,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1028.5016174316406,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 14,
+   "errors": 13,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 6,
+   "http429": 12,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
