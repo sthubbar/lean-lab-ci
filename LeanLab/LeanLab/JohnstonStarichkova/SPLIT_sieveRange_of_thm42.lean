@@ -3,9 +3,9 @@ Johnston and Starichkova, P0019, arXiv 2208.01229v3, page 13, proof of Theorem 1
 SPLIT of sieveRange_of_thm42 from DecompJ274.lean, ROUTE BURST S98 burst-20261122.
 The sieve positivity S(A, P(z)) > 0 with z = N^(1/40) is split from the elementary
 step that a number below N with no prime factor below N^(1/40) has at most 39 prime
-factors, which is proved here. The range of SieveRange starts at
-X2 = exp(exp 7.816) from Lemma34.lean, from arXiv v1 and v2, while v3 states the sieve
-only for N at least exp(exp 7.9), so the gap range is a separate leaf.
+factors, which is proved here. Since 2026-12-31 SieveRange starts at X2 = exp(exp 7.9), as
+v3 prints, so the former leaf sieve_positive_gap for exp(exp 7.816) ≤ N < exp(exp 7.9),
+which rested on arXiv v1 and v2 only, is no longer needed and is removed.
 AI wrote this Lean code.
 -/
 import LeanLab.JohnstonStarichkova.DecompJ274
@@ -20,17 +20,6 @@ where A = {N - p : p < N prime}. Positivity of the sifted sum gives a prime p < 
 with every prime factor q of N - p at least z, written here as N ≤ q^40.
 Class HARD. -/
 theorem sieve_positive_v3 (N : ℕ) (hN : Even N) (hX : Real.exp (Real.exp 7.9) ≤ N) :
-    ∃ p : ℕ, p.Prime ∧ p < N ∧ ∀ q : ℕ, q.Prime → q ∣ N - p → N ≤ q ^ 40 := by
-  sorry
-
-/-- LEAF: P0019 arXiv v1 and v2, proof of Theorem 1.3, the same Theorem 4.2 sieve
-positivity S(A, P(z)) > 0 with z = N^(1/40), on the range
-exp(exp 7.816) ≤ N < exp(exp 7.9) that the SieveRange statement of Lemma34.lean
-covers but v3 does not. v3 page 13 only claims N ≥ exp(exp 7.9), so this leaf rests on
-the earlier versions, with their parameters, and is a QUESTION against v3.
-Class HARD. -/
-theorem sieve_positive_gap (N : ℕ) (hN : Even N) (hlo : X2 ≤ N)
-    (hhi : (N : ℝ) < Real.exp (Real.exp 7.9)) :
     ∃ p : ℕ, p.Prime ∧ p < N ∧ ∀ q : ℕ, q.Prime → q ∣ N - p → N ≤ q ^ 40 := by
   sorry
 
@@ -76,8 +65,6 @@ theorem sieveRange_of_thm42_split :
     X2 = Real.exp (Real.exp 7.9)) →
   SieveRange := by
   intro _ N hN hX
-  by_cases hhi : (N : ℝ) < Real.exp (Real.exp 7.9)
-  · exact primePlus_of_sieve (sieve_positive_gap N hN hX hhi)
-  · exact primePlus_of_sieve (sieve_positive_v3 N hN (not_lt.mp hhi))
+  exact primePlus_of_sieve (sieve_positive_v3 N hN hX)
 
 end LeanLab.JohnstonStarichkova

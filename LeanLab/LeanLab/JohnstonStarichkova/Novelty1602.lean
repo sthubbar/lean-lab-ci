@@ -4,7 +4,8 @@ Tag: IMPROVEMENT, an error record fix. Binary Goldbach is OPEN.
 
 The target left open by TRIAGE-U1595-20261101.md section 4 and VERIFY-U1598-20261101.md: the four
 K values printed in Johnston and Starichkova, arXiv 2208.01229 v3 of 2025-04-11.
-`K_eq_368` and `K22_eq_32` in this folder check v2, which prints 369 and 33.
+`K_eq_368` and `K22_eq_32` in this folder check v2, which prints 369 and 33. Since 2026-12-31
+Lemma34.lean and Theorem14.lean use the current constants, with `K_eq_395` and `K21_eq_31`.
 Plain math twins, with p_1 = 2 so that `Nat.nth Nat.Prime i` is p_{i+1}, and K the largest integer with
 the product of the K primes from p_{L+1} on below the cap. Sources are v3 Theorem 1.3 pp. 13 to 14,
 Theorem 1.4 and Proposition 5.6 p. 21, read by U-1598; a local copy of the paper is NOT FOUND IN EITHER.
