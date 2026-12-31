@@ -53,7 +53,13 @@ nonnegative. One estimate, the conjunction of two inequalities. -/
 theorem recut955_h_central_51_combine {K L a b c₁ c₂ : ℝ}
     (hK : 0 ≤ K) (hL : 0 ≤ L) (ha : a ≤ c₁ * K) (hb : b ≤ c₂ * L) :
     a ≤ max c₁ c₂ * K ∧ b ≤ max c₁ c₂ * L := by
-  sorry
+  constructor
+  · have h1 : a ≤ c₁ * K := ha
+    have h2 : c₁ ≤ max c₁ c₂ := le_max_left _ _
+    exact le_trans h1 (mul_le_mul_of_nonneg_right h2 hK)
+  · have h1 : b ≤ c₂ * L := hb
+    have h2 : c₂ ≤ max c₁ c₂ := le_max_right _ _
+    exact le_trans h1 (mul_le_mul_of_nonneg_right h2 hL)
 
 /-- Assembly. The exceptional set from the cardinality leaf, the central-band bound
 from the mean value leaf, and one common constant. No analytic input is added here. -/
@@ -108,7 +114,7 @@ theorem recut955_h_central_51_split
         ‖∑ m ∈ rightInterval ε x, (upperH ε Y m : ℂ) * χ (m : ZMod q) /
           (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / ((Y / P) ^ 2 + t ^ 2)) ≤
         max (max C₁ C₂) 1 * (Y / (Y / P) ^ 2) * Real.log x ^ (-A')
-    rw [mul_assoc]
-    exact (hcomb.2.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hL))
+  rw [mul_assoc]
+  exact (hcomb.2.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hL))
 
 end LeanLab.BHP1997.DecompC165d
