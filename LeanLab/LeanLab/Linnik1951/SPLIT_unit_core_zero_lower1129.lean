@@ -26,7 +26,7 @@ open Filter
 identically one at every real point and every integer N, so the target integral equals
 the plain integral of the square of the prime Fourier series. It holds for every N,
 including zero. -/
-theorem unit_core_zero_phase_split1129 (N : ℕ) :
+theorem unit_core_zero_phase_split1129_z4m8 (N : ℕ) :
     (∫ z in -(1 / (N : ℝ))..(1 / (N : ℝ)),
         primeFourier111 N z ^ 2 *
           Complex.exp (((2 * Real.pi * (((0 : ℤ)) : ℝ) * z : ℝ) : ℂ) * Complex.I)) =
@@ -37,7 +37,7 @@ theorem unit_core_zero_phase_split1129 (N : ℕ) :
 over N, the damped prime series is N over log N times 1 over 1 plus 2 pi i N z up to
 epsilon times N over log N, for every positive epsilon and all N beyond a threshold. This
 is the pointwise input of the core lower bound and holds for every positive epsilon. -/
-theorem prime_fourier_core_model_split1129 :
+theorem prime_fourier_core_model_split1129_z4m8 :
     ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ N : ℕ, N0 < N → ∀ z : ℝ,
       |z| ≤ 1 / (N : ℝ) →
       ‖primeFourier111 N z -
@@ -49,20 +49,20 @@ theorem prime_fourier_core_model_split1129 :
 /-- LEAF. The closed form identity step. The integral over minus one to one of the square
 of 1 over 1 plus 2 pi i u is 2 over 1 plus 4 pi squared. This is the value of the model
 integral in rescaled coordinates. -/
-theorem core_model_square_integral_split1129 :
+theorem core_model_square_integral_split1129_z4m8 :
     (∫ u in (-1 : ℝ)..1,
         (1 / (1 + ((2 * Real.pi * u : ℝ) : ℂ) * Complex.I)) ^ 2) =
       ((2 / (1 + 4 * Real.pi ^ 2) : ℝ) : ℂ) := by
   sorry
 
 /-- The model denominator 1 plus i t never vanishes. -/
-private theorem split1129_den_ne (t : ℝ) : (1 + (t : ℂ) * Complex.I) ≠ 0 := by
+private theorem split1129_den_ne_z4m8 (t : ℝ) : (1 + (t : ℂ) * Complex.I) ≠ 0 := by
   intro h
   have := congrArg Complex.re h
   simp at this
 
 /-- The model denominator 1 plus i t has norm at least one. -/
-private theorem split1129_den_norm_ge (t : ℝ) : 1 ≤ ‖(1 + (t : ℂ) * Complex.I)‖ := by
+private theorem split1129_den_norm_ge_z4m8 (t : ℝ) : 1 ≤ ‖(1 + (t : ℂ) * Complex.I)‖ := by
   have h := Complex.abs_re_le_norm (1 + (t : ℂ) * Complex.I)
   have hre : (1 + (t : ℂ) * Complex.I).re = 1 := by simp
   rw [hre, abs_one] at h
@@ -80,9 +80,9 @@ theorem unit_core_zero_lower1129_split :
         ‖(∫ z in -(1 / (N : ℝ))..(1 / (N : ℝ)),
             primeFourier111 N z ^ 2 *
               Complex.exp (((2 * Real.pi * (((0 : ℤ)) : ℝ) * z : ℝ) : ℂ) * Complex.I))‖ := by
-  obtain ⟨N1, hN1⟩ := prime_fourier_core_model_split1129 (1 / 600) (by norm_num)
+  obtain ⟨N1, hN1⟩ := prime_fourier_core_model_split1129_z4m8 (1 / 600) (by norm_num)
   refine ⟨1 / 100, by norm_num, max N1 21000, fun N hN => ?_⟩
-  rw [unit_core_zero_phase_split1129 N]
+  rw [unit_core_zero_phase_split1129_z4m8 N]
   have hNN1 : N1 < N := lt_of_le_of_lt (le_max_left _ _) hN
   have hNbig : (21000 : ℝ) < (N : ℝ) := by
     exact_mod_cast lt_of_le_of_lt (le_max_right _ _) hN
@@ -102,7 +102,7 @@ theorem unit_core_zero_lower1129_split :
     ⟨_, rfl⟩
   rw [← hf]
   have hB : (∫ u in (-1 : ℝ)..1, g u) = ((2 / (1 + 4 * Real.pi ^ 2) : ℝ) : ℂ) := by
-    rw [hg]; exact core_model_square_integral_split1129
+    rw [hg]; exact core_model_square_integral_split1129_z4m8
   -- pointwise comparison
   have hpt : ∀ z : ℝ, |z| ≤ 1 / (N : ℝ) → ‖f z - h z‖ ≤ A ^ 2 * (1 / 100) := by
     intro z hz
@@ -113,7 +113,7 @@ theorem unit_core_zero_lower1129_split :
     rw [← hS, ← hMdef] at hM
     have hMn : ‖M‖ ≤ A := by
       rw [hMdef, norm_div, Complex.norm_real, Real.norm_of_nonneg hApos.le]
-      exact div_le_self hApos.le (split1129_den_norm_ge _)
+      exact div_le_self hApos.le (split1129_den_norm_ge_z4m8 _)
     have hSn : ‖S‖ ≤ 2 * A := by
       calc ‖S‖ = ‖(S - M) + M‖ := by rw [sub_add_cancel]
         _ ≤ ‖S - M‖ + ‖M‖ := norm_add_le _ _
@@ -141,7 +141,7 @@ theorem unit_core_zero_lower1129_split :
   have hgc : Continuous g := by
     rw [hg]
     exact (Continuous.div continuous_const (by fun_prop)
-      (fun u => split1129_den_ne (2 * Real.pi * u))).pow 2
+      (fun u => split1129_den_ne_z4m8 (2 * Real.pi * u))).pow 2
   have hhc : Continuous h := by
     rw [hh]
     exact continuous_const.mul (hgc.comp (continuous_const.mul continuous_id))
