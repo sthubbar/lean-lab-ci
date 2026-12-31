@@ -10,7 +10,7 @@ The textbook route, Davenport, Multiplicative Number Theory, chapter 12, equatio
 the Hadamard product of `ξ(s) = s(s-1)/2 · π^{-s/2} Γ(s/2) ζ(s)` gives
 `Re ζ'/ζ(s) = -Re 1/(s-1) + (1/2) log π - (1/2) Re ψ(s/2 + 1) + Σ_ρ Re 1/(s - ρ)`, with
 multiplicity and absolutely convergent, LEAF `hadamard_re_sum_of` from the LEAVES `xi_growth`,
-`xi_zero_iff`, `logDeriv_xi` and the cited Hadamard theorem `hadamard_logDeriv_order_one`;
+`xi_zero_iff`, `logDeriv_xi` and the Hadamard theorem `hadamard_logDeriv_order_one`;
 `ξ(1-s) = ξ(s)` is PROVED here as `xi_one_sub`.
 At `s = 5/2 + iγ` and under RH, `Re 1/(s - ρ_j) = 2/(4 + (γ - γ_j)²)`, the terms are positive,
 so any finite partial sum of the kernel is at most twice the full sum. Then
@@ -26,6 +26,7 @@ ASSEMBLY `hadamardK_gZ_of_RH`, CONDITIONAL ON the leaves here and in `Decomp1551
 -/
 import Mathlib
 import LeanLab.Routes.Decomp1551c
+import LeanLab.Routes.HadamardOrderOne
 
 namespace LeanLab.Routes.Decomp1551b
 
@@ -50,20 +51,17 @@ Both values are one half. AI wrote the Lean code. Goldbach is open. -/
 theorem xi_at_zero_and_one : xi 0 = 1 / 2 ∧ xi 1 = 1 / 2 := by
   constructor <;> norm_num [xi]
 
-/-- Cited, not proved in the lab: Hadamard's factorization theorem, Hadamard 1893, in the
-logarithmic derivative form for an entire function of order at most one, Davenport,
-Multiplicative Number Theory, chapter 11. If `f` is entire, `f 0 ≠ 0` and
-`|f(s)| ≤ C exp(C |s| log(|s| + 2))`, then there is `B` with
-`f'/f(s) = B + Σ_ρ (1/(s-ρ) + 1/ρ)` over the zeros with multiplicity, absolutely convergent,
-wherever `f(s) ≠ 0`. Mathlib v4.35.0 has no Hadamard factorization. -/
+/-- Hadamard factorization in logarithmic derivative form.
+Davenport chapter 11, pages 74 to 77, culminating in display 6.
+The genus one product includes each zero with its analytic multiplicity. -/
 theorem hadamard_logDeriv_order_one (f : ℂ → ℂ) (hf : Differentiable ℂ f) (hf0 : f 0 ≠ 0)
     (hg : ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, ‖f s‖ ≤ C * Real.exp (C * ‖s‖ * Real.log (‖s‖ + 2))) :
     ∃ B : ℂ, ∀ s : ℂ, f s ≠ 0 →
       Summable (fun i : (Σ ρ : {ρ : ℂ // f ρ = 0}, Fin (analyticOrderNatAt f (ρ : ℂ))) =>
         1 / (s - (i.1 : ℂ)) + 1 / (i.1 : ℂ)) ∧
       logDeriv f s = B + ∑' i : (Σ ρ : {ρ : ℂ // f ρ = 0}, Fin (analyticOrderNatAt f (ρ : ℂ))),
-        (1 / (s - (i.1 : ℂ)) + 1 / (i.1 : ℂ)) := by
-  sorry
+        (1 / (s - (i.1 : ℂ)) + 1 / (i.1 : ℂ)) :=
+  HadamardOrderOne.hadamard_logDeriv_order_one f hf hf0 hg
 
 /-
 Independent lab growth estimates for the existing Davenport chapter 12 page 80 leaf.
