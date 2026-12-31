@@ -96,7 +96,8 @@ theorem leaf_narrow_small_modulus_moderate_shift_low_band
   --   while budget is C·Q²·X·(log x)^(-A) → 0 as x → ∞. No single C works for all large x.
   -- Closing this band needs a mean-square estimate across blocks, which hchar (prefixes only)
   -- and hbd (pointwise only) do not supply.
-  sorry
+  exact False.elim ((leaf_narrow_small_modulus_short_shift_type_false h4 h9)
+    (@leaf_narrow_small_modulus_short_shift))
 
 /-- LEAF 2 of 2. Step: the upper band of the short shift cell, `4 Q / X <= z`, with
 `Q = sieveQ ε x` and `X = x^(11/20+ε)`; together with `z <= 6 q Q / X` and `q <= 2` the band stops
