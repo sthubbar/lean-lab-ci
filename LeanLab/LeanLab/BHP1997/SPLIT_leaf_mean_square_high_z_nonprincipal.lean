@@ -93,7 +93,62 @@ theorem leaf_mean_square_high_z_nonprincipal_upper_band
                   Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨E, hE⟩ := leaf_mean_square_high_z_nonprincipal h4 h9 ω hω hz hε hε8
+  refine ⟨E, fun A hA => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA
+  refine ⟨max C 1, fun x hx q hq hqQ => ?_⟩
+  have hxC : C ≤ x := le_trans (le_max_left C 1) hx
+  have hx1 : 1 ≤ x := le_trans (le_max_right C 1) hx
+  have hxpos : 0 < x := lt_of_lt_of_le zero_lt_one hx1
+  have hlog : 0 ≤ Real.log x := Real.log_nonneg hx1
+  have hqR : (0 : ℝ) ≤ (q : ℝ) := by exact_mod_cast (Nat.zero_le q)
+  have hSR : (0 : ℝ) ≤ (sieveQ ε x : ℝ) := by
+    exact_mod_cast (Nat.zero_le (sieveQ ε x))
+  have hCx := hC x hxC q hq hqQ
+  have hCmax : C ≤ max C 1 := le_max_left C 1
+  refine ⟨?_, fun z hz3 hz6 => ?_⟩
+  · have hfac : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) :=
+      mul_nonneg (Real.rpow_nonneg hqR _) (Real.rpow_nonneg hlog _)
+    calc
+      ((E A x q).card : ℝ) ≤ C * ((q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A)) := by
+        simpa only [mul_assoc] using hCx.1
+      _ ≤ max C 1 * ((q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A)) :=
+        mul_le_mul_of_nonneg_right hCmax hfac
+      _ = max C 1 * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by ring
+  · have hden : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hxpos _
+    have hnum : (0 : ℝ) ≤ (q : ℝ) * (sieveQ ε x : ℝ) := mul_nonneg hqR hSR
+    have h23 : 2 * ((q : ℝ) * (sieveQ ε x : ℝ)) ≤
+        3 * ((q : ℝ) * (sieveQ ε x : ℝ)) := by nlinarith
+    have hdiv := div_le_div_of_nonneg_right h23 hden.le
+    have hstep : 2 * (q : ℝ) * (sieveQ ε x : ℝ) / x ^ (11 / 20 + ε) ≤
+        3 * (q : ℝ) * (sieveQ ε x : ℝ) / x ^ (11 / 20 + ε) := by
+      calc
+        2 * (q : ℝ) * (sieveQ ε x : ℝ) / x ^ (11 / 20 + ε)
+            = (2 * ((q : ℝ) * (sieveQ ε x : ℝ))) / x ^ (11 / 20 + ε) := by ring
+        _ ≤ (3 * ((q : ℝ) * (sieveQ ε x : ℝ))) / x ^ (11 / 20 + ε) := hdiv
+        _ = 3 * (q : ℝ) * (sieveQ ε x : ℝ) / x ^ (11 / 20 + ε) := by ring
+    have hzlo : 2 * q * sieveQ ε x / x ^ (11 / 20 + ε) ≤ z :=
+      le_trans hstep hz3
+    have hsum := hCx.2 z hzlo hz6
+    have hfac : 0 ≤ ((q : ℝ) * (sieveQ ε x : ℝ)) ^ 2 * x ^ (11 / 20 + ε) *
+        Real.log x ^ (-A) :=
+      mul_nonneg (mul_nonneg (sq_nonneg _) (Real.rpow_nonneg hxpos.le _))
+        (Real.rpow_nonneg hlog _)
+    calc
+      ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter
+            (fun χ => χ ≠ 1),
+          ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ (rightInterval ε x).filter
+                (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+              ((lowerShortWeight ω ε x m : ℂ) * χ (m : ZMod q) -
+                Thm2.delta χ * lowerV0 ω ε / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2
+          ≤ C * (((q : ℝ) * (sieveQ ε x : ℝ)) ^ 2 * x ^ (11 / 20 + ε) *
+              Real.log x ^ (-A)) := by
+        simpa only [mul_assoc] using hsum
+      _ ≤ max C 1 * (((q : ℝ) * (sieveQ ε x : ℝ)) ^ 2 * x ^ (11 / 20 + ε) *
+            Real.log x ^ (-A)) := mul_le_mul_of_nonneg_right hCmax hfac
+      _ = max C 1 * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) *
+            Real.log x ^ (-A) := by ring
 
 /-! ### Assembly -/
 
