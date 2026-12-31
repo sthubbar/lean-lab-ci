@@ -1,0 +1,195 @@
+{
+ "run_id": "52889371645",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "00f1d41a56252693f244118887aafce5c590ce54",
+ "lane": "nim-sweep",
+ "items": [],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler_hj1.lean",
+   "result": "0 sites closed",
+   "seconds": 583
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_s5_S5_01b_finite.lean",
+   "result": "0 sites closed",
+   "seconds": 84
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split306TwoParamA.lean",
+   "result": "0 sites closed",
+   "seconds": 611
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_nonprime_defect_log5_525.lean",
+   "result": "0 sites closed",
+   "seconds": 355
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_prefix_filter_mid_lower.lean",
+   "result": "0 sites closed",
+   "seconds": 921
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/DecompF2078Leaves.lean",
+   "result": "0 sites closed",
+   "seconds": 297
+  },
+  {
+   "file": "LeanLab/LeanLab/KadiriLumley2014/SPLIT_Decomp92_table_endpoint_budget_834.lean",
+   "result": "0 sites closed",
+   "seconds": 133
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_lower_mean_value_supply.lean",
+   "result": "0 sites closed",
+   "seconds": 510
+  },
+  {
+   "file": "LeanLab/LeanLab/AlmostPrimes/SPLIT_dudek_dunnFeed1122AnalyticLarge.lean",
+   "result": "0 sites closed",
+   "seconds": 799
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_prime_class_split442.lean",
+   "result": "0 sites closed",
+   "seconds": 558
+  },
+  {
+   "file": "LeanLab/LeanLab/RamareSaouter2003/Decomp290b.lean",
+   "result": "0 sites closed",
+   "seconds": 517
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_mixed_pair_bound491.lean",
+   "result": "0 sites closed",
+   "seconds": 384
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/KaracubaSplit.lean",
+   "result": "0 sites closed",
+   "seconds": 1050
+  },
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/SPLIT_languasco2004a.lean",
+   "result": "0 sites closed",
+   "seconds": 754
+  },
+  {
+   "file": "LeanLab/LeanLab/Pintz2021/proposed/U1634-reshape-20261108/DecompJ665.lean",
+   "result": "0 sites closed",
+   "seconds": 772
+  },
+  {
+   "file": "LeanLab/LeanLab/ChenDoubleSieve/SPLIT_wu2004_thm4.lean",
+   "result": "0 sites closed",
+   "seconds": 1230
+  }
+ ],
+ "summary": {
+  "requests": 48,
+  "http429": 12,
+  "http_other": 8,
+  "empty": 5,
+  "tried": 25,
+  "compiled": 0,
+  "closed_sites": 0,
+  "closed_decls": 0,
+  "files": 16,
+  "declarations_closed": 0,
+  "sites": 0,
+  "skipped": 0,
+  "seconds": 9573
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 16,
+   "errors": 16,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 1530.3001098632812,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 14,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 6,
+   "http429": 12,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
