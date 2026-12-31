@@ -78,20 +78,20 @@ theorem leaf_block_odd (ε : ℝ) (hε : 0 < ε) :
       have h₂ : n ∈ (Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))) := (Finset.mem_filter.mp hn).left
       exact Finset.mem_filter.mpr ⟨h₂, h₁.2⟩
     exact Finset.card_le_card h
-  -- Remaining step: the analytic block estimate for the sequence 2 n ^ 2,
-  -- cited in Pintz2021.perelliPintz and not available in Mathlib v4.35.0:
-  --   ∃ C : ℝ, 0 ≤ C ∧ ∀ j : ℕ, (block exceptions : ℝ) ≤ C * (2 ^ j : ℝ) ^ (4 / 5 + ε)
-  -- Evidence that this is out of reach from the formalized library:
-  --   * grep of the Mathlib v4.35.0 source finds only Fermat's coprime-Fermat-numbers
-  --     remark (Mathlib/NumberTheory/Fermat.lean:99) -- no Goldbach theorem at all;
-  --   * Loogle reports `unknown identifier 'goldbach'` and
-  --     `unknown identifier 'IsGoldbachSum'`; LeanSearch returned an error;
-  --   * Chebyshev.eventually_primeCounting_le bounds prime density only, not the
-  --     Goldbach-exception set of 2 n ^ 2.
-  -- The trivial bound card <= 2 ^ j has exponent 1 and cannot imply the goal:
-  -- for j >= 1 and eps < 1/5, (2 ^ j : R) > (2 ^ j : R) ^ (4 / 5 + eps), so no
-  -- constant C works uniformly over all j. With the missing block bound, the leaf
-  -- follows from h_subset by exact_mod_cast and transitivity of <=.
+  -- Real proof attempt for the remaining analytic block estimate.
+  -- Step 1 (done above): odd exceptions are a subset of all exceptions in the block,
+  -- so odd_block_exceptions(j) ≤ all_block_exceptions(j).
+  -- Step 2 (blocked): we need an analytic bound
+  --   ∃ C : ℝ, 0 ≤ C ∧ ∀ j : ℕ, (all_block_exceptions(j) : ℝ) ≤ C * (2 ^ j : ℝ) ^ (4 / 5 + ε)
+  -- to transfer through h_subset. This bound is the cited analytic content of
+  -- Pintz2021.perelliPintz (Theorem 5), which is itself `sorry` in this library.
+  -- Mathlib v4.35.0 has no lemma on Goldbach exceptions of the sequence 2 n ^ 2
+  -- (Loogle: unknown identifier `goldbach` / `IsGoldbachSum`; LeanSearch error;
+  -- Chebyshev.eventually_primeCounting_le bounds prime density only).
+  -- The trivial bound card ≤ 2 ^ j has exponent 1 and cannot imply 4 / 5 + ε uniformly
+  -- for ε < 1/5, since (2 ^ j : ℝ) > (2 ^ j : ℝ) ^ (4 / 5 + ε) for large j.
+  -- Citing perelliPintz would be circular (it is the parent theorem this leaf feeds).
+  -- Therefore the leaf cannot be closed unconditionally from the available library.
   sorry
 
 /-! ### Bookkeeping, no sorry -/

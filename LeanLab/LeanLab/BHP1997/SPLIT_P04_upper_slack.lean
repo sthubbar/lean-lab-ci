@@ -6,20 +6,20 @@ pages 52 and 53: "We may now repeat for b1(m) the argument that we have already 
 (1.9) for b0(m)", that is the principal character by 5.17 to 5.23 and the other characters by
 Lemma 34 for g, h, j, Lemma 33 for the kept part of k, and Lemma 29 on page 43.
 
-Five LEAF statements with sorry, each one printed display of the paper:
+Five window estimates assembled from the printed-scale and principal recuts:
 1. `p04_piece_g_mean_square`, `p04_piece_h_mean_square`, `p04_piece_j_mean_square` and
    `p04_piece_kept_mean_square`: the non principal window mean square of one piece of b1, with its
-   exceptional set, Lemma 34 or Lemma 33 followed by Lemma 29. HARD.
+   exceptional set, Lemma 34 or Lemma 33 followed by Lemma 29.
 2. `p04_principal_mean_square`: the principal character in 1.9 for `(v / D) b1`, pages 52 and 53,
-   displays 5.18, 5.22 and 5.23. HARD.
-Everything else here is PROVED: the window integrand is integrable, the piece bound is stable
+   displays 5.18, 5.22 and 5.23.
+The following steps assemble the conditional inputs: the window integrand is integrable, the piece bound is stable
 under sums and negation with the union of the exceptional sets, so it holds for
 b1 = g - h + j - kept; the transfer from b1 to `(v / D) b1` off the principal character, a
 Lipschitz freezing of the factor `v / D` on each window; and the assembly of the principal and
 non principal parts into `Task308.ShortMeanSquare`. The final theorem
 `p04_upper_slack_window_of_profile` has exactly the type of the target, which is proved from it.
 
-The five leaves have the statements of `upslack_piece_g_mean_square`,
+The five window estimates have the statements of `upslack_piece_g_mean_square`,
 `upslack_piece_h_mean_square`, `upslack_piece_j_mean_square`, `upslack_piece_kept_mean_square` of
 Prep1121UpslackLemma29 and `upslack_principal_mean_square` of Prep1121UpslackRoute, which sit
 downstream of the target and cannot be imported here. The proved glue is carried over from
@@ -28,6 +28,11 @@ statement is changed. New file, no new definition.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.SPLIT_upslack_raw_local_density
+import LeanLab.BHP1997.P04PrintedScaleG
+import LeanLab.BHP1997.P04PrintedScaleH
+import LeanLab.BHP1997.P04PrintedScaleJ
+import LeanLab.BHP1997.SPLIT_p04_piece_kept_mean_square
+import LeanLab.BHP1997.P04PrincipalLinearization
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -176,7 +181,7 @@ theorem p04_window_integrable (s : Finset ℕ) (g : ℕ → ℂ) (z a b : ℝ) :
 
 /-- LEAF: P0069 page 53 with Lemma 34 on page 49, applied with a_n the indicator of n = 1, so that b_m is g_m = psi(m, Y^c1), giving 5.1 and 5.2 on page 43, and then Lemma 29 on page 43
 for the characters of F = E_q^c minus the principal character, where the `delta chi` term is zero.
-HARD. -/
+CONDITIONAL on p04_g_mean_square_printed_split and its named leaves. -/
 theorem p04_piece_g_mean_square
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -192,11 +197,11 @@ theorem p04_piece_g_mean_square
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((upperG ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_g_mean_square_printed_split h4 h9 hε hε8
 
 /-- LEAF: P0069 page 53 with Lemma 34 on page 49, applied with a_n the indicator of the primes Y^c1 <= n < Y^c4, so that b_m is h_m, giving 5.1 and 5.2 on page 43, and then Lemma 29 on page 43
 for the characters of F = E_q^c minus the principal character, where the `delta chi` term is zero.
-HARD. -/
+CONDITIONAL on p04_h_mean_square_printed_split and its named leaves. -/
 theorem p04_piece_h_mean_square
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -212,11 +217,11 @@ theorem p04_piece_h_mean_square
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((upperH ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_h_mean_square_printed_split h4 h9 hε hε8
 
 /-- LEAF: P0069 page 53 with Lemma 34 on page 49, applied with a_n counting n = p1 p2, Y^c1 <= p2 < p1 < Y^c4, so n < Y^(2 c4) = Y^(1/2 + theta2/4 - 2 eps), and b_m is j_m, giving 5.1 and 5.2 on page 43, and then Lemma 29 on page 43
 for the characters of F = E_q^c minus the principal character, where the `delta chi` term is zero.
-HARD. -/
+CONDITIONAL on p04_j_mean_square_printed_split and its named leaves. -/
 theorem p04_piece_j_mean_square
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -232,11 +237,11 @@ theorem p04_piece_j_mean_square
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((upperJ ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_j_mean_square_printed_split h4 h9 hε hε8
 
 /-- LEAF: P0069 page 53 with Lemma 33 on page 48, case 5.13, the triangle R or the parallelograms P1, P2, for each kept term of k_m, those for which Lemma 33 applies to some arrangement of the variables, giving 5.1 and 5.2 on page 43, and then Lemma 29 on page 43
 for the characters of F = E_q^c minus the principal character, where the `delta chi` term is zero.
-HARD. -/
+CONDITIONAL on p04_piece_kept_mean_square_split and its named leaves. -/
 theorem p04_piece_kept_mean_square
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -252,7 +257,7 @@ theorem p04_piece_kept_mean_square
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((upperKept ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_piece_kept_mean_square_split h4 h9 hε hε8
 
 /-! ### The transfer from b1 to (v / D) b1 off the principal character, carried over -/
 
@@ -1299,7 +1304,7 @@ theorem p04_nonprincipal_mean_square_split
 `(v / D) b1`. Lemma 29 at the smaller `T2` gives 5.19, combined with 5.17 it gives 5.20, the proof
 of 4.4 gives 5.21, and 5.22 and 5.23 follow; here the main term `v / log Y` per integer is matched
 because the factor `v / D` cancels the local density `D / log Y` of b1 from the density leaf.
-HARD. -/
+CONDITIONAL on p04_principal_mean_square_linearized_split and its named leaves. -/
 theorem p04_principal_mean_square
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (v : ℝ) {D : ℝ → ℕ → ℝ} {c K : ℝ}
@@ -1322,7 +1327,7 @@ theorem p04_principal_mean_square
               Thm2.delta (1 : DirichletCharacter ℂ q) * (v : ℂ) /
                 Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_principal_mean_square_linearized_split h4 h9 hε hε8 v hc hDc hDLip hDpre hA
 
 /-- P0069 page 3 display 1.9 for `(v / D) b1`, assembled from the non principal bound and the
 principal leaf: the sum over the characters outside `E_q` is the sum over those other than the

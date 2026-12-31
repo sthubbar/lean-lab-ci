@@ -2426,8 +2426,10 @@ theorem li_bounds_large (n : ℕ) (hn : exp 11 ≤ (n : ℝ)) :
   exact LiProof232.li_bounds_large_proof n hn
 
 /-- LEAF. The upper half of journal Lemma 10 at z, pp. 1227 and 1232 display 23.
-The lab UNfull convention is retained. This is a non-strict upper estimate. -/
-theorem density_upper (n : ℕ) (hn : exp (exp 10) ≤ (n : ℝ)) (hev : Even n) :
+The lab UNfull convention is retained. This is a non-strict upper estimate.
+CONDITIONAL ON GRH: the error term is Schoenfeld's RH bound, p. 1228 cites Schoenfeld
+Corollary 3, and without hG the leaf implies RH, research/q50/T29.md T1. -/
+theorem density_upper (n : ℕ) (hn : exp (exp 10) ≤ (n : ℝ)) (hev : Even n) (hG : GRH) :
     DecompC169a.density n ≤ 8 * UNfull n / log n *
       (1 + 0.62 * log n / (n : ℝ) ^ (1 / 16 : ℝ)) := by
   sorry
