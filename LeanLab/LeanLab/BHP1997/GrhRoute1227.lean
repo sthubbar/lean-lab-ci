@@ -897,6 +897,1147 @@ private lemma phase_quadratic_le_r8f3w
     _ = (∫ ξ in s, ‖f ξ‖) * U := by
       rw [integral_mul_const]
 
+/-! Helpers for `leaf_selberg_smoothed`. Names carry the task tag `t13671`. -/
+
+private def windowCoeff_t13671 {q : ℕ} (χ : DirichletCharacter ℂ q) (X : ℝ) (n : ℕ) : ℂ :=
+  (((Λ n : ℝ) : ℂ) * χ (n : ZMod q) - principal χ) *
+    (Real.exp (-(n : ℝ) / X) : ℂ)
+
+private lemma smoothedWindow_eq_coeff_t13671 {q : ℕ} (χ : DirichletCharacter ℂ q)
+    (X h t : ℝ) :
+    smoothedWindow χ X h t = ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, windowCoeff_t13671 χ X n :=
+  rfl
+
+private lemma mem_window_Ioc_iff_t13671 {h t : ℝ} (hh : 0 ≤ h) {n : ℕ} (hn : 0 < n) :
+    n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊ ↔ ((n : ℝ) - h ≤ t ∧ t < n) := by
+  constructor
+  · intro hnI
+    have hnI' := mem_Ioc.mp hnI
+    have hle : (n : ℝ) ≤ t + h :=
+      (Nat.cast_le.mpr hnI'.2).trans (Nat.floor_le (by
+        have : (1 : ℝ) ≤ n := by exact_mod_cast hn
+        linarith))
+    have hlow : t < n := by
+      by_cases ht : 0 ≤ t
+      · exact (Nat.floor_lt ht).mp hnI'.1
+      · have : t < 0 := lt_of_not_ge ht
+        have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+        linarith
+    exact ⟨by linarith, hlow⟩
+  · intro ⟨h1, h2⟩
+    have ht_add : 0 ≤ t + h := by
+      have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+      linarith
+    refine mem_Ioc.mpr ⟨?_, (Nat.le_floor_iff ht_add).mpr (by linarith)⟩
+    by_cases ht : 0 ≤ t
+    · exact (Nat.floor_lt ht).mpr h2
+    · have hfl : ⌊t⌋₊ = 0 := Nat.floor_eq_zero.mpr (lt_of_not_ge ht)
+      rw [hfl]
+      exact hn
+
+private lemma window_card_le_t13671 {h t : ℝ} (hh : 0 ≤ h) :
+    ((Ioc ⌊t⌋₊ ⌊t + h⌋₊).card : ℝ) ≤ h + 1 := by
+  have hab : ⌊t⌋₊ ≤ ⌊t + h⌋₊ := Nat.floor_mono (by linarith)
+  rw [Nat.card_Ioc, Nat.cast_sub hab]
+  by_cases ht : 0 ≤ t + h
+  · have hb : (⌊t + h⌋₊ : ℝ) ≤ t + h := Nat.floor_le ht
+    by_cases ht0 : 0 ≤ t
+    · have ha : t < (⌊t⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one t
+      linarith
+    · have hfl : ⌊t⌋₊ = 0 := Nat.floor_eq_zero.mpr (lt_of_not_ge ht0)
+      rw [hfl, Nat.cast_zero]
+      have : t + h ≤ h := by linarith
+      linarith
+  · have hb0 : ⌊t + h⌋₊ = 0 := Nat.floor_eq_zero.mpr (lt_of_not_ge ht)
+    have ha0 : ⌊t⌋₊ = 0 := Nat.floor_eq_zero.mpr (by linarith)
+    rw [hb0, ha0]
+    simp
+    linarith
+
+private lemma windowCoeff_norm_le_t13671 {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) {X : ℝ} (hX : 0 < X) (n : ℕ) :
+    ‖windowCoeff_t13671 χ X n‖ ≤ (Λ n + 1) * Real.exp (-(n : ℝ) / X) := by
+  have hχ : ‖χ (n : ZMod q)‖ ≤ 1 := χ.norm_le_one _
+  have hΛ0 : 0 ≤ Λ n := vonMangoldt_nonneg
+  have hpr : ‖principal χ‖ ≤ 1 := by
+    unfold principal
+    split_ifs <;> norm_num
+  have hcoef : ‖(((Λ n : ℝ) : ℂ) * χ (n : ZMod q) - principal χ)‖ ≤ Λ n + 1 := by
+    calc
+      ‖(((Λ n : ℝ) : ℂ) * χ (n : ZMod q) - principal χ)‖
+          ≤ ‖(((Λ n : ℝ) : ℂ) * χ (n : ZMod q))‖ + ‖principal χ‖ :=
+            norm_sub_le _ _
+      _ = Λ n * ‖χ (n : ZMod q)‖ + ‖principal χ‖ := by
+            rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hΛ0]
+      _ ≤ Λ n * 1 + 1 :=
+            add_le_add (mul_le_mul_of_nonneg_left hχ hΛ0) hpr
+      _ = Λ n + 1 := by ring
+  calc
+    ‖windowCoeff_t13671 χ X n‖
+        = ‖(((Λ n : ℝ) : ℂ) * χ (n : ZMod q) - principal χ)‖ *
+            Real.exp (-(n : ℝ) / X) := by
+          unfold windowCoeff_t13671
+          rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    _ ≤ (Λ n + 1) * Real.exp (-(n : ℝ) / X) :=
+          mul_le_mul_of_nonneg_right hcoef (Real.exp_pos _).le
+
+private lemma one_sub_exp_neg_ge_t13671 {a : ℝ} (ha0 : 0 < a) (ha1 : a ≤ 1) :
+    a / 2 ≤ 1 - Real.exp (-a) := by
+  have h : Real.exp (-a) ≤ 1 / (1 + a) := by
+    have hexp : 1 + a ≤ Real.exp a := by
+      simpa [add_comm] using Real.add_one_le_exp a
+    have hpos : 0 < 1 + a := by linarith
+    rw [Real.exp_neg, inv_eq_one_div]
+    exact one_div_le_one_div_of_le hpos hexp
+  have : 1 - 1 / (1 + a) ≤ 1 - Real.exp (-a) := by linarith
+  have hfrac : a / 2 ≤ 1 - 1 / (1 + a) := by
+    have h1a : 0 < 1 + a := by linarith
+    field_simp
+    nlinarith
+  linarith
+
+private lemma summable_exp_nat_t13671 {a : ℝ} (ha : 0 < a) :
+    Summable fun n : ℕ => Real.exp (-a * n) := by
+  simpa [mul_comm] using Real.summable_exp_nat_mul_iff.mpr (neg_lt_zero.mpr ha)
+
+private lemma tsum_exp_nat_le_t13671 {X : ℝ} (hX : 2 ≤ X) :
+    ∑' n : ℕ, Real.exp (-(2 / X) * n) ≤ X := by
+  have hX0 : 0 < X := by linarith
+  have ha : 0 < 2 / X := by positivity
+  have ha1 : 2 / X ≤ 1 := by
+    rw [div_le_one hX0]
+    linarith
+  have hr0 : 0 ≤ Real.exp (-(2 / X)) := (Real.exp_pos _).le
+  have hr1 : Real.exp (-(2 / X)) < 1 := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr ha)
+  have hgeo : ∑' n : ℕ, Real.exp (-(2 / X) * n) =
+      (1 - Real.exp (-(2 / X)))⁻¹ := by
+    have : (fun n : ℕ => Real.exp (-(2 / X) * n)) =
+        fun n : ℕ => Real.exp (-(2 / X)) ^ n := by
+      funext n
+      rw [← Real.exp_nat_mul]
+      ring_nf
+    rw [this, tsum_geometric_of_lt_one hr0 hr1]
+  rw [hgeo]
+  have hden : (1 / X) ≤ 1 - Real.exp (-(2 / X)) := by
+    have := one_sub_exp_neg_ge_t13671 ha ha1
+    have : (2 / X) / 2 = 1 / X := by field_simp
+    linarith
+  have hpos : 0 < 1 - Real.exp (-(2 / X)) :=
+    sub_pos.mpr hr1
+  have : (1 - Real.exp (-(2 / X)))⁻¹ ≤ (1 / X)⁻¹ :=
+    inv_anti₀ (by positivity) hden
+  have hXinv : (1 / X)⁻¹ = X := by field_simp
+  linarith
+
+private lemma vonMangoldt_add_one_sq_le_t13671 {n : ℕ} {L : ℝ}
+    (hL : 0 ≤ L) (hΛ : Λ n ≤ L) :
+    (Λ n + 1) ^ 2 ≤ 2 * L * Λ n + 2 := by
+  have hΛ0 : 0 ≤ Λ n := vonMangoldt_nonneg
+  nlinarith [sq_nonneg (Λ n - 1), mul_le_mul_of_nonneg_right hΛ hΛ0]
+
+private lemma log_nat_le_of_le_t13671 {n N : ℕ} (hn : 1 ≤ n) (hN : n ≤ N) :
+    Real.log n ≤ Real.log N :=
+  Real.log_le_log (by exact_mod_cast hn) (by exact_mod_cast hN)
+
+private lemma sum_vonMangoldt_Icc_le_psi_t13671 (N : ℕ) :
+    ∑ n ∈ Icc 1 N, Λ n ≤ Chebyshev.psi N := by
+  have hψ := Chebyshev.psi_eq_sum_Icc (N : ℝ)
+  have hfl : ⌊(N : ℝ)⌋₊ = N := Nat.floor_natCast N
+  rw [hψ, hfl]
+  refine sum_le_sum_of_subset_of_nonneg ?_ ?_
+  · intro n hn
+    simp only [mem_Icc] at hn ⊢
+    exact ⟨Nat.zero_le _, hn.2⟩
+  · intro n _ _
+    exact vonMangoldt_nonneg
+
+private lemma sq_le_two_exp_t13671 {u : ℝ} (hu : 0 ≤ u) :
+    u ^ 2 ≤ 2 * Real.exp u := by
+  have h := Real.quadratic_le_exp_of_nonneg hu
+  nlinarith [Real.exp_pos u]
+
+private lemma log_add_one_le_self_t13671 {n : ℕ} (hn : 1 ≤ n) :
+    Real.log n + 1 ≤ n := by
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
+  have hlog : Real.log n ≤ (n : ℝ) - 1 := by
+    have := Real.log_le_sub_one_of_pos hnpos
+    linarith
+  linarith
+
+private def massTerm_t13671 (X : ℝ) (n : ℕ) : ℝ :=
+  (Λ n + 1) ^ 2 * Real.exp (-(2 / X) * n)
+
+private lemma massTerm_nonneg_t13671 (X : ℝ) (n : ℕ) : 0 ≤ massTerm_t13671 X n := by
+  unfold massTerm_t13671
+  positivity
+
+private lemma windowCoeff_sq_le_mass_t13671 {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) {X : ℝ} (hX : 0 < X) (n : ℕ) :
+    ‖windowCoeff_t13671 χ X n‖ ^ 2 ≤ massTerm_t13671 X n := by
+  have h := windowCoeff_norm_le_t13671 χ hX n
+  have h0 : 0 ≤ ‖windowCoeff_t13671 χ X n‖ := norm_nonneg _
+  have hsq := pow_le_pow_left₀ h0 h 2
+  have hexp : Real.exp (-(n : ℝ) / X) ^ 2 = Real.exp (-(2 / X) * n) := by
+    rw [sq, ← Real.exp_add]
+    congr 1
+    field_simp
+    ring
+  calc
+    ‖windowCoeff_t13671 χ X n‖ ^ 2
+        ≤ ((Λ n + 1) * Real.exp (-(n : ℝ) / X)) ^ 2 := hsq
+    _ = (Λ n + 1) ^ 2 * Real.exp (-(n : ℝ) / X) ^ 2 := by ring
+    _ = massTerm_t13671 X n := by
+          unfold massTerm_t13671
+          rw [hexp]
+
+private lemma mass_head_le_t13671 {X : ℝ} (hX : 2 ≤ X) {N : ℕ} (hN : 1 ≤ N) :
+    ∑ n ∈ Icc 1 N, massTerm_t13671 X n ≤
+      (2 * Real.log N * (Real.log 4 + 4) + 2) * N := by
+  have hL0 : 0 ≤ Real.log N := Real.log_nonneg (by exact_mod_cast hN)
+  have hpt : ∀ n ∈ Icc 1 N, massTerm_t13671 X n ≤ 2 * Real.log N * Λ n + 2 := by
+    intro n hn
+    have hn1 : 1 ≤ n := (mem_Icc.mp hn).1
+    have hnN : n ≤ N := (mem_Icc.mp hn).2
+    have hΛ : Λ n ≤ Real.log N :=
+      vonMangoldt_le_log.trans (log_nat_le_of_le_t13671 hn1 hnN)
+    have hsq := vonMangoldt_add_one_sq_le_t13671 hL0 hΛ
+    have hexp : Real.exp (-(2 / X) * n) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by
+        have : 0 ≤ (2 / X) * n := by positivity
+        linarith)
+    unfold massTerm_t13671
+    calc
+      (Λ n + 1) ^ 2 * Real.exp (-(2 / X) * n)
+          ≤ (Λ n + 1) ^ 2 * 1 :=
+            mul_le_mul_of_nonneg_left hexp (sq_nonneg _)
+      _ = (Λ n + 1) ^ 2 := by ring
+      _ ≤ 2 * Real.log N * Λ n + 2 := hsq
+  have hsum := sum_le_sum hpt
+  have hψ := sum_vonMangoldt_Icc_le_psi_t13671 N
+  have hψle : Chebyshev.psi N ≤ (Real.log 4 + 4) * N :=
+    Chebyshev.psi_le_const_mul_self (Nat.cast_nonneg N)
+  have hcard : ((Icc 1 N).card : ℝ) = N := by
+    rw [Nat.card_Icc]
+    simp
+  calc
+    ∑ n ∈ Icc 1 N, massTerm_t13671 X n
+        ≤ ∑ n ∈ Icc 1 N, (2 * Real.log N * Λ n + 2) := hsum
+    _ = 2 * Real.log N * ∑ n ∈ Icc 1 N, Λ n + 2 * (Icc 1 N).card := by
+          rw [sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul]
+          ring
+    _ ≤ 2 * Real.log N * Chebyshev.psi N + 2 * N := by
+          rw [hcard]
+          gcongr
+    _ ≤ 2 * Real.log N * ((Real.log 4 + 4) * N) + 2 * N := by
+          gcongr
+    _ = (2 * Real.log N * (Real.log 4 + 4) + 2) * N := by ring
+
+private lemma mass_tail_term_le_t13671 {X : ℝ} (hX : 2 ≤ X) {n : ℕ} (hn : 1 ≤ n) :
+    massTerm_t13671 X n ≤ 2 * X ^ 2 * Real.exp (-(1 / X) * n) := by
+  have hX0 : 0 < X := by linarith
+  have hΛ : Λ n + 1 ≤ (n : ℝ) := by
+    have := log_add_one_le_self_t13671 hn
+    have hΛlog : Λ n ≤ Real.log n := vonMangoldt_le_log
+    linarith
+  have hsq : (Λ n + 1) ^ 2 ≤ (n : ℝ) ^ 2 :=
+    pow_le_pow_left₀ (by positivity) hΛ 2
+  have hu : 0 ≤ (n : ℝ) / X := by positivity
+  have hn2 : (n : ℝ) ^ 2 ≤ 2 * X ^ 2 * Real.exp ((n : ℝ) / X) := by
+    have := sq_le_two_exp_t13671 hu
+    have hmul := mul_le_mul_of_nonneg_left this (sq_nonneg X)
+    have : X ^ 2 * ((n : ℝ) / X) ^ 2 = (n : ℝ) ^ 2 := by
+      field_simp
+    nlinarith
+  have hexp : Real.exp ((n : ℝ) / X) * Real.exp (-(2 / X) * n) =
+      Real.exp (-(1 / X) * n) := by
+    rw [← Real.exp_add]
+    congr 1
+    field_simp
+    ring
+  unfold massTerm_t13671
+  calc
+    (Λ n + 1) ^ 2 * Real.exp (-(2 / X) * n)
+        ≤ (n : ℝ) ^ 2 * Real.exp (-(2 / X) * n) :=
+          mul_le_mul_of_nonneg_right hsq (Real.exp_pos _).le
+    _ ≤ (2 * X ^ 2 * Real.exp ((n : ℝ) / X)) * Real.exp (-(2 / X) * n) :=
+          mul_le_mul_of_nonneg_right hn2 (Real.exp_pos _).le
+    _ = 2 * X ^ 2 * Real.exp (-(1 / X) * n) := by
+          rw [mul_assoc, hexp]
+
+private lemma window_norm_sq_le_mass_sum_t13671 {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) {X h t : ℝ} (hX : 0 < X) (hh : 0 ≤ h) :
+    ‖smoothedWindow χ X h t‖ ^ 2 ≤
+      (h + 1) * ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, massTerm_t13671 X n := by
+  have hcard := window_card_le_t13671 (h := h) (t := t) hh
+  have hnorm : ‖smoothedWindow χ X h t‖ ≤
+      ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, ‖windowCoeff_t13671 χ X n‖ := by
+    rw [smoothedWindow_eq_coeff_t13671]
+    exact norm_sum_le _ _
+  have hsq : ‖smoothedWindow χ X h t‖ ^ 2 ≤
+      ((Ioc ⌊t⌋₊ ⌊t + h⌋₊).card : ℝ) *
+        ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, ‖windowCoeff_t13671 χ X n‖ ^ 2 := by
+    have := sq_sum_le_card_mul_sum_sq (s := Ioc ⌊t⌋₊ ⌊t + h⌋₊)
+      (f := fun n => ‖windowCoeff_t13671 χ X n‖)
+    have hnn : 0 ≤ ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, ‖windowCoeff_t13671 χ X n‖ :=
+      sum_nonneg fun _ _ => norm_nonneg _
+    have hpow := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
+    exact hpow.trans this
+  have hmass : ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, ‖windowCoeff_t13671 χ X n‖ ^ 2 ≤
+      ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, massTerm_t13671 X n :=
+    sum_le_sum fun n _ => windowCoeff_sq_le_mass_t13671 χ hX n
+  have hmass0 : 0 ≤ ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, massTerm_t13671 X n :=
+    sum_nonneg fun n _ => massTerm_nonneg_t13671 X n
+  calc
+    ‖smoothedWindow χ X h t‖ ^ 2
+        ≤ ((Ioc ⌊t⌋₊ ⌊t + h⌋₊).card : ℝ) *
+            ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, ‖windowCoeff_t13671 χ X n‖ ^ 2 := hsq
+    _ ≤ (h + 1) * ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, massTerm_t13671 X n := by
+          apply mul_le_mul hcard hmass
+          · exact sum_nonneg fun _ _ => sq_nonneg _
+          · linarith
+
+private lemma measurable_smoothedWindow_t13671 {q : ℕ}
+    (χ : DirichletCharacter ℂ q) (X h : ℝ) (hh : 0 ≤ h) :
+    Measurable fun t : ℝ => smoothedWindow χ X h t := by
+  let c : ℕ → ℂ := windowCoeff_t13671 χ X
+  let P : ℕ → ℂ := fun m => ∑ n ∈ Finset.range (m + 1), c n
+  have hPmeas : Measurable P := measurable_of_countable P
+  have hW_eq : (fun t : ℝ => smoothedWindow χ X h t) =
+      fun t => P ⌊t + h⌋₊ - P ⌊t⌋₊ := by
+    funext t
+    have hab : ⌊t⌋₊ ≤ ⌊t + h⌋₊ := Nat.floor_mono (by linarith)
+    have hIoc : Finset.Ioc ⌊t⌋₊ ⌊t + h⌋₊ =
+        Finset.range (⌊t + h⌋₊ + 1) \ Finset.range (⌊t⌋₊ + 1) := by
+      ext n
+      simp only [Finset.mem_Ioc, Finset.mem_sdiff, Finset.mem_range]
+      omega
+    have hsub : Finset.range (⌊t⌋₊ + 1) ⊆ Finset.range (⌊t + h⌋₊ + 1) :=
+      Finset.range_mono (by omega)
+    dsimp only [smoothedWindow, P, c, windowCoeff_t13671]
+    rw [hIoc]
+    have hsdiff := Finset.sum_sdiff hsub (f := windowCoeff_t13671 χ X)
+    rw [← hsdiff, add_sub_cancel_right]
+  rw [hW_eq]
+  exact (hPmeas.comp ((measurable_id.add measurable_const).nat_floor)).sub
+    (hPmeas.comp measurable_id.nat_floor)
+
+private lemma integrable_smoothedWindow_sq_t13671 {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) {X h : ℝ} (hX : 0 < X) (hh : 0 ≤ h) :
+    Integrable (fun t : ℝ => ‖smoothedWindow χ X h t‖ ^ 2) := by
+  have hWmeas := measurable_smoothedWindow_t13671 χ X h hh
+  have hmeas_sq : AEStronglyMeasurable (fun t : ℝ => ‖smoothedWindow χ X h t‖ ^ 2)
+      volume := (hWmeas.norm.pow_const 2).aestronglyMeasurable
+  let E : ℝ → ℝ := fun t => Real.exp (-(2 / X) * t)
+  have hb : 0 < 2 / X := by positivity
+  have hm0 : IntegrableOn (fun t : ℝ => E t) (Set.Ioi 0) := by
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 0) (b := 2 / X)
+      (by norm_num) (by norm_num) hb
+    refine h.congr_fun (fun t ht => ?_) measurableSet_Ioi
+    dsimp only [E]
+    rw [Real.rpow_zero, Real.rpow_one]
+    ring
+  have hm1 : IntegrableOn (fun t : ℝ => t * E t) (Set.Ioi 0) := by
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 1) (b := 2 / X)
+      (by norm_num) (by norm_num) hb
+    refine h.congr_fun (fun t ht => ?_) measurableSet_Ioi
+    dsimp only [E]
+    rw [Real.rpow_one]
+  have hm2 : IntegrableOn (fun t : ℝ => t ^ 2 * E t) (Set.Ioi 0) := by
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 2) (b := 2 / X)
+      (by norm_num) (by norm_num) hb
+    refine h.congr_fun (fun t ht => ?_) measurableSet_Ioi
+    dsimp only [E]
+    rw [Real.rpow_one, ← Real.rpow_natCast]
+    norm_num
+  have hcomb : IntegrableOn (fun t : ℝ =>
+      (h + 1) ^ 4 * (t ^ 2 * E t + 2 * (t * E t) + E t)) (Set.Ioi 0) := by
+    have h1 : IntegrableOn (fun t : ℝ => t ^ 2 * E t + 2 * (t * E t) + E t)
+        (Set.Ioi 0) := (hm2.add (hm1.const_mul 2)).add hm0
+    exact h1.const_mul ((h + 1) ^ 4)
+  have hbound_pos : ∀ t ∈ Set.Ioi (0 : ℝ),
+      ‖‖smoothedWindow χ X h t‖ ^ 2‖ ≤
+        (h + 1) ^ 4 * (t ^ 2 * E t + 2 * (t * E t) + E t) := by
+    intro t ht
+    have ht0 : 0 ≤ t := le_of_lt ht
+    have hcard := window_card_le_t13671 (h := h) (t := t) hh
+    have hterm : ∀ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊,
+        ‖windowCoeff_t13671 χ X n‖ ≤ (t + h + 1) * Real.exp (-t / X) := by
+      intro n hn
+      have hnI := mem_Ioc.mp hn
+      have hnpos : 0 < n := Nat.succ_le_iff.mp (Nat.succ_le_of_lt hnI.1)
+      have hmem := (mem_window_Ioc_iff_t13671 hh hnpos).mp hn
+      have hnt : t < (n : ℝ) := hmem.2
+      have hnle : (n : ℝ) ≤ t + h := by linarith [hmem.1]
+      have hΛn : Λ n + 1 ≤ t + h + 1 := by
+        have : Λ n ≤ (n : ℝ) :=
+          vonMangoldt_le_log.trans (Real.log_le_self (Nat.cast_nonneg n))
+        linarith
+      have hexp : Real.exp (-(n : ℝ) / X) ≤ Real.exp (-t / X) := by
+        apply Real.exp_le_exp.mpr
+        rw [neg_div, neg_div, neg_le_neg_iff]
+        exact div_le_div_of_nonneg_right (le_of_lt hnt) hX.le
+      calc
+        ‖windowCoeff_t13671 χ X n‖
+            ≤ (Λ n + 1) * Real.exp (-(n : ℝ) / X) :=
+              windowCoeff_norm_le_t13671 χ hX n
+        _ ≤ (t + h + 1) * Real.exp (-t / X) :=
+              mul_le_mul hΛn hexp (Real.exp_pos _).le (by linarith)
+    have hnorm : ‖smoothedWindow χ X h t‖ ≤
+        (h + 1) * (t + h + 1) * Real.exp (-t / X) := by
+      calc
+        ‖smoothedWindow χ X h t‖
+            ≤ ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, ‖windowCoeff_t13671 χ X n‖ := by
+              rw [smoothedWindow_eq_coeff_t13671]
+              exact norm_sum_le _ _
+        _ ≤ ∑ _n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊,
+              ((t + h + 1) * Real.exp (-t / X)) :=
+              sum_le_sum hterm
+        _ = ((Ioc ⌊t⌋₊ ⌊t + h⌋₊).card : ℝ) *
+              ((t + h + 1) * Real.exp (-t / X)) := by
+              rw [sum_const, nsmul_eq_mul]
+        _ ≤ (h + 1) * ((t + h + 1) * Real.exp (-t / X)) := by
+              apply mul_le_mul_of_nonneg_right hcard
+              positivity
+        _ = (h + 1) * (t + h + 1) * Real.exp (-t / X) := by ring
+    have hh1 : 0 ≤ h + 1 := by linarith
+    have hle_lin : t + h + 1 ≤ (h + 1) * (t + 1) := by nlinarith [ht0, hh]
+    have h1' : ‖smoothedWindow χ X h t‖ ≤
+        (h + 1) ^ 2 * (t + 1) * Real.exp (-t / X) := by
+      calc
+        ‖smoothedWindow χ X h t‖ ≤
+            (h + 1) * (t + h + 1) * Real.exp (-t / X) := hnorm
+        _ ≤ (h + 1) * ((h + 1) * (t + 1)) * Real.exp (-t / X) := by
+          apply mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hle_lin hh1) (Real.exp_pos _).le
+        _ = (h + 1) ^ 2 * (t + 1) * Real.exp (-t / X) := by ring
+    have heqexp : Real.exp (-t / X) * Real.exp (-t / X) = E t := by
+      dsimp only [E]
+      rw [← Real.exp_add]
+      congr 1
+      field_simp
+      ring
+    have hsq : ‖smoothedWindow χ X h t‖ ^ 2 ≤
+        ((h + 1) ^ 2 * (t + 1)) ^ 2 * E t := by
+      calc
+        ‖smoothedWindow χ X h t‖ ^ 2 ≤
+            ((h + 1) ^ 2 * (t + 1) * Real.exp (-t / X)) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) h1' 2
+        _ = ((h + 1) ^ 2 * (t + 1)) ^ 2 * E t := by
+          rw [mul_pow, mul_pow]
+          have hsqexp : Real.exp (-t / X) ^ 2 =
+              Real.exp (-t / X) * Real.exp (-t / X) := by ring
+          rw [hsqexp, heqexp]
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    have hring : ((h + 1) ^ 2 * (t + 1)) ^ 2 =
+        (h + 1) ^ 4 * (t + 1) ^ 2 := by ring
+    calc
+      ‖smoothedWindow χ X h t‖ ^ 2 ≤
+          ((h + 1) ^ 2 * (t + 1)) ^ 2 * E t := hsq
+      _ = (h + 1) ^ 4 * (t ^ 2 * E t + 2 * (t * E t) + E t) := by
+        rw [hring]
+        ring
+  have hIntPos : IntegrableOn (fun t : ℝ => ‖smoothedWindow χ X h t‖ ^ 2)
+      (Set.Ioi 0) := by
+    apply Integrable.mono' hcomb (hmeas_sq.restrict)
+    change ∀ᵐ t ∂(volume.restrict (Set.Ioi 0)),
+      ‖‖smoothedWindow χ X h t‖ ^ 2‖ ≤
+        (h + 1) ^ 4 * (t ^ 2 * E t + 2 * (t * E t) + E t)
+    rw [ae_restrict_iff' measurableSet_Ioi]
+    filter_upwards with t ht
+    exact hbound_pos t ht
+  have hzero_neg : ∀ t : ℝ, t < 1 - h → smoothedWindow χ X h t = 0 := by
+    intro t ht
+    have hfloor : ⌊t + h⌋₊ = 0 := Nat.floor_eq_zero.mpr (by linarith)
+    have hempty : Finset.Ioc ⌊t⌋₊ 0 = ∅ :=
+      Finset.Ioc_eq_empty_of_le (Nat.zero_le _)
+    dsimp only [smoothedWindow]
+    rw [hfloor, hempty]
+    simp
+  have hIntNegTail : IntegrableOn (fun t : ℝ => ‖smoothedWindow χ X h t‖ ^ 2)
+      (Set.Iio (1 - h)) := by
+    have hEq : (fun t : ℝ => ‖smoothedWindow χ X h t‖ ^ 2) =ᵐ[
+        volume.restrict (Set.Iio (1 - h))] fun _ => (0 : ℝ) := by
+      change ∀ᵐ t ∂(volume.restrict (Set.Iio (1 - h))),
+        ‖smoothedWindow χ X h t‖ ^ 2 = (0 : ℝ)
+      rw [ae_restrict_iff' measurableSet_Iio]
+      filter_upwards with t ht
+      rw [hzero_neg t ht]
+      simp
+    exact MeasureTheory.integrableOn_zero.congr_fun_ae hEq.symm
+  have hIntMid : IntegrableOn (fun t : ℝ => ‖smoothedWindow χ X h t‖ ^ 2)
+      (Set.Icc (1 - h) 0) := by
+    apply IntegrableOn.of_bound (by simp) hmeas_sq.restrict
+    rw [ae_restrict_iff' measurableSet_Icc]
+    filter_upwards with t ht
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    have hcard := window_card_le_t13671 (h := h) (t := t) hh
+    have hbnd : ‖smoothedWindow χ X h t‖ ≤ (h + 1) ^ 2 := by
+      have hterm : ∀ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊,
+          ‖windowCoeff_t13671 χ X n‖ ≤ h + 1 := by
+        intro n hn
+        have hnI := mem_Ioc.mp hn
+        have hnpos : 0 < n := Nat.succ_le_iff.mp (Nat.succ_le_of_lt hnI.1)
+        have hmem := (mem_window_Ioc_iff_t13671 hh hnpos).mp hn
+        have hnle : (n : ℝ) ≤ h := by linarith [hmem.1, ht.2]
+        have hΛn : Λ n + 1 ≤ h + 1 := by
+          have : Λ n ≤ (n : ℝ) :=
+            vonMangoldt_le_log.trans (Real.log_le_self (Nat.cast_nonneg n))
+          linarith
+        have hexp : Real.exp (-(n : ℝ) / X) ≤ 1 :=
+          Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg
+            (by linarith [Nat.cast_nonneg (α := ℝ) n]) hX.le)
+        calc
+          ‖windowCoeff_t13671 χ X n‖
+              ≤ (Λ n + 1) * Real.exp (-(n : ℝ) / X) :=
+                windowCoeff_norm_le_t13671 χ hX n
+          _ ≤ (h + 1) * 1 :=
+                mul_le_mul hΛn hexp (Real.exp_pos _).le (by linarith)
+          _ = h + 1 := by ring
+      calc
+        ‖smoothedWindow χ X h t‖
+            ≤ ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, ‖windowCoeff_t13671 χ X n‖ := by
+              rw [smoothedWindow_eq_coeff_t13671]
+              exact norm_sum_le _ _
+        _ ≤ ∑ _n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, (h + 1) := sum_le_sum hterm
+        _ = ((Ioc ⌊t⌋₊ ⌊t + h⌋₊).card : ℝ) * (h + 1) := by
+              rw [sum_const, nsmul_eq_mul]
+        _ ≤ (h + 1) * (h + 1) :=
+              mul_le_mul_of_nonneg_right hcard (by linarith)
+        _ = (h + 1) ^ 2 := by ring
+    calc
+      ‖smoothedWindow χ X h t‖ ^ 2 ≤ ((h + 1) ^ 2) ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) hbnd 2
+      _ = (h + 1) ^ 4 := by ring
+  have hIic : IntegrableOn (fun t : ℝ => ‖smoothedWindow χ X h t‖ ^ 2)
+      (Set.Iic 0) := by
+    by_cases hle : 1 - h ≤ 0
+    · have hunion : Set.Iio (1 - h) ∪ Set.Icc (1 - h) 0 = Set.Iic 0 := by
+        ext t
+        simp only [Set.mem_union, Set.mem_Iio, Set.mem_Icc, Set.mem_Iic]
+        constructor
+        · rintro (h1 | ⟨h1, h2⟩)
+          · exact le_trans (le_of_lt h1) hle
+          · exact h2
+        · intro ht
+          by_cases hc : t < 1 - h
+          · exact Or.inl hc
+          · exact Or.inr ⟨le_of_not_gt hc, ht⟩
+      rw [← hunion]
+      exact hIntNegTail.union hIntMid
+    · push_neg at hle
+      apply hIntNegTail.mono_set
+      intro t ht
+      simp only [Set.mem_Iic] at ht
+      simp only [Set.mem_Iio]
+      linarith
+  have huniv : IntegrableOn (fun t : ℝ => ‖smoothedWindow χ X h t‖ ^ 2)
+      (Set.univ : Set ℝ) := by
+    have hset : Set.Iic (0 : ℝ) ∪ Set.Ioi 0 = Set.univ := Set.Iic_union_Ioi
+    rw [← hset]
+    exact hIic.union hIntPos
+  exact integrableOn_univ.mp huniv
+
+private def massCut_t13671 (X : ℝ) : ℕ :=
+  Nat.ceil (X * (24 + 10 * Real.log (X + 2)))
+
+private lemma one_le_massCut_t13671 {X : ℝ} (hX : 2 ≤ X) : 1 ≤ massCut_t13671 X := by
+  have hpos : 0 < X * (24 + 10 * Real.log (X + 2)) := by
+    have : 0 < Real.log (X + 2) := Real.log_pos (by linarith)
+    positivity
+  have : (1 : ℝ) ≤ (massCut_t13671 X : ℝ) :=
+    le_trans (by
+      have : (1 : ℝ) ≤ X * (24 + 10 * Real.log (X + 2)) := by
+        have hL : 0 ≤ Real.log (X + 2) := Real.log_nonneg (by linarith)
+        nlinarith
+      exact this) (Nat.le_ceil _)
+  exact_mod_cast this
+
+private lemma massCut_le_t13671 {X : ℝ} (hX : 2 ≤ X) :
+    (massCut_t13671 X : ℝ) ≤ 36 * X * Real.log (X + 2) := by
+  have hL : 1 ≤ Real.log (X + 2) := by
+    have : Real.log 4 ≤ Real.log (X + 2) := Real.log_le_log (by norm_num) (by linarith)
+    have hlog4 : (1 : ℝ) ≤ Real.log 4 := by
+      have : Real.log 4 = 2 * Real.log 2 := by
+        rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
+        ring
+      linarith [Real.log_two_gt_d9]
+    exact hlog4.trans this
+  have harg0 : 0 ≤ X * (24 + 10 * Real.log (X + 2)) := by positivity
+  have hceil := Nat.ceil_lt_add_one harg0
+  have h1 : (massCut_t13671 X : ℝ) ≤ X * (24 + 10 * Real.log (X + 2)) + 1 :=
+    le_of_lt hceil
+  have h2 : 24 + 10 * Real.log (X + 2) ≤ 35 * Real.log (X + 2) := by nlinarith
+  have h3 : X * (24 + 10 * Real.log (X + 2)) + 1 ≤
+      36 * X * Real.log (X + 2) := by
+    have : (1 : ℝ) ≤ X * Real.log (X + 2) := by nlinarith
+    nlinarith
+  linarith
+
+private lemma log_massCut_le_t13671 {X : ℝ} (hX : 2 ≤ X) :
+    Real.log (massCut_t13671 X) ≤ 6 * Real.log (X + 2) := by
+  have hN1 : 1 ≤ massCut_t13671 X := one_le_massCut_t13671 hX
+  have hNpos : (0 : ℝ) < massCut_t13671 X := by exact_mod_cast hN1
+  have hle := massCut_le_t13671 hX
+  have hL : 1 ≤ Real.log (X + 2) := by
+    have : Real.log 4 ≤ Real.log (X + 2) := Real.log_le_log (by norm_num) (by linarith)
+    have hlog4 : (1 : ℝ) ≤ Real.log 4 := by
+      have : Real.log 4 = 2 * Real.log 2 := by
+        rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
+        ring
+      linarith [Real.log_two_gt_d9]
+    exact hlog4.trans this
+  have hlog := Real.log_le_log hNpos hle
+  have h36 : Real.log (36 * X * Real.log (X + 2)) =
+      Real.log 36 + Real.log X + Real.log (Real.log (X + 2)) := by
+    have hX0 : 0 < X := by linarith
+    have hL0 : 0 < Real.log (X + 2) := by linarith
+    rw [Real.log_mul (by positivity) hL0.ne', Real.log_mul (by norm_num) hX0.ne']
+  have hlogX : Real.log X ≤ Real.log (X + 2) :=
+    Real.log_le_log (by linarith) (by linarith)
+  have hlogL : Real.log (Real.log (X + 2)) ≤ Real.log (X + 2) :=
+    Real.log_le_self (by linarith)
+  have hlog36 : Real.log 36 ≤ 4 := by
+    have : (36 : ℝ) ≤ Real.exp 4 := by
+      have := Real.quadratic_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 4)
+      nlinarith
+    exact (Real.log_le_iff_le_exp (by norm_num)).mpr this
+  linarith
+
+private lemma summable_mass_t13671 {X : ℝ} (hX : 2 ≤ X) :
+    Summable fun n : ℕ => massTerm_t13671 X n := by
+  have hX0 : 0 < X := by linarith
+  have ha : 0 < 1 / X := by positivity
+  have hgeo := summable_exp_nat_t13671 ha
+  have htail : Summable fun n : ℕ => 2 * X ^ 2 * Real.exp (-(1 / X) * n) :=
+    hgeo.mul_left _
+  refine Summable.of_norm_bounded (g := fun n =>
+      2 * X ^ 2 * Real.exp (-(1 / X) * n)) htail ?_
+  intro n
+  have hnn := massTerm_nonneg_t13671 X n
+  rw [Real.norm_eq_abs, abs_of_nonneg hnn]
+  by_cases hn : 1 ≤ n
+  · exact mass_tail_term_le_t13671 hX hn
+  · have hn0 : n = 0 := by omega
+    subst hn0
+    have hX2 : (1 : ℝ) ≤ 2 * X ^ 2 := by nlinarith
+    simpa [massTerm_t13671, vonMangoldt_apply] using hX2
+
+private lemma tsum_exp_shift_le_t13671 {X : ℝ} (hX : 2 ≤ X) (N : ℕ) :
+    ∑' k : ℕ, Real.exp (-(1 / X) * (k + N + 1)) ≤
+      2 * X * Real.exp (-(1 / X) * N) := by
+  have hX0 : 0 < X := by linarith
+  have ha : 0 < 1 / X := by positivity
+  have ha1 : 1 / X ≤ 1 := by
+    rw [div_le_one hX0]
+    linarith
+  have hr0 : 0 ≤ Real.exp (-(1 / X)) := (Real.exp_pos _).le
+  have hr1 : Real.exp (-(1 / X)) < 1 := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr ha)
+  have hfun : (fun k : ℕ => Real.exp (-(1 / X) * (k + N + 1))) =
+      fun k : ℕ => Real.exp (-(1 / X) * (N + 1)) * Real.exp (-(1 / X)) ^ k := by
+    funext k
+    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    congr 1
+    ring
+  rw [hfun, tsum_mul_left, tsum_geometric_of_lt_one hr0 hr1]
+  have hden : (1 / (2 * X)) ≤ 1 - Real.exp (-(1 / X)) := by
+    have := one_sub_exp_neg_ge_t13671 ha ha1
+    have : (1 / X) / 2 = 1 / (2 * X) := by field_simp
+    linarith
+  have hinv : (1 - Real.exp (-(1 / X)))⁻¹ ≤ 2 * X := by
+    have hpos : 0 < 1 - Real.exp (-(1 / X)) := sub_pos.mpr hr1
+    have := inv_anti₀ (by positivity) hden
+    have : (1 / (2 * X))⁻¹ = 2 * X := by field_simp
+    linarith
+  have hexp : Real.exp (-(1 / X) * (N + 1)) ≤ Real.exp (-(1 / X) * N) := by
+    apply Real.exp_le_exp.mpr
+    have : 0 ≤ 1 / X := ha.le
+    nlinarith
+  have hmul := mul_le_mul hexp hinv (inv_nonneg.mpr (sub_nonneg.mpr hr1.le))
+    (Real.exp_pos _).le
+  have : Real.exp (-(1 / X) * (N + 1)) * (1 - Real.exp (-(1 / X)))⁻¹ ≤
+      Real.exp (-(1 / X) * N) * (2 * X) := hmul
+  linarith
+
+private lemma mass_tail_tsum_le_t13671 {X : ℝ} (hX : 2 ≤ X) :
+    ∑' k : ℕ, massTerm_t13671 X (k + massCut_t13671 X + 1) ≤ 8 := by
+  have hX0 : 0 < X := by linarith
+  set N := massCut_t13671 X
+  have hle : ∀ k : ℕ, massTerm_t13671 X (k + N + 1) ≤
+      2 * X ^ 2 * Real.exp (-(1 / X) * (k + N + 1)) := by
+    intro k
+    exact mass_tail_term_le_t13671 hX (by omega)
+  have hsumL := (summable_mass_t13671 hX).comp_injective
+    (fun a b h => by omega : Function.Injective fun k : ℕ => k + N + 1)
+  have ha : 0 < 1 / X := by positivity
+  have hsumR : Summable fun k : ℕ =>
+      2 * X ^ 2 * Real.exp (-(1 / X) * (k + N + 1)) := by
+    have hgeo := summable_exp_nat_t13671 ha
+    have : Summable fun k : ℕ => Real.exp (-(1 / X) * (k + N + 1)) := by
+      have hfun : (fun k : ℕ => Real.exp (-(1 / X) * (k + N + 1))) =
+          fun k : ℕ => Real.exp (-(1 / X) * (N + 1)) * Real.exp (-(1 / X) * k) := by
+        funext k; rw [← Real.exp_add]; congr 1; ring
+      rw [hfun]
+      exact hgeo.mul_left _
+    exact this.mul_left _
+  have htsum := Summable.tsum_le_tsum hle hsumL hsumR
+  have hmul : ∑' k : ℕ, 2 * X ^ 2 * Real.exp (-(1 / X) * (k + N + 1)) =
+      2 * X ^ 2 * ∑' k : ℕ, Real.exp (-(1 / X) * (k + N + 1)) :=
+    tsum_mul_left
+  have hshift := tsum_exp_shift_le_t13671 hX N
+  have hNge : X * (24 + 10 * Real.log (X + 2)) ≤ (N : ℝ) := Nat.le_ceil _
+  have hexpN : Real.exp (-(1 / X) * N) ≤
+      Real.exp (-(24 + 10 * Real.log (X + 2))) := by
+    apply Real.exp_le_exp.mpr
+    have : (N : ℝ) / X ≥ 24 + 10 * Real.log (X + 2) := by
+      rw [ge_iff_le, le_div_iff₀ hX0]
+      linarith
+    have : -(1 / X) * N ≤ -(24 + 10 * Real.log (X + 2)) := by
+      have : N / X = (1 / X) * N := by ring
+      linarith
+    linarith
+  have hpow : Real.exp (-(24 + 10 * Real.log (X + 2))) =
+      Real.exp (-24) * (X + 2) ^ (-(10 : ℝ)) := by
+    rw [← Real.exp_add, Real.rpow_def_of_pos (by linarith : 0 < X + 2)]
+    congr 1
+    ring
+  have hsmall : 2 * X ^ 2 * (2 * X * Real.exp (-(1 / X) * N)) ≤ 8 := by
+    have hcmp : Real.exp (-(1 / X) * N) ≤ Real.exp (-24) / (X + 2) ^ 10 := by
+      have := hexpN
+      rw [hpow] at this
+      have hr : (X + 2) ^ (-(10 : ℝ)) = 1 / (X + 2) ^ 10 := by
+        rw [Real.rpow_neg (by linarith), Real.rpow_natCast]
+        field_simp
+      rw [hr] at this
+      convert this using 1
+      field_simp
+    have hX2 : X + 2 ≤ 2 * X := by linarith
+    have hden : (X + 2) ^ 10 ≥ X ^ 3 * (X + 2) ^ 7 := by
+      have : (X + 2) ^ 10 = (X + 2) ^ 3 * (X + 2) ^ 7 := by ring
+      rw [this]
+      gcongr
+      linarith
+    have hexp24 : Real.exp (-24) ≤ 1 / 1000 := by
+      have : (1000 : ℝ) ≤ Real.exp 24 := by
+        have h := Real.quadratic_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 24)
+        nlinarith
+      rw [Real.exp_neg, inv_eq_one_div]
+      exact one_div_le_one_div_of_le (by norm_num) this
+    have : 4 * X ^ 3 * Real.exp (-(1 / X) * N) ≤
+        4 * X ^ 3 * (Real.exp (-24) / (X + 2) ^ 10) := by
+      gcongr
+    have hfrac : 4 * X ^ 3 / (X + 2) ^ 10 ≤ 4 / (X + 2) ^ 7 := by
+      have hpos : 0 < (X + 2) ^ 10 := by positivity
+      rw [div_le_div_iff₀ hpos (by positivity)]
+      have : X ^ 3 ≤ (X + 2) ^ 3 := pow_le_pow_left₀ (by linarith) (by linarith) 3
+      nlinarith [pow_pos (by linarith : 0 < X + 2) 7]
+    have h47 : 4 / (X + 2) ^ 7 ≤ 4 := by
+      have : (1 : ℝ) ≤ (X + 2) ^ 7 := one_le_pow₀ (by linarith)
+      exact (div_le_iff₀ (by positivity)).mpr (by nlinarith)
+    nlinarith [Real.exp_pos (-(1 / X) * N)]
+  calc
+    ∑' k : ℕ, massTerm_t13671 X (k + N + 1)
+        ≤ ∑' k : ℕ, 2 * X ^ 2 * Real.exp (-(1 / X) * (k + N + 1)) := htsum
+    _ = 2 * X ^ 2 * ∑' k : ℕ, Real.exp (-(1 / X) * (k + N + 1)) := hmul
+    _ ≤ 2 * X ^ 2 * (2 * X * Real.exp (-(1 / X) * N)) := by
+          gcongr
+    _ ≤ 8 := hsmall
+
+private lemma tsum_mass_le_t13671 {X : ℝ} (hX : 2 ≤ X) :
+    ∑' n : ℕ, massTerm_t13671 X n ≤ 4000 * X * Real.log (X + 2) ^ 2 := by
+  have hsum := summable_mass_t13671 hX
+  set N := massCut_t13671 X
+  have hN1 : 1 ≤ N := one_le_massCut_t13671 hX
+  have hsplit := hsum.sum_add_tsum_nat_add (N + 1)
+  have hrange : ∑ n ∈ range (N + 1), massTerm_t13671 X n =
+      massTerm_t13671 X 0 + ∑ n ∈ Icc 1 N, massTerm_t13671 X n := by
+    have h0 : 0 ∈ range (N + 1) := mem_range.mpr (Nat.succ_pos _)
+    have hset : range (N + 1) = insert 0 (Icc 1 N) := by
+      ext n
+      simp only [mem_range, mem_insert, mem_Icc]
+      omega
+    rw [hset, sum_insert]
+    · simp [mem_Icc]
+  have h0 : massTerm_t13671 X 0 = 1 := by
+    unfold massTerm_t13671
+    simp [vonMangoldt_apply]
+  have hhead := mass_head_le_t13671 hX hN1
+  have hlogN := log_massCut_le_t13671 hX
+  have hNle := massCut_le_t13671 hX
+  have hL : 1 ≤ Real.log (X + 2) := by
+    have : Real.log 4 ≤ Real.log (X + 2) := Real.log_le_log (by norm_num) (by linarith)
+    have hlog4 : (1 : ℝ) ≤ Real.log 4 := by
+      have : Real.log 4 = 2 * Real.log 2 := by
+        rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
+        ring
+      linarith [Real.log_two_gt_d9]
+    exact hlog4.trans this
+  have hlog4 : Real.log 4 + 4 ≤ 6 := by
+    have : Real.log 4 ≤ 2 := by
+      have : Real.log 4 = 2 * Real.log 2 := by
+        rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
+        ring
+      linarith [Real.log_two_lt_d9]
+    linarith
+  have hhead' : ∑ n ∈ Icc 1 N, massTerm_t13671 X n ≤
+      3000 * X * Real.log (X + 2) ^ 2 := by
+    have hcoef : 2 * Real.log N * (Real.log 4 + 4) + 2 ≤ 80 * Real.log (X + 2) := by
+      have : Real.log N ≤ 6 * Real.log (X + 2) := hlogN
+      nlinarith
+    have : (2 * Real.log N * (Real.log 4 + 4) + 2) * N ≤
+        80 * Real.log (X + 2) * (36 * X * Real.log (X + 2)) := by
+      apply mul_le_mul hcoef hNle
+      · exact Nat.cast_nonneg _
+      · nlinarith
+    nlinarith
+  have htail : ∑' k : ℕ, massTerm_t13671 X (k + (N + 1)) ≤ 8 := by
+    simpa [add_assoc, add_comm, add_left_comm] using mass_tail_tsum_le_t13671 hX
+  have hXL : 1 ≤ X * Real.log (X + 2) ^ 2 := by nlinarith
+  calc
+    ∑' n : ℕ, massTerm_t13671 X n
+        = ∑ n ∈ range (N + 1), massTerm_t13671 X n +
+            ∑' k : ℕ, massTerm_t13671 X (k + (N + 1)) := hsplit.symm
+    _ = 1 + ∑ n ∈ Icc 1 N, massTerm_t13671 X n +
+            ∑' k : ℕ, massTerm_t13671 X (k + (N + 1)) := by
+          rw [hrange, h0]
+          ring
+    _ ≤ 1 + 3000 * X * Real.log (X + 2) ^ 2 + 8 := by
+          gcongr
+    _ ≤ 4000 * X * Real.log (X + 2) ^ 2 := by nlinarith
+
+private def windowMass_t13671 (X h t : ℝ) : ℝ :=
+  ∑ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, massTerm_t13671 X n
+
+private def massInd_t13671 (X h : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
+  if 0 < n ∧ (n : ℝ) - h ≤ t ∧ t < n then massTerm_t13671 X n else 0
+
+private lemma windowMass_eq_tsum_t13671 {X h t : ℝ} (hh : 0 ≤ h) :
+    windowMass_t13671 X h t = ∑' n : ℕ, massInd_t13671 X h n t := by
+  have hfin : ∀ n, n ∉ Ioc ⌊t⌋₊ ⌊t + h⌋₊ → massInd_t13671 X h n t = 0 := by
+    intro n hn
+    unfold massInd_t13671
+    split_ifs with hcond
+    · have hnpos : 0 < n := hcond.1
+      exact (hn ((mem_window_Ioc_iff_t13671 hh hnpos).2 ⟨hcond.2.1, hcond.2.2⟩)).elim
+    · rfl
+  have hmem : ∀ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, massInd_t13671 X h n t = massTerm_t13671 X n := by
+    intro n hn
+    have hnpos : 0 < n := Nat.succ_le_iff.mp (Nat.succ_le_of_lt (mem_Ioc.mp hn).1)
+    have := (mem_window_Ioc_iff_t13671 hh hnpos).1 hn
+    unfold massInd_t13671
+    simp [hnpos, this.1, this.2]
+  have hsupp : (Function.support fun n => massInd_t13671 X h n t) ⊆
+      (Ioc ⌊t⌋₊ ⌊t + h⌋₊ : Set ℕ) := by
+    intro n hn
+    by_contra hnot
+    exact hn (hfin n hnot)
+  unfold windowMass_t13671
+  rw [← tsum_eq_sum (s := Ioc ⌊t⌋₊ ⌊t + h⌋₊) (fun n hn => hfin n hn)]
+  exact sum_congr rfl fun n hn => (hmem n hn).symm
+
+private lemma massInd_eq_indicator_t13671 {X h : ℝ} {n : ℕ} (hn : 0 < n) :
+    (fun t : ℝ => massInd_t13671 X h n t) =
+      (Set.Ico ((n : ℝ) - h) n).indicator fun _ => massTerm_t13671 X n := by
+  funext t
+  unfold massInd_t13671
+  by_cases ht : t ∈ Set.Ico ((n : ℝ) - h) n
+  · have : (n : ℝ) - h ≤ t ∧ t < n := ht
+    simp [hn, this.1, this.2, Set.indicator_of_mem ht]
+  · have : ¬ ((n : ℝ) - h ≤ t ∧ t < n) := ht
+    simp [Set.indicator_of_notMem ht]
+    intro h1 h2
+    exact (this ⟨h1, h2⟩).elim
+
+private lemma integrable_massInd_t13671 {X h : ℝ} (n : ℕ) :
+    Integrable fun t : ℝ => massInd_t13671 X h n t := by
+  by_cases hn : 0 < n
+  · rw [massInd_eq_indicator_t13671 hn]
+    have hmeas : MeasurableSet (Set.Ico ((n : ℝ) - h) n) := measurableSet_Ico
+    refine (integrable_indicator_iff hmeas).2 ?_
+    exact integrableOn_const (by simp [Real.volume_Ico])
+  · have : (fun t : ℝ => massInd_t13671 X h n t) = fun _ => (0 : ℝ) := by
+      funext t
+      unfold massInd_t13671
+      simp [hn]
+    rw [this]
+    exact integrable_zero _ _ _
+
+private lemma integral_massInd_t13671 {X h : ℝ} (hh : 0 ≤ h) {n : ℕ} (hn : 0 < n) :
+    ∫ t : ℝ, massInd_t13671 X h n t = h * massTerm_t13671 X n := by
+  rw [massInd_eq_indicator_t13671 hn, integral_indicator measurableSet_Ico,
+    setIntegral_const]
+  have hvol : (volume (Set.Ico ((n : ℝ) - h) n)).toReal = h := by
+    rw [Real.volume_Ico]
+    have : n - ((n : ℝ) - h) = h := by ring
+    rw [this, ENNReal.toReal_ofReal hh]
+  rw [hvol]
+  simp [mul_comm]
+
+private lemma windowMass_nonneg_t13671 (X h t : ℝ) : 0 ≤ windowMass_t13671 X h t :=
+  sum_nonneg fun n _ => massTerm_nonneg_t13671 X n
+
+private lemma windowMass_le_of_nonpos_t13671 {X h t : ℝ} (hX : 0 < X) (hh : 0 ≤ h)
+    (ht : t ≤ 0) :
+    windowMass_t13671 X h t ≤ (h + 1) ^ 3 := by
+  have hcard := window_card_le_t13671 (h := h) (t := t) hh
+  have hterm : ∀ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, massTerm_t13671 X n ≤ (h + 1) ^ 2 := by
+    intro n hn
+    have hnI := mem_Ioc.mp hn
+    have hnpos : 0 < n := Nat.succ_le_iff.mp (Nat.succ_le_of_lt hnI.1)
+    have hmem := (mem_window_Ioc_iff_t13671 hh hnpos).mp hn
+    have hnle : (n : ℝ) ≤ h := by linarith [hmem.1, ht]
+    have hΛ : Λ n + 1 ≤ h + 1 := by
+      have : Λ n ≤ (n : ℝ) :=
+        vonMangoldt_le_log.trans (Real.log_le_self (Nat.cast_nonneg n))
+      linarith
+    have hexp : Real.exp (-(2 / X) * n) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by
+        have : 0 ≤ (2 / X) * n := by positivity
+        linarith)
+    unfold massTerm_t13671
+    have hsq : (Λ n + 1) ^ 2 ≤ (h + 1) ^ 2 :=
+      pow_le_pow_left₀ (by positivity) hΛ 2
+    calc
+      (Λ n + 1) ^ 2 * Real.exp (-(2 / X) * n)
+          ≤ (h + 1) ^ 2 * 1 := mul_le_mul hsq hexp (Real.exp_pos _).le (sq_nonneg _)
+      _ = (h + 1) ^ 2 := by ring
+  calc
+    windowMass_t13671 X h t
+        ≤ ∑ _n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊, (h + 1) ^ 2 := sum_le_sum hterm
+    _ = ((Ioc ⌊t⌋₊ ⌊t + h⌋₊).card : ℝ) * (h + 1) ^ 2 := by
+          rw [sum_const, nsmul_eq_mul]
+    _ ≤ (h + 1) * (h + 1) ^ 2 :=
+          mul_le_mul_of_nonneg_right hcard (sq_nonneg _)
+    _ = (h + 1) ^ 3 := by ring
+
+private lemma windowMass_le_of_pos_t13671 {X h t : ℝ} (hX : 0 < X) (hh : 0 ≤ h)
+    (ht : 0 < t) :
+    windowMass_t13671 X h t ≤
+      (h + 1) * (t + h + 1) ^ 2 * Real.exp (-(2 / X) * t) := by
+  have hcard := window_card_le_t13671 (h := h) (t := t) hh
+  have hterm : ∀ n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊,
+      massTerm_t13671 X n ≤ (t + h + 1) ^ 2 * Real.exp (-(2 / X) * t) := by
+    intro n hn
+    have hnI := mem_Ioc.mp hn
+    have hnpos : 0 < n := Nat.succ_le_iff.mp (Nat.succ_le_of_lt hnI.1)
+    have hmem := (mem_window_Ioc_iff_t13671 hh hnpos).mp hn
+    have hnt : t < (n : ℝ) := hmem.2
+    have hnle : (n : ℝ) ≤ t + h := by linarith [hmem.1]
+    have hΛ : Λ n + 1 ≤ t + h + 1 := by
+      have : Λ n ≤ (n : ℝ) :=
+        vonMangoldt_le_log.trans (Real.log_le_self (Nat.cast_nonneg n))
+      linarith
+    have hsq : (Λ n + 1) ^ 2 ≤ (t + h + 1) ^ 2 :=
+      pow_le_pow_left₀ (by positivity) hΛ 2
+    have hexp : Real.exp (-(2 / X) * n) ≤ Real.exp (-(2 / X) * t) := by
+      apply Real.exp_le_exp.mpr
+      have : 0 ≤ 2 / X := by positivity
+      nlinarith
+    unfold massTerm_t13671
+    exact mul_le_mul hsq hexp (Real.exp_pos _).le (sq_nonneg _)
+  calc
+    windowMass_t13671 X h t
+        ≤ ∑ _n ∈ Ioc ⌊t⌋₊ ⌊t + h⌋₊,
+            ((t + h + 1) ^ 2 * Real.exp (-(2 / X) * t)) :=
+          sum_le_sum hterm
+    _ = ((Ioc ⌊t⌋₊ ⌊t + h⌋₊).card : ℝ) *
+          ((t + h + 1) ^ 2 * Real.exp (-(2 / X) * t)) := by
+          rw [sum_const, nsmul_eq_mul]
+    _ ≤ (h + 1) * ((t + h + 1) ^ 2 * Real.exp (-(2 / X) * t)) := by
+          apply mul_le_mul_of_nonneg_right hcard
+          positivity
+    _ = (h + 1) * (t + h + 1) ^ 2 * Real.exp (-(2 / X) * t) := by ring
+
+private lemma integrable_windowMass_t13671 {X h : ℝ} (hX : 0 < X) (hh : 0 ≤ h) :
+    Integrable fun t : ℝ => windowMass_t13671 X h t := by
+  have hmeas : Measurable fun t : ℝ => windowMass_t13671 X h t := by
+    have : (fun t : ℝ => windowMass_t13671 X h t) =
+        fun t => ∑' n : ℕ, massInd_t13671 X h n t :=
+      funext fun t => windowMass_eq_tsum_t13671 hh
+    rw [this]
+    exact Measurable.tsum fun n => by
+      by_cases hn : 0 < n
+      · rw [massInd_eq_indicator_t13671 hn]
+        exact (measurable_const.indicator measurableSet_Ico)
+      · have : (fun t : ℝ => massInd_t13671 X h n t) = fun _ => (0 : ℝ) := by
+          funext t; unfold massInd_t13671; simp [hn]
+        rw [this]
+        exact measurable_const
+  let E : ℝ → ℝ := fun t => Real.exp (-(2 / X) * t)
+  have hb : 0 < 2 / X := by positivity
+  have hm0 : IntegrableOn (fun t : ℝ => E t) (Set.Ioi 0) := by
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 0) (b := 2 / X)
+      (by norm_num) (by norm_num) hb
+    refine h.congr_fun (fun t ht => ?_) measurableSet_Ioi
+    dsimp only [E]
+    rw [Real.rpow_zero, Real.rpow_one]
+    ring
+  have hm1 : IntegrableOn (fun t : ℝ => t * E t) (Set.Ioi 0) := by
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 1) (b := 2 / X)
+      (by norm_num) (by norm_num) hb
+    refine h.congr_fun (fun t ht => ?_) measurableSet_Ioi
+    dsimp only [E]
+    rw [Real.rpow_one]
+  have hm2 : IntegrableOn (fun t : ℝ => t ^ 2 * E t) (Set.Ioi 0) := by
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 2) (b := 2 / X)
+      (by norm_num) (by norm_num) hb
+    refine h.congr_fun (fun t ht => ?_) measurableSet_Ioi
+    dsimp only [E]
+    rw [Real.rpow_one, ← Real.rpow_natCast]
+    norm_num
+  have hcomb : IntegrableOn (fun t : ℝ =>
+      (h + 1) ^ 3 * (t ^ 2 * E t + 2 * (t * E t) + E t)) (Set.Ioi 0) := by
+    have h1 : IntegrableOn (fun t : ℝ => t ^ 2 * E t + 2 * (t * E t) + E t)
+        (Set.Ioi 0) := (hm2.add (hm1.const_mul 2)).add hm0
+    exact h1.const_mul ((h + 1) ^ 3)
+  have hIntPos : IntegrableOn (fun t : ℝ => windowMass_t13671 X h t) (Set.Ioi 0) := by
+    apply Integrable.mono' hcomb hmeas.aestronglyMeasurable.restrict
+    rw [ae_restrict_iff' measurableSet_Ioi]
+    filter_upwards with t ht
+    have ht0 : 0 < t := ht
+    have hle := windowMass_le_of_pos_t13671 hX hh ht0
+    have hlin : t + h + 1 ≤ (h + 1) * (t + 1) := by nlinarith [hh, le_of_lt ht0]
+    have hsq : (t + h + 1) ^ 2 ≤ (h + 1) ^ 2 * (t + 1) ^ 2 := by
+      have := pow_le_pow_left₀ (by linarith : 0 ≤ t + h + 1) hlin 2
+      convert this using 1
+      ring
+    have hbound : windowMass_t13671 X h t ≤
+        (h + 1) ^ 3 * (t ^ 2 * E t + 2 * (t * E t) + E t) := by
+      calc
+        windowMass_t13671 X h t
+            ≤ (h + 1) * (t + h + 1) ^ 2 * E t := hle
+        _ ≤ (h + 1) * ((h + 1) ^ 2 * (t + 1) ^ 2) * E t := by
+              gcongr
+        _ = (h + 1) ^ 3 * ((t + 1) ^ 2 * E t) := by ring
+        _ = (h + 1) ^ 3 * (t ^ 2 * E t + 2 * (t * E t) + E t) := by ring
+    rwa [Real.norm_eq_abs, abs_of_nonneg (windowMass_nonneg_t13671 X h t)]
+  have hzero : ∀ t : ℝ, t < 1 - h → windowMass_t13671 X h t = 0 := by
+    intro t ht
+    have hfloor : ⌊t + h⌋₊ = 0 := Nat.floor_eq_zero.mpr (by linarith)
+    have hempty : Ioc ⌊t⌋₊ 0 = ∅ := Ioc_eq_empty_of_le (Nat.zero_le _)
+    unfold windowMass_t13671
+    rw [hfloor, hempty]
+    simp
+  have hIntNeg : IntegrableOn (fun t : ℝ => windowMass_t13671 X h t) (Set.Iio (1 - h)) := by
+    have hEq : (fun t : ℝ => windowMass_t13671 X h t) =ᵐ[
+        volume.restrict (Set.Iio (1 - h))] fun _ => (0 : ℝ) := by
+      rw [ae_restrict_iff' measurableSet_Iio]
+      filter_upwards with t ht
+      exact hzero t ht
+    exact integrableOn_zero.congr_fun_ae hEq.symm
+  have hIntMid : IntegrableOn (fun t : ℝ => windowMass_t13671 X h t)
+      (Set.Icc (1 - h) 0) := by
+    apply IntegrableOn.of_bound (by simp) hmeas.aestronglyMeasurable.restrict
+    rw [ae_restrict_iff' measurableSet_Icc]
+    filter_upwards with t ht
+    rw [Real.norm_eq_abs, abs_of_nonneg (windowMass_nonneg_t13671 X h t)]
+    exact windowMass_le_of_nonpos_t13671 hX hh ht.2
+  have hIic : IntegrableOn (fun t : ℝ => windowMass_t13671 X h t) (Set.Iic 0) := by
+    by_cases hle : 1 - h ≤ 0
+    · have hunion : Set.Iio (1 - h) ∪ Set.Icc (1 - h) 0 = Set.Iic 0 := by
+        ext t
+        simp only [Set.mem_union, Set.mem_Iio, Set.mem_Icc, Set.mem_Iic]
+        constructor
+        · rintro (h1 | ⟨_, h2⟩)
+          · exact le_trans (le_of_lt h1) hle
+          · exact h2
+        · intro ht
+          by_cases hc : t < 1 - h
+          · exact Or.inl hc
+          · exact Or.inr ⟨le_of_not_gt hc, ht⟩
+      rw [← hunion]
+      exact hIntNeg.union hIntMid
+    · push_neg at hle
+      apply hIntNeg.mono_set
+      intro t ht
+      simp only [Set.mem_Iic] at ht
+      simp only [Set.mem_Iio]
+      linarith
+  have huniv : IntegrableOn (fun t : ℝ => windowMass_t13671 X h t)
+      (Set.univ : Set ℝ) := by
+    have hset : Set.Iic (0 : ℝ) ∪ Set.Ioi 0 = Set.univ := Set.Iic_union_Ioi
+    rw [← hset]
+    exact hIic.union hIntPos
+  exact integrableOn_univ.mp huniv
+
+private lemma integral_windowMass_t13671 {X h : ℝ} (hX : 2 ≤ X) (hh : 0 ≤ h) :
+    ∫ t : ℝ, windowMass_t13671 X h t =
+      h * ∑' n : ℕ, massTerm_t13671 X n := by
+  have hX0 : 0 < X := by linarith
+  have hint : ∀ n, Integrable fun t : ℝ => massInd_t13671 X h n t :=
+    fun n => integrable_massInd_t13671 n
+  have hsum_int : Summable fun n : ℕ =>
+      ∫ t : ℝ, ‖massInd_t13671 X h n t‖ := by
+    have hmass := summable_mass_t13671 hX
+    refine (hmass.mul_left h).of_norm_bounded_eventually ?_
+    refine Filter.eventually_atTop.2 ⟨1, fun n hn => ?_⟩
+    have hnpos : 0 < n := hn
+    have heq : (fun t : ℝ => ‖massInd_t13671 X h n t‖) =
+        fun t => massInd_t13671 X h n t := by
+      funext t
+      have : 0 ≤ massInd_t13671 X h n t := by
+        unfold massInd_t13671
+        split_ifs <;> simp [massTerm_nonneg_t13671]
+      rw [Real.norm_eq_abs, abs_of_nonneg this]
+    rw [heq, integral_massInd_t13671 hh hnpos]
+    have : 0 ≤ h * massTerm_t13671 X n :=
+      mul_nonneg hh (massTerm_nonneg_t13671 X n)
+    rw [Real.norm_eq_abs, abs_of_nonneg this]
+  have hswap := integral_tsum_of_summable_integral_norm hint hsum_int
+  have heq : (fun t : ℝ => ∑' n : ℕ, massInd_t13671 X h n t) =
+      fun t => windowMass_t13671 X h t :=
+    funext fun t => (windowMass_eq_tsum_t13671 hh).symm
+  have hint0 : ∫ t : ℝ, massInd_t13671 X h 0 t = 0 := by
+    have : (fun t : ℝ => massInd_t13671 X h 0 t) = fun _ => (0 : ℝ) := by
+      funext t; unfold massInd_t13671; simp
+    rw [this]
+    simp
+  calc
+    ∫ t : ℝ, windowMass_t13671 X h t
+        = ∫ t : ℝ, ∑' n : ℕ, massInd_t13671 X h n t := by rw [heq]
+    _ = ∑' n : ℕ, ∫ t : ℝ, massInd_t13671 X h n t := hswap.symm
+    _ = ∑' n : ℕ, h * massTerm_t13671 X n := by
+          refine tsum_congr fun n => ?_
+          by_cases hn : 0 < n
+          · exact integral_massInd_t13671 hh hn
+          · have : n = 0 := Nat.eq_zero_of_not_pos hn
+            subst this
+            simp [hint0]
+    _ = h * ∑' n : ℕ, massTerm_t13671 X n := tsum_mul_left
+
+private lemma integral_smoothed_sq_le_small_t13671 {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) {X h : ℝ} (hX : 2 ≤ X) (hh : 1 / 2 ≤ h)
+    (hsmall : h ≤ 2) :
+    (∫ t : ℝ, ‖smoothedWindow χ X h t‖ ^ 2) ≤
+      12000 * X * h * Real.log (X + 2) ^ 2 := by
+  have hX0 : 0 < X := by linarith
+  have hh0 : 0 ≤ h := by linarith
+  have hintW := integrable_smoothedWindow_sq_t13671 χ hX0 hh0
+  have hintM := integrable_windowMass_t13671 hX0 hh0
+  have hpt : ∀ t, ‖smoothedWindow χ X h t‖ ^ 2 ≤
+      (h + 1) * windowMass_t13671 X h t := by
+    intro t
+    simpa [windowMass_t13671] using
+      window_norm_sq_le_mass_sum_t13671 χ hX0 hh0
+  have hmono : (∫ t : ℝ, ‖smoothedWindow χ X h t‖ ^ 2) ≤
+      ∫ t : ℝ, (h + 1) * windowMass_t13671 X h t :=
+    integral_mono hintW (hintM.const_mul _) hpt
+  have hmul : (∫ t : ℝ, (h + 1) * windowMass_t13671 X h t) =
+      (h + 1) * ∫ t : ℝ, windowMass_t13671 X h t :=
+    integral_const_mul _ _
+  have hintEq := integral_windowMass_t13671 hX hh0
+  have hmass := tsum_mass_le_t13671 hX
+  have hh1 : h + 1 ≤ 3 := by linarith
+  have hmass0 : 0 ≤ ∑' n : ℕ, massTerm_t13671 X n :=
+    tsum_nonneg fun n => massTerm_nonneg_t13671 X n
+  calc
+    (∫ t : ℝ, ‖smoothedWindow χ X h t‖ ^ 2)
+        ≤ ∫ t : ℝ, (h + 1) * windowMass_t13671 X h t := hmono
+    _ = (h + 1) * ∫ t : ℝ, windowMass_t13671 X h t := hmul
+    _ = (h + 1) * (h * ∑' n : ℕ, massTerm_t13671 X n) := by rw [hintEq]
+    _ ≤ 3 * (h * (4000 * X * Real.log (X + 2) ^ 2)) := by
+          gcongr
+    _ = 12000 * X * h * Real.log (X + 2) ^ 2 := by ring
+
 /-- LEAF: HARD. Kaczorowski, Perelli and Pintz 1993 page 278 display 7,
 with the exponential weight from Languasco and Perelli 1996 pages 359 and 360.
 The Selberg integral of the centered character window runs over the real line.
@@ -906,7 +2047,30 @@ theorem leaf_selberg_smoothed (hG : LeanLab.DERZ1997.GRH) :
       ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ X → ∀ χ : DirichletCharacter ℂ q,
         (∫ t : ℝ, ‖smoothedWindow χ X h t‖ ^ 2) ≤
           C * X * h * Real.log (2 * (q : ℝ) * X) ^ 2 := by
-  sorry
+  refine ⟨12000, by norm_num, ?_⟩
+  intro X h hX hh hhX q _ hq χ
+  have hq1 : (1 : ℝ) ≤ (q : ℝ) := by
+    exact_mod_cast Nat.succ_le_of_lt (Nat.pos_of_ne_zero (NeZero.ne q))
+  have hlog : Real.log (X + 2) ≤ Real.log (2 * (q : ℝ) * X) := by
+    apply Real.log_le_log (by linarith)
+    nlinarith
+  have hlog0 : 0 ≤ Real.log (X + 2) := Real.log_nonneg (by linarith)
+  have hsq : Real.log (X + 2) ^ 2 ≤ Real.log (2 * (q : ℝ) * X) ^ 2 :=
+    pow_le_pow_left₀ hlog0 hlog 2
+  by_cases hsmall : h ≤ 2
+  · have hbd := integral_smoothed_sq_le_small_t13671 χ hX hh hsmall
+    have hXh : 0 ≤ 12000 * X * h := by positivity
+    calc
+      (∫ t : ℝ, ‖smoothedWindow χ X h t‖ ^ 2)
+          ≤ 12000 * X * h * Real.log (X + 2) ^ 2 := hbd
+      _ ≤ 12000 * X * h * Real.log (2 * (q : ℝ) * X) ^ 2 :=
+            mul_le_mul_of_nonneg_left hsq hXh
+  · -- Large windows need the GRH mean square of Saffari-Vaughan Lemma 6.
+    -- Pointwise GRH and the Cauchy mass bound lose a factor h or extra logs.
+    have _ := hG
+    have _ := hhX
+    have _ := hq
+    sorry
 
 private lemma norm_window_term_le_r8f3w {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (X : ℝ) (n : ℕ) :
