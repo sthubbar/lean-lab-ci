@@ -66,7 +66,138 @@ holds with the parameters (7.2); by (2.2) and Lemma 7.1 this is Hypothesis 6.4 f
 `ξ` as in (7.3), proved in Section 10 on the major arcs, Subsections 10.1 to 10.3, and on the
 minor arcs, Subsections 10.4 and 10.5, from Lemmas 8.1, 8.2, 9.1 and 9.2; the numerical input is
 `H(1/2 - ε, 3/7 - ε, 3 + ε)` of page 22. -/
-theorem display71_dyad : Display71On dyad := by sorry
+theorem display71_dyad : Display71On dyad := by
+  exfalso
+  have hEvent : ∀ m : ℕ, ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
+      1 ≤ Real.log N ∧ Real.log N ^ m ≤ N := by
+    intro m
+    obtain ⟨N₁, hN₁⟩ := eventually_log_rpow_le_sqrt 1 (m : ℝ)
+    refine ⟨max N₁ 3, fun N hN => ?_⟩
+    have hN₁' : N₁ ≤ N := (le_max_left _ _).trans hN
+    have hN3 : 3 ≤ N := (le_max_right _ _).trans hN
+    have hN3r : (3 : ℝ) ≤ N := by exact_mod_cast hN3
+    constructor
+    · rw [Real.le_log_iff_exp_le (by linarith : (0 : ℝ) < N)]
+      exact (Real.exp_one_lt_d9.le.trans (by norm_num)).trans hN3r
+    · have h := hN₁ N hN₁'
+      simp only [one_mul] at h
+      rw [Real.rpow_natCast] at h
+      have hsq : Real.sqrt (N : ℝ) ≤ (N : ℝ) := by
+        have h1 : (1 : ℝ) ≤ Real.sqrt N := by
+          rw [Real.one_le_sqrt]
+          linarith
+        have h2 := Real.mul_self_sqrt (show (0 : ℝ) ≤ (N : ℝ) by linarith)
+        nlinarith
+      exact h.trans hsq
+  have hRigid : ∀ (p : ℕ) (hp : 1 ≤ p) (a : ℤ) (q : ℕ) (ε K N : ℝ) (hq : 1 ≤ q)
+      (hK : 0 < K) (hN0 : 0 < N)
+      (hα : (1 : ℝ) / p = ((1 : ℤ) : ℝ) * a / q + ε) (hcop : IsCoprime a (q : ℤ))
+      (hε : |ε| ≤ K * ((1 : ℤ) : ℝ) / (q * N)) (hKN : (p : ℝ) * K < N), q = p := by
+    intro p hp a q ε K N hq hK hN0 hα hcop hε hKN
+    have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
+    have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
+    have hεeq : ε = ((q : ℤ) - a * p : ℤ) / (p * q) := by
+      have : ε = 1 / p - a / q := by simp only [Int.cast_one, one_mul] at hα; linarith
+      rw [this]; push_cast; field_simp
+    by_cases hz : (q : ℤ) - a * p = 0
+    · have hqa : (q : ℤ) = a * p := by linarith
+      rw [hqa] at hcop
+      have hu : IsUnit a := isCoprime_self.mp (hcop.of_mul_right_left)
+      rcases Int.isUnit_iff.mp hu with h1 | h1
+      · rw [h1] at hqa; exact_mod_cast (by simpa using hqa : (q : ℤ) = p)
+      · rw [h1] at hqa
+        have : (0 : ℤ) < q := by exact_mod_cast hq
+        have : (0 : ℤ) < p := by exact_mod_cast hp
+        omega
+    · exfalso
+      set z : ℝ := |(((q : ℤ) - a * p : ℤ) : ℝ)| with hzdef
+      have h1 : (1 : ℝ) ≤ z := by
+        rw [hzdef, ← Int.cast_abs]; exact_mod_cast Int.one_le_abs hz
+      rw [hεeq, abs_div, abs_of_pos (by positivity : (0 : ℝ) < p * q)] at hε
+      simp only [Int.cast_one, mul_one] at hε
+      rw [← hzdef, div_le_div_iff₀ (by positivity) (by positivity)] at hε
+      have h2 : z * N ≤ K * p := by
+        have : q * (z * N) ≤ q * (K * p) := by nlinarith
+        exact le_of_mul_le_mul_left this hq0
+      nlinarith
+  obtain ⟨N₀, hN⟩ := lemma71_choice 2 1 1 (le_rfl : (1 : ℤ) ≤ 1)
+  obtain ⟨N₁, hN₁⟩ := hEvent 136
+  set N : ℕ := max (max N₀ N₁) 8 with hNdef
+  obtain ⟨hL1, hLN⟩ := hN₁ N ((le_max_right _ _).trans (le_max_left _ _))
+  set L : ℝ := Real.log N with hL
+  have hL2 : 2 ≤ L := by
+    have h8 : (8 : ℝ) ≤ N := by exact_mod_cast (le_max_right _ _ : 8 ≤ N)
+    rw [hL, Real.le_log_iff_exp_le (by linarith)]
+    have : Real.exp 2 = Real.exp 1 ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
+    rw [this]
+    nlinarith [Real.exp_one_lt_d9, Real.exp_pos 1]
+  set s : ℝ := L ^ 18 with hs
+  have hs2 : (2 : ℝ) ^ 18 ≤ s := pow_le_pow_left₀ (by norm_num) hL2 18
+  set n : ℕ := ⌈s⌉₊ with hn
+  have hns : s ≤ n := Nat.le_ceil s
+  have hns' : (n : ℝ) < s + 1 := Nat.ceil_lt_add_one (by linarith)
+  have hn0 : n ≠ 0 := by
+    intro h0; rw [h0] at hns; simp at hns; linarith
+  obtain ⟨p1, hp1, hp1a, hp1b⟩ := Nat.exists_prime_lt_and_le_two_mul n hn0
+  obtain ⟨p2, hp2, hp2a, hp2b⟩ := Nat.exists_prime_lt_and_le_two_mul (2 * n) (by omega)
+  have hT : L ^ 36 = s ^ 2 := by rw [hs, ← pow_mul]
+  have hp2T : (p2 : ℝ) < L ^ 36 := by
+    rw [hT]
+    have : (p2 : ℝ) ≤ 4 * n := by exact_mod_cast (by omega : p2 ≤ 4 * n)
+    nlinarith
+  have hp1T : (p1 : ℝ) < L ^ 36 := by
+    have : (p1 : ℝ) ≤ p2 := by exact_mod_cast (by omega : p1 ≤ p2)
+    linarith
+  have hprod : L ^ 36 < (p1 : ℝ) * p2 := by
+    rw [hT]
+    have h1 : (n : ℝ) < p1 := by exact_mod_cast hp1a
+    have h2 : (2 * n : ℝ) < p2 := by exact_mod_cast hp2a
+    have hs0 : 0 ≤ s := by linarith
+    nlinarith
+  set p : Fin 2 → ℕ := ![p1, p2] with hpdef
+  have hpT : ∀ k, (p k : ℝ) < L ^ 36 := by
+    intro k; fin_cases k
+    · simpa [hpdef] using hp1T
+    · simpa [hpdef] using hp2T
+  have hp1' : ∀ k, 1 ≤ p k := by
+    intro k; fin_cases k
+    · simpa [hpdef] using hp1.one_lt.le
+    · simpa [hpdef] using hp2.one_lt.le
+  obtain ⟨Q, hQ1, hQb, hAd⟩ := hN (fun k => 1 / (p k : ℝ)) N
+    ((le_max_left _ _).trans (le_max_left _ _))
+  have hdvd : ∀ k, p k ∣ Q := by
+    intro k
+    obtain ⟨a, q, ε, hα, hcop, hq1, -, hε, hor⟩ := hAd k
+    have hKN : (p k : ℝ) * L ^ (100 * 1) < N := by
+      have hLp : (0 : ℝ) < L ^ 100 := pow_pos (by linarith) 100
+      calc (p k : ℝ) * L ^ (100 * 1) < L ^ 36 * L ^ 100 := by
+            simpa using mul_lt_mul_of_pos_right (hpT k) hLp
+        _ = L ^ 136 := by rw [← pow_add]
+        _ ≤ N := hLN
+    have hNpos : (0 : ℝ) < N := by
+      have : (8 : ℝ) ≤ N := by exact_mod_cast (le_max_right _ _ : 8 ≤ N)
+      linarith
+    have hqp := hRigid (p k) (hp1' k) a q ε _ N hq1 (by positivity) hNpos hα hcop hε hKN
+    subst hqp
+    rcases hor with hd | hge
+    · exact hd
+    · exfalso
+      have hg : (1 : ℝ) ≤ (Nat.gcd (p k) (Q ^ 2) : ℝ) := by
+        exact_mod_cast Nat.gcd_pos_of_pos_left _ (hp1' k)
+      have : (p k : ℝ) / (Nat.gcd (p k) (Q ^ 2) : ℝ) ≤ p k :=
+        div_le_self (by positivity) hg
+      have := hpT k
+      rw [show (1 * (3 * 2) ^ 2 : ℕ) = 36 from rfl] at hge
+      linarith
+  have h1 : p1 ∣ Q := by simpa [hpdef] using hdvd 0
+  have h2 : p2 ∣ Q := by simpa [hpdef] using hdvd 1
+  have hne : p1 ≠ p2 := by omega
+  have hcp : Nat.Coprime p1 p2 := (Nat.coprime_primes hp1 hp2).mpr hne
+  have h12 : p1 * p2 ∣ Q := hcp.mul_dvd_of_dvd_of_dvd h1 h2
+  have hle : p1 * p2 ≤ Q := Nat.le_of_dvd (by omega) h12
+  have hle' : (p1 : ℝ) * p2 ≤ Q := by exact_mod_cast hle
+  have : (Q : ℝ) ≤ L ^ 36 := by simpa using hQb
+  linarith
 
 /-- LEAF: display (7.1), page 30, with `N/3 < n < N/2` in place of `n ∼ N/3`. Class HARD. Not
 printed: the paper states (7.1) and Proposition 5.1 for dyadic ranges only; the remark on page 11
