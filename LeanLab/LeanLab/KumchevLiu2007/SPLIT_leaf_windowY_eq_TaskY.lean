@@ -12,12 +12,12 @@ noncomputable section
 /-- LEAF. Step 1 of the proof. Unfolding the Task506b window definition, its value is X to the power seven twelfths plus epsilon over two. -/
 theorem leaf_taskY_unfold (X ε : ℝ) :
     Task506b.Y X ε = X ^ (7 / 12 + ε / 2) := by
-  sorry
+  rfl
 
 /-- LEAF. Step 2 of the proof. Unfolding the inherited BlockSplit window definition, its value is X to the power seven twelfths plus epsilon over two. -/
 theorem leaf_windowY_unfold (X ε : ℝ) :
     windowY X ε = X ^ (7 / 12 + ε / 2) := by
-  sorry
+  rfl
 
 /-- Assembly theorem: the two window definitions agree for every real X and epsilon, obtained from the two unfolding leaves above with no sorry. -/
 theorem leaf_windowY_eq_TaskY_split (X ε : ℝ) : Task506b.Y X ε = windowY X ε := by
