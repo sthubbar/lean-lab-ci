@@ -9,6 +9,7 @@ The analytic components are OPEN. The assembly is CONDITIONAL ON them.
 -- 2026-11-12 PROVE PASS: was `import LeanLab.Tolev2009.Decomp83`; no declaration of it is used.
 import LeanLab.Tolev2009.PublishedTheorem
 import LeanLab.PNTPort.BV.Helpers
+import LeanLab.Tolev2009.Decomp286aRemainders2_k7q2
 
 open Finset Real MeasureTheory
 
@@ -3612,7 +3613,8 @@ theorem progression_replacement :
           EF (fun k l => RM (Qof A N) (τof A N) k l N -
             model (Qof A N) (τof A N) k l N) lam l₃ (10 ^ 4 * A) N ≤
               C * (N : ℝ) ^ 2 * Real.log N ^ (-A) := by
-  sorry
+  intro A hA l₃ hl₃
+  exact K7q2Proof.Bridge.progression_replacement_k7q2 A hA l₃ hl₃
 
 /-- LEAF. Tolev 1999 page 78 displays 34 to 36 and page 81 display 48.
 Halupczok pages 11 to 12 and 19, the error e2.
