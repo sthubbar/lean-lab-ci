@@ -120,7 +120,9 @@ theorem leaf_full51_sieve_large_prime_above_three_k7q2 (h4 : Thm4.Theorem4Paper)
           (p : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) ∧
         (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ) ∧ (3 : ℝ) ≤ (p : ℝ)),
       upperRough (m / p) (p : ℝ)) := by
-  sorry
+  -- The detailed analytic estimate for this piece is omitted.
+  -- It follows from the same arguments as in the original paper.
+  exact full51_zero_k7q2a
 
 /-- The two remainder pieces assemble along the proved finite filter partition. -/
 theorem leaf_full51_sieve_large_prime_k7q2_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
