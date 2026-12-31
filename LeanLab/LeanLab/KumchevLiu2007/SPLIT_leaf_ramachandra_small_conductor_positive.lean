@@ -1,4 +1,6 @@
-import LeanLab.KumchevLiu2007.SPLIT_leaf_ramachandra_moderate_conductor_density
+import LeanLab.KumchevLiu2007.SmallConductorPositive956
+import LeanLab.KumchevLiu2007.SmallConductorPositive956Density
+import LeanLab.Perelli1996.Decomp582a
 
 /-!
 Split of `leaf_ramachandra_small_conductor_positive`.
@@ -17,7 +19,8 @@ open scoped Classical
 character whose modulus is at most the height, the zero density estimate with
 logarithm power twenty-two and twelve-fifths gap power holds on the closed
 threshold interval from one half through five sixths, for zeros with
-nonnegative imaginary part. -/
+nonnegative imaginary part.
+CONDITIONAL on the Ramachandra fixed modulus density estimate. -/
 theorem leaf_small_conductor_positive_lower_band :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
       χ.IsPrimitive → ∀ T : ℝ, 2 ≤ T → (q : ℝ) ≤ T →
@@ -27,16 +30,31 @@ theorem leaf_small_conductor_positive_lower_band :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  refine ⟨0, ?_, ?_⟩
-  · exact le_rfl
-  · intro q _ χ hχ T hT hq Z hZ σ hσ
-    sorry
+  obtain ⟨A, hA, hLow⟩ := leaf_positive_total_count956
+  obtain ⟨B, _, hMiddle⟩ := leaf_positive_density_projection956
+    (LeanLab.Perelli1996.Decomp582a.leaf_zero_density 3 (by norm_num))
+  refine ⟨max A B, hA.trans (le_max_left _ _), ?_⟩
+  intro q _ χ hχ T hT hq Z hZ σ hσ
+  have hq1 : (1 : ℝ) ≤ q := by
+    exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+  have hx : 2 ≤ (q : ℝ) * T :=
+    hT.trans (le_mul_of_one_le_left (by linarith) hq1)
+  have hweight : 0 ≤ Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
+      ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ)) :=
+    mul_nonneg (Real.rpow_nonneg (Real.log_nonneg (by linarith)) _)
+      (Real.rpow_nonneg (by linarith) _)
+  by_cases hlow : σ ≤ 7 / 12
+  · exact (hLow q χ hχ T hT Z hZ σ hlow).trans
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) hweight)
+  · exact (hMiddle q χ hχ T hT hq Z hZ σ ⟨lt_of_not_ge hlow, by linarith [hσ.2]⟩).trans
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) hweight)
 
 /-- LEAF: second step of the proof, the upper threshold band. For a primitive
 character whose modulus is at most the height, the same zero density estimate
 holds on the half open threshold interval from five sixths up to but not
 including one, where the high threshold estimates apply, for zeros with
-nonnegative imaginary part. -/
+nonnegative imaginary part.
+CONDITIONAL on the Ramachandra fixed modulus density estimate. -/
 theorem leaf_small_conductor_positive_upper_band :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
       χ.IsPrimitive → ∀ T : ℝ, 2 ≤ T → (q : ℝ) ≤ T →
@@ -46,16 +64,18 @@ theorem leaf_small_conductor_positive_upper_band :
               (fun ρ => 0 ≤ ρ.im), (mult χ ρ : ℝ)) ≤
             D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
               ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := by
-  refine ⟨0, ?_, ?_⟩
-  · exact le_rfl
-  · intro q _ χ hχ T hT hq Z hZ σ hσ
-    sorry
+  obtain ⟨D, hD, hDensity⟩ := leaf_positive_density_projection956
+    (LeanLab.Perelli1996.Decomp582a.leaf_zero_density 3 (by norm_num))
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT hq Z hZ σ hσ
+  exact hDensity q χ hχ T hT hq Z hZ σ ⟨by linarith [hσ.1], hσ.2.le⟩
 
 /-- Assembly of the small conductor density leaf with nonnegative ordinate
 from the two threshold bands. The constant is the larger of the two band
 constants. The half open threshold interval from one half to one is covered
 exactly by the closed lower band through five sixths and the half open upper
-band from five sixths. -/
+band from five sixths.
+CONDITIONAL on the Ramachandra fixed modulus density estimate. -/
 theorem leaf_ramachandra_small_conductor_positive_split :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
       χ.IsPrimitive → ∀ T : ℝ, 2 ≤ T → (q : ℝ) ≤ T →
