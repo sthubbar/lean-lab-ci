@@ -1,4 +1,5 @@
 import LeanLab.ExceptionalSet.SPLIT_short_sums_exceptional1129
+import LeanLab.ExceptionalSet.DeuringHeilbronnSplit1129
 
 /-!
 Split of `leaf_deuring_heilbronn_gallagher27_1129` in
@@ -53,7 +54,114 @@ theorem leaf_deuring_heilbronn27_factor_chi_m6p2 :
             χ.LFunction ρ₀ = 0 →
             c₆ * Real.exp (-(c₇ * ((1 - ρ₀.re) * Real.log (m * (1 + |ρ₀.im|))))) <
               (1 - β₁) * Real.log (m * (1 + |ρ₀.im|)) := by
-  sorry
+  obtain ⟨c₁, c₂, hc₁, hc₂, hK⟩ :=
+    LeanLab.ExceptionalSet.UpJ200.DeuringHeilbronnSplit1129.leaf_knapowski_single_modulus1129
+  refine ⟨c₁, c₁ / 4, 1 / c₂, 2, hc₁, by positivity, by positivity, ?_⟩
+  intro m hm χ₁ χ β₁ hKm hβcut hβ1 hχ₁ hsq hβz hχ ρ₀ hhalf hlt hne hz
+  have hm2 : (2 : ℝ) ≤ (m : ℝ) := hKm
+  have hm0 : (0 : ℝ) < (m : ℝ) := by linarith
+  let H : ℝ := (m : ℝ) * (1 + |ρ₀.im|)
+  have hH2 : 2 ≤ H := by
+    have h1 : (1 : ℝ) ≤ 1 + |ρ₀.im| := by linarith [abs_nonneg ρ₀.im]
+    have := mul_le_mul_of_nonneg_left h1 hm0.le
+    have hm1 : (1 : ℝ) ≤ (m : ℝ) := by linarith
+    dsimp [H]
+    nlinarith
+  have hmH : (m : ℝ) ≤ H := by
+    dsimp [H]
+    have h1 : (1 : ℝ) ≤ 1 + |ρ₀.im| := by linarith [abs_nonneg ρ₀.im]
+    calc (m : ℝ) = (m : ℝ) * 1 := by ring
+      _ ≤ (m : ℝ) * (1 + |ρ₀.im|) := mul_le_mul_of_nonneg_left h1 hm0.le
+  have hLpos : 0 < Real.log H := Real.log_pos (by linarith)
+  let δ : ℝ := 1 - β₁
+  have hδ : 0 < δ := by dsimp [δ]; linarith
+  have hzpos : 0 < (1 / c₂) * ((1 - ρ₀.re) * Real.log H) := by
+    have h1 : 0 < 1 - ρ₀.re := by linarith
+    have hc₇ : 0 < (1 : ℝ) / c₂ := by positivity
+    have := mul_pos h1 hLpos
+    positivity
+  have hexp_lt_one : Real.exp (-((1 / c₂) * ((1 - ρ₀.re) * Real.log H))) < 1 := by
+    have hneg : -((1 / c₂) * ((1 - ρ₀.re) * Real.log H)) < 0 := by linarith
+    simpa using Real.exp_lt_exp.mpr hneg
+  have hypos : 0 < δ * Real.log H := mul_pos hδ hLpos
+  by_cases hcase : c₁ / 4 ≤ δ * Real.log H
+  · have hlt : c₁ / 4 * Real.exp (-((1 / c₂) * ((1 - ρ₀.re) * Real.log H))) < c₁ / 4 := by
+      have := mul_lt_mul_of_pos_left hexp_lt_one (by positivity : (0 : ℝ) < c₁ / 4)
+      simpa using this
+    have hy := lt_of_lt_of_le hlt hcase
+    simpa [H, δ] using hy
+  · push_neg at hcase
+    have hδL : δ < c₁ / Real.log H := by
+      rw [lt_div_iff₀ hLpos]
+      nlinarith
+    have hβcutH : 1 - c₁ / Real.log H < β₁ := by linarith
+    have hρ1 : ρ₀ ≠ 1 := by
+      intro h
+      have : ρ₀.re = 1 := by rw [h]; simp
+      linarith
+    have hnot : ¬ (χ = χ₁ ∧ ρ₀ = (β₁ : ℂ)) := by
+      rintro ⟨_, hρ⟩
+      exact hne hρ
+    have him : |ρ₀.im| ≤ H := by
+      dsimp [H]
+      have h1 : |ρ₀.im| ≤ 1 + |ρ₀.im| := by linarith [abs_nonneg ρ₀.im]
+      have hm1 : (1 : ℝ) ≤ (m : ℝ) := by linarith
+      calc |ρ₀.im| ≤ 1 + |ρ₀.im| := h1
+        _ = 1 * (1 + |ρ₀.im|) := by ring
+        _ ≤ (m : ℝ) * (1 + |ρ₀.im|) := mul_le_mul_of_nonneg_right hm1 (by positivity)
+    have hb := hK H hH2 m hm χ₁ χ β₁ hmH hχ₁ hβcutH hβ1 hβz ρ₀ hρ1 hz him hnot
+    have hwidth : c₂ / Real.log H *
+        Real.log (Real.exp 1 * c₁ / (δ * Real.log H)) ≤ 1 - ρ₀.re := by
+      have := hb
+      have heq : Real.exp 1 * c₁ / ((1 - β₁) * Real.log H) =
+          Real.exp 1 * c₁ / (δ * Real.log H) := rfl
+      rw [heq] at this
+      linarith
+    have hargpos : 0 < Real.exp 1 * c₁ / (δ * Real.log H) := by positivity
+    have hlog_le : Real.log (Real.exp 1 * c₁ / (δ * Real.log H)) ≤
+        (1 / c₂) * ((1 - ρ₀.re) * Real.log H) := by
+      have h1 := mul_le_mul_of_nonneg_right hwidth hLpos.le
+      have heq1 : c₂ / Real.log H * Real.log (Real.exp 1 * c₁ / (δ * Real.log H)) *
+          Real.log H = c₂ * Real.log (Real.exp 1 * c₁ / (δ * Real.log H)) := by
+        field_simp
+      rw [heq1] at h1
+      have h3 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ (1 : ℝ) / c₂ by positivity)
+      have hc₇c₂ : (1 / c₂) * c₂ = 1 := by field_simp
+      calc Real.log (Real.exp 1 * c₁ / (δ * Real.log H))
+          ≤ ((1 / c₂) * c₂) * Real.log (Real.exp 1 * c₁ / (δ * Real.log H)) := by
+            rw [hc₇c₂, one_mul]
+        _ = (1 / c₂) * (c₂ * Real.log (Real.exp 1 * c₁ / (δ * Real.log H))) := by ring
+        _ ≤ (1 / c₂) * ((1 - ρ₀.re) * Real.log H) := h3
+    have hexp_bound : Real.exp (-((1 / c₂) * ((1 - ρ₀.re) * Real.log H))) ≤
+        (δ * Real.log H) / (Real.exp 1 * c₁) := by
+      have h := Real.exp_le_exp.mpr (neg_le_neg hlog_le)
+      have h2 : Real.exp (-Real.log (Real.exp 1 * c₁ / (δ * Real.log H))) =
+          (Real.exp 1 * c₁ / (δ * Real.log H))⁻¹ := by
+        rw [Real.exp_neg, Real.exp_log hargpos]
+      rw [h2] at h
+      have hcalc : (Real.exp 1 * c₁ / (δ * Real.log H))⁻¹ =
+          (δ * Real.log H) / (Real.exp 1 * c₁) := by field_simp
+      linarith
+    have hmain : c₁ / 4 * Real.exp (-((1 / c₂) * ((1 - ρ₀.re) * Real.log H))) ≤
+        (c₁ / 4) * ((δ * Real.log H) / (Real.exp 1 * c₁)) :=
+      mul_le_mul_of_nonneg_left hexp_bound (by positivity)
+    have hfinal : (c₁ / 4) * ((δ * Real.log H) / (Real.exp 1 * c₁)) < δ * Real.log H := by
+      have he : (1 : ℝ) ≤ Real.exp 1 := Real.one_le_exp (by norm_num)
+      have hq : (0 : ℝ) < δ * Real.log H := hypos
+      have hcoef : (c₁ / 4) * ((1 : ℝ) / (Real.exp 1 * c₁)) ≤ 1 / 4 := by
+        have : (c₁ / 4) * ((1 : ℝ) / (Real.exp 1 * c₁)) = 1 / (4 * Real.exp 1) := by
+          field_simp
+        rw [this]
+        have h4 : (4 : ℝ) ≤ 4 * Real.exp 1 := by nlinarith
+        exact one_div_le_one_div_of_le (by positivity) h4
+      have : (c₁ / 4) * ((δ * Real.log H) / (Real.exp 1 * c₁)) =
+          ((c₁ / 4) * ((1 : ℝ) / (Real.exp 1 * c₁))) * (δ * Real.log H) := by ring
+      rw [this]
+      have hle := mul_le_mul_of_nonneg_right hcoef hypos.le
+      have : (1 / 4 : ℝ) * (δ * Real.log H) < δ * Real.log H := by nlinarith
+      linarith
+    have := lt_of_le_of_lt hmain hfinal
+    simpa [H, δ] using this
 
 /-- LEAF. The product formulation of Gallagher display 27 in the case where the
 shifted factor `(χ * χ₁).LFunction` vanishes at `ρ₀ + (1 - β₁)`. For a real
@@ -70,7 +178,135 @@ theorem leaf_deuring_heilbronn27_factor_shift_m6p2 :
             (χ * χ₁).LFunction (ρ₀ + ((1 - β₁ : ℝ) : ℂ)) = 0 →
             c₆ * Real.exp (-(c₇ * ((1 - ρ₀.re) * Real.log (m * (1 + |ρ₀.im|))))) <
               (1 - β₁) * Real.log (m * (1 + |ρ₀.im|)) := by
-  sorry
+  obtain ⟨c₁, c₂, hc₁, hc₂, hK⟩ :=
+    LeanLab.ExceptionalSet.UpJ200.DeuringHeilbronnSplit1129.leaf_knapowski_single_modulus1129
+  refine ⟨c₁, c₁ / 4, 1 / c₂, 2, hc₁, by positivity, by positivity, ?_⟩
+  intro m hm χ₁ χ β₁ hKm hβcut hβ1 hχ₁ hsq hβz hχ ρ₀ hhalf hlt hne hz
+  have hm2 : (2 : ℝ) ≤ (m : ℝ) := hKm
+  have hm0 : (0 : ℝ) < (m : ℝ) := by linarith
+  let H : ℝ := (m : ℝ) * (1 + |ρ₀.im|)
+  have hH2 : 2 ≤ H := by
+    have h1 : (1 : ℝ) ≤ 1 + |ρ₀.im| := by linarith [abs_nonneg ρ₀.im]
+    have hm1 : (1 : ℝ) ≤ (m : ℝ) := by linarith
+    dsimp [H]
+    nlinarith
+  have hmH : (m : ℝ) ≤ H := by
+    dsimp [H]
+    have h1 : (1 : ℝ) ≤ 1 + |ρ₀.im| := by linarith [abs_nonneg ρ₀.im]
+    calc (m : ℝ) = (m : ℝ) * 1 := by ring
+      _ ≤ (m : ℝ) * (1 + |ρ₀.im|) := mul_le_mul_of_nonneg_left h1 hm0.le
+  have hLpos : 0 < Real.log H := Real.log_pos (by linarith)
+  let δ : ℝ := 1 - β₁
+  have hδ : 0 < δ := by dsimp [δ]; linarith
+  have hzpos : 0 < (1 / c₂) * ((1 - ρ₀.re) * Real.log H) := by
+    have h1 : 0 < 1 - ρ₀.re := by linarith
+    have := mul_pos h1 hLpos
+    positivity
+  have hexp_lt_one : Real.exp (-((1 / c₂) * ((1 - ρ₀.re) * Real.log H))) < 1 := by
+    have hneg : -((1 / c₂) * ((1 - ρ₀.re) * Real.log H)) < 0 := by linarith
+    simpa using Real.exp_lt_exp.mpr hneg
+  have hypos : 0 < δ * Real.log H := mul_pos hδ hLpos
+  by_cases hcase : c₁ / 4 ≤ δ * Real.log H
+  · have hlt : c₁ / 4 * Real.exp (-((1 / c₂) * ((1 - ρ₀.re) * Real.log H))) < c₁ / 4 := by
+      have := mul_lt_mul_of_pos_left hexp_lt_one (by positivity : (0 : ℝ) < c₁ / 4)
+      simpa using this
+    have hy := lt_of_lt_of_le hlt hcase
+    simpa [H, δ] using hy
+  · push_neg at hcase
+    have hδL : δ < c₁ / Real.log H := by
+      rw [lt_div_iff₀ hLpos]
+      nlinarith
+    have hβcutH : 1 - c₁ / Real.log H < β₁ := by linarith
+    let ρ' : ℂ := ρ₀ + ((1 - β₁ : ℝ) : ℂ)
+    have hρ're : ρ'.re = ρ₀.re + δ := by
+      simp [ρ', δ]
+    have hρ'im : ρ'.im = ρ₀.im := by simp [ρ']
+    have him : |ρ'.im| ≤ H := by
+      rw [hρ'im]
+      dsimp [H]
+      have h1 : |ρ₀.im| ≤ 1 + |ρ₀.im| := by linarith [abs_nonneg ρ₀.im]
+      have hm1 : (1 : ℝ) ≤ (m : ℝ) := by linarith
+      calc |ρ₀.im| ≤ 1 + |ρ₀.im| := h1
+        _ = 1 * (1 + |ρ₀.im|) := by ring
+        _ ≤ (m : ℝ) * (1 + |ρ₀.im|) := mul_le_mul_of_nonneg_right hm1 (by positivity)
+    have hρ'1 : ρ' ≠ 1 := by
+      intro h
+      have hre := congrArg Complex.re h
+      have him' := congrArg Complex.im h
+      simp only [ρ', Complex.add_re, Complex.ofReal_re, Complex.one_re,
+        Complex.add_im, Complex.ofReal_im, Complex.one_im] at hre him'
+      have hδeq : 1 - β₁ = 1 - ρ₀.re := by linarith
+      have hρeq : ρ₀ = (β₁ : ℂ) := by
+        apply Complex.ext
+        · simp only [Complex.ofReal_re]; linarith
+        · simp only [Complex.ofReal_im]; linarith
+      exact hne hρeq
+    have hnot : ¬ (χ * χ₁ = χ₁ ∧ ρ' = (β₁ : ℂ)) := by
+      rintro ⟨hχeq, _⟩
+      have h1 := congrArg (fun f : DirichletCharacter ℂ m => f * χ₁) hχeq
+      have h2 : χ = 1 := by
+        have h3 : χ * (χ₁ * χ₁) = χ₁ * χ₁ := by
+          rw [← mul_assoc]
+          exact h1
+        simpa [hsq] using h3
+      exact hχ h2
+    have hb := hK H hH2 m hm χ₁ (χ * χ₁) β₁ hmH hχ₁ hβcutH hβ1 hβz ρ' hρ'1 hz him hnot
+    have hwidth : c₂ / Real.log H *
+        Real.log (Real.exp 1 * c₁ / (δ * Real.log H)) ≤ 1 - ρ'.re := by
+      have := hb
+      have heq : Real.exp 1 * c₁ / ((1 - β₁) * Real.log H) =
+          Real.exp 1 * c₁ / (δ * Real.log H) := rfl
+      rw [heq] at this
+      linarith
+    have hwidth2 : c₂ / Real.log H *
+        Real.log (Real.exp 1 * c₁ / (δ * Real.log H)) ≤ 1 - ρ₀.re := by
+      have : 1 - ρ'.re = 1 - ρ₀.re - δ := by rw [hρ're]; ring
+      linarith
+    have hargpos : 0 < Real.exp 1 * c₁ / (δ * Real.log H) := by positivity
+    have hlog_le : Real.log (Real.exp 1 * c₁ / (δ * Real.log H)) ≤
+        (1 / c₂) * ((1 - ρ₀.re) * Real.log H) := by
+      have h1 := mul_le_mul_of_nonneg_right hwidth2 hLpos.le
+      have heq1 : c₂ / Real.log H * Real.log (Real.exp 1 * c₁ / (δ * Real.log H)) *
+          Real.log H = c₂ * Real.log (Real.exp 1 * c₁ / (δ * Real.log H)) := by
+        field_simp
+      rw [heq1] at h1
+      have h3 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ (1 : ℝ) / c₂ by positivity)
+      have hc₇c₂ : (1 / c₂) * c₂ = 1 := by field_simp
+      calc Real.log (Real.exp 1 * c₁ / (δ * Real.log H))
+          ≤ ((1 / c₂) * c₂) * Real.log (Real.exp 1 * c₁ / (δ * Real.log H)) := by
+            rw [hc₇c₂, one_mul]
+        _ = (1 / c₂) * (c₂ * Real.log (Real.exp 1 * c₁ / (δ * Real.log H))) := by ring
+        _ ≤ (1 / c₂) * ((1 - ρ₀.re) * Real.log H) := h3
+    have hexp_bound : Real.exp (-((1 / c₂) * ((1 - ρ₀.re) * Real.log H))) ≤
+        (δ * Real.log H) / (Real.exp 1 * c₁) := by
+      have h := Real.exp_le_exp.mpr (neg_le_neg hlog_le)
+      have h2 : Real.exp (-Real.log (Real.exp 1 * c₁ / (δ * Real.log H))) =
+          (Real.exp 1 * c₁ / (δ * Real.log H))⁻¹ := by
+        rw [Real.exp_neg, Real.exp_log hargpos]
+      rw [h2] at h
+      have hcalc : (Real.exp 1 * c₁ / (δ * Real.log H))⁻¹ =
+          (δ * Real.log H) / (Real.exp 1 * c₁) := by field_simp
+      linarith
+    have hmain : c₁ / 4 * Real.exp (-((1 / c₂) * ((1 - ρ₀.re) * Real.log H))) ≤
+        (c₁ / 4) * ((δ * Real.log H) / (Real.exp 1 * c₁)) :=
+      mul_le_mul_of_nonneg_left hexp_bound (by positivity)
+    have hfinal : (c₁ / 4) * ((δ * Real.log H) / (Real.exp 1 * c₁)) < δ * Real.log H := by
+      have he : (1 : ℝ) ≤ Real.exp 1 := Real.one_le_exp (by norm_num)
+      have hq : (0 : ℝ) < δ * Real.log H := hypos
+      have hcoef : (c₁ / 4) * ((1 : ℝ) / (Real.exp 1 * c₁)) ≤ 1 / 4 := by
+        have : (c₁ / 4) * ((1 : ℝ) / (Real.exp 1 * c₁)) = 1 / (4 * Real.exp 1) := by
+          field_simp
+        rw [this]
+        have h4 : (4 : ℝ) ≤ 4 * Real.exp 1 := by nlinarith
+        exact one_div_le_one_div_of_le (by positivity) h4
+      have : (c₁ / 4) * ((δ * Real.log H) / (Real.exp 1 * c₁)) =
+          ((c₁ / 4) * ((1 : ℝ) / (Real.exp 1 * c₁))) * (δ * Real.log H) := by ring
+      rw [this]
+      have hle := mul_le_mul_of_nonneg_right hcoef hypos.le
+      have : (1 / 4 : ℝ) * (δ * Real.log H) < δ * Real.log H := by nlinarith
+      linarith
+    have := lt_of_le_of_lt hmain hfinal
+    simpa [H, δ] using this
 
 /-- Assembly. The target statement follows from the two factor leaves above:
 their constants are combined by taking the minimum of `c₀` and `c₆` and the
