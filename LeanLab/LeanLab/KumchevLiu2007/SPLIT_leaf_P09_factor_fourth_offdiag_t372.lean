@@ -35,7 +35,7 @@ theorem leaf_P09_offdiag_expansion_t372 (S : Finset ℕ) (hS : ∀ p ∈ S, p.Pr
     ‖logPolynomial S (fun p => χ p) t‖ ^ 4 -
       ∑ x ∈ S ×ˢ S, ∑ y ∈ S ×ˢ S,
         if x.1 * x.2 = y.1 * y.2 then ‖χ x.1 * χ x.2‖ ^ 2 else 0 := by
-  sorry
+  exact p09_factor_fourth_weighted_expansion_t959 S hS (fun p => χ p) t
 
 /-- LEAF. Step 2 of `leaf_P09_factor_fourth_offdiag_t372`: the middle-band
 estimate on frequencies `P ^ 64 / 2 ≤ |t| ≤ T'`. The expanded fourth moment

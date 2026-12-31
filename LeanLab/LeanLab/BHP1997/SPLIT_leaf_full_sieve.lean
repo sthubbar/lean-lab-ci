@@ -151,6 +151,18 @@ theorem leaf_full_sieve_shift_half_kq7x (h4 : Thm4.Theorem4Paper)
               (scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)))) := by
   sorry
 
+/-- A finite sum with coefficient `1_{n=1}` collapses to the term at `1`. -/
+private theorem sum_ite_one_kq7x (s : Finset ℕ) (h1 : (1 : ℕ) ∈ s) (f : ℕ → ℝ) :
+    (∑ n ∈ s, (if n = 1 then (1 : ℝ) else 0) * f n) = f 1 := by
+  rw [Finset.sum_eq_single_of_mem 1 h1 (fun n _ hn => by simp [hn])]
+  simp
+
+/-- The divisor cutoff exponent `d` of Lemma 34 is positive. -/
+private theorem decomp_d_pos_kq7x {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
+    (0 : ℝ) < 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε := by
+  norm_num at hε8 ⊢
+  linarith
+
 /-- LEAF: the finite divisor-sum identity of Lemma 34 with `a_n = 1_{n=1}`:
 on `J` the target coefficient `upperRough m Z^c1` equals the main `Y^c1` sum
 minus the `Y^c1` to `Z^c1` shift sum, because only the divisor `n = 1`
@@ -172,7 +184,83 @@ theorem leaf_full_sieve_decomp_identity_kq7x {ε : ℝ} (hε : 0 < ε) (hε8 : �
               ((x ^ (11 / 20 + ε)) ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) -
             upperRough (m / n)
               (scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)))) := by
-  sorry
+  have hY1 : (1 : ℝ) ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx (by linarith)
+  have hdpos := decomp_d_pos_kq7x hε hε8
+  have hD1 : (1 : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+      (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) :=
+    Real.one_le_rpow hY1 hdpos.le
+  have hm0 : m ≠ 0 := by
+    rw [rightInterval, Finset.mem_Ioc] at hm
+    have := hm.1
+    omega
+  have h1mem : (1 : ℕ) ∈ m.divisors.filter (fun n : ℕ =>
+      (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+        (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)) := by
+    refine Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨one_dvd _, hm0⟩, ?_⟩
+    simpa using hD1
+  have hsum1 := sum_ite_one_kq7x _ h1mem (fun n => upperRough (m / n)
+      ((x ^ (11 / 20 + ε)) ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)))
+  have hsum2 := sum_ite_one_kq7x _ h1mem (fun n =>
+      upperRough (m / n)
+          ((x ^ (11 / 20 + ε)) ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) -
+        upperRough (m / n)
+          (scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)))
+  rw [hsum1, hsum2]
+  simp only [Nat.div_one]
+  ring
+
+/-- The divisor `1` passes the `d` cutoff on `J`. -/
+private theorem decomp_cutoff_mem_kq7x {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    {x : ℝ} (hx : 1 ≤ x) {m : ℕ} (hm : m ∈ rightInterval ε x) :
+    (1 : ℕ) ∈ m.divisors.filter (fun n : ℕ =>
+      (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+        (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)) := by
+  have hY1 : (1 : ℝ) ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx (by linarith)
+  have hdpos := decomp_d_pos_kq7x hε hε8
+  have hD1 : (1 : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+      (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) :=
+    Real.one_le_rpow hY1 hdpos.le
+  have hm0 : m ≠ 0 := by
+    rw [rightInterval, Finset.mem_Ioc] at hm
+    have := hm.1
+    omega
+  exact Finset.mem_filter.mpr
+    ⟨Nat.mem_divisors.mpr ⟨one_dvd _, hm0⟩, by simpa using hD1⟩
+
+/-- The main-term leaf reduces, on `J`, to the sifted family `upperRough m (Y^c1)`. -/
+private theorem mainY_of_upperRough_kq7x {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (h : Full52 ε (1 / 2)
+      (fun x m => upperRough m
+        ((x ^ (11 / 20 + ε)) ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)))) :
+    Full52 ε (1 / 2)
+      (fun x m => ∑ n ∈ m.divisors.filter (fun n : ℕ =>
+          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+            (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
+        (if n = 1 then (1 : ℝ) else 0) *
+          upperRough (m / n)
+            ((x ^ (11 / 20 + ε)) ^ ((1+7*(2*(1/16-1/10^5)))/15-ε))) := by
+  refine full52_congr_kq7x h ⟨1, fun x hx m hm => ?_⟩
+  rw [sum_ite_one_kq7x _ (decomp_cutoff_mem_kq7x hε hε8 hx hm)]
+  simp
+
+/-- The shift leaf reduces, on `J`, to the difference `upperRough m (Y^c1) - upperRough m (Z^c1)`. -/
+private theorem shift_of_upperRough_kq7x {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (h : Full52 ε (1 / 2)
+      (fun x m =>
+        upperRough m ((x ^ (11 / 20 + ε)) ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) -
+        upperRough m (scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)))) :
+    Full52 ε (1 / 2)
+      (fun x m => ∑ n ∈ m.divisors.filter (fun n : ℕ =>
+          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+            (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
+        (if n = 1 then (1 : ℝ) else 0) *
+          (upperRough (m / n)
+              ((x ^ (11 / 20 + ε)) ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) -
+            upperRough (m / n)
+              (scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)))) := by
+  refine full52_congr_kq7x h ⟨1, fun x hx m hm => ?_⟩
+  rw [sum_ite_one_kq7x _ (decomp_cutoff_mem_kq7x hε hε8 hx hm)]
+  simp
 
 /-- Assembly of the split leaves: the target statement, proved from the main-term
 leaf, the shift-block leaf and the divisor-sum identity, with no use of the target. -/
