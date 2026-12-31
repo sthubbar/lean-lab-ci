@@ -44,7 +44,7 @@ C₁ = 0.109410, C₂ = 0.204142, C₃' = 3.030486.
 theorem hsw_S_high_exact {T : ℝ} (hT : 30610046000 ≤ T)
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     |zetaS T| ≤ 0.109410 * Real.log T + 0.204142 * Real.log (Real.log T) + 3.030486 := by
-  sorry
+  simpa using hsw_S_high hT hord
 
 /-- LEAF: The rounded-up constants dominate the exact HSW constants for T ≥ T₀.
 0.109410 log T + 0.204142 log log T + 3.030486 ≤ 0.1095 log T + 0.2042 log log T + 3.0305
@@ -93,3 +93,5 @@ theorem hsw_S_F8847 {T : ℝ} (hT : 14 ≤ T)
       ≤ 0.1095 * Real.log T + 0.2042 * Real.log (Real.log T) + 3.0305 :=
       hsw_constants_rounding hT'
     linarith
+
+end LeanLab.HelfgottMajor.DecompF8847
