@@ -9,6 +9,7 @@ factor of a nonprincipal character is zero.
 -/
 import LeanLab.BHP1997.SPLIT_P02_buchstab
 import LeanLab.BHP1997.T131C7Nonprincipal866
+import LeanLab.BHP1997.SPLIT_leaf_cell_principal_asymptotic
 
 namespace LeanLab.BHP1997.P02Buchstab
 
@@ -978,7 +979,35 @@ theorem leaf_prime_cell_principal_dim_ge_two
         ∀ χ : DirichletCharacter ℂ q, χ = 1 →
           ‖referenceAverage (primeCellCount r δ rows) x χ -
             Thm2.delta χ * v / Real.log x‖ ≤ C * Real.log x ^ (-A) := by
-  sorry
+  classical
+  refine ⟨Task915.cellMass r δ rows, ?_, fun A hA => ?_⟩
+  · obtain ⟨n, rfl⟩ : ∃ n, r = n + 2 := ⟨r - 2, by omega⟩
+    simp only [Task915.cellMass]
+    exact MeasureTheory.integral_nonneg fun _ => le_max_left _ _
+  · obtain ⟨C, X, hC⟩ := Task915.leaf_cell_principal_asymptotic_split r hδ rows A hA
+    obtain ⟨Xq, hXq⟩ := primeCellCount_principal_referenceAverage (A := A) r hδ rows
+    refine ⟨C, max X Xq, fun x hx q hq hqx χ hχ => ?_⟩
+    have hxX : X ≤ x := (le_max_left _ _).trans hx
+    have hxq : Xq ≤ x := (le_max_right _ _).trans hx
+    have hqeq := hXq x hxq q hq hqx
+    have hmod1 : referenceAverage (primeCellCount r δ rows) x
+        (1 : DirichletCharacter ℂ 1) =
+        (((∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
+          primeCellCount r δ rows x k) / referenceWidth x : ℝ) : ℂ) := by
+      unfold referenceAverage
+      have hterm : ∀ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
+          (primeCellCount r δ rows x k : ℂ) *
+              (1 : DirichletCharacter ℂ 1) (k : ZMod 1) =
+            (primeCellCount r δ rows x k : ℂ) := by
+        intro k _
+        rw [MulChar.one_apply (isUnit_of_subsingleton _), mul_one]
+      rw [Finset.sum_congr rfl hterm, ← Complex.ofReal_sum, ← Complex.ofReal_div]
+    rw [hχ, hqeq, hmod1]
+    have hdelta : Thm2.delta (1 : DirichletCharacter ℂ q) = 1 := by
+      simp [Thm2.delta]
+    rw [hdelta, one_mul, ← Complex.ofReal_div, ← Complex.ofReal_sub,
+      Complex.norm_real, Real.norm_eq_abs]
+    exact hC x hxX
 
 /-- LEAF: Step 4 of 4, the nonprincipal character bound in at least two prime
 coordinates. For at least two prime coordinates, a fixed positive minimum exponent and
