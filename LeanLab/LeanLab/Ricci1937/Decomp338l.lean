@@ -19,7 +19,7 @@ This is an encoding of densities, not a replacement of the actual shifted pair. 
 def decomp338EncodedGap (h v t : ℕ) : ℕ := h * ∏ p ∈ (Ioc v t).filter Nat.Prime, p
 
 /-- Auxiliary evenness of the mixed density encoding, first memoir page 88. -/
-lemma decomp338_encoded_gap_even (h v t : ℕ) (heven : Even h) :
+lemma decomp338_encoded_gap_even_dup (h v t : ℕ) (heven : Even h) :
     Even (decomp338EncodedGap h v t) := by
   obtain ⟨k, hk⟩ := heven
   refine ⟨k * (∏ p ∈ (Ioc v t).filter Nat.Prime, p), ?_⟩
@@ -29,7 +29,7 @@ lemma decomp338_encoded_gap_even (h v t : ℕ) (heven : Even h) :
 
 /-- Auxiliary low prime densities for the mixed sieve on first memoir page 88.
 The high prime product is coprime to every low prime, so its pair density is unchanged. -/
-lemma decomp338_encoded_gap_low (h v t p : ℕ) (hp : p.Prime) (hpv : p ≤ v) :
+lemma decomp338_encoded_gap_low_dup (h v t p : ℕ) (hp : p.Prime) (hpv : p ≤ v) :
     nuN (decomp338EncodedGap h v t) p = nuN h p := by
   have hcop : Nat.Coprime p (∏ q ∈ (Ioc v t).filter Nat.Prime, q) := by
     apply Nat.coprime_prod_right_iff.mpr
@@ -47,7 +47,7 @@ lemma decomp338_encoded_gap_low (h v t p : ℕ) (hp : p.Prime) (hpv : p ≤ v) :
 
 /-- Auxiliary high prime densities for the mixed sieve on first memoir page 88.
 Every encoded high prime has the one root density one over p. -/
-lemma decomp338_encoded_gap_high (h v t p : ℕ) (hp : p.Prime) (hpv : v < p) (hpt : p ≤ t) :
+lemma decomp338_encoded_gap_high_dup (h v t p : ℕ) (hp : p.Prime) (hpv : v < p) (hpt : p ≤ t) :
     nuN (decomp338EncodedGap h v t) p = 1 / (p : ℝ) := by
   have hpB : p ∈ (Ioc v t).filter Nat.Prime := mem_filter.mpr ⟨mem_Ioc.mpr ⟨hpv, hpt⟩, hp⟩
   have hprod : p ∣ ∏ q ∈ (Ioc v t).filter Nat.Prime, q := dvd_prod_of_mem id hpB
@@ -56,7 +56,7 @@ lemma decomp338_encoded_gap_high (h v t p : ℕ) (hp : p.Prime) (hpv : v < p) (h
 
 /-- Auxiliary lower numerical bound for the route comparison on first memoir page 89.
 The unshifted dimension two profile has tau strictly greater than two and one half. -/
-lemma decomp338_tau_two_gt : (2.5 : ℝ) < ricciTau 2 := by
+lemma decomp338_tau_two_gt_dup : (2.5 : ℝ) < ricciTau 2 := by
   have h045 : exp (0.45 : ℝ) ≤ 1.6 := ricci_exp_upper_small
     (by norm_num) (by norm_num) (by norm_num [sum_range_succ, Nat.factorial])
   have h073 : exp (0.73 : ℝ) ≤ 2.1 := ricci_exp_upper_small
@@ -85,7 +85,7 @@ A cutoff exponent above one sixth cannot retain a saved power with the unshifted
 This does not refute the mixed pair count. -/
 lemma decomp338_unshifted_profile_not_case_two (δ : ℝ) (hδ : 1 / 6 < δ) :
     1 < δ * (1 + 2 * ricciTau 2) := by
-  have ht := decomp338_tau_two_gt
+  have ht := decomp338_tau_two_gt_dup
   have hm := mul_pos (show 0 < δ by linarith) (sub_pos.mpr ht)
   nlinarith
 
