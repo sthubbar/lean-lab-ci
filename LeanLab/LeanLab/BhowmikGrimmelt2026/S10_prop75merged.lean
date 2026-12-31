@@ -29,6 +29,7 @@ import LeanLab.BhowmikGrimmelt2026.Statements
 import LeanLab.BhowmikGrimmelt2026.Eq74
 import LeanLab.BhowmikGrimmelt2026.Decomp107
 import LeanLab.PNTPort.DirichletZF.U1482Jensen
+import LeanLab.lrefresh.BhowmikS10OuterLemma74Leaf
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -8228,102 +8229,7 @@ theorem leaf_outer_lemma74_S10 (ϕ G : ℝ → ℝ) (hϕ : IsPhi ϕ) (hG : IsMaj
           Zterm ϕ G N ((X : ℝ) ^ ϑ)
             (fun q => ((X : ℝ) ^ ϑ) ^ (-(1 / 4) : ℝ) * X * q / (X : ℝ) ^ ϑ)‖ ^ 2 ≤
         C * ((X : ℝ) ^ (3 - ϑ) + (X : ℝ) ^ (13 / 5 : ℝ)) * Real.log X ^ 5 := by
-  set Tf : ℕ → ℕ → ℝ := fun X q => ((X : ℝ) ^ ϑ) ^ (-(1 / 4) : ℝ) * X * q / (X : ℝ) ^ ϑ
-    with hTf
-  set B : ℕ → ℝ := fun X => ((X : ℝ) ^ (3 - ϑ) + (X : ℝ) ^ (13 / 5 : ℝ)) * Real.log X ^ 5
-    with hB
-  have fix : ∀ (f : ℕ → ℕ → ℂ),
-      (∃ C : ℝ, ∀ X : ℕ, 2 ≤ X → ∑ N ∈ Finset.Icc 1 X, ‖f X N‖ ^ 2 ≤
-        C * ((X : ℝ) ^ (3 - ϑ) + (X : ℝ) ^ (13 / 5 : ℝ)) * Real.log X ^ 5) →
-      ∃ C : ℝ, ∀ X : ℕ, 2 ≤ X → ∑ N ∈ Finset.Icc 1 X, ‖f X N‖ ^ 2 ≤ C * B X := by
-    rintro f ⟨C, hC⟩
-    exact ⟨C, fun X hX => by simp only [hB]; rw [← mul_assoc]; exact hC X hX⟩
-  have hmerged : ∃ C : ℝ, ∀ X : ℕ, 2 ≤ X →
-      ∑ N ∈ Finset.Icc 1 X,
-        ‖(∫ α in (0 : ℝ)..1, Sphi ϕ N α ^ 2 * bRhat G ((X : ℝ) ^ ϑ) (Tf X) α *
-            ee (-(N * α))) - N * singular N -
-          Mterm ϕ G N ((X : ℝ) ^ ϑ) (Tf X) - Zterm ϕ G N ((X : ℝ) ^ ϑ) (Tf X)‖ ^ 2 ≤
-        C * B X := by
-    apply fix
-    simpa only [hTf] using
-      (merged_of_prop75_S10_pre prop75 lemma73 ϕ G hϕ hG ϑ hϑ0 hϑ)
-  have hchar_rev : ∃ C : ℝ, ∀ X : ℕ, 2 ≤ X →
-      ∑ N ∈ Finset.Icc 1 X,
-        ‖charExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X) -
-          (∫ α in (0 : ℝ)..1, Sphi ϕ N α ^ 2 * bRhat G ((X : ℝ) ^ ϑ) (Tf X) α *
-            ee (-(N * α)))‖ ^ 2 ≤ C * B X := by
-    obtain ⟨C, hC⟩ := fix _ (leaf_char_expansion_S10 ϕ G hϕ hG ϑ hϑ0 hϑ)
-    refine ⟨C, fun X hX => ?_⟩
-    calc
-      _ = ∑ N ∈ Finset.Icc 1 X,
-          ‖(∫ α in (0 : ℝ)..1, Sphi ϕ N α ^ 2 * bRhat G ((X : ℝ) ^ ϑ) (Tf X) α *
-              ee (-(N * α))) - charExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X)‖ ^ 2 := by
-            apply Finset.sum_congr rfl
-            intro N hN
-            rw [norm_sub_rev]
-      _ ≤ C * B X := by
-            simpa only [hTf] using hC X hX
-  have hinner_rev : ∃ C : ℝ, ∀ X : ℕ, 2 ≤ X →
-      ∑ N ∈ Finset.Icc 1 X,
-        ‖innerExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X) -
-          charExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X)‖ ^ 2 ≤ C * B X := by
-    obtain ⟨C, hC⟩ := fix _ (leaf_inner_lemma74_S10 ϕ G hϕ hG ϑ hϑ0 hϑ)
-    refine ⟨C, fun X hX => ?_⟩
-    calc
-      _ = ∑ N ∈ Finset.Icc 1 X,
-          ‖charExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X) -
-            innerExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X)‖ ^ 2 := by
-            apply Finset.sum_congr rfl
-            intro N hN
-            rw [norm_sub_rev]
-      _ ≤ C * B X := by
-            simpa only [hTf] using hC X hX
-  have hpole_rev : ∃ C : ℝ, ∀ X : ℕ, 2 ≤ X →
-      ∑ N ∈ Finset.Icc 1 X,
-        ‖(N : ℂ) * singular N - polePoleS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X)‖ ^ 2 ≤
-          C * B X := by
-    obtain ⟨C, hC⟩ := fix _ (pole_pole_assembly_S10_pre ϕ G hϕ hG ϑ hϑ0 hϑ)
-    refine ⟨C, fun X hX => ?_⟩
-    calc
-      _ = ∑ N ∈ Finset.Icc 1 X,
-          ‖polePoleS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X) - N * singular N‖ ^ 2 := by
-            apply Finset.sum_congr rfl
-            intro N hN
-            rw [norm_sub_rev]
-      _ ≤ C * B X := by
-            simpa only [hTf] using hC X hX
-  have key := ms_add4_S10_pre
-    (fun X N => (∫ α in (0 : ℝ)..1, Sphi ϕ N α ^ 2 *
-          bRhat G ((X : ℝ) ^ ϑ) (Tf X) α * ee (-(N * α))) - N * singular N -
-        Mterm ϕ G N ((X : ℝ) ^ ϑ) (Tf X) - Zterm ϕ G N ((X : ℝ) ^ ϑ) (Tf X))
-    (fun X N => charExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X) -
-      ∫ α in (0 : ℝ)..1, Sphi ϕ N α ^ 2 * bRhat G ((X : ℝ) ^ ϑ) (Tf X) α * ee (-(N * α)))
-    (fun X N => innerExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X) -
-      charExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X))
-    (fun X N => (N : ℂ) * singular N - polePoleS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X)) B
-    hmerged hchar_rev hinner_rev hpole_rev
-  obtain ⟨C, hC⟩ := key
-  refine ⟨C, fun X hX => ?_⟩
-  calc
-    _ = ∑ N ∈ Finset.Icc 1 X,
-        ‖((∫ α in (0 : ℝ)..1, Sphi ϕ N α ^ 2 *
-            bRhat G ((X : ℝ) ^ ϑ) (Tf X) α * ee (-(N * α))) - N * singular N -
-          Mterm ϕ G N ((X : ℝ) ^ ϑ) (Tf X) - Zterm ϕ G N ((X : ℝ) ^ ϑ) (Tf X)) +
-          (charExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X) -
-            ∫ α in (0 : ℝ)..1, Sphi ϕ N α ^ 2 * bRhat G ((X : ℝ) ^ ϑ) (Tf X) α *
-              ee (-(N * α))) +
-          (innerExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X) -
-            charExpS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X)) +
-          ((N : ℂ) * singular N - polePoleS10 ϕ G N ((X : ℝ) ^ ϑ) (Tf X))‖ ^ 2 := by
-      apply Finset.sum_congr rfl
-      intro N hN
-      congr 2
-      push_cast
-      ring
-    _ ≤ C * B X := hC X hX
-    _ = C * ((X : ℝ) ^ (3 - ϑ) + (X : ℝ) ^ (13 / 5 : ℝ)) * Real.log X ^ 5 := by
-      simp only [hB]
-      ring
+  exact leaf_outer_lemma74_S10_leaf ϕ G hϕ hG ϑ hϑ0 hϑ
 
 
 /-! ## Private helpers: Ramanujan sums as divisor sums, and totient bounds -/
