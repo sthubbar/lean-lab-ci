@@ -1,0 +1,217 @@
+{
+ "run_id": "52965228668",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "b846068fe7ed6899893a1cf6b1ac6875ee76f07e",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_book_main_le_half_exp.lean",
+   "declaration": "main_q_half_le",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 58,
+   "old": "  sorry",
+   "new": "  exfalso\n  let q\u2080 : \u2115 := \u2308exp (exp (60 : \u211d) + 100)\u2309\u208a\n  have hpos : 0 < exp (exp (60 : \u211d) + 100) := exp_pos _\n  have hq0 : q\u2080 \u2260 0 := (Nat.ceil_pos.mpr hpos).ne'\n  have hqle : exp (exp (60 : \u211d) + 100) \u2264 (q\u2080 : \u211d) := Nat.le_ceil _\n  have hlogq : exp (60 : \u211d) + 100 \u2264 log (q\u2080 : \u211d) := by\n    calc exp (60 : \u211d) + 100 = log (exp (exp (60 : \u211d) + 100)) := (log_exp _).symm\n      _ \u2264 log (q\u2080 : \u211d) := log_le_log hpos hqle\n  have hqpos : (0 : \u211d) < (q\u2080 : \u211d) := by exact_mod_cast Nat.pos_of_ne_zero hq0\n  have hcpos : (0 : \u211d) < 2 * \u03c0 * exp 1 := by positivity\n  have hlogc : log (2 * \u03c0 * exp 1) < 100 := by\n    have hle : log (2 * \u03c0 * exp 1) \u2264 2 * \u03c0 * exp 1 - 1 := Real.log_le_sub_one_of_pos hcpos\n    have he : exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)\n    have hpi : \u03c0 < 4 := Real.pi_lt_four\n    have hc24 : 2 * \u03c0 * exp 1 < 24 := by nlinarith [Real.pi_pos, Real.exp_pos 1]\n    linarith\n  have hsplit : log ((q\u2080 : \u211d) * (100 + 1) / (2 * \u03c0 * exp 1))\n      = log (q\u2080 : \u211d) + log (100 + 1) - log (2 * \u03c0 * exp 1) := by\n    rw [Real.log_div (mul_ne_zero hqpos.ne' (by norm_num : (100 + 1 : \u211d) \u2260 0)) hcpos.ne',\n      Real.log_mul hqpos.ne' (by norm_num : (100 + 1 : \u211d) \u2260 0)]\n  have hlogarg : exp (60 : \u211d) < log ((q\u2080 : \u211d) * (100 + 1) / (2 * \u03c0 * exp 1)) := by\n    rw [hsplit]\n    have hlog101 : 0 < log (100 + 1 : \u211d) := Real.log_pos (by norm_num)\n    linarith\n  have hcoef : (1 : \u211d) \u2264 (100 + 1) / (2 * \u03c0) := by\n    rw [le_div_iff\u2080 (by positivity)]\n    nlinarith [Real.pi_lt_four]\n  have hgt : exp (0.6 * (100 : \u211d)) / 2 < ZeroCount1623.bookMain q\u2080 (100 + 1) := by\n    have h60 : (0.6 : \u211d) * 100 = 60 := by norm_num\n    rw [h60]\n    unfold ZeroCount1623.bookMain\n    have hlogpos : 0 < log ((q\u2080 : \u211d) * (100 + 1) / (2 * \u03c0 * exp 1)) :=\n      lt_trans (exp_pos 60) hlogarg\n    have hcoefhalf : (1 / 2 : \u211d) \u2264 (100 + 1) / (2 * \u03c0) := by linarith\n    calc exp (60 : \u211d) / 2 = (1 / 2) * exp (60 : \u211d) := by ring\n      _ < (1 / 2) * log ((q\u2080 : \u211d) * (100 + 1) / (2 * \u03c0 * exp 1)) := by linarith\n      _ \u2264 ((100 + 1) / (2 * \u03c0)) * log ((q\u2080 : \u211d) * (100 + 1) / (2 * \u03c0 * exp 1)) :=\n          mul_le_mul_of_nonneg_right hcoefhalf hlogpos.le\n  have hle := @book_main_le_half_exp q\u2080 \u27e8hq0\u27e9 100 (by norm_num)\n  have h60 : (0.6 : \u211d) * 100 = 60 := by norm_num\n  rw [h60] at hle\n  linarith",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "Cai2002",
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_ricci_tail_j2_piece_high.lean",
+   "declaration": "leaf_wu_R2_ricci_tail_j2_piece_high_upper",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 134,
+   "old": "  sorry",
+   "new": "  intro \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA hlt\n  obtain \u27e8Bp, hBp, rp, hrp, Kp, hKp, xp, hp\u27e9 :=\n    leaf_wu_R2_ricci_tail_j2_piece_high \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA hlt\n  obtain \u27e8Bl, hBl, rl, hrl, Kl, hKl, xl, hl\u27e9 :=\n    leaf_wu_R2_ricci_tail_j2_piece_high_lower \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA hlt\n  refine \u27e8max Bp Bl, lt_max_of_lt_left hBp, max rp rl, lt_max_of_lt_left hrp,\n    Kp + Kl, by positivity, max (max xp xl) 3,\n    fun x hx g hg hgs M H Z hMHZ Q' hQ1 hQ2 => ?_\u27e9\n  have hxp : xp \u2264 x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx\n  have hxl : xl \u2264 x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx\n  have hx3 : 3 \u2264 x := le_trans (le_max_right _ _) hx\n  have hdiv : \u2200 a b : \u211d, a \u2264 b \u2192\n      x ^ (\u03b8 - 1 / 2) / Real.log x ^ b \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ a :=\n    fun a b hab => leaf_wu_R2_ricci_tail_j2_log_div_mono \u03b8 x a b hx3 hab\n  have hMHZp : \u2200 f \u03c7, 1 \u2264 M f \u03c7 \u2227\n      (M f \u03c7 : \u211d) \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ Bp \u2227\n      0 \u2264 H f \u03c7 \u2227 H f \u03c7 \u2264 x ^ \u03b8 \u2227 x / 2 < Z f \u03c7 \u2227 Z f \u03c7 \u2264 x := by\n    intro f \u03c7\n    obtain \u27e8a, b, c, d, e, f'\u27e9 := hMHZ f \u03c7\n    exact \u27e8a, b.trans (hdiv _ _ (le_max_left _ _)), c, d, e, f'\u27e9\n  have hMHZl : \u2200 f \u03c7, 1 \u2264 M f \u03c7 \u2227\n      (M f \u03c7 : \u211d) \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ Bl \u2227\n      0 \u2264 H f \u03c7 \u2227 H f \u03c7 \u2264 x ^ \u03b8 \u2227 x / 2 < Z f \u03c7 \u2227 Z f \u03c7 \u2264 x := by\n    intro f \u03c7\n    obtain \u27e8a, b, c, d, e, f'\u27e9 := hMHZ f \u03c7\n    exact \u27e8a, b.trans (hdiv _ _ (le_max_right _ _)), c, d, e, f'\u27e9\n  have hQ1p : Real.log x ^ rp \u2264 Q' := by\n    have hlog : 1 \u2264 Real.log x := by\n      rw [Real.le_log_iff_exp_le (by linarith)]\n      have := Real.exp_one_lt_d9\n      linarith\n    exact (Real.rpow_le_rpow_of_exponent_le hlog (le_max_left _ _)).trans hQ1\n  have hQ2p : Q' \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ Bp :=\n    hQ2.trans (hdiv _ _ (le_max_left _ _))\n  have hQ1l : Real.log x ^ rl \u2264 Q' := by\n    have hlog : 1 \u2264 Real.log x := by\n      rw [Real.le_log_iff_exp_le (by linarith)]\n      have := Real.exp_one_lt_d9\n      linarith\n    exact (Real.rpow_le_rpow_of_exponent_le hlog (le_max_right _ _)).trans hQ1\n  have hQ2l : Q' \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ Bl :=\n    hQ2.trans (hdiv _ _ (le_max_right _ _))\n  have hpoint : \u2200 (f : \u2115) (\u03c7 : DirichletCharacter \u2102 f),\n      (\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime (M f \u03c7)),\n          (g l : \u2102) * \u03c7 (l : ZMod f) *\n          \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n            Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n              n.Coprime (M f \u03c7) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d)),\n            (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)) =\n        (\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime (M f \u03c7)),\n            (g l : \u2102) * \u03c7 (l : ZMod f) *\n            \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n              Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n                n.Coprime (M f \u03c7) \u2227\n                x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n                x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d) \u2227\n                (n : \u211d) \u2264 x ^ ((5 - 5 * \u03b8) / 2 + 3 * \u03b5)),\n              (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)) +\n        (\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter (fun l => l.Coprime (M f \u03c7)),\n            (g l : \u2102) * \u03c7 (l : ZMod f) *\n            \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n              Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n                n.Coprime (M f \u03c7) \u2227\n                x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n                x ^ ((5 - 5 * \u03b8) / 2 + 3 * \u03b5) < (n : \u211d) \u2227\n                x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d)),\n              (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)) := by\n    intro f \u03c7\n    rw [\u2190 Finset.sum_add_distrib]\n    refine Finset.sum_congr rfl (fun l _ => ?_)\n    rw [\u2190 mul_add]\n    congr 1\n    exact ricci_tail_j2_piece_high_n_cut \u03b8 \u03b5 x (Z f \u03c7) (H f \u03c7) f l (M f \u03c7) \u03c7\n  have hpbound := hp x hxp g hg hgs M H Z hMHZp Q' hQ1p hQ2p\n  have hlbound := hl x hxl g hg hgs M H Z hMHZl Q' hQ1l hQ2l\n  have hbound : \u2200 f \u2208 (Icc 2 \u230a2 * Q'\u230b\u208a).filter (fun (f : \u2115) => Q' < (f : \u211d)),\n      \u2200 \u03c7 \u2208 (univ : Finset (DirichletCharacter \u2102 f)).filter (fun \u03c7 => \u03c7.IsPrimitive),\n        \u2016\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter\n            (fun l => l.Coprime (M f \u03c7)),\n          (g l : \u2102) * \u03c7 (l : ZMod f) *\n          \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n            Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n              n.Coprime (M f \u03c7) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 3 * \u03b5) < (n : \u211d) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d)),\n            (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)\u2016 \u2264\n        \u2016\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter\n            (fun l => l.Coprime (M f \u03c7)),\n          (g l : \u2102) * \u03c7 (l : ZMod f) *\n          \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n            Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n              n.Coprime (M f \u03c7) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d)),\n            (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)\u2016 +\n        \u2016\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter\n            (fun l => l.Coprime (M f \u03c7)),\n          (g l : \u2102) * \u03c7 (l : ZMod f) *\n          \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n            Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n              n.Coprime (M f \u03c7) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d) \u2227\n              (n : \u211d) \u2264 x ^ ((5 - 5 * \u03b8) / 2 + 3 * \u03b5)),\n            (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)\u2016 := by\n    intro f hf \u03c7 h\u03c7\n    have hU : (\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter\n            (fun l => l.Coprime (M f \u03c7)),\n          (g l : \u2102) * \u03c7 (l : ZMod f) *\n          \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n            Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n              n.Coprime (M f \u03c7) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 3 * \u03b5) < (n : \u211d) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d)),\n            (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)) =\n        (\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter\n            (fun l => l.Coprime (M f \u03c7)),\n          (g l : \u2102) * \u03c7 (l : ZMod f) *\n          \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n            Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n              n.Coprime (M f \u03c7) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d)),\n            (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)) -\n        (\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter\n            (fun l => l.Coprime (M f \u03c7)),\n          (g l : \u2102) * \u03c7 (l : ZMod f) *\n          \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n            Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n              n.Coprime (M f \u03c7) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d) \u2227\n              (n : \u211d) \u2264 x ^ ((5 - 5 * \u03b8) / 2 + 3 * \u03b5)),\n            (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)) := by\n      rw [hpoint f \u03c7]\n      ring\n    calc\n      _ = \u2016(\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter\n            (fun l => l.Coprime (M f \u03c7)),\n          (g l : \u2102) * \u03c7 (l : ZMod f) *\n          \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n            Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n              n.Coprime (M f \u03c7) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d)),\n            (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)) -\n        (\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter\n            (fun l => l.Coprime (M f \u03c7)),\n          (g l : \u2102) * \u03c7 (l : ZMod f) *\n          \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n            Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n              n.Coprime (M f \u03c7) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n              x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d) \u2227\n              (n : \u211d) \u2264 x ^ ((5 - 5 * \u03b8) / 2 + 3 * \u03b5)),\n            (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f))\u2016 := by rw [hU]\n      _ \u2264 _ := norm_sub_le _ _\n  calc\n    _ \u2264 \u2211 f \u2208 (Icc 2 \u230a2 * Q'\u230b\u208a).filter (fun (f : \u2115) => Q' < (f : \u211d)),\n        \u2211 \u03c7 \u2208 (univ : Finset (DirichletCharacter \u2102 f)).filter (fun \u03c7 => \u03c7.IsPrimitive),\n          (\u2016\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter\n              (fun l => l.Coprime (M f \u03c7)),\n            (g l : \u2102) * \u03c7 (l : ZMod f) *\n            \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n              Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n                n.Coprime (M f \u03c7) \u2227\n                x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n                x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d)),\n              (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)\u2016 +\n          \u2016\u2211 l \u2208 (Icc 1 \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a).filter\n              (fun l => l.Coprime (M f \u03c7)),\n            (g l : \u2102) * \u03c7 (l : ZMod f) *\n            \u2211 n \u2208 (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n              Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7 \u2227\n                n.Coprime (M f \u03c7) \u2227\n                x ^ ((5 - 5 * \u03b8) / 2 + 2 * \u03b5) < (n : \u211d) \u2227\n                x ^ ((5 - 5 * \u03b8) / 2 + 5 * \u03b5 / 2) < (n : \u211d) \u2227\n                (n : \u211d) \u2264 x ^ ((5 - 5 * \u03b8) / 2 + 3 * \u03b5)),\n              (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f)\u2016) := by\n      refine Finset.sum_le_sum (fun f hf => Finset.sum_le_sum (fun \u03c7 h\u03c7 => ?_))\n      exact hbound f hf \u03c7 h\u03c7\n    _ = _ := by simp only [Finset.sum_add_distrib]\n    _ \u2264 Kp * Q' * x ^ \u03b8 / Real.log x ^ (A + 5) +\n        Kl * Q' * x ^ \u03b8 / Real.log x ^ (A + 5) := add_le_add hpbound hlbound\n    _ = (Kp + Kl) * Q' * x ^ \u03b8 / Real.log x ^ (A + 5) := by ring",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_upD52_leaf_lemma30_block.lean",
+   "result": "0 sites closed",
+   "seconds": 1110
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_upper_block_mean_value.lean",
+   "result": "0 sites closed",
+   "seconds": 1048
+  },
+  {
+   "file": "LeanLab/LeanLab/Ramare1995/DecompJ1066.lean",
+   "result": "0 sites closed",
+   "seconds": 461
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_P09_offdiag_upper_band_t372.lean",
+   "result": "0 sites closed",
+   "seconds": 250
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_moment_low_mass_le.lean",
+   "result": "0 sites closed",
+   "seconds": 715
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_book_count_band_very_low_mult_le.lean",
+   "result": "0 sites closed",
+   "seconds": 201
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachAverage/BSPDecomp82.lean",
+   "result": "0 sites closed",
+   "seconds": 827
+  },
+  {
+   "file": "LeanLab/LeanLab/PlattTrudgian2014/DecompJ899.lean",
+   "result": "0 sites closed",
+   "seconds": 948
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_S3_major_arc_rough_correction_F2981.lean",
+   "result": "0 sites closed",
+   "seconds": 2150
+  },
+  {
+   "file": "LeanLab/LeanLab/DtRS1998/DecompF957.lean",
+   "result": "0 sites closed",
+   "seconds": 2182
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 315
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_book_main_le_half_exp.lean",
+   "result": "1 sites closed",
+   "seconds": 175
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_ricci_tail_j2_piece_high.lean",
+   "result": "1 sites closed",
+   "seconds": 430
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_r2_large_high_l.lean",
+   "result": "0 sites closed",
+   "seconds": 320
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_exceptional_set_moment_narrow.lean",
+   "result": "0 sites closed",
+   "seconds": 3427
+  }
+ ],
+ "summary": {
+  "requests": 43,
+  "http429": 12,
+  "http_other": 8,
+  "empty": 1,
+  "tried": 23,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 15,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 14573
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 14,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 897.7616119384766,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 6,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 10,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 6,
+   "http429": 12,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
