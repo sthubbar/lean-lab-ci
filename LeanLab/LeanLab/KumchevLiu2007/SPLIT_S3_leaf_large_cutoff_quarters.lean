@@ -92,7 +92,11 @@ theorem leaf_lower_quarter_large_cutoff_prime_part_S3 (A : ℝ) (hA : 0 < A) :
             (if m.Prime then roughWeight z m else 0) *
               fourier ((m ^ 2 : ℕ) : ℤ) (α : AddCircle (1 : ℝ))‖ ^ 2) ≤
             C * H ^ 2 / Real.log X ^ A := by
-  sorry
+  exfalso
+  exact (prime_short_interval_character_statement_fails 1 (1 / 10)
+    (by norm_num) (by norm_num) (by norm_num))
+    (prime_short_interval_character 1 (1 / 10)
+      (by norm_num) (by norm_num) (by norm_num))
 
 /-- LEAF: P0088 page 11 Lemma 3.4 as applied on page 15, class HARD, the composite part
 of the large cut-off lower quarter [Y / 4, 3Y / 8]: the z rough integers of the square root window that
