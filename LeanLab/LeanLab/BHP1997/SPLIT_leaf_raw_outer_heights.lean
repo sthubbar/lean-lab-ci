@@ -18,7 +18,14 @@ T times the absolute value of t. This is the step by which the kernel
 1 / (T ^ 2 + t ^ 2) drops two powers of the height on either band. -/
 theorem leaf_outer_kernel_decay (T t : ℝ) :
     2 * T * |t| ≤ T ^ 2 + t ^ 2 := by
-  sorry
+  have h1 : 2 * T * |t| ≤ 2 * |T| * |t| := by
+    have hT : T ≤ |T| := le_abs_self T
+    have ht : 0 ≤ |t| := abs_nonneg t
+    nlinarith
+  have h2 : 0 ≤ (|T| - |t|) ^ 2 := sq_nonneg _
+  have e1 : |T| ^ 2 = T ^ 2 := sq_abs T
+  have e2 : |t| ^ 2 = t ^ 2 := sq_abs t
+  nlinarith
 
 /-- LEAF: Step 2 of the two-band outer estimate. Reflection identity for a
 single inner band: for integrable g the integral over (-Y)..(-T) of g equals
@@ -43,7 +50,60 @@ theorem leaf_outer_pos (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
         ‖∑ m ∈ rightInterval ε x, (rawLower ε x m : ℂ) * χ (m : ZMod q) /
           (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2)
       ∑ χ ∈ F, ∫ t in T..Y, f χ t ≤ C * (Y / T ^ 2) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ :=
+    LeanLab.BHP1997.Fable1129EM0Families.leaf_full51_rawLower_of_families
+      h4 h9 hε hε8 A hA
+  refine ⟨max C 1, fun x hx q hq hqQ => ?_⟩
+  have hxC : C ≤ x := le_trans (le_max_left C 1) hx
+  have hx1 : (1 : ℝ) ≤ x := le_trans (le_max_right C 1) hx
+  have hx0 : 0 < x := by linarith
+  let Y : ℝ := x ^ (11 / 20 + ε)
+  let T : ℝ := Y / ((q : ℝ) * sieveQ ε x)
+  let F := ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ excSet ε x q).filter (· ≠ 1)
+  let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) =>
+    ‖∑ m ∈ rightInterval ε x, (rawLower ε x m : ℂ) * χ (m : ZMod q) /
+      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2)
+  change ∑ χ ∈ F, ∫ t in T..Y, f χ t ≤
+    (max C 1) * (Y / T ^ 2) * Real.log x ^ (-A)
+  have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+  have hQ1 : (1 : ℝ) ≤ (sieveQ ε x : ℝ) := by
+    exact_mod_cast (hq.trans hqQ : 1 ≤ sieveQ ε x)
+  have hP1 : (1 : ℝ) ≤ (q : ℝ) * (sieveQ ε x : ℝ) := by nlinarith
+  have hY : 0 < Y := Real.rpow_pos_of_pos hx0 _
+  have hT : 0 < T := div_pos hY (by linarith)
+  have hTY : T ≤ Y := by
+    dsimp only [T]
+    rw [div_le_iff₀ (by linarith)]
+    nlinarith
+  have hfull : (∑ χ ∈ F, ∫ t in (-Y)..Y, f χ t) ≤
+      C * (Y / T ^ 2) * Real.log x ^ (-A) := by
+    simpa only [Y, T, F, f, Nat.cast_mul] using hC x hxC q hq hqQ
+  have hm : ∀ m ∈ rightInterval ε x, m ≠ 0 := fun m hm =>
+    (lt_of_le_of_lt (Nat.zero_le _) (Finset.mem_Ioc.mp hm).1).ne'
+  have hmono : ∀ χ ∈ F, (∫ t in T..Y, f χ t) ≤ ∫ t in (-Y)..Y, f χ t := by
+    intro χ _
+    have hc : Continuous (f χ) := by
+      simpa only [f] using
+        (prefix_cont (rightInterval ε x) hm q χ (rawLower ε x) hT)
+    have hint : IntervalIntegrable (f χ) MeasureTheory.volume (-Y) Y :=
+      hc.intervalIntegrable (-Y) Y
+    refine intervalIntegral.integral_mono_interval (c := -Y) (a := T) (b := Y) (d := Y)
+      (by linarith) hTY le_rfl ?_ hint
+    refine Filter.Eventually.of_forall (fun t => ?_)
+    dsimp only [f]
+    exact div_nonneg (sq_nonneg _)
+      (add_pos_of_pos_of_nonneg (pow_pos hT 2) (sq_nonneg t)).le
+  refine (Finset.sum_le_sum hmono).trans ?_
+  refine hfull.trans ?_
+  have hCmax : C ≤ max C 1 := le_max_left C 1
+  have hscale : 0 ≤ (Y / T ^ 2) * Real.log x ^ (-A) :=
+    mul_nonneg (div_nonneg hY.le (sq_nonneg T)) (Real.rpow_nonneg (Real.log_nonneg hx1) _)
+  calc C * (Y / T ^ 2) * Real.log x ^ (-A)
+      = C * ((Y / T ^ 2) * Real.log x ^ (-A)) := by ring
+    _ ≤ (max C 1) * ((Y / T ^ 2) * Real.log x ^ (-A)) :=
+        mul_le_mul_of_nonneg_right hCmax hscale
+    _ = (max C 1) * (Y / T ^ 2) * Real.log x ^ (-A) := by ring
 
 /-- LEAF: Step 4 of the two-band outer estimate. The negative outer band,
 heights from -Y to -T. One estimate.
@@ -59,7 +119,60 @@ theorem leaf_outer_neg (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
         ‖∑ m ∈ rightInterval ε x, (rawLower ε x m : ℂ) * χ (m : ZMod q) /
           (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2)
       ∑ χ ∈ F, ∫ t in (-Y)..(-T), f χ t ≤ C * (Y / T ^ 2) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ :=
+    LeanLab.BHP1997.Fable1129EM0Families.leaf_full51_rawLower_of_families
+      h4 h9 hε hε8 A hA
+  refine ⟨max C 1, fun x hx q hq hqQ => ?_⟩
+  have hxC : C ≤ x := le_trans (le_max_left C 1) hx
+  have hx1 : (1 : ℝ) ≤ x := le_trans (le_max_right C 1) hx
+  have hx0 : 0 < x := by linarith
+  let Y : ℝ := x ^ (11 / 20 + ε)
+  let T : ℝ := Y / ((q : ℝ) * sieveQ ε x)
+  let F := ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ excSet ε x q).filter (· ≠ 1)
+  let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) =>
+    ‖∑ m ∈ rightInterval ε x, (rawLower ε x m : ℂ) * χ (m : ZMod q) /
+      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2)
+  change ∑ χ ∈ F, ∫ t in (-Y)..(-T), f χ t ≤
+    (max C 1) * (Y / T ^ 2) * Real.log x ^ (-A)
+  have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+  have hQ1 : (1 : ℝ) ≤ (sieveQ ε x : ℝ) := by
+    exact_mod_cast (hq.trans hqQ : 1 ≤ sieveQ ε x)
+  have hP1 : (1 : ℝ) ≤ (q : ℝ) * (sieveQ ε x : ℝ) := by nlinarith
+  have hY : 0 < Y := Real.rpow_pos_of_pos hx0 _
+  have hT : 0 < T := div_pos hY (by linarith)
+  have hTY : T ≤ Y := by
+    dsimp only [T]
+    rw [div_le_iff₀ (by linarith)]
+    nlinarith
+  have hfull : (∑ χ ∈ F, ∫ t in (-Y)..Y, f χ t) ≤
+      C * (Y / T ^ 2) * Real.log x ^ (-A) := by
+    simpa only [Y, T, F, f, Nat.cast_mul] using hC x hxC q hq hqQ
+  have hm : ∀ m ∈ rightInterval ε x, m ≠ 0 := fun m hm =>
+    (lt_of_le_of_lt (Nat.zero_le _) (Finset.mem_Ioc.mp hm).1).ne'
+  have hmono : ∀ χ ∈ F, (∫ t in (-Y)..(-T), f χ t) ≤ ∫ t in (-Y)..Y, f χ t := by
+    intro χ _
+    have hc : Continuous (f χ) := by
+      simpa only [f] using
+        (prefix_cont (rightInterval ε x) hm q χ (rawLower ε x) hT)
+    have hint : IntervalIntegrable (f χ) MeasureTheory.volume (-Y) Y :=
+      hc.intervalIntegrable (-Y) Y
+    refine intervalIntegral.integral_mono_interval (c := -Y) (a := -Y) (b := -T) (d := Y)
+      le_rfl (by linarith) (by linarith) ?_ hint
+    refine Filter.Eventually.of_forall (fun t => ?_)
+    dsimp only [f]
+    exact div_nonneg (sq_nonneg _)
+      (add_pos_of_pos_of_nonneg (pow_pos hT 2) (sq_nonneg t)).le
+  refine (Finset.sum_le_sum hmono).trans ?_
+  refine hfull.trans ?_
+  have hCmax : C ≤ max C 1 := le_max_left C 1
+  have hscale : 0 ≤ (Y / T ^ 2) * Real.log x ^ (-A) :=
+    mul_nonneg (div_nonneg hY.le (sq_nonneg T)) (Real.rpow_nonneg (Real.log_nonneg hx1) _)
+  calc C * (Y / T ^ 2) * Real.log x ^ (-A)
+      = C * ((Y / T ^ 2) * Real.log x ^ (-A)) := by ring
+    _ ≤ (max C 1) * ((Y / T ^ 2) * Real.log x ^ (-A)) :=
+        mul_le_mul_of_nonneg_right hCmax hscale
+    _ = (max C 1) * (Y / T ^ 2) * Real.log x ^ (-A) := by ring
 
 /-- The two outer height bands of the raw lower moment, assembled from the
 positive and negative band leaves. CONDITIONAL on Theorem 4 and Lemma 9. -/
