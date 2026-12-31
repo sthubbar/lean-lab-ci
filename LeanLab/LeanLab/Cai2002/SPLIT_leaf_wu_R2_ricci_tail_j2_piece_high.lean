@@ -131,7 +131,195 @@ theorem leaf_wu_R2_ricci_tail_j2_piece_high_upper :
   -- x^((5-5θ)/2 + 3ε) carries the remaining part of the same top-piece sum and
   -- needs the same cited hybrid large sieve of Wu 1993 Lemma 2.6, uniform in the
   -- sub-window; see the lower-half comment for the count that fails without it.
-  sorry
+  intro θ ε A hε hθ1 hθ2 hA hlt
+  obtain ⟨Bp, hBp, rp, hrp, Kp, hKp, xp, hp⟩ :=
+    leaf_wu_R2_ricci_tail_j2_piece_high θ ε A hε hθ1 hθ2 hA hlt
+  obtain ⟨Bl, hBl, rl, hrl, Kl, hKl, xl, hl⟩ :=
+    leaf_wu_R2_ricci_tail_j2_piece_high_lower θ ε A hε hθ1 hθ2 hA hlt
+  refine ⟨max Bp Bl, lt_max_of_lt_left hBp, max rp rl, lt_max_of_lt_left hrp,
+    Kp + Kl, by positivity, max (max xp xl) 3,
+    fun x hx g hg hgs M H Z hMHZ Q' hQ1 hQ2 => ?_⟩
+  have hxp : xp ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
+  have hxl : xl ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
+  have hx3 : 3 ≤ x := le_trans (le_max_right _ _) hx
+  have hdiv : ∀ a b : ℝ, a ≤ b →
+      x ^ (θ - 1 / 2) / Real.log x ^ b ≤ x ^ (θ - 1 / 2) / Real.log x ^ a :=
+    fun a b hab => leaf_wu_R2_ricci_tail_j2_log_div_mono θ x a b hx3 hab
+  have hMHZp : ∀ f χ, 1 ≤ M f χ ∧
+      (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ Bp ∧
+      0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x := by
+    intro f χ
+    obtain ⟨a, b, c, d, e, f'⟩ := hMHZ f χ
+    exact ⟨a, b.trans (hdiv _ _ (le_max_left _ _)), c, d, e, f'⟩
+  have hMHZl : ∀ f χ, 1 ≤ M f χ ∧
+      (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ Bl ∧
+      0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x := by
+    intro f χ
+    obtain ⟨a, b, c, d, e, f'⟩ := hMHZ f χ
+    exact ⟨a, b.trans (hdiv _ _ (le_max_right _ _)), c, d, e, f'⟩
+  have hQ1p : Real.log x ^ rp ≤ Q' := by
+    have hlog : 1 ≤ Real.log x := by
+      rw [Real.le_log_iff_exp_le (by linarith)]
+      have := Real.exp_one_lt_d9
+      linarith
+    exact (Real.rpow_le_rpow_of_exponent_le hlog (le_max_left _ _)).trans hQ1
+  have hQ2p : Q' ≤ x ^ (θ - 1 / 2) / Real.log x ^ Bp :=
+    hQ2.trans (hdiv _ _ (le_max_left _ _))
+  have hQ1l : Real.log x ^ rl ≤ Q' := by
+    have hlog : 1 ≤ Real.log x := by
+      rw [Real.le_log_iff_exp_le (by linarith)]
+      have := Real.exp_one_lt_d9
+      linarith
+    exact (Real.rpow_le_rpow_of_exponent_le hlog (le_max_right _ _)).trans hQ1
+  have hQ2l : Q' ≤ x ^ (θ - 1 / 2) / Real.log x ^ Bl :=
+    hQ2.trans (hdiv _ _ (le_max_right _ _))
+  have hpoint : ∀ (f : ℕ) (χ : DirichletCharacter ℂ f),
+      (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) =
+        (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+                (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) +
+        (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 3 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) := by
+    intro f χ
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun l _ => ?_)
+    rw [← mul_add]
+    congr 1
+    exact ricci_tail_j2_piece_high_n_cut θ ε x (Z f χ) (H f χ) f l (M f χ) χ
+  have hpbound := hp x hxp g hg hgs M H Z hMHZp Q' hQ1p hQ2p
+  have hlbound := hl x hxl g hg hgs M H Z hMHZl Q' hQ1l hQ2l
+  have hbound : ∀ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+      ∀ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+        ‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+            (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 3 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
+        ‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+            (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ +
+        ‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+            (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+              (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ := by
+    intro f hf χ hχ
+    have hU : (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+            (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 3 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) =
+        (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+            (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) -
+        (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+            (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+              (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) := by
+      rw [hpoint f χ]
+      ring
+    calc
+      _ = ‖(∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+            (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)) -
+        (∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+            (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+              (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ := by rw [hU]
+      _ ≤ _ := norm_sub_le _ _
+  calc
+    _ ≤ ∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+        ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+          (‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+              (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ)),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ +
+          ‖∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter
+              (fun l => l.Coprime (M f χ)),
+            (g l : ℂ) * χ (l : ZMod f) *
+            ∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+                (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖) := by
+      refine Finset.sum_le_sum (fun f hf => Finset.sum_le_sum (fun χ hχ => ?_))
+      exact hbound f hf χ hχ
+    _ = _ := by simp only [Finset.sum_add_distrib]
+    _ ≤ Kp * Q' * x ^ θ / Real.log x ^ (A + 5) +
+        Kl * Q' * x ^ θ / Real.log x ^ (A + 5) := add_le_add hpbound hlbound
+    _ = (Kp + Kl) * Q' * x ^ θ / Real.log x ^ (A + 5) := by ring
 
 open Classical in
 /-- Assembly of the two halves of the high restricted n-sum. -/
