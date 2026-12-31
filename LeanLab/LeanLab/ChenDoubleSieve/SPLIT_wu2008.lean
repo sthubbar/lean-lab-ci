@@ -65,7 +65,17 @@ dominates its twin-prime singular series factor `twinC * N / (log N)^2`, because
 `oddFactor N ≥ 1`. -/
 theorem leaf_wu2008_theta_lower (N : ℕ) (hN : 2 ≤ N) :
     twinC * (N : ℝ) / Real.log N ^ 2 ≤ Θ N := by
-  sorry
+  have hof : 1 ≤ oddFactor N := oddFactor_one_le N
+  have htw : 0 ≤ twinC := twinC_pos.le
+  have hNnonneg : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
+  have hprod : twinC * (N : ℝ) ≤ oddFactor N * twinC * (N : ℝ) := by
+    calc
+      twinC * (N : ℝ) = (1 : ℝ) * (twinC * (N : ℝ)) := by ring
+      _ ≤ oddFactor N * (twinC * (N : ℝ)) :=
+        mul_le_mul_of_nonneg_right hof (mul_nonneg htw hNnonneg)
+      _ = oddFactor N * twinC * (N : ℝ) := by ring
+  unfold Θ CN
+  exact div_le_div_of_nonneg_right hprod (sq_nonneg (Real.log N))
 
 /-- Assembly of the Chen lower bound from the three leaves. -/
 theorem wu2008_split : ChenLower 0.899 := by
