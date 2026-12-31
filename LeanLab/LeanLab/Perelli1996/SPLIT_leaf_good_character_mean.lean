@@ -37,7 +37,62 @@ theorem leaf_good_character_mean_principal (F : ℤ[X]) (hF : Admissible F)
               (1 / ((q : ℝ) * fareyOrder F N H B)),
               ‖twistedRemainder ⌊c * N⌋₊ (1 : DirichletCharacter ℂ q) η‖ ^ 2
           else 0) ≤ C' * N * Real.log N ^ (-B) := by
-  sorry
+  obtain ⟨C', N₀, hC', hN₀, hmean⟩ :=
+    leaf_good_character_mean F hF C d hC hd hDensity c hc ε B hε hB
+  refine ⟨C', N₀, hC', hN₀, ?_⟩
+  intro N H hN hHlo hHhi q _ hqQ
+  have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
+  have hqR : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
+  have hQ : 0 ≤ fareyOrder F N H B := by
+    unfold fareyOrder
+    positivity
+  have hterm_nonneg : ∀ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+      0 ≤ (if goodCharacter B ε N χ then
+          ∫ η in (-(1 / ((q : ℝ) * fareyOrder F N H B)))..
+            (1 / ((q : ℝ) * fareyOrder F N H B)),
+            ‖twistedRemainder ⌊c * N⌋₊ χ η‖ ^ 2
+        else 0) := by
+    intro χ _
+    split_ifs with hg
+    · apply intervalIntegral.integral_nonneg
+      · have hnonneg : 0 ≤ 1 / ((q : ℝ) * fareyOrder F N H B) :=
+          div_nonneg (by norm_num) (mul_nonneg hqR.le hQ)
+        linarith
+      · intro η _
+        positivity
+    · exact le_refl 0
+  have hterm_le :
+      (if goodCharacter B ε N (1 : DirichletCharacter ℂ q) then
+        ∫ η in (-(1 / ((q : ℝ) * fareyOrder F N H B)))..
+          (1 / ((q : ℝ) * fareyOrder F N H B)),
+          ‖twistedRemainder ⌊c * N⌋₊ (1 : DirichletCharacter ℂ q) η‖ ^ 2
+      else 0) ≤
+      ∑ χ : DirichletCharacter ℂ q,
+        if goodCharacter B ε N χ then
+          ∫ η in (-(1 / ((q : ℝ) * fareyOrder F N H B)))..
+            (1 / ((q : ℝ) * fareyOrder F N H B)),
+            ‖twistedRemainder ⌊c * N⌋₊ χ η‖ ^ 2
+        else 0 :=
+    Finset.single_le_sum hterm_nonneg (Finset.mem_univ (1 : DirichletCharacter ℂ q))
+  calc
+    (q : ℝ) / q.totient *
+        (if goodCharacter B ε N (1 : DirichletCharacter ℂ q) then
+          ∫ η in (-(1 / ((q : ℝ) * fareyOrder F N H B)))..
+            (1 / ((q : ℝ) * fareyOrder F N H B)),
+            ‖twistedRemainder ⌊c * N⌋₊ (1 : DirichletCharacter ℂ q) η‖ ^ 2
+        else 0)
+        ≤ (q : ℝ) / q.totient *
+            (∑ χ : DirichletCharacter ℂ q,
+              if goodCharacter B ε N χ then
+                ∫ η in (-(1 / ((q : ℝ) * fareyOrder F N H B)))..
+                  (1 / ((q : ℝ) * fareyOrder F N H B)),
+                  ‖twistedRemainder ⌊c * N⌋₊ χ η‖ ^ 2
+              else 0) := by
+          apply mul_le_mul_of_nonneg_left hterm_le
+          positivity
+    _ = goodEnergy B ε N ⌊c * N⌋₊ q (fareyOrder F N H B) := by
+          rfl
+    _ ≤ C' * N * Real.log N ^ (-B) := hmean N H hN hHlo hHhi q hqQ
 
 /-- LEAF: the nonprincipal character contribution of display 25 on page 485 in
 the small saving range 0 < B <= 1. The normalized sum of squared twisted
