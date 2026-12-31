@@ -30,7 +30,21 @@ theorem leaf_P09_small_B_cutoff_eq_t372_x7k4 (B ε : ℝ)
       let P := Real.log X ^ B
       let T' := highCutoff Y P * P ^ 2
       T' = Y ^ (3 / 8 : ℝ) * P ^ 4 := by
-  sorry
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with X hX
+  intro Y P T'
+  have hXpos : 0 < X := lt_of_lt_of_le zero_lt_one hX
+  have hYpos : 0 < Y := by
+    show 0 < X ^ (7 / 12 + ε / 2)
+    exact Real.rpow_pos_of_pos hXpos _
+  have hY18 : (0 : ℝ) < Y ^ (1 / 8 : ℝ) := Real.rpow_pos_of_pos hYpos _
+  have hSplit : Y ^ (1 / 2 : ℝ) = Y ^ (1 / 8 : ℝ) * Y ^ (3 / 8 : ℝ) := by
+    rw [← Real.rpow_add hYpos]
+    congr 1
+    norm_num
+  have hsqrt : Real.sqrt Y = Y ^ (1 / 2 : ℝ) := Real.sqrt_eq_rpow Y
+  show Real.sqrt Y * P ^ 2 / Y ^ (1 / 8 : ℝ) * P ^ 2 = Y ^ (3 / 8 : ℝ) * P ^ 4
+  rw [hsqrt, hSplit]
+  field_simp
 
 /-- LEAF. Second step of the proof of `leaf_P09_small_B_length_bound_t372_x7k4`:
 the square of the middle quantity is eventually `M ^ 2 = Y ^ (1 / 2 : ℝ) * P ^ 4`.
@@ -43,7 +57,19 @@ theorem leaf_P09_small_B_sq_cutoff_eq_t372_x7k4 (B ε : ℝ)
       let P := Real.log X ^ B
       let M := Y ^ (1 / 4 : ℝ) * P ^ 2
       M ^ 2 = Y ^ (1 / 2 : ℝ) * P ^ 4 := by
-  sorry
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with X hX
+  intro Y P M
+  have hXpos : 0 < X := lt_of_lt_of_le zero_lt_one hX
+  have hYpos : 0 < Y := by
+    show 0 < X ^ (7 / 12 + ε / 2)
+    exact Real.rpow_pos_of_pos hXpos _
+  show (Y ^ (1 / 4 : ℝ) * P ^ 2) ^ 2 = Y ^ (1 / 2 : ℝ) * P ^ 4
+  rw [mul_pow]
+  have h14 : (1 : ℝ) / 4 + 1 / 4 = 1 / 2 := by norm_num
+  have hY4 : (Y ^ (1 / 4 : ℝ)) ^ 2 = Y ^ (1 / 2 : ℝ) := by
+    rw [pow_two, ← Real.rpow_add hYpos, h14]
+  rw [hY4]
+  ring
 
 /-- LEAF. Third step of the proof of `leaf_P09_small_B_length_bound_t372_x7k4`:
 eventually `2 * Y ^ (3 / 8 : ℝ) ≤ Y ^ (1 / 2 : ℝ)`, that is, once `Y ^ (1 / 8 : ℝ)`
@@ -54,7 +80,26 @@ theorem leaf_P09_small_B_cutoff_dominated_t372_x7k4 (B ε : ℝ)
     ∀ᶠ X : ℝ in atTop,
       let Y := windowY X ε
       2 * Y ^ (3 / 8 : ℝ) ≤ Y ^ (1 / 2 : ℝ) := by
-  sorry
+  have ha : (0 : ℝ) < 7 / 12 + ε / 2 := by linarith
+  have hwin : Tendsto (fun X : ℝ => windowY X ε) atTop atTop :=
+    tendsto_rpow_atTop ha
+  have h8 : Tendsto (fun X : ℝ => (windowY X ε) ^ (1 / 8 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (y := (1 / 8 : ℝ)) (by norm_num)).comp hwin
+  have hge : ∀ᶠ X in atTop, (2 : ℝ) ≤ (windowY X ε) ^ (1 / 8 : ℝ) :=
+    h8.eventually (eventually_ge_atTop 2)
+  filter_upwards [hge, eventually_ge_atTop (1 : ℝ)] with X hX hX1
+  intro Y
+  have hXpos : 0 < X := lt_of_lt_of_le zero_lt_one hX1
+  have hYpos : 0 < Y := by
+    show 0 < X ^ (7 / 12 + ε / 2)
+    exact Real.rpow_pos_of_pos hXpos _
+  have h38 : 0 ≤ Y ^ (3 / 8 : ℝ) := (Real.rpow_pos_of_pos hYpos _).le
+  have hSplit : Y ^ (1 / 2 : ℝ) = Y ^ (1 / 8 : ℝ) * Y ^ (3 / 8 : ℝ) := by
+    rw [← Real.rpow_add hYpos]
+    congr 1
+    norm_num
+  rw [hSplit]
+  exact mul_le_mul_of_nonneg_right hX h38
 
 /-- LEAF. Fourth step of the proof of `leaf_P09_small_B_length_bound_t372_x7k4`:
 the squared floor of the middle quantity is eventually at most its square,
@@ -68,7 +113,21 @@ theorem leaf_P09_small_B_floor_sq_le_t372_x7k4 (B ε : ℝ)
       let M := Y ^ (1 / 4 : ℝ) * P ^ 2
       let N := ⌊M⌋₊
       (N : ℝ) ^ 2 ≤ M ^ 2 := by
-  sorry
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with X hX
+  intro Y P M N
+  have hXpos : 0 < X := lt_of_lt_of_le zero_lt_one hX
+  have hYpos : 0 < Y := by
+    show 0 < X ^ (7 / 12 + ε / 2)
+    exact Real.rpow_pos_of_pos hXpos _
+  have hM0 : 0 ≤ M := by
+    show 0 ≤ Y ^ (1 / 4 : ℝ) * P ^ 2
+    exact mul_nonneg (Real.rpow_nonneg hYpos.le _) (sq_nonneg _)
+  have hfloor : (N : ℝ) ≤ M := by
+    show (⌊M⌋₊ : ℝ) ≤ M
+    exact Nat.floor_le hM0
+  have hN0 : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg _
+  show (N : ℝ) ^ 2 ≤ M ^ 2
+  exact pow_le_pow_left₀ hN0 hfloor 2
 
 /-- Assembly of `leaf_P09_small_B_length_bound_t372_x7k4` from the four leaves.
 The enlarged cutoff is rewritten by the cutoff identity, bounded by the
