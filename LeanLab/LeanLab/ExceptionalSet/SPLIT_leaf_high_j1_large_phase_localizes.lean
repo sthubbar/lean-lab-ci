@@ -60,7 +60,29 @@ theorem leaf_high_j1_off_lattice_block_small (γ : ℝ) (h1 : 1 < γ) (h2 : γ <
                 F γ N ^ (δ - 1) < |(b - a) - (h : ℝ) / 2|) →
               ‖blockPhase (indices_high_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖ ≤
                 (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) := by
-  sorry
+  obtain ⟨δl, hδl, hloc⟩ := leaf_high_j1_large_phase_localizes γ h1 h2
+  refine ⟨min δl 1, lt_min hδl one_pos, fun δ hδ hδs => ?_⟩
+  have hδl' : δ < δl := lt_of_lt_of_le hδs (min_le_left _ _)
+  have hδ1 : δ ≤ 1 := (hδs.trans_le (min_le_right _ _)).le
+  obtain ⟨κl, hκl, hloc⟩ := hloc δ hδ hδl'
+  refine ⟨κl, hκl, fun κ hκ hκle => ?_⟩
+  obtain ⟨N₀, hloc⟩ := hloc κ hκ hκle
+  obtain ⟨N₁, hpar⟩ := phase_window_parameters γ δ κ h1 h2 hδ hδ1 hκ
+  refine ⟨max N₀ N₁, fun N hN a ha b hb hoff => ?_⟩
+  have hN₀ : N₀ ≤ N := le_trans (le_max_left _ _) hN
+  have hN₁ : N₁ ≤ N := le_trans (le_max_right _ _) hN
+  by_contra hnot
+  have hlarge : (N : ℝ) * calE γ κ N ^ (-(5 / 6 : ℝ)) <
+      ‖blockPhase (indices_high_j1 γ N) (fun n => F γ n - (1 : ℤ)) (b - a)‖ :=
+    lt_of_not_ge hnot
+  obtain ⟨h, hh⟩ := hloc N hN₀ a ha b hb hlarge
+  obtain ⟨-, -, -, -, -, -, -, hheight, hr⟩ := hpar N hN₁
+  have ht : |b - a| ≤ 2 * calE γ κ N ^ (2 / 3 : ℝ) := by
+    rw [abs_le]
+    constructor <;> linarith [ha.2.1, ha.2.2, hb.2.1, hb.2.2]
+  have hhbound := half_integer_height (calE γ κ N) (b - a) (F γ N ^ (δ - 1))
+    h hr ht hh hheight
+  exact (not_lt_of_ge hh) (hoff h hhbound)
 
 /-- LEAF. Step 2, the strip index is bounded. Two points of the truncated minor
 window differ by at most `2 E ^ (2 / 3)`, the strip radius is at most one, and
