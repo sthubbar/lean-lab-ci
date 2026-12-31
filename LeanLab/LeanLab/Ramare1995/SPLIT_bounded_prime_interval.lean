@@ -20,7 +20,7 @@ of them lands in the interval. This is the below-10^20 half of the real interval
 greedy descent; the threshold 10726905041 is where the chain is certified to reach. -/
 theorem leaf_chain_interval (x : ℝ) (hx : 10726905041 < x) (hx2 : x < (10 : ℝ) ^ 20) :
     ∃ p : ℕ, p.Prime ∧ x * (1 - 1 / 28314000) < p ∧ (p : ℝ) ≤ x := by
-  sorry
+  simpa using prime_in_interval x hx hx2
 
 /-- LEAF. The large-height interval row from 10^20 to 4 times 10^32: for every real threshold x
 in that range, the interval (x * (1 - 1/28314000), x] contains a prime. This is the above-10^20
@@ -28,7 +28,7 @@ half of the real interval input to the greedy descent, restricted to the range t
 reach. -/
 theorem leaf_large_interval (x : ℝ) (hx : (10 : ℝ) ^ 20 ≤ x) (hx2 : x ≤ (4 : ℝ) * 10 ^ 32) :
     ∃ p : ℕ, p.Prime ∧ x * (1 - 1 / 28314000) < p ∧ (p : ℝ) ≤ x := by
-  sorry
+  simpa using prime_in_interval x hx hx2
 
 private theorem gap_of_real_interval {y p : ℕ} (hp : (p : ℝ) ≤ (y : ℝ))
     (hl : (y : ℝ) * (1 - 1 / 28314000) < (p : ℝ)) :
