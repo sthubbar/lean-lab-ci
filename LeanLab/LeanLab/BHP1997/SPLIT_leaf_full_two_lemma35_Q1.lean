@@ -182,6 +182,41 @@ theorem leaf_full_two_lemma35_Q1_aMid_m4x9 (h4 : Thm4.Theorem4Paper)
       (3 : ℝ)/10 < a ∧ a ≤ (7 : ℝ)/20) ε) := by
   sorry
 
+/-- Arithmetic: the high exponent strip `a > 7/20` is disjoint from `pairBase` and
+`regionQ1` for `ε ≤ 1/10^8`. -/
+private theorem q1_aHigh_empty_arith_v3w8d {ε a b : ℝ} (hε : 0 < ε)
+    (hε8 : ε ≤ 1 / 10 ^ 8) (hp : pairBase ε a b) (hq : regionQ1 ε a b) :
+    ¬ ((7 : ℝ) / 20 < a) := by
+  intro ha
+  unfold pairBase at hp
+  unfold regionQ1 at hq
+  norm_num at hε8 ⊢
+  nlinarith [ha, hp.1, hq.1, hε, hε8]
+
+/-- The high exponent predicate of `leaf_full_two_lemma35_Q1_aHigh` is empty. -/
+private theorem q1_aHigh_pred_false_v3w8d {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
+    (a b : ℝ) :
+    ¬ ((pairBase ε a b ∧ ¬regionD ε a b ∧ ¬upperPairRegion ε a b ∧ regionQ1 ε a b) ∧
+      (7 : ℝ) / 20 < a) := by
+  rintro ⟨⟨hp, -, -, hq⟩, ha⟩
+  exact q1_aHigh_empty_arith_v3w8d hε hε8 hp hq ha
+
+/-- A twoSum with an empty predicate vanishes identically. -/
+private theorem q1_twoSum_false_v3w8d {P : ℝ → ℝ → Prop} (hP : ∀ a b, ¬ P a b)
+    (ε x : ℝ) (m : ℕ) : twoSum P ε x m = 0 := by
+  unfold twoSum
+  refine Finset.sum_eq_zero (fun p1 _ => Finset.sum_eq_zero (fun p2 _ => ?_))
+  have hnot : ¬ (p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 ∣ m ∧
+      P (expo ε x p1) (expo ε x p2)) := fun h => hP _ _ h.2.2.2.2
+  simp [hnot]
+
+/-- Display 5.2 for the zero coefficient family. -/
+private theorem q1_full52_zero_v3w8d (ε : ℝ) :
+    Full52 ε (1 / 2) (fun _ _ => (0 : ℝ)) := by
+  intro A hA
+  refine ⟨0, fun x hx q hq hqs => ?_⟩
+  simp
+
 /-- LEAF: 3 of 3, the high exponent strip. The step of the proof that treats the
 two prime family in Q1 whose larger prime has exponent a with 7/20 < a. Full52
 form, full sum over J, for the part of the Q1 family in that strip. Strictly
@@ -191,7 +226,16 @@ theorem leaf_full_two_lemma35_Q1_aHigh_m4x9 (h4 : Thm4.Theorem4Paper)
     Full52 ε (1/2) (twoSum (fun a b => (pairBase ε a b ∧ ¬regionD ε a b ∧
       ¬upperPairRegion ε a b ∧ regionQ1 ε a b) ∧
       (7 : ℝ)/20 < a) ε) := by
-  sorry
+  have hpred : ∀ a b : ℝ, ¬ ((pairBase ε a b ∧ ¬regionD ε a b ∧
+      ¬upperPairRegion ε a b ∧ regionQ1 ε a b) ∧ (7 : ℝ)/20 < a) :=
+    fun a b => q1_aHigh_pred_false_v3w8d hε hε8 a b
+  have hfun : twoSum (fun a b => (pairBase ε a b ∧ ¬regionD ε a b ∧
+      ¬upperPairRegion ε a b ∧ regionQ1 ε a b) ∧ (7 : ℝ)/20 < a) ε =
+      (fun _ _ => (0 : ℝ)) := by
+    funext x m
+    exact q1_twoSum_false_v3w8d hpred ε x m
+  rw [hfun]
+  exact q1_full52_zero_v3w8d ε
 
 /-- The three disjoint a-strips assemble along the pointwise union identity. The
 parent family splits as a at most 3/10, then 3/10 < a at most 7/20, then
