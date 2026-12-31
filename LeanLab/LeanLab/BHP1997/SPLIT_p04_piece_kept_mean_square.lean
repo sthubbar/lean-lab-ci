@@ -3,6 +3,7 @@ P0069 page 53. Recut of the kept coefficient window estimate using the printed d
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.P04PrintedScaleG
+import LeanLab.BHP1997.P04KeptDivisor967
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -13,7 +14,7 @@ There are at most the cube of the divisor count possible triples. -/
 theorem p04_kept_divisor_growth (ε : ℝ) :
     ∃ C : ℝ, ∀ x m, |upperKept ε (x ^ (11 / 20 + ε)) m| ≤
       C * ((m.divisors.card : ℕ) : ℝ) ^ (3 : ℝ) := by
-  sorry
+  exact route1207_kept_bound ε
 
 /-- LEAF: P0069 pages 43 and 48. Lemma 33 applies on the retained groupings of the three ordered primes on page 53.
 The weighted moment uses the printed prefactor. The exceptional set obeys the page 3 count.

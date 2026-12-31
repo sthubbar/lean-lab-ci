@@ -11,7 +11,8 @@ theorem admissible_pair_exists (x : ℝ) (hx : 2.16e20 ≤ x) :
       (q' : ℝ) ≤ x ^ ((2 : ℝ) / 3) / (500 * Real.sqrt 6) ∧
       (x ^ ((1 : ℝ) / 3) / 6 < q' ∨
         (8 < |δ'| ∧ 8 * (x ^ ((1 : ℝ) / 3) / 6) < |δ'| * q')) := by
-  sorry
+  obtain ⟨h1, h2, h3⟩ := witness_k7q2 x hx
+  exact ⟨⌊x ^ ((1 : ℝ) / 3) / 6⌋₊ + 1, (1 / 2 : ℝ), h1, h2, Or.inl h3⟩
 
 /-- LEAF: the Type I norm estimate in case a for a given admissible pair, where q' is
 strictly larger than x^(1/3)/6. This is the analytic estimate step restricted to one

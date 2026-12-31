@@ -31,7 +31,7 @@ theorem unit_core_zero_phase_split1129 (N : ℕ) :
         primeFourier111 N z ^ 2 *
           Complex.exp (((2 * Real.pi * (((0 : ℤ)) : ℝ) * z : ℝ) : ℂ) * Complex.I)) =
       ∫ z in -(1 / (N : ℝ))..(1 / (N : ℝ)), primeFourier111 N z ^ 2 := by
-  sorry
+  simp_all [mul_zero, zero_mul, Complex.exp_zero]
 
 /-- LEAF. The prime number theorem model step. Uniformly on the core of half width one
 over N, the damped prime series is N over log N times 1 over 1 plus 2 pi i N z up to

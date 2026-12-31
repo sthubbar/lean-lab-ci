@@ -47,22 +47,23 @@ theorem recut955_log_le_sieveQ {ε : ℝ} (hε : 0 < ε) (A : ℝ) :
     _ ≤ V / 2 - 1 := by linarith only [hp]
     _ ≤ _ := (Nat.sub_one_lt_floor (V / 2)).le
 
-/-- LEAF: MEDIUM. P0069 page 53 for the coefficient and page 11 for mean values.
-Its unweighted full height moment is bounded by a constant times qY.
-Use Patrick X. Gallagher, A large sieve density estimate near sigma equals one,
-Inventiones Mathematicae 11, 1970, pages 329 to 339, page 331 display 13. -/
-theorem recut955_h_unweighted_mass {ε x : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8)
-    (hY : 2 ≤ x ^ (11 / 20 + ε)) (q : ℕ) (hq : 1 ≤ q) :
+/-- P0069 page 11 display 3.3, in its continuous fixed-modulus form.
+A bounded coefficient on the right interval has an unweighted height
+moment at most a constant times the square of its bound times qY.
+Use Gallagher 1970 page 331 display 13. -/
+theorem p04_bounded_unweighted_mass {ε x B : ℝ} (hY : 2 ≤ x ^ (11 / 20 + ε))
+    (q : ℕ) (hq : 1 ≤ q) (b : ℕ → ℝ)
+    (hb : ∀ m ∈ rightInterval ε x, |b m| ≤ B) :
     let Y := x ^ (11 / 20 + ε)
     (∑ χ : DirichletCharacter ℂ q, ∫ t in (-Y)..Y,
-      ‖∑ m ∈ rightInterval ε x, (upperH ε Y m : ℂ) * χ (m : ZMod q) /
+      ‖∑ m ∈ rightInterval ε x, (b m : ℂ) * χ (m : ZMod q) /
         (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2) ≤
-      (1944 * (2 * Real.pi ^ 3)) * ((q : ℝ) * Y) := by
+      (6 * B ^ 2 * (2 * Real.pi ^ 3)) * ((q : ℝ) * Y) := by
   let Y : ℝ := x ^ (11 / 20 + ε)
   let N := ⌊2 * Y⌋₊
   let S := rightInterval ε x
   let a (m : ℕ) : ℂ :=
-    if m ∈ S then (upperH ε Y m : ℂ) / (m : ℂ) ^ (1 / 2 : ℂ) else 0
+    if m ∈ S then (b m : ℂ) / (m : ℂ) ^ (1 / 2 : ℂ) else 0
   have hY0 : 0 < Y := by change 2 ≤ Y at hY; linarith
   have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
   have : NeZero q := ⟨by omega⟩
@@ -78,7 +79,7 @@ theorem recut955_h_unweighted_mass {ε x : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8)
     exact Finset.mem_Icc.mpr ⟨by omega, hmhi⟩
   have hpoly (χ : DirichletCharacter ℂ q) (t : ℝ) :
       Gallagher605.characterPolynomial χ a N t =
-        ∑ m ∈ S, (upperH ε Y m : ℂ) * χ (m : ZMod q) /
+        ∑ m ∈ S, (b m : ℂ) * χ (m : ZMod q) /
           (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) := by
     unfold Gallagher605.characterPolynomial
     rw [← Finset.sum_subset hsub (fun m _ hm => by simp [a, hm])]
@@ -86,9 +87,9 @@ theorem recut955_h_unweighted_mass {ε x : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8)
     intro m hm
     simp only [a, ite_eq_left hm]
     exact Decomp513a.critical_line_term m (hY0.trans (hmem m hm).1)
-      (upperH ε Y m) (χ (m : ZMod q)) t
+      (b m) (χ (m : ZMod q)) t
   have henergy : (∑ m ∈ Finset.Icc 1 N, ((q : ℝ) * Y + m) * ‖a m‖ ^ 2) ≤
-      1944 * ((q : ℝ) * Y) := by
+      (6 * B ^ 2) * ((q : ℝ) * Y) := by
     rw [← Finset.sum_subset hsub (fun m _ hm => by simp [a, hm])]
     have hn : (S.card : ℝ) ≤ 2 * Y := by
       calc
@@ -97,42 +98,31 @@ theorem recut955_h_unweighted_mass {ε x : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8)
         _ = (N : ℝ) := by simp
         _ ≤ 2 * Y := Nat.floor_le (by positivity)
     calc
-      _ ≤ ∑ _m ∈ S, (972 * (q : ℝ)) := by
+      _ ≤ ∑ _m ∈ S, ((3 * B ^ 2) * (q : ℝ)) := by
         apply Finset.sum_le_sum
         intro m hm
         have hmlo := (hmem m hm).1
         have hmhi := (hmem m hm).2
         have hm0 : 0 < (m : ℝ) := hY0.trans hmlo
-        have hmn : m ≠ 0 := by exact_mod_cast hm0.ne'
-        have hH : 0 ≤ upperH ε Y m ∧ upperH ε Y m ≤ (18 : ℕ) * 1 := by
-          unfold upperH
-          apply p04_sum_bound (by norm_num)
-          · apply p04_large_prime_card_le hε8 hY hmn hmhi
-            · exact Finset.filter_subset _ _
-            · exact fun p hp => (Finset.mem_filter.mp hp).2.1
-          · exact fun p _ => ⟨upperRough_nonneg _ _, p04_rough_le_one _ _⟩
-        have hnorm : ‖(upperH ε Y m : ℂ)‖ ≤ 18 := by
-          simpa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hH.1] using hH.2
+        have hnorm : ‖(b m : ℂ)‖ ≤ B := by
+          simpa only [Complex.norm_real, Real.norm_eq_abs] using hb m hm
         have hfirst : (q : ℝ) * Y + m ≤ 3 * ((q : ℝ) * Y) := by
           nlinarith [mul_le_mul_of_nonneg_right hqR hY0.le]
-        have hsecond : ‖(upperH ε Y m : ℂ)‖ ^ 2 / (m : ℝ) ≤ 324 / Y := by
-          have hsquare : ‖(upperH ε Y m : ℂ)‖ ^ 2 ≤ 324 := calc
-            _ ≤ (18 : ℝ) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
-            _ = _ := by norm_num
+        have hsecond : ‖(b m : ℂ)‖ ^ 2 / (m : ℝ) ≤ B ^ 2 / Y := by
+          have hsquare : ‖(b m : ℂ)‖ ^ 2 ≤ B ^ 2 :=
+            pow_le_pow_left₀ (norm_nonneg _) hnorm 2
           exact (div_le_div_of_nonneg_right hsquare hm0.le).trans
-            (div_le_div_of_nonneg_left (by norm_num) hY0 hmlo.le)
-        rw [show a m = (upperH ε Y m : ℂ) / (m : ℂ) ^ (1 / 2 : ℂ) by simp [a, hm],
+            (div_le_div_of_nonneg_left (sq_nonneg B) hY0 hmlo.le)
+        rw [show a m = (b m : ℂ) / (m : ℂ) ^ (1 / 2 : ℂ) by simp [a, hm],
           Decomp513a.critical_line_coefficient_norm_sq m hm0]
         calc
-          _ ≤ (3 * ((q : ℝ) * Y)) * (324 / Y) :=
+          _ ≤ (3 * ((q : ℝ) * Y)) * (B ^ 2 / Y) :=
             mul_le_mul hfirst hsecond (by positivity) (by positivity)
-          _ = _ := by
-            field_simp
-            ring
-      _ = (S.card : ℝ) * (972 * (q : ℝ)) := by simp
-      _ ≤ 1944 * ((q : ℝ) * Y) := by
+          _ = _ := by field_simp
+      _ = (S.card : ℝ) * ((3 * B ^ 2) * (q : ℝ)) := by simp
+      _ ≤ (6 * B ^ 2) * ((q : ℝ) * Y) := by
         calc
-          _ ≤ (2 * Y) * (972 * (q : ℝ)) := mul_le_mul_of_nonneg_right hn (by positivity)
+          _ ≤ (2 * Y) * ((3 * B ^ 2) * (q : ℝ)) := mul_le_mul_of_nonneg_right hn (by positivity)
           _ = _ := by ring
   have hm := Decomp513a.fixed_modulus_hybrid_mean_value q N a
     (show 1 ≤ Y by linarith [hY])
@@ -140,6 +130,39 @@ theorem recut955_h_unweighted_mass {ε x : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8)
   exact hm.trans (by
     simpa only [mul_left_comm, mul_assoc, mul_comm] using
       mul_le_mul_of_nonneg_left henergy (by positivity : 0 ≤ 2 * Real.pi ^ 3))
+
+/-- P0069 page 53. The h coefficient has at most eighteen terms on the right interval. -/
+theorem p04_h_abs_le {ε x : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hY : 2 ≤ x ^ (11 / 20 + ε)) {m : ℕ} (hm : m ∈ rightInterval ε x) :
+    |upperH ε (x ^ (11 / 20 + ε)) m| ≤ 18 := by
+  have hm0 : m ≠ 0 := by
+    have := (Finset.mem_Ioc.mp hm).1
+    omega
+  have hmhi := (upslack_del_mem_bounds hm).2.1
+  have hH : 0 ≤ upperH ε (x ^ (11 / 20 + ε)) m ∧
+      upperH ε (x ^ (11 / 20 + ε)) m ≤ (18 : ℕ) * 1 := by
+    unfold upperH
+    apply p04_sum_bound (by norm_num)
+    · apply p04_large_prime_card_le hε8 hY hm0 hmhi
+      · exact Finset.filter_subset _ _
+      · exact fun p hp => (Finset.mem_filter.mp hp).2.1
+    · exact fun p _ => ⟨upperRough_nonneg _ _, p04_rough_le_one _ _⟩
+  rw [abs_of_nonneg hH.1]
+  simpa using hH.2
+
+/-- LEAF: MEDIUM. P0069 page 53 for the coefficient and page 11 for mean values.
+Its unweighted full height moment is bounded by a constant times qY.
+Use Patrick X. Gallagher, A large sieve density estimate near sigma equals one,
+Inventiones Mathematicae 11, 1970, pages 329 to 339, page 331 display 13. -/
+theorem recut955_h_unweighted_mass {ε x : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8)
+    (hY : 2 ≤ x ^ (11 / 20 + ε)) (q : ℕ) (hq : 1 ≤ q) :
+    let Y := x ^ (11 / 20 + ε)
+    (∑ χ : DirichletCharacter ℂ q, ∫ t in (-Y)..Y,
+      ‖∑ m ∈ rightInterval ε x, (upperH ε Y m : ℂ) * χ (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2) ≤
+      (1944 * (2 * Real.pi ^ 3)) * ((q : ℝ) * Y) := by
+  simpa only [show (6 : ℝ) * 18 ^ 2 = 1944 by norm_num] using p04_bounded_unweighted_mass hY q hq
+    (upperH ε (x ^ (11 / 20 + ε))) (fun _ hm => p04_h_abs_le hε8 hY hm)
 
 /-- LEAF: EASY. P0069 page 43, the kernel of display 5.1. Above height Y divided by
 the square root of Q the kernel is at most Q divided by Y squared. -/
@@ -179,26 +202,27 @@ theorem recut955_h_central_51
           C * (Y / (Y / P) ^ 2) * Real.log x ^ (-A') := by
   sorry
 
-/-- LEAF: MEDIUM. P0069 page 43 display 5.1 and page 3 for Q. The two outer
-intervals have every logarithmic saving even before discarding any characters. -/
-theorem recut955_h_outer_51 {ε x A : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (hx : 1 < x)
+/-- P0069 page 43 display 5.1 and page 3 for Q. For any bounded coefficient,
+the two outer intervals have every logarithmic saving over any set of characters. -/
+theorem p04_bounded_outer_51 {ε x A B : ℝ} (hx : 1 < x)
     (hY : 2 ≤ x ^ (11 / 20 + ε)) (q : ℕ) (hq : 1 ≤ q) (hqQ : q ≤ sieveQ ε x)
-    (hlog : Real.log x ^ A ≤ (sieveQ ε x : ℝ)) (S : Finset (DirichletCharacter ℂ q)) :
+    (hlog : Real.log x ^ A ≤ (sieveQ ε x : ℝ)) (S : Finset (DirichletCharacter ℂ q))
+    (b : ℕ → ℝ) (hb : ∀ m ∈ rightInterval ε x, |b m| ≤ B) :
     let Y := x ^ (11 / 20 + ε)
     let P := (q : ℝ) * sieveQ ε x
     let T := Y / Real.sqrt (sieveQ ε x)
     let D (χ : DirichletCharacter ℂ q) (t : ℝ) :=
-      ‖∑ m ∈ rightInterval ε x, (upperH ε Y m : ℂ) * χ (m : ZMod q) /
+      ‖∑ m ∈ rightInterval ε x, (b m : ℂ) * χ (m : ZMod q) /
         (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / ((Y / P) ^ 2 + t ^ 2)
     (∑ χ ∈ S, ((∫ t in (-Y)..(-T), D χ t) + (∫ t in T..Y, D χ t))) ≤
-      (3888 * (2 * Real.pi ^ 3)) * (Y / (Y / P) ^ 2) * Real.log x ^ (-A) := by
+      (12 * B ^ 2 * (2 * Real.pi ^ 3)) * (Y / (Y / P) ^ 2) * Real.log x ^ (-A) := by
   let Y : ℝ := x ^ (11 / 20 + ε)
   let Q : ℝ := sieveQ ε x
   let P : ℝ := (q : ℝ) * Q
   let T : ℝ := Y / Real.sqrt Q
   let R : ℝ := Q / Y ^ 2
   let G (χ : DirichletCharacter ℂ q) (t : ℝ) :=
-    ‖∑ m ∈ rightInterval ε x, (upperH ε Y m : ℂ) * χ (m : ZMod q) /
+    ‖∑ m ∈ rightInterval ε x, (b m : ℂ) * χ (m : ZMod q) /
       (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2
   let D (χ : DirichletCharacter ℂ q) (t : ℝ) := G χ t / ((Y / P) ^ 2 + t ^ 2)
   have hY0 : 0 < Y := by change 2 ≤ Y at hY; linarith
@@ -215,9 +239,9 @@ theorem recut955_h_outer_51 {ε x A : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (hx : 1 < 
     have hs : 1 ≤ Real.sqrt Q := by simpa using Real.sqrt_le_sqrt hQ
     exact div_le_self hY0.le hs
   have hDc (χ : DirichletCharacter ℂ q) : Continuous (D χ) :=
-    l34s_cont ε x q χ (upperH ε Y) (div_pos hY0 hP0)
+    l34s_cont ε x q χ b (div_pos hY0 hP0)
   have hGc (χ : DirichletCharacter ℂ q) : Continuous (G χ) := by
-    have hc := l34s_cont ε x q χ (upperH ε Y) (by norm_num : (0 : ℝ) < 1)
+    have hc := l34s_cont ε x q χ b (by norm_num : (0 : ℝ) < 1)
     have hw : Continuous (fun t : ℝ => (1 : ℝ) ^ 2 + t ^ 2) := by fun_prop
     convert hc.mul hw using 1
     funext t
@@ -260,7 +284,7 @@ theorem recut955_h_outer_51 {ε x A : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (hx : 1 < 
         apply mul_le_mul_of_nonneg_left _ (by positivity)
         exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ S)
           (fun χ _ _ => intervalIntegral.integral_nonneg (by linarith) (fun t _ => sq_nonneg _))
-  have hmass := recut955_h_unweighted_mass hε8 hY q hq
+  have hmass := p04_bounded_unweighted_mass hY q hq b hb
   have hscale : (q : ℝ) * Q / Y ≤ (Y / (Y / P) ^ 2) * Real.log x ^ (-A) := by
     have hL : 0 < Real.log x := Real.log_pos hx
     have hsave : 1 ≤ Q * Real.log x ^ (-A) := by
@@ -282,21 +306,51 @@ theorem recut955_h_outer_51 {ε x A : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (hx : 1 < 
         mul_le_mul_of_nonneg_left hsave' (div_nonneg hP0.le hY0.le)
       _ = _ := by ring
   calc
-    _ ≤ (2 * R) * ((1944 * (2 * Real.pi ^ 3)) * ((q : ℝ) * Y)) :=
+    _ ≤ (2 * R) * ((6 * B ^ 2 * (2 * Real.pi ^ 3)) * ((q : ℝ) * Y)) :=
       houter.trans (mul_le_mul_of_nonneg_left hmass (by positivity))
-    _ = (3888 * (2 * Real.pi ^ 3)) * ((q : ℝ) * Q / Y) := by
+    _ = (12 * B ^ 2 * (2 * Real.pi ^ 3)) * ((q : ℝ) * Q / Y) := by
       dsimp [R]
       field_simp
       ring
     _ ≤ _ := by
       simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hscale
-        (by positivity : 0 ≤ 3888 * (2 * Real.pi ^ 3))
+        (by positivity : 0 ≤ 12 * B ^ 2 * (2 * Real.pi ^ 3))
 
-/-- CONDITIONAL on recut955_h_central_51, Theorem 4 and Lemma 9. Rejoin the three
-height intervals in display 5.1, then apply the nonprincipal part of Lemma 29. -/
-theorem recut955_p04_piece_h_mean_square
-    (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
+/-- LEAF: MEDIUM. P0069 page 43 display 5.1 and page 3 for Q. The two outer
+intervals have every logarithmic saving even before discarding any characters. -/
+theorem recut955_h_outer_51 {ε x A : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (hx : 1 < x)
+    (hY : 2 ≤ x ^ (11 / 20 + ε)) (q : ℕ) (hq : 1 ≤ q) (hqQ : q ≤ sieveQ ε x)
+    (hlog : Real.log x ^ A ≤ (sieveQ ε x : ℝ)) (S : Finset (DirichletCharacter ℂ q)) :
+    let Y := x ^ (11 / 20 + ε)
+    let P := (q : ℝ) * sieveQ ε x
+    let T := Y / Real.sqrt (sieveQ ε x)
+    let D (χ : DirichletCharacter ℂ q) (t : ℝ) :=
+      ‖∑ m ∈ rightInterval ε x, (upperH ε Y m : ℂ) * χ (m : ZMod q) /
+        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / ((Y / P) ^ 2 + t ^ 2)
+    (∑ χ ∈ S, ((∫ t in (-Y)..(-T), D χ t) + (∫ t in T..Y, D χ t))) ≤
+      (3888 * (2 * Real.pi ^ 3)) * (Y / (Y / P) ^ 2) * Real.log x ^ (-A) := by
+  simpa only [show (12 : ℝ) * 18 ^ 2 = 3888 by norm_num] using p04_bounded_outer_51 hx hY q hq hqQ hlog S
+    (upperH ε (x ^ (11 / 20 + ε))) (fun _ hm => p04_h_abs_le hε8 hY hm)
+
+/-- CONDITIONAL on the central part of display 5.1 on page 43 and its
+exceptional count on pages 3 and 19. For a bounded coefficient with divisor growth,
+the outer estimate and Lemma 29 give the nonprincipal bound of display 1.9. -/
+theorem p04_window_of_central_51 {ε B Kb : ℝ} (hε : 0 < ε) (b : ℝ → ℕ → ℝ)
+    (hb : ∀ x : ℝ, 4 ≤ x → ∀ m ∈ rightInterval ε x, |b x m| ≤ Kb)
+    (hdiv : ∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B)
+    (hcentral :
+      ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
+        ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+          1 ≤ q → q ≤ sieveQ ε x →
+          let Y := x ^ (11 / 20 + ε)
+          let P := (q : ℝ) * sieveQ ε x
+          let T := Y / Real.sqrt (sieveQ ε x)
+          ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
+          (∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1),
+            ∫ t in (-T)..T,
+              ‖∑ m ∈ rightInterval ε x, (b x m : ℂ) * χ (m : ZMod q) /
+                (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / ((Y / P) ^ 2 + t ^ 2)) ≤
+            C * (Y / (Y / P) ^ 2) * Real.log x ^ (-A')) :
     ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
       ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
         1 ≤ q → q ≤ sieveQ ε x →
@@ -307,16 +361,15 @@ theorem recut955_p04_piece_h_mean_square
             ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
               ‖∑ m ∈ (rightInterval ε x).filter
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
-                ((upperH ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
+                ((b x m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  obtain ⟨E, hE⟩ := recut955_h_central_51 h4 h9 hε hε8
+  obtain ⟨E, hE⟩ := hcentral
   have hwindow := p04_piece_h_lemma29_nonprincipal
-    (fun x m => upperH ε (x ^ (11 / 20 + ε)) m) (B := 1) hε
-    (p04_piece_h_divisor_bound ε) E (by
+    b (B := B) hε hdiv E (by
       intro A hA A' hA'
       obtain ⟨C, hC⟩ := hE A hA A' hA'
       obtain ⟨X, hX⟩ := recut955_log_le_sieveQ hε A'
-      let K : ℝ := 3888 * (2 * Real.pi ^ 3)
+      let K : ℝ := 12 * Kb ^ 2 * (2 * Real.pi ^ 3)
       let M := max (max C X) (max 4 (C + K))
       refine ⟨M, fun x hx q hq hqQ => ?_⟩
       have hCx : C ≤ x := (le_max_left _ _).trans ((le_max_left _ _).trans hx)
@@ -328,7 +381,7 @@ theorem recut955_p04_piece_h_mean_square
       let T : ℝ := Y / Real.sqrt (sieveQ ε x)
       let S := ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1)
       let D (χ : DirichletCharacter ℂ q) (t : ℝ) :=
-        ‖∑ m ∈ rightInterval ε x, (upperH ε Y m : ℂ) * χ (m : ZMod q) /
+        ‖∑ m ∈ rightInterval ε x, (b x m : ℂ) * χ (m : ZMod q) /
           (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / ((Y / P) ^ 2 + t ^ 2)
       let L := Y / (Y / P) ^ 2 * Real.log x ^ (-A')
       have hY := p04_Y_ge_two hε hx4
@@ -342,10 +395,10 @@ theorem recut955_p04_piece_h_mean_square
         exact mul_nonneg (div_nonneg hY0.le (sq_nonneg _))
           (Real.rpow_nonneg (Real.log_nonneg (by linarith)) _)
       have hDc (χ : DirichletCharacter ℂ q) : Continuous (D χ) :=
-        l34s_cont ε x q χ (upperH ε Y) (div_pos hY0 hP0)
+        l34s_cont ε x q χ (b x) (div_pos hY0 hP0)
       have hcentral := (hC x hCx q hq hqQ).2
-      have houter := recut955_h_outer_51 hε8 (by linarith : 1 < x)
-        hY q hq hqQ (hX x hXx) S
+      have houter := p04_bounded_outer_51 (by linarith : 1 < x)
+        hY q hq hqQ (hX x hXx) S (b x) (hb x hx4)
       change (∑ χ ∈ S, ∫ t in (-Y)..Y, D χ t) ≤ M * (Y / (Y / P) ^ 2) * Real.log x ^ (-A')
       calc
         _ = ∑ χ ∈ S, (((∫ t in (-Y)..(-T), D χ t) + (∫ t in T..Y, D χ t)) +
@@ -382,5 +435,26 @@ theorem recut955_p04_piece_h_mean_square
       (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hDM (sq_nonneg _)) hY)
         (Real.rpow_nonneg hlog _))
+
+/-- CONDITIONAL on recut955_h_central_51, Theorem 4 and Lemma 9. Rejoin the three
+height intervals in display 5.1, then apply the nonprincipal part of Lemma 29. -/
+theorem recut955_p04_piece_h_mean_square
+    (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
+    ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
+      ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
+        ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
+          z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
+          ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).erase 1,
+            ∫ y in (x ^ (11 / 20 + ε) / 2)..(3 * x ^ (11 / 20 + ε)),
+              ‖∑ m ∈ (rightInterval ε x).filter
+                  (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
+                ((upperH ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
+              C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
+  exact p04_window_of_central_51 hε (fun x m => upperH ε (x ^ (11 / 20 + ε)) m)
+    (fun _ hx _ hm => p04_h_abs_le hε8 (p04_Y_ge_two hε hx) hm)
+    (p04_piece_h_divisor_bound ε) (recut955_h_central_51 h4 h9 hε hε8)
 
 end LeanLab.BHP1997.DecompC165d
