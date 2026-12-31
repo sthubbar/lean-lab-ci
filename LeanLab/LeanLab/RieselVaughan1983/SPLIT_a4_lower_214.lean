@@ -21,7 +21,7 @@ theorem leaf_gamma_upper : eulerMascheroniConstant < (5772157 / 10000000 : ℝ) 
   sorry
 
 /-- LEAF: upper bound on the first Stieltjes constant used in the term minus four times it. -/
-theorem leaf_stieltjes1_upper : stieltjes1 < (-7281586 / 100000000 : ℝ) := by
+theorem leaf_stieltjes1_upper : stieltjes1 < (-7281584 / 100000000 : ℝ) := by
   sorry
 
 /-- LEAF: lower bound on log 2 squared over 4 as the constant term. -/
