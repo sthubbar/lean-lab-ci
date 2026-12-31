@@ -24,7 +24,60 @@ theorem leaf_P09_upper_band_cutoff_le_t372_u8r2 (B ε : ℝ)
       let P := Real.log X ^ B
       let T' := highCutoff Y P * P ^ 2
       P ^ (64 : ℕ) / 2 ≤ T' := by
-  sorry
+  let c : ℝ := 7 / 12 + ε / 2
+  have hc : 0 < c := by dsimp [c]; linarith
+  have hexp : 0 < 3 * c / 8 := by positivity
+  have hgrowth := (isLittleO_log_rpow_rpow_atTop (60 * B) hexp).bound
+    (show (0 : ℝ) < 2 by norm_num)
+  filter_upwards [hgrowth, Filter.eventually_gt_atTop (1 : ℝ)] with X hg hX
+  intro Y P T'
+  let L := Real.log X
+  have hX0 : 0 < X := by linarith
+  have hL : 0 < L := Real.log_pos hX
+  have hY : 0 < Y := by
+    dsimp only [Y, windowY]
+    exact Real.rpow_pos_of_pos hX0 _
+  have hP : 0 < P := by
+    dsimp only [P, L]
+    exact Real.rpow_pos_of_pos hL _
+  let E := Y ^ (1 / 8 : ℝ)
+  have hE : 0 < E := Real.rpow_pos_of_pos hY _
+  have hpowE (k : ℕ) : Y ^ ((1 / 8 : ℝ) * k) = E ^ k :=
+    Real.rpow_mul_natCast hY.le (1 / 8 : ℝ) k
+  have hY2 : Real.sqrt Y = E ^ 4 := by
+    rw [Real.sqrt_eq_rpow, ← hpowE 4]
+    norm_num
+  have hTeq : T' = E ^ 3 * P ^ 4 := by
+    change highCutoff Y P * P ^ 2 = _
+    unfold highCutoff
+    rw [hY2, show Y ^ (1 / 8 : ℝ) = E from rfl]
+    field_simp [hE.ne']
+  have hEdef : E = X ^ (c * (1 / 8 : ℝ)) := by
+    dsimp only [E, Y, windowY, c]
+    rw [← Real.rpow_mul hX0.le]
+  have hE3 : E ^ 3 = X ^ (3 * c / 8) := by
+    rw [hEdef, ← Real.rpow_mul_natCast hX0.le]
+    congr 1
+    push_cast
+    ring
+  have hP60 : P ^ (60 : ℕ) = L ^ (60 * B) := by
+    dsimp only [P]
+    rw [← Real.rpow_mul_natCast hL.le]
+    congr 1
+    push_cast
+    ring
+  have hg' : L ^ (60 * B) ≤ 2 * X ^ (3 * c / 8) := by
+    have hL' : 0 < Real.log X := hL
+    dsimp only [L]
+    simpa only [Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos hL' _),
+      abs_of_pos (Real.rpow_pos_of_pos hX0 _)] using hg
+  have hP64 : P ^ (64 : ℕ) = P ^ (60 : ℕ) * P ^ (4 : ℕ) := by
+    rw [show 64 = 60 + 4 by norm_num, pow_add]
+  rw [hTeq, hP64, hP60, hE3]
+  calc
+    L ^ (60 * B) * P ^ 4 / 2 ≤ (2 * X ^ (3 * c / 8)) * P ^ 4 / 2 := by
+      gcongr
+    _ = X ^ (3 * c / 8) * P ^ 4 := by ring
 
 /-- LEAF. Step 2 of the upper-band split: the lower subband estimate. The
 frequency range is `P ^ 64 / 2 ≤ |t|`, `T' < |t|` and
