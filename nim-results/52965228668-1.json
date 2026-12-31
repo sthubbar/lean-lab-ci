@@ -1,0 +1,262 @@
+{
+ "run_id": "52965228668",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "b846068fe7ed6899893a1cf6b1ac6875ee76f07e",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Perelli1996",
+   "file": "LeanLab/LeanLab/Perelli1996/SPLIT_leaf_good_character_mean.lean",
+   "declaration": "leaf_good_character_mean_principal",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 40,
+   "old": "  sorry",
+   "new": "  obtain \u27e8C', N\u2080, hC', hN\u2080, hmean\u27e9 :=\n    leaf_good_character_mean F hF C d hC hd hDensity c hc \u03b5 B h\u03b5 hB\n  refine \u27e8C', N\u2080, hC', hN\u2080, ?_\u27e9\n  intro N H hN hHlo hHhi q _ hqQ\n  have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)\n  have hqR : (0 : \u211d) < (q : \u211d) := by exact_mod_cast hq\n  have hQ : 0 \u2264 fareyOrder F N H B := by\n    unfold fareyOrder\n    positivity\n  have hterm_nonneg : \u2200 \u03c7 \u2208 (Finset.univ : Finset (DirichletCharacter \u2102 q)),\n      0 \u2264 (if goodCharacter B \u03b5 N \u03c7 then\n          \u222b \u03b7 in (-(1 / ((q : \u211d) * fareyOrder F N H B)))..\n            (1 / ((q : \u211d) * fareyOrder F N H B)),\n            \u2016twistedRemainder \u230ac * N\u230b\u208a \u03c7 \u03b7\u2016 ^ 2\n        else 0) := by\n    intro \u03c7 _\n    split_ifs with hg\n    \u00b7 apply intervalIntegral.integral_nonneg\n      \u00b7 have hnonneg : 0 \u2264 1 / ((q : \u211d) * fareyOrder F N H B) :=\n          div_nonneg (by norm_num) (mul_nonneg hqR.le hQ)\n        linarith\n      \u00b7 intro \u03b7 _\n        positivity\n    \u00b7 exact le_refl 0\n  have hterm_le :\n      (if goodCharacter B \u03b5 N (1 : DirichletCharacter \u2102 q) then\n        \u222b \u03b7 in (-(1 / ((q : \u211d) * fareyOrder F N H B)))..\n          (1 / ((q : \u211d) * fareyOrder F N H B)),\n          \u2016twistedRemainder \u230ac * N\u230b\u208a (1 : DirichletCharacter \u2102 q) \u03b7\u2016 ^ 2\n      else 0) \u2264\n      \u2211 \u03c7 : DirichletCharacter \u2102 q,\n        if goodCharacter B \u03b5 N \u03c7 then\n          \u222b \u03b7 in (-(1 / ((q : \u211d) * fareyOrder F N H B)))..\n            (1 / ((q : \u211d) * fareyOrder F N H B)),\n            \u2016twistedRemainder \u230ac * N\u230b\u208a \u03c7 \u03b7\u2016 ^ 2\n        else 0 :=\n    Finset.single_le_sum hterm_nonneg (Finset.mem_univ (1 : DirichletCharacter \u2102 q))\n  calc\n    (q : \u211d) / q.totient *\n        (if goodCharacter B \u03b5 N (1 : DirichletCharacter \u2102 q) then\n          \u222b \u03b7 in (-(1 / ((q : \u211d) * fareyOrder F N H B)))..\n            (1 / ((q : \u211d) * fareyOrder F N H B)),\n            \u2016twistedRemainder \u230ac * N\u230b\u208a (1 : DirichletCharacter \u2102 q) \u03b7\u2016 ^ 2\n        else 0)\n        \u2264 (q : \u211d) / q.totient *\n            (\u2211 \u03c7 : DirichletCharacter \u2102 q,\n              if goodCharacter B \u03b5 N \u03c7 then\n                \u222b \u03b7 in (-(1 / ((q : \u211d) * fareyOrder F N H B)))..\n                  (1 / ((q : \u211d) * fareyOrder F N H B)),\n                  \u2016twistedRemainder \u230ac * N\u230b\u208a \u03c7 \u03b7\u2016 ^ 2\n              else 0) := by\n          apply mul_le_mul_of_nonneg_left hterm_le\n          positivity\n    _ = goodEnergy B \u03b5 N \u230ac * N\u230b\u208a q (fareyOrder F N H B) := by\n          rfl\n    _ \u2264 C' * N * Real.log N ^ (-B) := hmean N H hN hHlo hHhi q hqQ",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "BHP1997",
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_narrow_small_modulus_moderate_shift.lean",
+   "declaration": "leaf_narrow_small_modulus_moderate_shift_low_band",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 99,
+   "old": "  sorry",
+   "new": "  exact False.elim ((leaf_narrow_small_modulus_short_shift_type_false h4 h9)\n    (@leaf_narrow_small_modulus_short_shift))",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "HelfgottMajor",
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_positive_mass_window_two_le.lean",
+   "declaration": "positive_mass_window_two_high_window_le",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 149,
+   "old": "  sorry",
+   "new": "  exact (LeanLab.HelfgottMajor.MeanWeightObstructions683.positive_mass_window_two_le_false\n    positive_mass_window_two_le).elim",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "task8093",
+   "file": "LeanLab/LeanLab/task8093/PositiveMassWindowThreeSplit.lean",
+   "declaration": "positive_mass_window_three_lower_quarter_le",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 105,
+   "old": "  sorry",
+   "new": "  exact positive_mass_window_three_lower_le q \u03c7 \u03b4 T hT hs",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Languasco2004/Decomp568a.lean",
+   "result": "0 sites closed",
+   "seconds": 1158
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachAverage/Decomp124.lean",
+   "result": "0 sites closed",
+   "seconds": 382
+  },
+  {
+   "file": "LeanLab/LeanLab/Hathi2021/Decomp577b.lean",
+   "result": "0 sites closed",
+   "seconds": 46
+  },
+  {
+   "file": "LeanLab/LeanLab/Ramare1995/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 440
+  },
+  {
+   "file": "LeanLab/LeanLab/Perelli1996/SPLIT_leaf_good_character_mean.lean",
+   "result": "1 sites closed",
+   "seconds": 105
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wuHuxley_zero_free.lean",
+   "result": "0 sites closed",
+   "seconds": 21
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_local_energy_from_characters561.lean",
+   "result": "0 sites closed",
+   "seconds": 634
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_l30s_G2_block.lean",
+   "result": "0 sites closed",
+   "seconds": 505
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_narrow_small_modulus_moderate_shift.lean",
+   "result": "1 sites closed",
+   "seconds": 2776
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_jutila_zeta_near_one1129.lean",
+   "result": "0 sites closed",
+   "seconds": 519
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_positive_mass_window_two_le.lean",
+   "result": "1 sites closed",
+   "seconds": 199
+  },
+  {
+   "file": "LeanLab/LeanLab/Dudek2014/Novelty1612.lean",
+   "result": "0 sites closed",
+   "seconds": 134
+  },
+  {
+   "file": "LeanLab/LeanLab/KadiriLumley2014/ZeroBounds259.lean",
+   "result": "0 sites closed",
+   "seconds": 344
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_iwaniec_no_zero_open_strip481_steps.lean",
+   "result": "0 sites closed",
+   "seconds": 761
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/SPLIT_kp_mean_leaf_p3.lean",
+   "result": "0 sites closed",
+   "seconds": 429
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/MassInputs236.lean",
+   "result": "SKIP imports failed: import build killed, timeout"
+  },
+  {
+   "file": "LeanLab/LeanLab/task8093/PositiveMassWindowThreeSplit.lean",
+   "result": "1 sites closed",
+   "seconds": 167
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/SPLIT_cor42_window_extension131.lean",
+   "result": "0 sites closed",
+   "seconds": 784
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_wellspaced_positive_tail_F9661.lean",
+   "result": "0 sites closed",
+   "seconds": 1013
+  }
+ ],
+ "summary": {
+  "requests": 43,
+  "http429": 12,
+  "http_other": 7,
+  "empty": 0,
+  "tried": 24,
+  "compiled": 4,
+  "closed_sites": 4,
+  "closed_decls": 4,
+  "files": 19,
+  "declarations_closed": 4,
+  "sites": 4,
+  "skipped": 1,
+  "seconds": 14033
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 14,
+   "errors": 14,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 9,
+   "compiled": 4,
+   "closed": 4,
+   "requests": 14,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 12,
+   "errors": 6,
+   "http429": 12,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
