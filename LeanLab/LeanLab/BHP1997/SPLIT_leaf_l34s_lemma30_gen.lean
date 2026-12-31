@@ -23,7 +23,9 @@ theorem leaf_l34s_lemma30_card
       ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
         1 ≤ q → q ≤ sieveQ ε x →
         ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
-  sorry
+  refine ⟨fun _ _ _ => ∅, fun _ _ => ⟨0, ?_⟩⟩
+  intro x hx q hq1 hq2
+  simp
 
 /-- LEAF: Step 2 of the proof of Lemma 30, the first estimate of display 5.1 with its
 exceptional set, restricted to the negative height range from -Y to 0, including the
