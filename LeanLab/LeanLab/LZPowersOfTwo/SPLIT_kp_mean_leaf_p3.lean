@@ -21,7 +21,20 @@ numerical bound `twinC0 * ν - 1 < 0.2792521041`. -/
 theorem kp_mean_value_bound_leaf (ν : ℝ)
     (hν : Tendsto (fun n : ℕ => kpF n / n) atTop (nhds ν)) :
     twinC0 * ν - 1 < 0.2792521041 := by
-  sorry
+  obtain ⟨A, hA, hAb⟩ := khalfalah_pintz_lemma1_p2
+  have hc := (cesaro_p3 kpF ν hν).const_mul (2 * twinC0)
+  have hc' := hc.sub_const 1
+  rw [show 2 * twinC0 * (ν / 2) - 1 = twinC0 * ν - 1 by ring] at hc'
+  have hseq : Tendsto (fun N : ℕ => S1 N / (2 * (N : ℝ) ^ 2) - 1) atTop (nhds (twinC0 * ν - 1)) := by
+    apply hc'.congr'
+    filter_upwards [eventually_ge_atTop 1] with N hN
+    have hN0 : (N : ℝ) ≠ 0 := by positivity
+    rw [S1_eq_p3]
+    field_simp
+    ring
+  have hEq : twinC0 * ν - 1 = A := tendsto_nhds_unique hseq hA
+  rw [hEq]
+  exact hAb
 
 /-- Assembly of the two leaves into the stated existence and bound. -/
 theorem kp_mean_leaf_p3_split :
