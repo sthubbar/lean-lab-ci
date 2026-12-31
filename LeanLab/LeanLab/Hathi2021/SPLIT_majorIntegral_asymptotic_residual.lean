@@ -1776,6 +1776,39 @@ theorem truncatedSeries_middle_tail (C η : ℝ) (hC : 1 < C) (hη : 0 < η) :
   have hfinal := hLHS_crude.trans hfinal_pow
   simpa [S_Q, S_n, K] using hfinal
 
+/-- Hu page 193. The defining series is absolutely summable for a nonzero residual. -/
+theorem singularCoefficient_norm_summable_of_ne_zero (r : ℤ) (hr0 : r ≠ 0) :
+    Summable (fun q : ℕ => ‖singularCoefficient r (q + 1)‖) := by
+  classical
+  let Ctail1 : ℝ := ((2 ^ 17 : ℝ) * ((16 ^ 17 : ℕ) : ℝ) ^ (3 / 2 : ℝ)) *
+      ((3 * (5 ^ 256 : ℝ)) * ((r.natAbs : ℝ) + 1) ^ (1 / 24 : ℝ)) / Real.sqrt 1
+  apply summable_of_sum_le (f := fun q : ℕ => ‖singularCoefficient r (q + 1)‖) (c := Ctail1)
+  · intro q
+    exact norm_nonneg _
+  · intro u
+    let E := u.image (fun q : ℕ => q + 1)
+    have hinj : Set.InjOn (fun q : ℕ => q + 1) (↑u : Set ℕ) := by
+      intro a ha b hb hab
+      change a + 1 = b + 1 at hab
+      omega
+    have hEq : (∑ q ∈ u, ‖singularCoefficient r (q + 1)‖) =
+        ∑ e ∈ E, ‖singularCoefficient r e‖ := by
+      exact (Finset.sum_image (f := fun e : ℕ => ‖singularCoefficient r e‖)
+        (g := fun q : ℕ => q + 1) hinj).symm
+    have hEge : ∀ e ∈ E, (1 : ℝ) ≤ (e : ℝ) := by
+      intro e he
+      rcases Finset.mem_image.mp he with ⟨q, hq, rfl⟩
+      norm_num
+    have htail := singularCoeff_sum_tail_h8w3p r hr0 E one_pos hEge
+    calc (∑ q ∈ u, ‖singularCoefficient r (q + 1)‖)
+        = ∑ e ∈ E, ‖singularCoefficient r e‖ := hEq
+      _ ≤ ((2 ^ 17 : ℝ) * ((16 ^ 17 : ℕ) : ℝ) ^ (3 / 2 : ℝ)) *
+            ((3 * (5 ^ 256 : ℝ)) * ((r.natAbs : ℝ) + 1) ^ (1 / 24 : ℝ)) /
+            Real.sqrt 1 := htail
+      _ = Ctail1 := by dsimp [Ctail1]
+
+#print axioms singularCoefficient_norm_summable_of_ne_zero
+
 /-- LEAF: Step four of the major arc evaluation, the outer singular series
 tail. The difference between the infinite singular series and the finite
 singular coefficient sum up to n, multiplied by pi m over four and viewed as
@@ -1838,34 +1871,7 @@ theorem truncatedSeries_outer_tail (C η : ℝ) (hC : 1 < C) (hη : 0 < η) :
     exact_mod_cast h2
   have hmabs_le : (m.natAbs : ℝ) ≤ (n : ℝ) := by exact_mod_cast hnat_le_n
   have hsum_m_plus : (m.natAbs : ℝ) + 1 ≤ 2 * (n : ℝ) := by linarith
-  -- summability
-  let Ctail1 : ℝ := ((2 ^ 17 : ℝ) * ((16 ^ 17 : ℕ) : ℝ) ^ (3 / 2 : ℝ)) *
-      ((3 * (5 ^ 256 : ℝ)) * ((m.natAbs : ℝ) + 1) ^ (1 / 24 : ℝ)) / Real.sqrt 1
-  have hsum_norm : Summable (fun q : ℕ => ‖singularCoefficient m (q + 1)‖) := by
-    apply summable_of_sum_le (f := fun q : ℕ => ‖singularCoefficient m (q + 1)‖) (c := Ctail1)
-    · intro q
-      exact norm_nonneg _
-    · intro u
-      let E := u.image (fun q : ℕ => q + 1)
-      have hinj : Set.InjOn (fun q : ℕ => q + 1) (↑u : Set ℕ) := by
-        intro a ha b hb hab
-        change a + 1 = b + 1 at hab
-        omega
-      have hEq : (∑ q ∈ u, ‖singularCoefficient m (q + 1)‖) =
-          ∑ e ∈ E, ‖singularCoefficient m e‖ := by
-        exact (Finset.sum_image (f := fun e : ℕ => ‖singularCoefficient m e‖)
-          (g := fun q : ℕ => q + 1) hinj).symm
-      have hEge : ∀ e ∈ E, (1 : ℝ) ≤ (e : ℝ) := by
-        intro e he
-        rcases Finset.mem_image.mp he with ⟨q, hq, rfl⟩
-        norm_num
-      have htail := singularCoeff_sum_tail_h8w3p m hm0 E one_pos hEge
-      calc (∑ q ∈ u, ‖singularCoefficient m (q + 1)‖)
-          = ∑ e ∈ E, ‖singularCoefficient m e‖ := hEq
-        _ ≤ ((2 ^ 17 : ℝ) * ((16 ^ 17 : ℕ) : ℝ) ^ (3 / 2 : ℝ)) *
-              ((3 * (5 ^ 256 : ℝ)) * ((m.natAbs : ℝ) + 1) ^ (1 / 24 : ℝ)) /
-              Real.sqrt 1 := htail
-        _ = Ctail1 := by dsimp [Ctail1]
+  have hsum_norm := singularCoefficient_norm_summable_of_ne_zero m hm0
   have hsum : Summable (fun q : ℕ => singularCoefficient m (q + 1)) := hsum_norm.of_norm
   -- finite sum equals zero-index shifted
   have hfin_eq : (∑ q ∈ Finset.range (n + 1), singularCoefficient m q) =
