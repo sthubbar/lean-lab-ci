@@ -15,7 +15,10 @@
 # EIGHTH PROVIDER, lrefresh 20261214T2330Z: Volcengine Ark Doubao and DeepSeek free token models listed in repo variable VOLC_FREE_MODELS only,
 # NIM_VK_CALLS 2 per shard; empty list or secret logs SKIP, since a model past its free tokens bills. Secret VOLCENGINE_API_KEY.
 # SCHEDULE BACKSTOP: GitHub fires this repo's crons hours late or not at all, so sweep_import.py on the PC dispatches a run when none started in 3 h. Test by hand: POST actions/workflows/nim-sweep.yml/dispatches {"ref":"main","inputs":{"force":"true"}}
+# ONE PROVIDER RUN, lrefresh 20261231T1400Z: dispatch inputs provider and co_calls run one provider alone, in its own concurrency group, to use a free quota that ends soon, first use
+# Cohere, whose free month ends 12-31. sweep_import.py does not count such a run as the normal sweep. Empty inputs change nothing. Old copy scripts/ci/old/20261231Q-nim-sweep.yml
 name: nim-sweep
+run-name: ${{ inputs.provider != '' && format('nim-sweep only {0}', inputs.provider) || 'nim-sweep' }}
 on:
   schedule:
     - cron: '23 1-23/3 * * *'
@@ -33,11 +36,19 @@ on:
         description: 'Sites to try per shard'
         required: false
         default: '25'
+      provider:
+        description: 'Run only this provider, for example cohere; empty runs all'
+        required: false
+        default: ''
+      co_calls:
+        description: 'Cohere calls per shard'
+        required: false
+        default: '3'
 permissions:
   contents: write
   actions: read
 concurrency:
-  group: nim-sweep
+  group: ${{ inputs.provider != '' && format('nim-sweep-{0}', inputs.provider) || 'nim-sweep' }}
   cancel-in-progress: false
 jobs:
   sweep:
@@ -129,7 +140,8 @@ jobs:
           NIM_POE_EXPECT: '3'
           NIM_CF_NEURONS: '1125'
           NIM_OC_SITES: '10'
-          NIM_CO_CALLS: '3'
+          NIM_CO_CALLS: ${{ inputs.co_calls || '3' }}
+          NIM_ONLY: ${{ inputs.provider }}
           NIM_RPM: '6'
           NIM_SITES: ${{ inputs.sites || '25' }}
           NIM_RUNGS: 'mistralai/mistral-large-4-1t-a52b:low,z-ai/glm-5.3-flash:high'

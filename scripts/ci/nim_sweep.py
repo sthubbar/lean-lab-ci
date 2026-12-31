@@ -83,9 +83,10 @@ CAPS = {"requesty": RQ_CALLS, "dashscope": DS_CALLS, "volcengine": VK_CALLS}
 SENTS = {k: [] for k in PROVS}; SENT = SENTS["nvidia"]
 def live():
     """providers with a key and budget left; a missing key gives one SKIP line per provider"""
-    out = []
+    out = []; only = os.environ.get("NIM_ONLY", "").strip()  # ONE PROVIDER RUN, lrefresh 20261231T1400Z, from the dispatch input provider
     for k, env in (("nvidia", ("NVIDIA_API_KEY",)), ("cloudflare", ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")), ("opencode", ("OPENCODE_API_KEY",)), ("cohere", ("COHERE_API_KEY",)), ("poe", ("POE_API_KEY",)),
                       ("requesty", ("REQUESTY_API_KEY",)), ("dashscope", ("DASHSCOPE_API_KEY",)), ("volcengine", ("VOLCENGINE_API_KEY",))):
+        if only and k != only: continue
         miss = [e for e in env if not os.environ.get(e)]
         if miss:
             if k not in SKIPPED: SKIPPED.add(k); summary_line(f"NIM PROVIDER SKIP {k}: env {' '.join(miss)} empty")
@@ -394,7 +395,7 @@ def shard(i, n, outdir, run):
                                sites=len(items), skipped=sum(1 for x in per if x["result"].startswith("SKIP")), seconds=int(time.time() - T0)), "providers": PS}
         f = os.path.join(outdir, f"{run}-{i}.json"); json.dump(res, open(f, "w"), indent=1); return f
     for p in files:
-        if STATS["tried"] >= MAX_SITES or time.time() - T0 > DEADLINE: break
+        if STATS["tried"] >= MAX_SITES or time.time() - T0 > DEADLINE or not live(): break  # no provider has budget left: stop building files
         lines = open(p, encoding="utf-8").read().split("\n")
         if len(lines) > SW.MAX_LINES: continue
         S, ds = SW.sites(lines)
