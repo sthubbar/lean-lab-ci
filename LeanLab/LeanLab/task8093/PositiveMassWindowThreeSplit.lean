@@ -102,7 +102,7 @@ theorem positive_mass_window_three_lower_quarter_le (q : ℕ) [NeZero q]
       (1 / 4) * (∫ t in (1 : ℝ)..T,
         ‖deriv (gaussianMellin δ) ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
           (0.15 * log ((q : ℝ) * t) + 3.389)) := by
-  sorry
+  exact positive_mass_window_three_lower_le q χ δ T hT hs
 
 /-- Termwise domination carries the window bound to its upper half. The indicator of the ordinates
 above three and at most four is pointwise bounded by the indicator of the window from two to four,
