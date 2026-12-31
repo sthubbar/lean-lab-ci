@@ -1,5 +1,6 @@
 import LeanLab.HelfgottMajor.SPLIT_low_zero_deriv_bounds_thirteen_seventeen
 import LeanLab.HelfgottMajor.SPLIT_low_zero_L_norm_circle_helpers_k7q2
+import LeanLab.HelfgottMajor.SPLIT_low_zero_L_norm_circle_q17main_w4n9c
 
 /-!
 # Split of the disk size leaves at conductors `13` and `17` by maximum modulus, burst 20261129 S3
@@ -2406,7 +2407,9 @@ theorem seventeen_L_grid_le (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitiv
     (hd : ‖ρ₀ - ⟨1 / 2, 39131 / 100000⟩‖ < 1 / 100) (k : ℤ)
     (hk : |k| ≤ 16) :
     ‖DirichletCharacter.LFunction χ (circleMap ⟨1 / 2, 39131 / 100000⟩ (101 / 100) (π * k / 16))‖ ≤ 7 / 2 := by
-  sorry
+  subst hq
+  have h := grid_bound_17_w4n9c χ hχ ρ₀ hL hd k hk
+  linarith
 
 /-- Circle bound at conductor `17`: `|L(w, χ)| ≤ 5` for every `w` with `|w - c| = 101/100`.
 Proved from the LEAFs `seventeen_L_deriv_circle_le` and `seventeen_L_grid_le` by
