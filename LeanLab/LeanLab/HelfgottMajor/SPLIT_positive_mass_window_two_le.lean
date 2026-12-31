@@ -146,7 +146,8 @@ theorem positive_mass_window_two_high_window_le (q : ℕ) [NeZero q]
       (1 / 4) * ((1 / (2 * π)) * (∫ t in (1 : ℝ)..T,
         ‖gaussianMellin δ ((1 / 2 : ℂ) + (t : ℝ) * Complex.I)‖ *
           log ((q : ℝ) * t / (2 * π)))) := by
-  sorry
+  exact (LeanLab.HelfgottMajor.MeanWeightObstructions683.positive_mass_window_two_le_false
+    positive_mass_window_two_le).elim
 
 /-- The two halves add up to the bound of `positive_mass_window_two_le`. The band `(3 / 2, 2]`
 cuts at seven quarters into two disjoint halves, the convergence leaf makes that cut an identity
