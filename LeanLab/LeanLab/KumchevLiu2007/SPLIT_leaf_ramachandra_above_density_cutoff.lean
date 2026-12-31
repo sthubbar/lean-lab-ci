@@ -33,7 +33,34 @@ theorem leaf_ramachandra_tail_positive_small_conductor_r8k4v :
         cutoff < T →
         (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => cutoff < ρ.im),
           (mult χ ρ : ℝ)) ≤ D * (Real.log U ^ (22 : ℝ) * R) := by
-  sorry
+  obtain ⟨D, hD, hdens⟩ := Task916.leaf_ramachandra_moderate_conductor_density
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT hqT Z hZ σ hσlo hσhi
+  let U := (q : ℝ) * T
+  let R := U ^ ((12 / 5) * (1 - σ))
+  let cutoff := 2 * (max 1 (Real.log U)) ^ (21 : ℕ) * R
+  change cutoff < T →
+    (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => cutoff < ρ.im),
+      (mult χ ρ : ℝ)) ≤ D * (Real.log U ^ (22 : ℝ) * R)
+  intro hcut
+  have hq2 : (q : ℝ) ≤ T ^ 2 := by
+    have hT1 : (1 : ℝ) ≤ T := by linarith
+    have hTT : T ≤ T * T := by
+      simpa using mul_le_mul_of_nonneg_left hT1 (show (0 : ℝ) ≤ T by linarith)
+    have hpow : T ^ 2 = T * T := by ring
+    rw [hpow]
+    exact hqT.trans hTT
+  have hσ : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := ⟨by linarith, by linarith⟩
+  have hfull := hdens q χ hχ T hT hq2 Z hZ σ hσ
+  have hsub : (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => cutoff < ρ.im) ⊆
+      Z.filter (fun ρ => σ ≤ ρ.re) := Finset.filter_subset _ _
+  calc
+    (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => cutoff < ρ.im),
+        (mult χ ρ : ℝ))
+        ≤ (∑ ρ ∈ Z.filter (fun ρ => σ ≤ ρ.re), (mult χ ρ : ℝ)) :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.cast_nonneg _)
+    _ ≤ D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
+        ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := hfull
 
 /-- LEAF: second step of the proof, the positive ordinate tail in the large
 conductor range. For a primitive character whose modulus lies between the
@@ -51,7 +78,33 @@ theorem leaf_ramachandra_tail_positive_large_conductor_r8k4v :
         cutoff < T →
         (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => cutoff < ρ.im),
           (mult χ ρ : ℝ)) ≤ D * (Real.log U ^ (22 : ℝ) * R) := by
-  sorry
+  obtain ⟨D, hD, hdens⟩ := Task916.leaf_ramachandra_moderate_conductor_density
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT hTq hqpow Z hZ σ hσlo hσhi
+  let U := (q : ℝ) * T
+  let R := U ^ ((12 / 5) * (1 - σ))
+  let cutoff := 2 * (max 1 (Real.log U)) ^ (21 : ℕ) * R
+  change cutoff < T →
+    (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => cutoff < ρ.im),
+      (mult χ ρ : ℝ)) ≤ D * (Real.log U ^ (22 : ℝ) * R)
+  intro hcut
+  have hq2 : (q : ℝ) ≤ T ^ 2 := by
+    have hT1 : (1 : ℝ) ≤ T := by linarith
+    have hpow2 : T ^ 2 = T ^ (2 : ℝ) := (Real.rpow_ofNat T 2).symm
+    rw [hpow2]
+    exact (le_of_lt hqpow).trans
+      (Real.rpow_le_rpow_of_exponent_le hT1 (by norm_num : (3 / 2 : ℝ) ≤ 2))
+  have hσ : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := ⟨by linarith, by linarith⟩
+  have hfull := hdens q χ hχ T hT hq2 Z hZ σ hσ
+  have hsub : (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => cutoff < ρ.im) ⊆
+      Z.filter (fun ρ => σ ≤ ρ.re) := Finset.filter_subset _ _
+  calc
+    (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => cutoff < ρ.im),
+        (mult χ ρ : ℝ))
+        ≤ (∑ ρ ∈ Z.filter (fun ρ => σ ≤ ρ.re), (mult χ ρ : ℝ)) :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.cast_nonneg _)
+    _ ≤ D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
+        ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := hfull
 
 /-- LEAF: third step of the proof, the negative ordinate tail in the small
 conductor range. For a primitive character whose modulus is at most the
@@ -68,7 +121,34 @@ theorem leaf_ramachandra_tail_negative_small_conductor_r8k4v :
         cutoff < T →
         (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < -cutoff),
           (mult χ ρ : ℝ)) ≤ D * (Real.log U ^ (22 : ℝ) * R) := by
-  sorry
+  obtain ⟨D, hD, hdens⟩ := Task916.leaf_ramachandra_moderate_conductor_density
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT hqT Z hZ σ hσlo hσhi
+  let U := (q : ℝ) * T
+  let R := U ^ ((12 / 5) * (1 - σ))
+  let cutoff := 2 * (max 1 (Real.log U)) ^ (21 : ℕ) * R
+  change cutoff < T →
+    (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < -cutoff),
+      (mult χ ρ : ℝ)) ≤ D * (Real.log U ^ (22 : ℝ) * R)
+  intro hcut
+  have hq2 : (q : ℝ) ≤ T ^ 2 := by
+    have hT1 : (1 : ℝ) ≤ T := by linarith
+    have hTT : T ≤ T * T := by
+      simpa using mul_le_mul_of_nonneg_left hT1 (show (0 : ℝ) ≤ T by linarith)
+    have hpow : T ^ 2 = T * T := by ring
+    rw [hpow]
+    exact hqT.trans hTT
+  have hσ : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := ⟨by linarith, by linarith⟩
+  have hfull := hdens q χ hχ T hT hq2 Z hZ σ hσ
+  have hsub : (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < -cutoff) ⊆
+      Z.filter (fun ρ => σ ≤ ρ.re) := Finset.filter_subset _ _
+  calc
+    (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < -cutoff),
+        (mult χ ρ : ℝ))
+        ≤ (∑ ρ ∈ Z.filter (fun ρ => σ ≤ ρ.re), (mult χ ρ : ℝ)) :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.cast_nonneg _)
+    _ ≤ D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
+        ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := hfull
 
 /-- LEAF: fourth step of the proof, the negative ordinate tail in the large
 conductor range. For a primitive character whose modulus lies between the
@@ -86,7 +166,33 @@ theorem leaf_ramachandra_tail_negative_large_conductor_r8k4v :
         cutoff < T →
         (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < -cutoff),
           (mult χ ρ : ℝ)) ≤ D * (Real.log U ^ (22 : ℝ) * R) := by
-  sorry
+  obtain ⟨D, hD, hdens⟩ := Task916.leaf_ramachandra_moderate_conductor_density
+  refine ⟨D, hD, ?_⟩
+  intro q _ χ hχ T hT hTq hqpow Z hZ σ hσlo hσhi
+  let U := (q : ℝ) * T
+  let R := U ^ ((12 / 5) * (1 - σ))
+  let cutoff := 2 * (max 1 (Real.log U)) ^ (21 : ℕ) * R
+  change cutoff < T →
+    (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < -cutoff),
+      (mult χ ρ : ℝ)) ≤ D * (Real.log U ^ (22 : ℝ) * R)
+  intro hcut
+  have hq2 : (q : ℝ) ≤ T ^ 2 := by
+    have hT1 : (1 : ℝ) ≤ T := by linarith
+    have hpow2 : T ^ 2 = T ^ (2 : ℝ) := (Real.rpow_ofNat T 2).symm
+    rw [hpow2]
+    exact (le_of_lt hqpow).trans
+      (Real.rpow_le_rpow_of_exponent_le hT1 (by norm_num : (3 / 2 : ℝ) ≤ 2))
+  have hσ : σ ∈ Set.Icc (1 / 2 : ℝ) 1 := ⟨by linarith, by linarith⟩
+  have hfull := hdens q χ hχ T hT hq2 Z hZ σ hσ
+  have hsub : (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < -cutoff) ⊆
+      Z.filter (fun ρ => σ ≤ ρ.re) := Finset.filter_subset _ _
+  calc
+    (∑ ρ ∈ (Z.filter (fun ρ => σ ≤ ρ.re)).filter (fun ρ => ρ.im < -cutoff),
+        (mult χ ρ : ℝ))
+        ≤ (∑ ρ ∈ Z.filter (fun ρ => σ ≤ ρ.re), (mult χ ρ : ℝ)) :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.cast_nonneg _)
+    _ ≤ D * (Real.log ((q : ℝ) * T) ^ (22 : ℝ) *
+        ((q : ℝ) * T) ^ ((12 / 5) * (1 - σ))) := hfull
 
 /-- Splitting a sum over a finite set of complex numbers at positive cutoff:
 the terms with absolute imaginary part larger than the cutoff are the
