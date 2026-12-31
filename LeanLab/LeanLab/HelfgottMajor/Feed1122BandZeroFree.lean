@@ -4,6 +4,9 @@ import LeanLab.HelfgottMajor.DecompF3164
 import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux9_r8k2d
 import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux12_z4q7
 import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux8_z4q7
+import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux7_k7q2
+import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux13Main_k7q2
+import LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux17_r8k2d
 /-!
 # S125 re-split of the conductor leaves of the band above height one
 `Feed1122BandAboveOne.lean` and `DecompF1607.lean` leave, for each conductor
@@ -155,7 +158,7 @@ argument principle count and by sign changes of the Hardy function. -/
 theorem band_window_zero_free_level_seven (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 7) :
     ∀ ρ ∈ stripZeros χ (2 * Real.pi * Real.exp 1 / (q : ℝ)), ρ.im ≤ 1 := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux7K.band_window_zero_free_level_seven_aux_k7q2 χ hχ hq
 /-- Twin of `Feed1122BandAboveOne.band_above_one_card_level_seven`, same statement, from the zero free LEAF of conductor `7`. -/
 theorem band_above_one_card_level_seven_s125 (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 7) :
@@ -257,7 +260,7 @@ argument principle count and by sign changes of the Hardy function. -/
 theorem band_window_zero_free_level_thirteen (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 13) :
     ∀ ρ ∈ stripZeros χ (2 * Real.pi * Real.exp 1 / (q : ℝ)), ρ.im ≤ 1 := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux13.band_window_zero_free_level_thirteen_aux_k7q2 χ hχ hq
 /-- Twin of `ZeroCount1623.book_count_band_above_one_mult_le_card_level_thirteen_F1607`, same statement, from the zero free LEAF of conductor `13`. -/
 theorem band_above_one_card_level_thirteen_s125 (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 13) :
@@ -2932,7 +2935,7 @@ argument principle count and by sign changes of the Hardy function. -/
 theorem band_window_zero_free_level_seventeen (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 17) :
     ∀ ρ ∈ stripZeros χ (2 * Real.pi * Real.exp 1 / (q : ℝ)), ρ.im ≤ 1 := by
-  sorry
+  exact LeanLab.HelfgottMajor.Feed1122BandZeroFreeAux17.band_window_zero_free_level_seventeen_aux_r8k2d χ hχ hq
 /-- Twin of `ZeroCount1623.book_count_band_above_one_mult_le_card_level_seventeen_F1607`, same statement, from the zero free LEAF of conductor `17`. -/
 theorem band_above_one_card_level_seventeen_s125 (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (hq : q = 17) :
