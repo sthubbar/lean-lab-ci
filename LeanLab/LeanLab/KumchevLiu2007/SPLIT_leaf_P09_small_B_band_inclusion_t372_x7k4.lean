@@ -24,14 +24,18 @@ variable `t` for every finite support `S` and every coefficient sequence `c`,
 hence integrable on any closed bounded interval. -/
 theorem leaf_P09_band_cont_k7q2 (S : Finset ℕ) (c : ℕ → ℂ) :
     Continuous (fun t : ℝ => ‖logPolynomial S c t‖ ^ 4) := by
-  sorry
+  have hcont : Continuous (fun t : ℝ => logPolynomial S c t) := by
+    unfold logPolynomial LeanLab.PNTPort.LargeSieve.e
+    fun_prop
+  exact hcont.norm.pow 4
 
 /-- LEAF. Second step of `leaf_P09_small_B_band_inclusion_t372_x7k4`: the
 fourth power of the norm of the log polynomial is nonnegative at every real
 frequency `t`. -/
 theorem leaf_P09_band_nonneg_k7q2 (S : Finset ℕ) (c : ℕ → ℂ) :
     ∀ t : ℝ, 0 ≤ ‖logPolynomial S c t‖ ^ 4 := by
-  sorry
+  intro t
+  exact pow_nonneg (norm_nonneg _) 4
 
 /-- LEAF. Third step of `leaf_P09_small_B_band_inclusion_t372_x7k4`: the
 frequency band `{t | P ^ 64 / 2 ≤ |t| ∧ |t| ≤ 2 * T'}` is contained in the
@@ -39,7 +43,8 @@ symmetric interval `Icc (-(2 * T')) (2 * T')` for every real `P` and `T'`. -/
 theorem leaf_P09_band_subset_k7q2 (P T' : ℝ) :
     {t : ℝ | P ^ (64 : ℕ) / 2 ≤ |t| ∧ |t| ≤ 2 * T'} ⊆
       Set.Icc (-(2 * T')) (2 * T') := by
-  sorry
+  intro t ht
+  exact abs_le.mp ht.2
 
 /-- LEAF. Fourth step of `leaf_P09_small_B_band_inclusion_t372_x7k4`: a
 general set-integral monotonicity estimate, namely that for a continuous
@@ -49,7 +54,9 @@ theorem leaf_P09_band_mono_k7q2 (f : ℝ → ℝ) (a b : ℝ) (s : Set ℝ)
     (hf_cont : Continuous f) (hf_nonneg : ∀ t : ℝ, 0 ≤ f t)
     (hsub : s ⊆ Set.Icc a b) :
     (∫ t in s, f t) ≤ (∫ t in Set.Icc a b, f t) := by
-  sorry
+  exact setIntegral_mono_set hf_cont.integrableOn_Icc
+    (Filter.Eventually.of_forall hf_nonneg)
+    (Filter.Eventually.of_forall fun t ht => hsub ht)
 
 /-- Assembly of `leaf_P09_small_B_band_inclusion_t372_x7k4` from the four
 leaves, applying the general set-integral monotonicity inequality to the
