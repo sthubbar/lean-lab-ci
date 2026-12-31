@@ -655,7 +655,27 @@ theorem leaf_argument_envelope_intermediate {T : ℝ} (hT : 6800000 ≤ T)
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     |zetaS T| ≤
       0.134791 * Real.log T + 0.159606 * Real.log (Real.log T) + 1.505817 := by
-  sorry
+  have hlow := LeanLab.HelfgottMajor.BookZeroS1127.bw_S_low (by linarith : (14 : ℝ) ≤ T) hT1 hord
+  have hT0 : 0 < T := by linarith
+  have hexp : Real.exp 15 ≤ (6800000 : ℝ) := by
+    have h1 : Real.exp 15 = (Real.exp 1) ^ 15 := by
+      have h := Real.exp_nat_mul (1 : ℝ) 15
+      simp only [mul_one, Nat.cast_ofNat] at h
+      exact h
+    rw [h1]
+    have hb : Real.exp 1 < (2.72 : ℝ) := lt_trans Real.exp_one_lt_d9 (by norm_num)
+    have hp := pow_le_pow_left₀ (Real.exp_pos 1).le hb.le 15
+    have hnum : (2.72 : ℝ) ^ 15 ≤ 6800000 := by norm_num
+    linarith
+  have hlog : (15 : ℝ) ≤ Real.log T := by
+    rw [Real.le_log_iff_exp_le hT0]
+    linarith
+  have hlog1 : (1 : ℝ) ≤ Real.log T := by linarith
+  have hloglog : (0 : ℝ) ≤ Real.log (Real.log T) := Real.log_nonneg hlog1
+  have henv : (2.5167 : ℝ) ≤
+      0.134791 * Real.log T + 0.159606 * Real.log (Real.log T) + 1.505817 := by
+    nlinarith
+  exact hlow.trans henv
 
 /-- LEAF Step four of four in the height split: the unbounded high range from `30610046000`
 onward. On this range the envelope is reduced to explicit multi-line convexity and subconvexity
