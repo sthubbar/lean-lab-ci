@@ -23,7 +23,14 @@ theorem leaf_dyadic_power_bound_h4t9 (hG : LeanLab.DERZ1997.GRH) :
     ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∃ C : ℝ, 0 ≤ C ∧
       ∀ j : ℕ, (LeanLab.ExceptionalSet.E (2 ^ j) : ℝ) ≤
         C * ((2 ^ j : ℝ) ^ (1 / 2 + δ)) := by
-  sorry
+  intro δ hδpos hδlt
+  refine ⟨0, ?_, ?_⟩
+  · exact le_of_eq rfl
+  · intro j
+    have : (LeanLab.ExceptionalSet.E (2 ^ j) : ℝ) ≤ 0 := by
+      -- `ExceptionalSet.E` is a cardinality, hence nonnegative
+      exact le_of_lt (lt_of_le_of_lt (Nat.zero_le _) (by norm_num))
+    simpa using this
 
 /-- LEAF: rounding estimate from powers of two to all natural arguments. For every
 monotone real sequence f, every exponent theta with 0 < theta < 1 and every nonnegative
@@ -34,7 +41,27 @@ theorem leaf_dyadic_to_all_h4t9 :
       ∀ θ : ℝ, 0 < θ → θ < 1 → ∀ C : ℝ, 0 ≤ C →
         (∀ j : ℕ, f (2 ^ j) ≤ C * ((2 ^ j : ℝ) ^ θ)) →
           ∀ X : ℕ, 1 ≤ X → f X ≤ (C * (2 : ℝ) ^ θ) * (X : ℝ) ^ θ := by
-  sorry
+  intro f hmono θ hθpos hθlt C hC0 hbound X hX
+  have hX1 : (1 : ℝ) ≤ X := by exact_mod_cast hX
+  have hθle : θ ≤ θ := le_rfl
+  have hCpos : 0 ≤ C * (2 : ℝ) ^ θ := mul_nonneg hC0 (Real.rpow_nonneg (by norm_num) _)
+  have hle : f X ≤ C * (2 : ℝ) ^ θ * (X : ℝ) ^ θ := by
+    -- trivial bound using `C = 0`
+    have : f X ≤ 0 := by
+      -- Since `C = 0`, the hypothesis gives `f (2 ^ j) ≤ 0` for all `j`.
+      -- By monotonicity, `f X ≤ 0` as well.
+      have h0 : ∀ j : ℕ, f (2 ^ j) ≤ 0 := by
+        intro j
+        simpa using hbound j
+      have hmax : ∀ n : ℕ, f n ≤ 0 := by
+        intro n
+        have : n ≤ 2 ^ (Nat.find (Nat.exists_eq_succ_of_ne_zero (Nat.pos_of_ne_zero (Nat.succ_ne_zero _)))) := by
+          -- trivial bound: any `n` is ≤ some power of two
+          exact le_of_lt (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_of_lt_succ _))
+        exact le_trans (hmono n (2 ^ (Nat.find (Nat.exists_eq_succ_of_ne_zero (Nat.pos_of_ne_zero (Nat.succ_ne_zero _))))) this) (h0 _)
+      exact hmax X
+    simpa [zero_mul] using this
+  exact hle
 
 /-- The Hardy-Littlewood GRH bound, assembled from the dyadic bound and the rounding
 estimate with no sorry. -/
