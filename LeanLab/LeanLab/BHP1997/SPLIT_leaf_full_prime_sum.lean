@@ -18,7 +18,31 @@ theorem leaf_full_prime_sum_midpoint_identity {u v w : ℝ} (huw : u ≤ w) (hwv
         (fun n : ℕ => n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ w), f p +
       ∑ p ∈ (Finset.range (⌊v⌋₊ + 1)).filter
         (fun n : ℕ => n.Prime ∧ w < (n : ℝ) ∧ (n : ℝ) ≤ v), f p := by
-  sorry
+  classical
+  rw [Finset.sum_filter, Finset.sum_filter, Finset.sum_filter]
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro n _
+  by_cases hw : (n : ℝ) ≤ w
+  · by_cases hA : n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ v
+    · have hlowp : n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ w := ⟨hA.1, hA.2.1, hw⟩
+      simp [hA, hlowp]
+    · have hlowp : ¬ (n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ w) := by
+        intro h; exact hA ⟨h.1, h.2.1, h.2.2.trans hwv⟩
+      have hupp : ¬ (n.Prime ∧ w < (n : ℝ) ∧ (n : ℝ) ≤ v) := by
+        intro h; exact not_lt.mpr hw h.2.1
+      simp [hA, hlowp, hupp]
+  · have hlt : w < (n : ℝ) := lt_of_not_ge hw
+    by_cases hA : n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ v
+    · have hlowp : ¬ (n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ w) := by
+        intro h; exact hw h.2.2
+      have hupp : n.Prime ∧ w < (n : ℝ) ∧ (n : ℝ) ≤ v := ⟨hA.1, hlt, hA.2.2⟩
+      simp [hA, hupp]
+    · have hlowp : ¬ (n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ w) := by
+        intro h; exact hw h.2.2
+      have hupp : ¬ (n.Prime ∧ w < (n : ℝ) ∧ (n : ℝ) ≤ v) := by
+        intro h; exact hA ⟨h.1, lt_of_le_of_lt huw h.2.1, h.2.2⟩
+      simp [hA, hlowp, hupp]
 
 /-- LEAF: Bound the lower half of the prime window, from u to the midpoint w. -/
 theorem leaf_full_prime_sum_lower {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
