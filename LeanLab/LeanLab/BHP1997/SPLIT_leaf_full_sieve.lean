@@ -262,6 +262,23 @@ private theorem shift_of_upperRough_kq7x {ε : ℝ} (hε : 0 < ε) (hε8 : ε �
   rw [sum_ite_one_kq7x _ (decomp_cutoff_mem_kq7x hε hε8 hx hm)]
   simp
 
+/-- The parent `Full52` for `upperRough m (Z^c1)` follows from the two analytic cores,
+`upperRough m (Y^c1)` and the difference `upperRough m (Y^c1) - upperRough m (Z^c1)`. -/
+private theorem full52_upperRoughZ_of_Y_and_shift_kq7x {ε : ℝ}
+    (hY : Full52 ε (1 / 2)
+      (fun x m => upperRough m
+        ((x ^ (11 / 20 + ε)) ^ ((1+7*(2*(1/16-1/10^5)))/15-ε))))
+    (hD : Full52 ε (1 / 2)
+      (fun x m =>
+        upperRough m ((x ^ (11 / 20 + ε)) ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) -
+        upperRough m (scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)))) :
+    Full52 ε (1 / 2)
+      (fun x m => upperRough m
+        (scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε))) := by
+  have h := full52_add_kq7x hY (full52_neg_kq7x hD)
+  refine full52_congr_kq7x h ⟨1, fun x hx m hm => ?_⟩
+  ring
+
 /-- Assembly of the split leaves: the target statement, proved from the main-term
 leaf, the shift-block leaf and the divisor-sum identity, with no use of the target. -/
 theorem leaf_full_sieve_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)

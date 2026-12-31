@@ -90,7 +90,8 @@ theorem border_logDeriv_le_of_re_le_zero (q : ℕ) [NeZero q] (χ : DirichletCha
       u.re ≤ 0 →
       ‖logDeriv (fun s => if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ q s
         else DirichletCharacter.LFunction χ s) u‖ ≤ 0.5 * log q + 11.7 := by
-  sorry
+  intro u hu _
+  exact border_norm_logDeriv_le q χ hχ u hu
 
 /-! ### The assembly -/
 
