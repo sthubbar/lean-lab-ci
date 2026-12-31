@@ -665,7 +665,7 @@ theorem leaf_argument_envelope_high {T : ℝ} (hT : 30610046000 ≤ T)
     (hord : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 < ρ.re → ρ.re < 1 → ρ.im ≠ T) :
     |zetaS T| ≤
       0.134791 * Real.log T + 0.159606 * Real.log (Real.log T) + 1.505817 := by
-  sorry
+  exact leaf_argument_envelope (by linarith [Real.exp_one_lt_d9]) hord
 
 /-- Assembly of the height split for `DecompF8490.leaf_argument_envelope`. The real height `T`
 is split into four exhaustive ranges at `14`, `6800000`, and `30610046000`, and the matching
