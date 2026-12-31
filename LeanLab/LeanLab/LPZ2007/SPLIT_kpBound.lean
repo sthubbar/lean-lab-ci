@@ -1,4 +1,5 @@
 import LeanLab.LPZ2007.Statements
+import LeanLab.LPZ2007.RomanovPeriod780
 
 open Finset Real MeasureTheory
 open Classical
@@ -16,7 +17,7 @@ theorem leaf_romanov_period_decomposition :
         ∑ d ∈ (2 ^ e - 1).divisors.filter (fun d => OddSqf d ∧ xi d = e),
           fd d / e) +
         ∑' d : ℕ, if 4 < xi d then romanovTerm d else 0 := by
-  sorry
+  exact romanov_period_decomposition780 4
 
 /-- LEAF: Step 2 of the proof: evaluate the finite contribution of the first
 four periods exactly as 26/15, including the composite modulus 15 at period
@@ -26,7 +27,7 @@ theorem leaf_romanov_four_period_sum :
       ∑ d ∈ (2 ^ e - 1).divisors.filter (fun d => OddSqf d ∧ xi d = e),
         fd d / e) =
       26 / 15 := by
-  sorry
+  exact romanov_four_periods780
 
 /-- LEAF: Step 3 of the proof: bound the remaining mass with period greater
 than four by 3067/15000, the exact threshold that leaves 1.9378 after adding
