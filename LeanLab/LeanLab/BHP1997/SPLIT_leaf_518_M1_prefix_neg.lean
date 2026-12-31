@@ -4,7 +4,8 @@ halves of its integration segment. Each leaf bounds one half of the integral ove
 negative range, and the assembly adds the two bounds using the ordering of the two
 endpoints of the range and additivity of the interval integral.
 -/
-import LeanLab.BHP1997.SPLIT_leaf_518_M1_prefix
+import LeanLab.BHP1997.SPLIT_leaf_518_M1_prefix_pos
+import LeanLab.BHP1997.P01OuterReflection
 import LeanLab.BHP1997.Fable1129DirichletMvtWeak
 
 namespace LeanLab.BHP1997.Fable1129M1Split
@@ -627,7 +628,8 @@ theorem leaf_518_M1_prefix_neg_outer (h4 : Thm4.Theorem4Paper) (h9 : MeanValue13
       _ = Cfin * (Y / T ^ 2) * Real.log x ^ (-A) := hright
   simpa only [hYdef, hEdef, hTdef, Nset, cfun, P, g] using hfinal_bound
 
-/-- LEAF: bound the inner half of the negative-frequency integral of the prefix polynomial, from the midpoint of `-x^(11/20+ε)` and `-exp(log x^(1/3))` to `-exp(log x^(1/3))`, by a constant times the standard main factor and a negative logarithm power, uniformly over the prefix cut `i`. -/
+/-- LEAF: bound the inner half of the negative-frequency integral of the prefix polynomial, from the midpoint of `-x^(11/20+ε)` and `-exp(log x^(1/3))` to `-exp(log x^(1/3))`, by a constant times the standard main factor and a negative logarithm power, uniformly over the prefix cut `i`.
+Page 43 display 5.2. CONDITIONAL on leaf_518_M1_prefix_pos_low, Theorem 4 and Lemma 9. -/
 theorem leaf_518_M1_prefix_neg_inner (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1/10^8) :
     ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
@@ -639,7 +641,29 @@ theorem leaf_518_M1_prefix_neg_inner (h4 : Thm4.Theorem4Paper) (h9 : MeanValue13
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ := leaf_518_M1_prefix_pos_low h4 h9 hε hε8 A hA
+  refine ⟨C, fun x hx q hq hqQ i hi => ?_⟩
+  let Y := x ^ (11 / 20 + ε)
+  let U := Real.exp (Real.log x ^ (1 / 3 : ℝ))
+  let T : ℝ := Y / (q * sieveQ ε x)
+  let J := (rightInterval ε x).filter (fun m => m ≤ i)
+  let f (t : ℝ) := ‖∑ m ∈ J, (rawLower ε x m : ℂ) *
+    (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2)
+  change (∫ t in (-((Y + U) / 2))..(-U), f t) ≤ _
+  rw [add_comm Y U]
+  have hreflect : (∫ t in (-((U + Y) / 2))..(-U), f t) =
+      ∫ t in U..((U + Y) / 2), f (-t) := by norm_num
+  rw [hreflect]
+  have hf : (∫ t in U..((U + Y) / 2), f (-t)) =
+      ∫ t in U..((U + Y) / 2), f t := by
+    apply intervalIntegral.integral_congr
+    intro t _
+    simpa only [f, inv_one] using Recut941.dirichlet_kernel_reflection
+      (1 : DirichletCharacter ℂ q) J (rawLower ε x) T t
+  rw [hf]
+  exact hC x hx q hq hqQ i hi
 
 /-- Assembly: the negative-frequency integral is the sum of its outer and inner halves by interval additivity on the ordered segment, and the two leaf bounds add with a constant uniform in the prefix cut. -/
 theorem leaf_518_M1_prefix_neg_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)

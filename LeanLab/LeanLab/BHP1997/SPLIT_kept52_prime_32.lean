@@ -3,7 +3,7 @@ Split of kept52_prime_32 into three leaves: the principal-character value on
 primes, the character-free prime sum bound, and the small divisor-prime sum.
 No existing statement is changed and no new definition is introduced.
 -/
-import LeanLab.BHP1997.Prep1122KeptWellspacedSplit52
+import LeanLab.BHP1997.SPLIT_leaf_divisor_prime_sum
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -15,7 +15,13 @@ theorem leaf_principal_prime_sum {q : ℕ} (hq : 1 ≤ q) (S : Finset ℕ)
     (hS : ∀ p ∈ S, p.Prime) (t : ℝ) :
     ∑ p ∈ S, (1 : DirichletCharacter ℂ q) (p : ZMod q) / (p : ℂ) ^ Thm4.half t =
       ∑ p ∈ S.filter (fun p : ℕ => ¬ p ∣ q), (1 : ℂ) / (p : ℂ) ^ Thm4.half t := by
-  sorry
+  rw [Finset.sum_filter]
+  refine Finset.sum_congr rfl fun p hp => ?_
+  by_cases hdiv : p ∣ q
+  · have hnonunit : ¬ IsUnit (p : ZMod q) :=
+      fun hu => (ZMod.isUnit_prime_iff_not_dvd (hS p hp)).mp hu hdiv
+    simp [hdiv, MulChar.map_nonunit _ hnonunit]
+  · rw [ite_eq_left hdiv, MulChar.one_apply (ZMod.isUnit_prime_of_not_dvd (hS p hp) hdiv)]
 
 /-- LEAF: Bound the character-free prime sum over u < p <= v by the
 square-root main term with the requested logarithmic saving. -/
@@ -41,7 +47,7 @@ theorem leaf_divisor_prime_sum {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^
               (fun n : ℕ => n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ v)).filter (fun p : ℕ => p ∣ q),
             (1 : ℂ) / (p : ℂ) ^ Thm4.half t‖ ≤
           C * P ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by
-  sorry
+  exact leaf_divisor_prime_sum_split hε hε8
 
 /-- The exact statement of kept52_prime_32, proved from the three leaves. -/
 theorem kept52_prime_32_split {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :

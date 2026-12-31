@@ -4,7 +4,10 @@ the prime divisor count bound, the range bound on the modulus, the lower
 power bound on P, and the eventual logarithmic absorption estimate.
 No existing statement is changed and no new definition is introduced.
 -/
-import LeanLab.BHP1997.SPLIT_kept52_prime_32
+import LeanLab.BHP1997.Decomp132
+import LeanLab.BHP1997.DecompC165dBase312
+import LeanLab.BHP1997.S208PrimeBlockCoprime
+import LeanLab.BHP1997.S64PerronBase
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -14,27 +17,50 @@ open MeasureTheory
 theorem leaf_divisor_prime_norm_bound {p : ℕ} (hp : p.Prime) {u t : ℝ} (hu : 0 < u)
     (hup : u ≤ (p : ℝ)) :
     ‖(1 : ℂ) / (p : ℂ) ^ Thm4.half t‖ ≤ u ^ (-1 / 2 : ℝ) := by
-  sorry
+  have hre : (Thm4.half t).re = (1 / 2 : ℝ) := by simp [Thm4.half]
+  rw [norm_div, norm_one, Complex.norm_natCast_cpow_of_pos hp.pos, hre,
+    one_div, ← Real.rpow_neg (Nat.cast_nonneg p), neg_div]
+  exact Real.rpow_le_rpow_of_nonpos hu hup (by norm_num)
 
 /-- LEAF: Bound the number of distinct prime divisors of q that lie in a finite set S by log x over log 2 when 1 at most q at most x. -/
 theorem leaf_divisor_card_le_log {q : ℕ} (hq : 1 ≤ q) {x : ℝ} (hx : 1 ≤ x)
     (hqx : (q : ℝ) ≤ x) (S : Finset ℕ)
     (hS : ∀ p ∈ S, p.Prime ∧ p ∣ q) :
     (S.card : ℝ) ≤ Real.log x / Real.log 2 := by
-  sorry
+  have hq0 : 0 < q := zero_lt_one.trans_le hq
+  have hsub : S ⊆ q.primeFactors :=
+    fun p hp => (hS p hp).1.mem_primeFactors (hS p hp).2 hq0.ne'
+  exact ((Nat.cast_le.mpr (Finset.card_le_card hsub)).trans
+    (s208_primeFactors_card_le_log hq0)).trans
+    (div_le_div_of_nonneg_right (Real.log_le_log (Nat.cast_pos.mpr hq0) hqx)
+      (Real.log_nonneg (by norm_num)))
 
 /-- LEAF: Bound a modulus q at most sieveQ eps x by x when x is at least one. -/
 theorem leaf_sieveQ_le_x {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
     {x : ℝ} (hx : 1 ≤ x) {q : ℕ} (hq : 1 ≤ q) (hqQ : q ≤ sieveQ ε x) :
     (q : ℝ) ≤ x := by
-  sorry
+  have hY : 1 ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx (by linarith)
+  have hQ := S64LowExcCharNP.sieveQ_le_sixteenth hY
+  rw [← Real.rpow_mul (zero_le_one.trans hx)] at hQ
+  have hpow : x ^ ((11 / 20 + ε) * (1 / 16)) ≤ x := by
+    simpa only [Real.rpow_one] using
+      (Real.rpow_le_rpow_of_exponent_le hx
+        (show (11 / 20 + ε) * (1 / 16) ≤ (1 : ℝ) by linarith))
+  exact (Nat.cast_le.mpr hqQ).trans (hQ.trans hpow)
 
 /-- LEAF: Bound the lower power x to the one thirty-second over two by P from the lower bound on P in terms of x and eps. -/
 theorem leaf_P_lower_bound {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
     {x P : ℝ} (hx : 1 ≤ x)
     (hP : (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ P) :
     x ^ (1 / 32 : ℝ) / 2 ≤ P := by
-  sorry
+  have hx0 : 0 ≤ x := zero_le_one.trans hx
+  have hc : (1 / 9 : ℝ) ≤ upperC1 ε := by unfold upperC1; linarith
+  have he : (1 / 32 : ℝ) ≤ (11 / 20 + ε) * upperC1 ε := by
+    nlinarith [mul_nonneg hε.le (show 0 ≤ upperC1 ε by linarith)]
+  have hxP : x ^ (1 / 32 : ℝ) ≤ P := by
+    rw [← Real.rpow_mul hx0] at hP
+    exact (Real.rpow_le_rpow_of_exponent_le hx he).trans hP
+  exact (half_le_self (Real.rpow_nonneg hx0 _)).trans hxP
 
 /-- LEAF: Eventually absorb the logarithmic factor with P to the minus one half into P to the one half times log x to the minus A', for P at least x to the one thirty-second over two. -/
 theorem leaf_divisor_sum_tail_absorption {A' : ℝ} (hA' : 0 < A') :
@@ -42,7 +68,35 @@ theorem leaf_divisor_sum_tail_absorption {A' : ℝ} (hA' : 0 < A') :
       ∀ P : ℝ, x ^ (1 / 32 : ℝ) / 2 ≤ P →
         (Real.log x / Real.log 2) * P ^ (-1 / 2 : ℝ) ≤
           P ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by
-  sorry
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hgrowth := (isLittleO_log_rpow_rpow_atTop (A' + 1)
+    (show (0 : ℝ) < 1 / 32 by norm_num)).bound
+      (show 0 < Real.log 2 / 2 by positivity)
+  filter_upwards [Filter.eventually_gt_atTop (1 : ℝ), hgrowth] with x hx hpow
+  intro P hP
+  have hx0 : 0 < x := zero_lt_one.trans hx
+  have hlogx : 0 < Real.log x := Real.log_pos hx
+  have hP0 : 0 < P := (div_pos (Real.rpow_pos_of_pos hx0 _) two_pos).trans_le hP
+  simp only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hlogx.le _),
+    abs_of_nonneg (Real.rpow_nonneg hx0.le _)] at hpow
+  have hlogbound : Real.log x / Real.log 2 ≤ P * Real.log x ^ (-A') := by
+    apply (div_le_iff₀ hlog2).2
+    calc
+      Real.log x = Real.log x ^ (A' + 1) * Real.log x ^ (-A') := by
+        rw [← Real.rpow_add hlogx, show A' + 1 + -A' = 1 by ring, Real.rpow_one]
+      _ ≤ (Real.log 2 / 2 * x ^ (1 / 32 : ℝ)) * Real.log x ^ (-A') :=
+        mul_le_mul_of_nonneg_right hpow (Real.rpow_nonneg hlogx.le _)
+      _ = (x ^ (1 / 32 : ℝ) / 2 * Real.log x ^ (-A')) * Real.log 2 := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right hP (Real.rpow_nonneg hlogx.le _)) hlog2.le
+  have hPpow : P * P ^ (-1 / 2 : ℝ) = P ^ (1 / 2 : ℝ) := by
+    calc
+      _ = P ^ (1 : ℝ) * P ^ (-1 / 2 : ℝ) := by rw [Real.rpow_one]
+      _ = _ := by rw [← Real.rpow_add hP0]; norm_num
+  calc
+    _ ≤ (P * Real.log x ^ (-A')) * P ^ (-1 / 2 : ℝ) :=
+      mul_le_mul_of_nonneg_right hlogbound (Real.rpow_nonneg hP0.le _)
+    _ = _ := by rw [mul_right_comm, hPpow]
 
 /-- The exact statement of leaf_divisor_prime_sum, proved from the five leaves. -/
 theorem leaf_divisor_prime_sum_split {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) : ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x → ∀ P u v : ℝ, (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ P → P ≤ x ^ (11 / 20 + ε) → P ≤ u → u ≤ v → v ≤ 2 * P → ∀ t : ℝ, Real.exp (Real.log x ^ (1 / 3 : ℝ)) ≤ |t| → |t| ≤ x ^ (11 / 20 + ε) → ‖∑ p ∈ ((Finset.range (⌊v⌋₊ + 1)).filter (fun n : ℕ => n.Prime ∧ u < (n : ℝ) ∧ (n : ℝ) ≤ v)).filter (fun p : ℕ => p ∣ q), (1 : ℂ) / (p : ℂ) ^ Thm4.half t‖ ≤ C * P ^ (1 / 2 : ℝ) * Real.log x ^ (-A') := by
