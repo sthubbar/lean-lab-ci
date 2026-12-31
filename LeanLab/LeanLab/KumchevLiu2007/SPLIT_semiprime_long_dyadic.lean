@@ -43,7 +43,28 @@ theorem leaf_principal_long_lower (B ε : ℝ)
                 (fun p : ℕ => p.Prime ∧ Task506b.z0 X B ε ≤ (p : ℝ) ∧ p * p ≤ m),
                 1 / ((p : ℝ) * Real.log ((m : ℝ) / p)) : ℝ) : ℂ))‖ ^ 2) ≤
           C * W ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  obtain ⟨C, X0, hC, h⟩ := S7PrincipalLong.leaf_semiprime_principal_long B ε hB hε hε'
+  refine ⟨C, max X0 1, hC, ?_⟩
+  intro X hX W hW1 hW2 u hu1 hu2
+  have hX0 : X0 ≤ X := (le_max_left _ _).trans hX
+  have hX1 : 1 ≤ X := (le_max_right _ _).trans hX
+  have hXnonneg : (0 : ℝ) ≤ X := by linarith
+  have hY0 : 0 ≤ windowY X ε := Real.rpow_nonneg hXnonneg _
+  have hfull := h X hX0 W hW1 hW2 u hu1 hu2
+  let c : ℕ → ℂ := fun m => blockSquareSemiprimeWeight X B ε m -
+            ((∑ p ∈ (Finset.range (m + 1)).filter
+                (fun p : ℕ => p.Prime ∧ Task506b.z0 X B ε ≤ (p : ℝ) ∧ p * p ≤ m),
+                1 / ((p : ℝ) * Real.log ((m : ℝ) / p)) : ℝ) : ℂ)
+  have hmono := intervalIntegral.integral_mono_interval
+      (le_refl (windowY X ε / 4))
+      (show windowY X ε / 4 ≤ windowY X ε / 2 by linarith)
+      (show windowY X ε / 2 ≤ windowY X ε by linarith)
+      (Filter.Eventually.of_forall fun t : ℝ =>
+        sq_nonneg ‖∑ m ∈ (squareWindow (windowY X ε)).filter
+          (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u), c m‖)
+      (S7Semiprime.additiveSquareEnergy_integrable (windowY X ε) u c)
+  refine hmono.trans ?_
+  simpa [additiveSquareEnergy, c] using hfull
 
 /-- LEAF: Liu and Zhan 1997 Lemma 5.1 form, CITED by P0088 page 15 with Mikawa and Peneva 2007
 Lemma 2, principal case, long windows, upper dyadic range of t from Y / 2 to Y.
