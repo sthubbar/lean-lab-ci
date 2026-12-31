@@ -1320,7 +1320,7 @@ theorem main_sum_bound (α A u ε C₁ X₂ : ℝ) (n : ℕ)
   obtain ⟨hliL, hliU⟩ := PublishedInputs232.li_bounds_large n h11
   have hcard := cardinality_upper_of_inputs PublishedInputs232.lemma1_schoenfeld
     PublishedInputs232.lemma4_robin hG n hN hliL hliU
-  have hd := density_at_threshold n X₂ hX hn (PublishedInputs232.density_upper n hN hev)
+  have hd := density_at_threshold n X₂ hX hn (PublishedInputs232.density_upper n hN hev hG)
   have hp := prime_sum_at_threshold n α ε C₁ X₂ hX hn hev hα hα1 he0.le hC₁
   have hr := prime_residue_sum PublishedInputs232.lemma1_schoenfeld
     PublishedInputs232.lemma2_theta PublishedInputs232.lemma4_robin PublishedInputs232.lemma5_mu
