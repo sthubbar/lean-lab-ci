@@ -38,6 +38,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' || inputs.branch != '' }}
 permissions:
   contents: read  # the job runs Lean code from the branch
+  actions: read  # built_cache.py reads the nightly's artifacts, lrefresh 20261231
 jobs:
   gate:
     if: github.ref != 'refs/heads/main' || inputs.branch
@@ -69,6 +70,7 @@ jobs:
           echo "cache group of ${F:-no folder}: ${G:-none, newest cache}"
           if [ -n "$G" ]; then echo "g=g$G-" >> "$GITHUB_OUTPUT"; fi
       - name: Restore compiled lab modules
+        id: lab
         uses: actions/cache/restore@v4
         with:
           path: LeanLab/.lake/build
@@ -76,6 +78,17 @@ jobs:
           restore-keys: |
             lab-${{ hashFiles('LeanLab/lean-toolchain', 'LeanLab/lake-manifest.json') }}-${{ steps.grp.outputs.g }}
             lab-${{ hashFiles('LeanLab/lean-toolchain', 'LeanLab/lake-manifest.json') }}-
+      # OWN GROUP, lrefresh 20261231: the 10 GB cache limit keeps only the last three groups, see scripts/ci/built_cache.py. Main's copy of the script, never the branch's.
+      - name: Own group build when its cache is gone
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          GH_TOKEN: ${{ github.token }}
+          G: ${{ steps.grp.outputs.g }}
+          GOT: ${{ steps.lab.outputs.cache-matched-key }}
+        run: |
+          git show origin/main:scripts/ci/built_cache.py > "$RUNNER_TEMP/built_cache.py"
+          python3 "$RUNNER_TEMP/built_cache.py" get "$G" "$GOT"
       # lmerge 20261108T1030Z: GitHub release downloads gave 504 from about 09:00Z 11-08, elan never installed, every build said lake: not found
       # and the gate REJECTED 21 good branches. The toolchain is now cached, setup retries with a pinned elan, and a missing lake prints GATE CI: INFRA.
       - name: Cache the Lean toolchain
@@ -193,12 +206,20 @@ jobs:
         continue-on-error: true
         run: sudo fallocate -l 12G /swapfile_lab && sudo chmod 600 /swapfile_lab && sudo mkswap /swapfile_lab >/dev/null && sudo swapon /swapfile_lab; free -g; df -h /
       - name: Restore compiled lab modules
+        id: lab
         uses: actions/cache/restore@v4
         with:
           path: LeanLab/.lake/build
           key: lab-${{ hashFiles('LeanLab/lean-toolchain', 'LeanLab/lake-manifest.json') }}-g${{ matrix.g }}-${{ github.run_id }}
           restore-keys: |
             lab-${{ hashFiles('LeanLab/lean-toolchain', 'LeanLab/lake-manifest.json') }}-g${{ matrix.g }}-
+      - name: Own group build when its cache is gone
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GOT: ${{ steps.lab.outputs.cache-matched-key }}
+        run: python3 scripts/ci/built_cache.py get "g${{ matrix.g }}-" "$GOT"
       # lmerge 20261108T1030Z: GitHub release downloads gave 504 from about 09:00Z 11-08, elan never installed, every build said lake: not found
       # and the gate REJECTED 21 good branches. The toolchain is now cached, setup retries with a pinned elan, and a missing lake prints GATE CI: INFRA.
       - name: Cache the Lean toolchain
@@ -228,6 +249,22 @@ jobs:
         with:
           path: LeanLab/.lake/build
           key: lab-${{ hashFiles('LeanLab/lean-toolchain', 'LeanLab/lake-manifest.json') }}-g${{ matrix.g }}-${{ github.run_id }}
+      # OWN GROUP, lrefresh 20261231: the same modules as an artifact, which the 10 GB cache limit does not push out
+      - name: Pack compiled lab modules
+        if: always()
+        continue-on-error: true
+        run: if [ -d LeanLab/.lake/build ]; then tar -C LeanLab/.lake -cf - build | zstd -q -3 -T0 -o "$RUNNER_TEMP/built.tar.zst"; ls -la "$RUNNER_TEMP/built.tar.zst"; fi
+        shell: bash
+      - name: Upload compiled lab modules
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: built-g${{ matrix.g }}
+          path: ${{ runner.temp }}/built.tar.zst
+          compression-level: 0
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Keep the group result
         if: always()
         uses: actions/upload-artifact@v4

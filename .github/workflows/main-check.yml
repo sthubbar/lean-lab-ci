@@ -80,6 +80,7 @@ jobs:
           echo "cache group of $F: ${G:-none, newest cache}"
           if [ -n "$G" ]; then echo "g=g$G-" >> "$GITHUB_OUTPUT"; fi
       - name: Restore compiled lab modules
+        id: lab
         uses: actions/cache/restore@v4
         with:
           path: LeanLab/.lake/build
@@ -87,6 +88,15 @@ jobs:
           restore-keys: |
             lab-${{ hashFiles('LeanLab/lean-toolchain', 'LeanLab/lake-manifest.json') }}-${{ steps.grp.outputs.g }}
             lab-${{ hashFiles('LeanLab/lean-toolchain', 'LeanLab/lake-manifest.json') }}-
+      # OWN GROUP, lrefresh 20261231: the 10 GB cache limit keeps only the last three groups, see scripts/ci/built_cache.py. Old copy scripts/ci/old/20261231G-main-check.yml
+      - name: Own group build when its cache is gone
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          GH_TOKEN: ${{ github.token }}
+          G: ${{ steps.grp.outputs.g }}
+          GOT: ${{ steps.lab.outputs.cache-matched-key }}
+        run: python3 scripts/ci/built_cache.py get "$G" "$GOT"
       - name: Cache the Lean toolchain
         uses: actions/cache@v4
         with:

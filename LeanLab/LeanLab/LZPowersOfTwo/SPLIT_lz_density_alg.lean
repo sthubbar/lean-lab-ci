@@ -54,7 +54,7 @@ theorem lz_density_alg_leaf_trivial (s : ℕ) (l1 l2 : ℝ) (μ : ℕ → ℝ) (
     ∀ δ : ℝ, 0 < δ → ∀ᶠ X : ℝ in atTop,
       ‖∫ α in trivial293 X (cutoff293 s μ ε X), integrand293 s l1 l2 μ γ η ε X α‖ ≤
         δ * X * (cutoff293 s μ ε X) ^ s := by
-  sorry
+  exact trivial_small293 s l1 l2 μ γ η ε hs h1 h2 hμ hη hε hε'
 
 /-- LEAF: the critical endpoint band of the density estimate. Under the same
 admissible data, when the parameter s reaches the critical threshold s0 and the
