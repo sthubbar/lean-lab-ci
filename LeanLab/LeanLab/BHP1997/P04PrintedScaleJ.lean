@@ -3,6 +3,7 @@ P0069 page 53. Recut of the j coefficient window estimate using the printed disp
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.P04PrintedScaleG
+import LeanLab.BHP1997.P04KeptDivisor967
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -12,7 +13,30 @@ open MeasureTheory
 to the power 2 because each term is a sifting indicator. -/
 theorem p04_j_divisor_bound_one (ε x : ℝ) (m : ℕ) :
     |upperJ ε (x ^ (11 / 20 + ε)) m| ≤ (m.divisors.card : ℝ) ^ (2 : ℝ) := by
-  sorry
+  rw [Real.rpow_two]
+  unfold upperJ
+  have hω := route1207_omega_le_d m
+  have hω0 : (0 : ℝ) ≤ (m.primeFactors.card : ℝ) := Nat.cast_nonneg _
+  refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
+  refine le_trans (Finset.sum_le_sum (g := fun _ => (m.primeFactors.card : ℝ))
+    (fun p1 hp1 => ?_)) ?_
+  · have hp1' := (Finset.mem_filter.mp hp1).1
+    refine le_trans (route1207_abs_sum_le_card _ _
+      (fun p _ => route1207_upperRough_abs _ _)) ?_
+    have : ((m / p1).primeFactors.filter (fun p : ℕ =>
+        (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < (p1 : ℝ))).card ≤
+        m.primeFactors.card :=
+      le_trans (Finset.card_filter_le _ _)
+        (Finset.card_le_card (route1207_pf_div hp1'))
+    exact_mod_cast this
+  · rw [Finset.sum_const, nsmul_eq_mul]
+    have hc : ((m.primeFactors.filter (fun p : ℕ =>
+        (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε)).card : ℝ)
+        ≤ (m.primeFactors.card : ℝ) := by
+      exact_mod_cast Finset.card_filter_le _ _
+    calc _ ≤ (m.primeFactors.card : ℝ) * (m.primeFactors.card : ℝ) :=
+          mul_le_mul_of_nonneg_right hc hω0
+      _ ≤ (m.divisors.card : ℝ) ^ 2 := by nlinarith
 
 /-- LEAF: P0069 pages 43 and 49. Lemma 34 applies with the coefficient supported on products of two ordered primes between the cutoffs.
 The weighted moment uses the printed prefactor. The exceptional set obeys the page 3 count.

@@ -3,6 +3,7 @@ P0069 page 53. Recut of the g coefficient window estimate using the printed disp
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.UpperCoefficientCore
+import LeanLab.BHP1997.S64LowExcCharNonprincipal
 import LeanLab.BHP1997.MeanValue132
 import LeanLab.BHP1997.Decomp132
 
@@ -153,7 +154,10 @@ theorem p04_nonprincipal_perron_energy (b : ℝ → ℕ → ℝ) {ε B : ℝ} (h
                     (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
                   ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) +
             K * x ^ (11 / 20 + ε) * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
-  sorry
+  obtain ⟨K, hK, C, hC⟩ := S64LowExcCharNP.leaf_char_nonprincipal_of_leaves b hε hb
+  refine ⟨K, hK, C, fun x hx q hq hqQ z hzlo hzhi χ hχ => ?_⟩
+  simpa only [Thm2.delta, ite_eq_right hχ, zero_mul, sub_zero] using
+    hC x hx q hq hqQ z hzlo hzhi χ hχ
 
 /-- P0069 pages 43 and 44. The nonprincipal part of Lemma 29 with the printed moment scale.
 CONDITIONAL on the moment hypothesis and `p04_nonprincipal_perron_energy`. -/

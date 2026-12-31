@@ -3,6 +3,7 @@ P0069 page 53. Recut of the h coefficient window estimate using the printed disp
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.P04PrintedScaleG
+import LeanLab.BHP1997.P04KeptDivisor967
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -12,7 +13,10 @@ open MeasureTheory
 to the power 1 because each term is a sifting indicator. -/
 theorem p04_h_divisor_bound_one (ε x : ℝ) (m : ℕ) :
     |upperH ε (x ^ (11 / 20 + ε)) m| ≤ (m.divisors.card : ℝ) := by
-  sorry
+  unfold upperH
+  refine le_trans (route1207_abs_sum_le_card _ _
+    (fun p _ => route1207_upperRough_abs _ _)) ?_
+  exact le_trans (by exact_mod_cast Finset.card_filter_le _ _) (route1207_omega_le_d m)
 
 /-- LEAF: P0069 pages 43 and 49. Lemma 34 applies with the coefficient supported on single primes between the two cutoffs.
 The weighted moment uses the printed prefactor. The exceptional set obeys the page 3 count.
