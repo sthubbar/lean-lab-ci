@@ -25,6 +25,7 @@ import LeanLab.PNTPort.ZetaZeros.Sym
 import LeanLab.DERZ1997.Statements
 import LeanLab.HelfgottMajor.ZeroCount1623
 import LeanLab.HelfgottMajor.Feed1122ZetaEM4
+import LeanLab.KadiriLumley2014.ZeroFinite399
 
 namespace LeanLab.DERZ1997.Decomp1529a
 open Complex Filter Topology MeasureTheory Set
@@ -225,12 +226,42 @@ theorem one_le_zetaMult {T : ℝ} {ρ : ℂ} (h : ρ ∈ zetaZeros T) : 1 ≤ ze
 
 /-- LEAF. Rosser 1941 Theorem 19 as quoted in Kadiri and Lumley 2014,
 page 6 equation 2.32 and page 11 Theorem 3.2 part d. The count uses strict height.
-https://arxiv.org/abs/1407.7902. The original published analytic input remains open. -/
+https://arxiv.org/abs/1407.7902. The original published analytic input remains open.
+CONDITIONAL on LeanLab.KadiriLumley2014.Task259.published_zero_count, the cited Rosser
+1941 Theorem 19 leaf in KadiriLumley2014/ZeroInputs259.lean, which still holds an open
+sorry. This proof transfers that infinite-count form to the finite sum over `zetaZerosPos T`
+with strict height, the same zeros counted with the same multiplicities.
+AI-written Lean code, FREE-or-1 task13502, 2026-12-30. -/
 theorem rosser_strict193 {T : ℝ} (hT : Real.exp 1 ≤ T) (hfin : (zetaZerosPos T).Finite) :
     |(∑ ρ ∈ hfin.toFinset.filter (fun ρ => ρ.im < T), (zetaMult ρ : ℝ)) -
       (T / (2 * Real.pi) * Real.log (T / (2 * Real.pi)) - T / (2 * Real.pi) + 7 / 8)| ≤
         0.137 * Real.log T + 0.443 * Real.log (Real.log T) + 1.588 := by
-  sorry
+  classical
+  have hT2 : 2 ≤ T := by have := Real.exp_one_gt_d9; linarith
+  have hEq : (LeanLab.KadiriLumley2014.Task399.positiveZerosBelow T).image Subtype.val =
+      hfin.toFinset.filter (fun ρ => ρ.im < T) := by
+    ext z
+    simp only [Finset.mem_image, LeanLab.KadiriLumley2014.Task399.mem_positiveZerosBelow,
+      Finset.mem_filter, Set.Finite.mem_toFinset, zetaZerosPos, Set.mem_setOf_eq]
+    constructor
+    · rintro ⟨ρ, hρ, rfl⟩
+      exact ⟨⟨ρ.property.1, ρ.property.2.1, ρ.property.2.2, hρ.1, hρ.2.le⟩, hρ.2⟩
+    · rintro ⟨⟨hz, h0, h1, hpos, hle⟩, hlt⟩
+      exact ⟨⟨z, hz, h0, h1⟩, ⟨hpos, hlt⟩, rfl⟩
+  have hzc : LeanLab.KadiriLumley2014.Task259.zeroCount T =
+      ∑ ρ ∈ hfin.toFinset.filter (fun ρ => ρ.im < T), (zetaMult ρ : ℝ) := by
+    unfold LeanLab.KadiriLumley2014.Task259.zeroCount
+    rw [LeanLab.KadiriLumley2014.Task399.positiveZeroSum_eq_finite T _
+      (fun ρ hz => ite_eq_right (not_lt_of_ge hz)), ← hEq,
+      Finset.sum_image Subtype.val_injective.injOn]
+    apply Finset.sum_congr rfl
+    intro ρ hρ
+    have hlt : (ρ : ℂ).im < T :=
+      (LeanLab.KadiriLumley2014.Task399.mem_positiveZerosBelow.mp hρ).2
+    simp [hlt, zetaMult]
+  have hcount := LeanLab.KadiriLumley2014.Task259.published_zero_count T hT2
+  rw [hzc] at hcount
+  exact hcount
 /-- LEAF. Riemann-von Mangoldt, explicit upper bound: for `T ≥ e` the number `N(T)` of zeros
 with `0 < γ ≤ T`, counted with multiplicity, is at most
 `(T/2π) log(T/2π) - T/2π + 7/8 + 0.14 log T + 0.45 log log T + 1.6`.
