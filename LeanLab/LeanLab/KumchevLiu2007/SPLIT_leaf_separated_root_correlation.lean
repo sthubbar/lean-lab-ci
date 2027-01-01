@@ -87,7 +87,63 @@ theorem leaf_separated_root_backward_low_H (A : ℝ) (hA : 2 ≤ A) :
                 (rootBandCoefficient X Y H K P n m *
                   (starRingEnd ℂ) (rootBandCoefficient X Y H K P n r)).re) ≤
               C * H * Y / Real.log X ^ (3 * A) := by
-  sorry
+  obtain ⟨B0, hB0, hF⟩ := leaf_separated_root_forward_low_H A hA
+  refine ⟨B0, hB0, ?_⟩
+  intro B hB ε hεlo hεhi
+  obtain ⟨η, C, hη, hC, hF⟩ := hF B hB ε hεlo hεhi
+  refine ⟨η, C, hη, hC, ?_⟩
+  filter_upwards [hF] with X hF
+  intro Y P K D H hHlo hHX hHY hH718 hHdisc hHθ hHK hHsqrt
+  have hsymm :
+      (∑ n ∈ intervalNumbers X H, ∑ m ∈ squareWindow Y,
+        ∑ r ∈ squareWindow Y with r + D < m,
+          (rootBandCoefficient X Y H K P n m *
+            (starRingEnd ℂ) (rootBandCoefficient X Y H K P n r)).re) =
+      (∑ n ∈ intervalNumbers X H, ∑ m ∈ squareWindow Y,
+        ∑ r ∈ squareWindow Y with m + D < r,
+          (rootBandCoefficient X Y H K P n m *
+            (starRingEnd ℂ) (rootBandCoefficient X Y H K P n r)).re) := by
+    apply Finset.sum_congr rfl
+    intro n _
+    let S := squareWindow Y
+    let z : ℕ → ℂ := fun m => rootBandCoefficient X Y H K P n m
+    have hterm : ∀ x y : ℕ,
+        (z y * (starRingEnd ℂ) (z x)).re =
+          (z x * (starRingEnd ℂ) (z y)).re := by
+      intro x y
+      simp [Complex.mul_re, Complex.conj_re, Complex.conj_im]
+      ring
+    change (∑ m ∈ S, ∑ r ∈ S with r + D < m,
+        (z m * (starRingEnd ℂ) (z r)).re) =
+      (∑ m ∈ S, ∑ r ∈ S with m + D < r,
+        (z m * (starRingEnd ℂ) (z r)).re)
+    calc
+      (∑ m ∈ S, ∑ r ∈ S with r + D < m,
+          (z m * (starRingEnd ℂ) (z r)).re)
+          = ∑ m ∈ S, ∑ r ∈ S,
+              if r + D < m then
+                (z m * (starRingEnd ℂ) (z r)).re else 0 := by
+            apply Finset.sum_congr rfl
+            intro m _
+            rw [Finset.sum_filter]
+      _ = ∑ r ∈ S, ∑ m ∈ S,
+              if r + D < m then
+                (z m * (starRingEnd ℂ) (z r)).re else 0 := by
+            rw [Finset.sum_comm]
+      _ = ∑ r ∈ S, ∑ m ∈ S with r + D < m,
+              (z m * (starRingEnd ℂ) (z r)).re := by
+            apply Finset.sum_congr rfl
+            intro r _
+            rw [Finset.sum_filter]
+      _ = ∑ r ∈ S, ∑ m ∈ S with r + D < m,
+              (z r * (starRingEnd ℂ) (z m)).re := by
+            apply Finset.sum_congr rfl
+            intro r _
+            apply Finset.sum_congr rfl
+            intro m _
+            exact hterm r m
+  rw [hsymm]
+  exact hF H hHlo hHX hHY hH718 hHdisc hHθ hHK hHsqrt
 
 /-- LEAF: forward orientation, high block length. On the upper block length
 range H strictly above the square root of Y and below K, the real correlation
