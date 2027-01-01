@@ -16,6 +16,28 @@ open Task275 Task348 Task349
 open Wu41 (S)
 open Wu04Functional (IsBuchstab)
 
+/-- Private helper for the empty first band: membership in `refinedQuads N 10` forces
+the first prime to be at least `N ^ (1/12)`, while the band filter asks it to be at most
+`N ^ (1/20)`. For `N ≥ 2` the first bound strictly exceeds the second, so the filtered
+family is empty. -/
+private theorem quad13_low_p1_band_empty_m6t2z {N : ℕ} (hN : 2 ≤ N) :
+    ((refinedQuads N 10).filter (fun q : ℕ × ℕ × ℕ × ℕ =>
+        (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ))).filter
+      (fun q : ℕ × ℕ × ℕ × ℕ => (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 20 : ℝ)) = ∅ := by
+  apply Finset.eq_empty_of_forall_notMem
+  intro q hq
+  simp only [Finset.mem_filter] at hq
+  obtain ⟨⟨hqref, _hle10⟩, hle20⟩ := hq
+  have hqref' := hqref
+  simp only [refinedQuads, Wu08Sum.P4, Finset.mem_filter, Finset.mem_product,
+    Finset.mem_range, ite_true] at hqref'
+  rcases hqref' with ⟨⟨_, _, _, _⟩, _, _, _, _, _, _, _, _, a1, _, _, _, _⟩
+  have hge : (N : ℝ) ^ (1 / 12 : ℝ) ≤ (q.1 : ℝ) := by simpa [kappa1] using a1
+  have hN1 : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
+  have hlt : (N : ℝ) ^ (1 / 20 : ℝ) < (N : ℝ) ^ (1 / 12 : ℝ) :=
+    Real.rpow_lt_rpow_of_exponent_lt hN1 (by norm_num)
+  linarith
+
 /-- LEAF: the first band of the proof. The estimate on the part of the filtered
 refined quadruple family whose first prime is at most the one twentieth power of N,
 which is the initial, narrower segment of the low first-prime branch; the switched
@@ -32,7 +54,14 @@ theorem leaf_quad13_low_p1_low (ω : ℝ → ℝ) (hω : IsBuchstab ω) :
             refinedWeight N q.1 * ω (log ((N : ℝ) / quadProduct q) / log q.2.1) /
               (quadProduct q * log q.2.1)
           + η * Θ N := by
-  sorry
+  intro η hη
+  refine ⟨2, fun N _hEven hN => ?_⟩
+  have hN2 : 2 ≤ N := by omega
+  rw [quad13_low_p1_band_empty_m6t2z hN2]
+  simp only [Finset.sum_empty]
+  have hΘ : 0 ≤ Θ N := (Θ_pos hN2).le
+  have hmul : 0 ≤ η * Θ N := mul_nonneg hη.le hΘ
+  simpa using hmul
 
 /-- LEAF: the second band of the proof. The estimate on the part of the filtered
 refined quadruple family whose first prime is above the one twentieth power of N and
