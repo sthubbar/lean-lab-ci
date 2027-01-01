@@ -18,6 +18,97 @@ namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 open MeasureTheory
 
+private theorem half_line_ne_zero_k7q2 (t : ℝ) : (1 / 2 : ℂ) + (t : ℂ) * I ≠ 0 := by
+  intro h
+  have := congrArg Complex.re h
+  simp at this
+
+private theorem dirichlet_poly_continuous_k7q2 (J : Finset ℕ) (c : ℕ → ℂ) :
+    Continuous (fun t : ℝ => ∑ m ∈ J, c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) := by
+  refine continuous_finsetSum _ fun m _ => ?_
+  by_cases hm : (m : ℂ) = 0
+  · have : (fun t : ℝ => c m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) = fun _ => 0 := by
+      funext t; rw [hm, Complex.zero_cpow (half_line_ne_zero_k7q2 t)]; simp
+    rw [this]; exact continuous_const
+  · refine continuous_const.div (Continuous.const_cpow (by fun_prop) (Or.inl hm)) fun t => ?_
+    exact (Complex.cpow_ne_zero_iff_of_exponent_ne_zero (half_line_ne_zero_k7q2 t)).mpr hm
+
+private theorem window_difference_integrable_aux_k7q2 (J : Finset ℕ) (c c1 : ℕ → ℂ) (d e : ℂ)
+    {a b T z : ℝ} (ha : 0 < a) (hab : a ≤ b) (hT : 0 ≤ T) (hz : 0 ≤ z) :
+    IntervalIntegrable (fun y =>
+      ‖(∑ m ∈ J.filter (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z), c m) -
+        d * (e * ∫ t in (-T)..T,
+          (∑ m ∈ J, c1 m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) *
+            ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+              (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2)
+      volume a b := by
+  set G : ℝ → ℂ := fun t => ∑ m ∈ J, c1 m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) with hG
+  set F : ℝ → ℝ → ℂ := fun y t => G t *
+      ((((y + y * z : ℝ)) : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) -
+        (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) / ((1 / 2 : ℂ) + (t : ℂ) * I) with hF
+  set S : ℝ → ℂ := fun y =>
+    ∑ m ∈ J.filter (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z), c m with hS
+  show IntervalIntegrable (fun y => ‖S y - d * (e * ∫ t in (-T)..T, F y t)‖ ^ 2) volume a b
+  have hGc : Continuous G := dirichlet_poly_continuous_k7q2 J c1
+  have hSm : Measurable S := by
+    have : S = fun y => ∑ m ∈ J, if (y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z) then c m else 0 := by
+      funext y; simp only [hS, Finset.sum_filter]
+    rw [this]
+    refine Finset.measurable_sum _ fun m _ => Measurable.ite ?_ measurable_const measurable_const
+    exact (measurableSet_le (f := fun y : ℝ => y) (g := fun _ : ℝ => (m : ℝ))
+      measurable_id measurable_const).inter
+      (measurableSet_le (f := fun _ : ℝ => (m : ℝ)) (g := fun y : ℝ => y + y * z)
+        measurable_const (by fun_prop))
+  have hSb : ∀ y, ‖S y‖ ≤ ∑ m ∈ J, ‖c m‖ := fun y =>
+    (norm_sum_le _ _).trans (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      fun _ _ _ => norm_nonneg _)
+  have hFm : Measurable (Function.uncurry F) := by
+    simp only [hF, Function.uncurry_def]
+    have := hGc.measurable
+    fun_prop
+  have hWm : StronglyMeasurable (fun y => ∫ t in (-T)..T, F y t) := by
+    have : (fun y => ∫ t in (-T)..T, F y t) =
+        fun y => ∫ t, F y t ∂(volume.restrict (Set.Ioc (-T) T)) := by
+      funext y; exact intervalIntegral.integral_of_le (by linarith)
+    rw [this]
+    exact hFm.stronglyMeasurable.integral_prod_right
+  have hFc : ContinuousOn (Function.uncurry F) (Set.Icc a b ×ˢ Set.Icc (-T) T) := by
+    intro p hp
+    have hp1 : 0 < p.1 := lt_of_lt_of_le ha hp.1.1
+    have hp2 : 0 < p.1 + p.1 * z := by positivity
+    apply ContinuousAt.continuousWithinAt
+    simp only [hF, Function.uncurry_def]
+    refine ContinuousAt.div ?_ (by fun_prop) (half_line_ne_zero_k7q2 p.2)
+    refine ContinuousAt.mul (hGc.continuousAt.comp (by fun_prop)) (ContinuousAt.sub ?_ ?_)
+    · exact ContinuousAt.cpow (by fun_prop) (by fun_prop)
+        (Complex.ofReal_mem_slitPlane.mpr hp2)
+    · exact ContinuousAt.cpow (by fun_prop) (by fun_prop)
+        (Complex.ofReal_mem_slitPlane.mpr hp1)
+  obtain ⟨K, hK⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn hFc
+  have hWb : ∀ y ∈ Set.Icc a b, ‖∫ t in (-T)..T, F y t‖ ≤ K * |T - -T| := by
+    intro y hy
+    refine intervalIntegral.norm_integral_le_of_norm_le_const fun t ht => ?_
+    have ht' : t ∈ Set.Icc (-T) T := by
+      rw [Set.uIoc_of_le (by linarith)] at ht; exact ⟨ht.1.le, ht.2⟩
+    exact hK (y, t) ⟨hy, ht'⟩
+  set M : ℝ := ((∑ m ∈ J, ‖c m‖) + ‖d‖ * (‖e‖ * (K * |T - -T|))) ^ 2 with hM
+  refine IntervalIntegrable.mono_fun' (g := fun _ => M) intervalIntegrable_const ?_ ?_
+  · exact ((hSm.sub (measurable_const.mul (measurable_const.mul hWm.measurable))).norm.pow_const
+      2).aestronglyMeasurable
+  · rw [Set.uIoc_of_le hab]
+    refine ae_restrict_of_forall_mem measurableSet_Ioc fun y hy => ?_
+    have hy' : y ∈ Set.Icc a b := ⟨hy.1.le, hy.2⟩
+    have h1 : ‖S y - d * (e * ∫ t in (-T)..T, F y t)‖ ≤
+        (∑ m ∈ J, ‖c m‖) + ‖d‖ * (‖e‖ * (K * |T - -T|)) := by
+      calc _ ≤ ‖S y‖ + ‖d * (e * ∫ t in (-T)..T, F y t)‖ := norm_sub_le _ _
+        _ ≤ _ := by
+          rw [norm_mul, norm_mul]
+          gcongr
+          · exact hSb y
+          · exact hWb y hy'
+    simp only [norm_pow, norm_norm]
+    exact pow_le_pow_left₀ (norm_nonneg _) h1 2
+
 /-- LEAF: the interval integrability clause of the window estimate: on the whole window
 [Y / 2, 3 Y], the squared norm of the finite moving window sum minus the truncated
 Perron integral is interval integrable. -/
@@ -42,9 +133,21 @@ theorem leaf_518_window_difference_integrable_k7q2
             (1 : DirichletCharacter ℂ q) (m : ZMod q)) - W y‖ ^ 2) volume
         (Y / 2) (3 * Y) := by
   intro x hx z hz
-  have hδ : Thm2.delta (1 : DirichletCharacter ℂ q) = 1 := by simp [Thm2.delta]
-  simpa only [hδ, one_mul] using DQLeaf518Split.leaf_lemma29_integrable
-    (upperNormCoeff ε lam) ε x hx q (1 : DirichletCharacter ℂ q) z hz.le
+  dsimp only
+  have hx0 : 0 < x := lt_of_lt_of_le zero_lt_one hx
+  have ha : 0 < 11 / 20 + ε := by linarith
+  have hY : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hx0 _
+  have hapos : 0 < x ^ (11 / 20 + ε) / 2 := by positivity
+  have hab : x ^ (11 / 20 + ε) / 2 ≤ 3 * x ^ (11 / 20 + ε) := by nlinarith
+  have hT : 0 ≤ Real.exp (Real.log x ^ (1 / 3 : ℝ)) := (Real.exp_pos _).le
+  have h := window_difference_integrable_aux_k7q2 (J := rightInterval ε x)
+    (c := fun m => (upperNormCoeff ε lam x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q))
+    (c1 := fun m => (upperNormCoeff ε lam x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q))
+    (d := (((2 * Real.pi : ℝ) : ℂ)⁻¹)) (e := 1)
+    (a := x ^ (11 / 20 + ε) / 2) (b := 3 * x ^ (11 / 20 + ε))
+    (T := Real.exp (Real.log x ^ (1 / 3 : ℝ))) (z := z) hapos hab hT hz.le
+  simpa only [one_mul, mul_one] using h
+
 
 /-- LEAF: the Plancherel transfer and kernel bound: the mean square over y in [Y / 2, 3 Y]
 of the window difference is at most a constant times Y squared times the weighted frequency

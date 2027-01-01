@@ -144,7 +144,8 @@ jobs:
           NIM_ONLY: ${{ inputs.provider }}
           NIM_RPM: '6'
           NIM_SITES: ${{ inputs.sites || '25' }}
-          NIM_RUNGS: 'mistralai/mistral-large-4-1t-a52b:low,z-ai/glm-5.3-flash:high'
+          # lrefresh 20270101T1150Z: mistral-large-4 is gone from NVIDIA since 12-15, HTTP 410; the top two of RUNS/model_ladder.json. Old copy scripts/ci/old/20270101F-nim-sweep.yml
+          NIM_RUNGS: 'z-ai/glm-5.3-flash:high,nvidia/nemotron-3.5-super-vl-120b-a12b:high'
           NIM_DEADLINE: '13800'
         run: |
           export PATH="$HOME/.elan/bin:$PATH"

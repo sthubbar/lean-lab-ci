@@ -47,7 +47,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sweep as SW
 API = os.environ.get("NIM_API") or "https://integrate.api.nvidia.com/v1/chat/completions"  # NIM_API: kaggle lane points this at its local vLLM server
 # Rungs of RUNS/model_ladder.json, PC side, with the leading nvidia/ dropped; ultra is an OpenClaw name, the API gets high.
-RUNGS = [tuple(r.split(":")) for r in os.environ.get("NIM_RUNGS", "mistralai/mistral-large-4-1t-a52b:low,z-ai/glm-5.3-flash:high").split(",") if r]
+RUNGS = [tuple(r.split(":")) for r in os.environ.get("NIM_RUNGS", "z-ai/glm-5.3-flash:high,nvidia/nemotron-3.5-super-vl-120b-a12b:high").split(",") if r]
 RPM = int(os.environ.get("NIM_RPM", "6")); MAX_SITES = int(os.environ.get("NIM_SITES", "10"))
 DEADLINE = int(os.environ.get("NIM_DEADLINE", "13800"))  # no new site after 230 min of the 300 min job
 CTX_CHARS = int(os.environ.get("NIM_CTX_CHARS", "40000"))  # about 12k tokens of file context
