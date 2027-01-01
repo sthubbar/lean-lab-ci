@@ -83,7 +83,23 @@ theorem upK_split_box_partition_51 (ε Y : ℝ) (i : ℕ × ℕ × ℕ) (m : ℕ
                     (Real.log p1 / Real.log Y) (Real.log p2 / Real.log Y)
                     (Real.log p3 / Real.log Y)
                 then upperRough (m / p1 / p2 / p3 : ℕ) (p3 : ℝ) else 0 := by
-  sorry
+  symm
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun p1 _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun p2 _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun p3 _ => ?_
+  set a := Real.log p1 / Real.log Y
+  set b := Real.log p2 / Real.log Y
+  set c := Real.log p3 / Real.log Y
+  by_cases hB : (Nat.log 2 p1, Nat.log 2 p2, Nat.log 2 p3) = i
+  · simp only [hB, true_and]
+    rw [upKS_first_sum (fun g : Fin 12 =>
+      upperPairRegion ε (![a, b, a, c, b, c, a + b, c, a + c, b, b + c, a] g)
+        (![b, a, c, a, c, b, c, a + b, b, a + c, a, b + c] g)), upKS_covered_iff]
+    split_ifs <;> rfl
+  · simp only [hB, false_and, ite_false, Finset.sum_const_zero]
 
 /-- LEAF: page 53, the four impossible arrangements of the region list: for g = 1, 3, 5, 7 the ordered pair puts the smaller exponent first, the region requires the second exponent at most the first, and p3 < p2 < p1 rules the pair out. The g-piece of the kept box coefficient is therefore the zero sum. -/
 theorem upK_split_box_vanish_51 (ε Y : ℝ) (hY : 1 < Y) (i : ℕ × ℕ × ℕ) (g : Fin 12)
@@ -104,7 +120,23 @@ theorem upK_split_box_vanish_51 (ε Y : ℝ) (hY : 1 < Y) (i : ℕ × ℕ × ℕ
                 (Real.log p1 / Real.log Y) (Real.log p2 / Real.log Y)
                 (Real.log p3 / Real.log Y)
             then upperRough (m / p1 / p2 / p3 : ℕ) (p3 : ℝ) else 0) = 0 := by
-  sorry
+  refine Finset.sum_eq_zero fun p1 hp1 => Finset.sum_eq_zero fun p2 hp2 =>
+    Finset.sum_eq_zero fun p3 hp3 => ?_
+  rw [if_neg]
+  rintro ⟨_, hG, _⟩
+  have hp1' := Finset.mem_filter.mp hp1
+  have hp2' := Finset.mem_filter.mp hp2
+  have hp3' := Finset.mem_filter.mp hp3
+  have h3prime : (2 : ℝ) ≤ p3 := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp3'.1).two_le
+  have hlY : 0 < Real.log Y := Real.log_pos hY
+  have hc0 : 0 < Real.log p3 / Real.log Y :=
+    div_pos (Real.log_pos (by linarith)) hlY
+  have hcb : Real.log p3 / Real.log Y < Real.log p2 / Real.log Y :=
+    div_lt_div_of_pos_right (Real.log_lt_log (by linarith) hp3'.2.2) hlY
+  have hba : Real.log p2 / Real.log Y < Real.log p1 / Real.log Y :=
+    div_lt_div_of_pos_right (Real.log_lt_log (by linarith) hp2'.2.2) hlY
+  rcases hg with rfl | rfl | rfl | rfl <;> simp only [upperPairRegion] at hG <;>
+    simp at hG <;> linarith [hG.1]
 
 /-- Page 53, the union of the exceptional sets of the separate Lemma 33 applications, in abstract form. For a finite family of arrangements g with V g, each with its own exceptional set F g of at most C_g K in size and its own bound C_g R for a sum of nonnegative terms over the characters outside F g, the union of the F g serves all g at once, with one constant. PROVED. -/
 theorem upKS_union_exc {ι : Type} [Fintype ι] (V : ι → Prop) [DecidablePred V]
