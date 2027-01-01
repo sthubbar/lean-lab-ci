@@ -1,5 +1,6 @@
 import LeanLab.KumchevLiu2007.Recut893_SPLIT_SPLIT_leaf_block_square_semiprime_
 import LeanLab.KumchevLiu2007.SPLIT_leaf_factor_fourth_moment_principal
+import LeanLab.KumchevLiu2007.P09FactorFourthOffdiagLeaves_t387
 
 /-!
 Split leaves for `leaf_P09_nonprincipal_factor_fourth_moment_t369` in
@@ -631,7 +632,10 @@ theorem p09_fourth_mean_value_budget_lt_t959
     nlinarith only [mul_pos (sub_pos.mpr hC) (sq_pos_of_pos hLpos)]
   exact hstrict.trans_le (mul_le_mul_of_nonneg_left hpow (by linarith))
 
-/-- LEAF. Class MEDIUM. Step 4 of `leaf_P09_nonprincipal_factor_fourth_moment_t369`.
+/-- CONDITIONAL on `leaf_P09_offdiag_le_fourth_moment_t387`,
+`leaf_P09_fourth_small_values_t387`, `leaf_P09_fourth_intermediate_values_t387`
+and `leaf_P09_factor_poly_sup_bound_t387`.
+LEAF. Class MEDIUM. Step 4 of `leaf_P09_nonprincipal_factor_fourth_moment_t369`.
 Off-diagonal oscillatory fourth-moment bound for `1 / 10 ≤ B`: for positive `ε`
 at most `7 / 18`, every conductor `q` from `2` to `P`, and every primitive
 Dirichlet character `χ` modulo `q`, the band integral over
@@ -653,7 +657,81 @@ theorem leaf_P09_factor_fourth_offdiag_t372 (B ε : ℝ)
                   LeanLab.PNTPort.LargeSieve.e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t) *
                   star (LeanLab.PNTPort.LargeSieve.e (Real.log ((y.1 * y.2 : ℕ) : ℝ) * t))).re) ≤
             Y * P ^ (-12 : ℤ) / 2 := by
-  sorry
+  filter_upwards [leaf_P09_fourth_small_values_t387 B ε hB hε hε',
+    leaf_P09_fourth_intermediate_values_t387 B ε hB hε hε',
+    leaf_P09_factor_poly_sup_bound_t387 B ε hB hε hε'] with X hsmall hmid hsup
+  dsimp only at hsmall hmid hsup ⊢
+  intro q hq hqP χ hχ
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  let T' := highCutoff Y P * P ^ 2
+  let S := factorSupport (Real.sqrt Y) (Task506b.z0 X B ε)
+  let V := Y ^ (3 / 16 : ℝ) * P ^ (-10 : ℤ)
+  let W := Y ^ (1 / 4 : ℝ) * P ^ (-40 : ℤ)
+  let f : ℝ → ℝ := fun t => ‖logPolynomial S (fun p => χ p) t‖
+  let band : Set ℝ := {t : ℝ | P ^ (64 : ℕ) / 2 ≤ |t| ∧ |t| ≤ 2 * T'}
+  let smallSet : Set ℝ := {t : ℝ | P ^ (64 : ℕ) / 2 ≤ |t| ∧ |t| ≤ 2 * T' ∧ f t ≤ V}
+  let midSet : Set ℝ := {t : ℝ | P ^ (64 : ℕ) / 2 ≤ |t| ∧ |t| ≤ 2 * T' ∧ V < f t ∧ f t ≤ W}
+  have hS : ∀ p ∈ S, p.Prime := fun p hp => (Finset.mem_filter.mp hp).2.1
+  have hred := leaf_P09_offdiag_le_fourth_moment_t387 S hS q χ (P ^ (64 : ℕ) / 2) (2 * T')
+  have hpolyCont : Continuous (fun t : ℝ => logPolynomial S (fun p => χ p) t) := by
+    unfold logPolynomial LeanLab.PNTPort.LargeSieve.e
+    fun_prop
+  have hfCont : Continuous f := hpolyCont.norm
+  have hf4Cont : Continuous (fun t : ℝ => f t ^ 4) := hfCont.pow 4
+  have hbandMeas : MeasurableSet band := by
+    dsimp only [band]
+    measurability
+  have hmidMeas : MeasurableSet midSet := by
+    have hEq : midSet = band ∩ (f ⁻¹' Set.Ioc V W) := by
+      ext t
+      simp only [midSet, band, Set.mem_inter_iff, Set.mem_preimage, Set.mem_Ioc,
+        Set.mem_ofPred_eq, and_assoc]
+    rw [hEq]
+    exact hbandMeas.inter (measurableSet_Ioc.preimage hfCont.measurable)
+  have hdisj : Disjoint smallSet midSet := by
+    rw [Set.disjoint_left]
+    intro t ht1 ht2
+    linarith [ht1.2.2, ht2.2.2.1]
+  have hunion : band = smallSet ∪ midSet := by
+    ext t
+    simp only [band, smallSet, midSet, Set.mem_union, Set.mem_ofPred_eq]
+    constructor
+    · rintro ⟨h1, h2⟩
+      have hW : f t ≤ W := hsup q hq hqP χ hχ t h1 h2
+      rcases le_or_gt (f t) V with hle | hgt
+      · exact Or.inl ⟨h1, h2, hle⟩
+      · exact Or.inr ⟨h1, h2, hgt, hW⟩
+    · rintro (⟨h1, h2, _⟩ | ⟨h1, h2, _, _⟩)
+      · exact ⟨h1, h2⟩
+      · exact ⟨h1, h2⟩
+  have hbox : band ⊆ Set.Icc (-(2 * T')) (2 * T') :=
+    fun _ ht => Set.mem_Icc.mpr (abs_le.mp ht.2)
+  have hbandInt : IntegrableOn (fun t : ℝ => f t ^ 4) band :=
+    (hf4Cont.integrableOn_Icc (a := -(2 * T')) (b := 2 * T')).mono_set hbox
+  have hsmallInt : IntegrableOn (fun t : ℝ => f t ^ 4) smallSet :=
+    hbandInt.mono_set (fun _ ht => ⟨ht.1, ht.2.1⟩)
+  have hmidInt : IntegrableOn (fun t : ℝ => f t ^ 4) midSet :=
+    hbandInt.mono_set (fun _ ht => ⟨ht.1, ht.2.1⟩)
+  have hsplit : (∫ t in band, f t ^ 4) =
+      (∫ t in smallSet, f t ^ 4) + (∫ t in midSet, f t ^ 4) := by
+    rw [hunion]
+    exact setIntegral_union hdisj hmidMeas hsmallInt hmidInt
+  have h1 : (∫ t in smallSet, f t ^ 4) ≤ Y * P ^ (-12 : ℤ) / 4 :=
+    hsmall q hq hqP χ hχ
+  have h2 : (∫ t in midSet, f t ^ 4) ≤ Y * P ^ (-12 : ℤ) / 4 :=
+    hmid q hq hqP χ hχ
+  calc
+    (∫ t in band,
+      (∑ x ∈ S ×ˢ S, ∑ y ∈ S ×ˢ S,
+        if x.1 * x.2 = y.1 * y.2 then (0 : ℂ) else
+          (χ x.1 * χ x.2) * star (χ y.1 * χ y.2) *
+            LeanLab.PNTPort.LargeSieve.e (Real.log ((x.1 * x.2 : ℕ) : ℝ) * t) *
+            star (LeanLab.PNTPort.LargeSieve.e (Real.log ((y.1 * y.2 : ℕ) : ℝ) * t))).re)
+        ≤ ∫ t in band, f t ^ 4 := hred
+    _ = (∫ t in smallSet, f t ^ 4) + (∫ t in midSet, f t ^ 4) := hsplit
+    _ ≤ Y * P ^ (-12 : ℤ) / 4 + Y * P ^ (-12 : ℤ) / 4 := add_le_add h1 h2
+    _ = Y * P ^ (-12 : ℤ) / 2 := by ring
 
 end
 
