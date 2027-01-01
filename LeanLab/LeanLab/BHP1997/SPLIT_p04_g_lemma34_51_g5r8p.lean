@@ -59,11 +59,8 @@ theorem p04_buchstab_convolution_ordered (S : Finset ℕ) (a : ℕ → ℝ) (k :
   rw [l34s_buchstab (k / n) hwz hzy]
   ring
 
-/-- LEAF: the rough part of the coefficient, the displayed sum over n with the inner factor
-upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))), satisfies display 5.1 with an
-exceptional set E whose size is at most C * q^(1/2) * log x ^ (-2A) and with the weighted
-horizontal integral estimate outside E. This is the first piece of the Buchstab decomposition
-of b on J. The only coefficient hypothesis is the divisor growth bound for a. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the analytic inputs of
+the corresponding Lemma 34 estimate. P0069 pages 43, 49 and 50. -/
 theorem g51split_f_display_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -81,14 +78,10 @@ theorem g51split_f_display_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34s_f_lemma30 h4 h9 hε hε8 a ha
 
-/-- LEAF: the prime part of the coefficient with (x ^ (11 / 20 + ε)) ^ ε <= p <
-(x ^ (11 / 20 + ε)) ^ upperC1 ε, the displayed sum over n with the inner prime sum and the
-factor upperRough (m / n / p : ℕ) (p : ℝ), satisfies display 5.1 with the exceptional set of the
-same shape and its cardinality bound. This is the second piece of the Buchstab decomposition of
-b on J, the large-prime alternative. The only coefficient hypothesis is the divisor growth
-bound for a. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the analytic inputs of
+the corresponding Lemma 34 estimate. P0069 pages 43, 49 and 50. -/
 theorem g51split_g_big_display_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -108,14 +101,10 @@ theorem g51split_g_big_display_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.L
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34s_g_big_lemma33 h4 h9 hε hε8 a ha
 
-/-- LEAF: the prime part of the coefficient with exp(log^(9/10) x) <= p <
-(x ^ (11 / 20 + ε)) ^ ε, the displayed sum over n with the inner prime sum and the factor
-upperRough (m / n / p : ℕ) (p : ℝ), satisfies display 5.1 with the exceptional set of the same
-shape and its cardinality bound. This is the third piece of the Buchstab decomposition of
-b on J, the small-prime iteration. The only coefficient hypothesis is the divisor growth
-bound for a. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the analytic inputs of
+the corresponding Lemma 34 estimate. P0069 pages 43, 49 and 50. -/
 theorem g51split_g_small_display_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -135,7 +124,7 @@ theorem g51split_g_small_display_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34s_g_small_iterate h4 h9 hε hε8 a ha
 
 /-- Split assembly of the sealed display 5.1 estimate for the general displayed convolution
 coefficient: Buchstab's identity on J for large x, the sum of the two prime pieces satisfies

@@ -18,21 +18,14 @@ Theorem 4 and Lemma 9; the leaves take only Theorem 4 and Lemma 9 as hypotheses.
 New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122Lemma34Split51
+import LeanLab.BHP1997.Lemma34DyadicGlue51
+import LeanLab.BHP1997.SPLIT_l34L_g_big_block
+import LeanLab.BHP1997.SPLIT_l34L_g_small_block
+import LeanLab.BHP1997.SPLIT_l34s_gs_lemma30
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 open MeasureTheory
-
-/-- Cauchy's inequality for the integrand of 5.1, a sum of finitely many Dirichlet polynomials.
-PROVED. -/
-theorem l34L_pt {ι : Type*} (s : Finset ι) (z : ι → ℂ) {d : ℝ} (hd : 0 < d) :
-    ‖∑ i ∈ s, z i‖ ^ 2 / d ≤ (s.card : ℝ) * ∑ i ∈ s, ‖z i‖ ^ 2 / d := by
-  rw [← Finset.sum_div, ← mul_div_assoc]
-  refine div_le_div_of_nonneg_right ?_ hd.le
-  calc ‖∑ i ∈ s, z i‖ ^ 2 ≤ (∑ i ∈ s, ‖z i‖) ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2
-    _ ≤ (s.card : ℝ) * ∑ i ∈ s, ‖z i‖ ^ 2 := sq_sum_le_card_mul_sum_sq
 
 /-- A divisor or prime factor of `m` in J has its dyadic index below `log2 2Y + 1`. PROVED. -/
 theorem l34L_mem {ε x : ℝ} {m k : ℕ} (hm : m ∈ rightInterval ε x) (hk : k ≤ m) :
@@ -70,175 +63,6 @@ theorem l34L_card {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 9 / 20) : ∃ C0 : �
       nlinarith [Nat.cast_nonneg (α := ℝ) (Nat.log 2 ⌊2 * x ^ (11 / 20 + ε)⌋₊)]
   nlinarith
 
-/-- P0069 page 43: if 5.1 with E and its size holds for each of at most `log^e x` pieces,
-uniformly in the piece, and `w` is their sum on J for large x, then 5.1 holds for `w`, with E
-the union of the pieces' sets taken at `A + e`. This is how the paper sums its dyadic
-contributions on pages 44 and 49. PROVED. -/
-theorem l34L_sum {ε : ℝ} {ι : Type*} (e : ℕ) (Ix : ℝ → Finset ι) (u : ι → ℝ → ℕ → ℝ)
-    (w : ℝ → ℕ → ℝ)
-    (hI : ∃ C0 : ℝ, ∀ x : ℝ, C0 ≤ x → ((Ix x).card : ℝ) ≤ Real.log x ^ e)
-    (hw : ∃ C0 : ℝ, ∀ x : ℝ, C0 ≤ x → ∀ m ∈ rightInterval ε x,
-      w x m = ∑ i ∈ Ix x, u i x m)
-    (hu : ∃ E : ι → ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
-      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ i ∈ Ix x, ∀ q : ℕ,
-        1 ≤ q → q ≤ sieveQ ε x →
-        ((E i A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
-        ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E i A x q).filter (· ≠ 1),
-          ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-            ‖∑ m ∈ rightInterval ε x, (u i x m : ℂ) * χ (m : ZMod q) /
-                (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-              ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
-          C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
-            Real.log x ^ (-A')) :
-    ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
-      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
-        1 ≤ q → q ≤ sieveQ ε x →
-        ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
-        ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1),
-          ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-            ‖∑ m ∈ rightInterval ε x, (w x m : ℂ) * χ (m : ZMod q) /
-                (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-              ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
-          C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
-            Real.log x ^ (-A') := by
-  obtain ⟨CI, hI⟩ := hI
-  obtain ⟨C0, hw⟩ := hw
-  obtain ⟨E, hE⟩ := hu
-  refine ⟨fun A x q => (Ix x).biUnion (fun i => E i (A + e) x q), fun A hA A' hA' => ?_⟩
-  obtain ⟨C, hC⟩ := hE (A + e) (by positivity) (A' + 2 * e) (by positivity)
-  refine ⟨max (max C |C|) (max (max CI C0) (Real.exp 1)), fun x hx q hq1 hq2 => ?_⟩
-  have hxC : C ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
-  have hCa : |C| ≤ max (max C |C|) (max (max CI C0) (Real.exp 1)) :=
-    le_trans (le_max_right _ _) (le_max_left _ _)
-  have hxI : CI ≤ x :=
-    le_trans (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_right _ _))) hx
-  have hx0 : C0 ≤ x :=
-    le_trans (le_trans (le_max_right _ _) (le_trans (le_max_left _ _) (le_max_right _ _))) hx
-  have hxe : Real.exp 1 ≤ x :=
-    le_trans (le_trans (le_max_right (max CI C0) _) (le_max_right (max C |C|) _)) hx
-  have hxpos : 0 < x := lt_of_lt_of_le (Real.exp_pos 1) hxe
-  have hL1 : 1 ≤ Real.log x := by rw [Real.le_log_iff_exp_le hxpos]; exact hxe
-  have hL0 : 0 < Real.log x := by linarith
-  have hK : ((Ix x).card : ℝ) ≤ Real.log x ^ e := hI x hxI
-  have hP : 0 < Real.log x ^ (2 * e) := pow_pos hL0 _
-  have hK2 : ((Ix x).card : ℝ) ≤ Real.log x ^ (2 * e) :=
-    hK.trans (pow_le_pow_right₀ hL1 (by omega))
-  have hKK : ((Ix x).card : ℝ) * (Ix x).card ≤ Real.log x ^ (2 * e) := by
-    rw [two_mul, pow_add]
-    exact mul_le_mul hK hK (Nat.cast_nonneg _) (pow_nonneg hL0.le _)
-  have hr1 : Real.log x ^ (-2 * (A + (e : ℝ))) =
-      Real.log x ^ (-2 * A) * (Real.log x ^ (2 * e))⁻¹ := by
-    rw [show -2 * (A + (e : ℝ)) = -2 * A + -((2 * e : ℕ) : ℝ) by push_cast; ring,
-      Real.rpow_add hL0, Real.rpow_neg hL0.le, Real.rpow_natCast]
-  have hr2 : Real.log x ^ (-(A' + 2 * (e : ℝ))) =
-      Real.log x ^ (-A') * (Real.log x ^ (2 * e))⁻¹ := by
-    rw [show -(A' + 2 * (e : ℝ)) = -A' + -((2 * e : ℕ) : ℝ) by push_cast; ring,
-      Real.rpow_add hL0, Real.rpow_neg hL0.le ((2 * e : ℕ) : ℝ), Real.rpow_natCast]
-  have hY : 0 < x ^ (11 / 20 + ε) := Real.rpow_pos_of_pos hxpos _
-  have hQ : (1 : ℝ) ≤ (sieveQ ε x : ℝ) := by exact_mod_cast hq1.trans hq2
-  have hq : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq1
-  have hk : 0 < x ^ (11 / 20 + ε) / (q * sieveQ ε x) :=
-    div_pos hY (mul_pos (by linarith) (by linarith))
-  have hKq : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) :=
-    mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (Real.rpow_nonneg hL0.le _)
-  have hX : 0 ≤ (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
-      Real.log x ^ (-A') :=
-    mul_nonneg (div_nonneg hY.le (sq_nonneg _)) (Real.rpow_nonneg hL0.le _)
-  have hfrac : ((Ix x).card : ℝ) * (Real.log x ^ (2 * e))⁻¹ ≤ 1 := by
-    rw [← div_eq_mul_inv, div_le_one hP]; exact hK2
-  have hfrac2 : ((Ix x).card : ℝ) * (Ix x).card * (Real.log x ^ (2 * e))⁻¹ ≤ 1 := by
-    rw [← div_eq_mul_inv, div_le_one hP]; exact hKK
-  constructor
-  · calc (((Ix x).biUnion fun i => E i (A + e) x q).card : ℝ)
-          ≤ ∑ i ∈ Ix x, ((E i (A + e) x q).card : ℝ) := by
-            exact_mod_cast Finset.card_biUnion_le
-      _ ≤ ∑ i ∈ Ix x, C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * (A + (e : ℝ))) :=
-          Finset.sum_le_sum (fun i hi => (hC x hxC i hi q hq1 hq2).1)
-      _ = ((Ix x).card : ℝ) * (Real.log x ^ (2 * e))⁻¹ *
-            (C * ((q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A))) := by
-          rw [Finset.sum_const, nsmul_eq_mul, hr1]; ring
-      _ ≤ ((Ix x).card : ℝ) * (Real.log x ^ (2 * e))⁻¹ *
-            (|C| * ((q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A))) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (le_abs_self C) hKq)
-            (mul_nonneg (Nat.cast_nonneg _) (inv_nonneg.2 hP.le))
-      _ ≤ 1 * (|C| * ((q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A))) :=
-          mul_le_mul_of_nonneg_right hfrac (mul_nonneg (abs_nonneg _) hKq)
-      _ ≤ _ := by
-          rw [one_mul, mul_assoc (max (max C |C|) (max (max CI C0) (Real.exp 1)))]
-          exact mul_le_mul_of_nonneg_right hCa hKq
-  · have hpt : ∀ χ : DirichletCharacter ℂ q,
-        (∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-          ‖∑ m ∈ rightInterval ε x, (w x m : ℂ) * χ (m : ZMod q) /
-              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
-        ((Ix x).card : ℝ) * ∑ i ∈ Ix x, ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-          ‖∑ m ∈ rightInterval ε x, (u i x m : ℂ) * χ (m : ZMod q) /
-              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) := by
-      intro χ
-      have e1 : (∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-          ((Ix x).card : ℝ) * ∑ i ∈ Ix x,
-            ‖∑ m ∈ rightInterval ε x, (u i x m : ℂ) * χ (m : ZMod q) /
-              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) =
-          ((Ix x).card : ℝ) * ∑ i ∈ Ix x, ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-            ‖∑ m ∈ rightInterval ε x, (u i x m : ℂ) * χ (m : ZMod q) /
-              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) := by
-        rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_finsetSum
-          (fun i _ => (l34s_cont ε x q χ (u i x) hk).intervalIntegrable _ _)]
-      rw [← e1]
-      refine intervalIntegral.integral_mono_on (by linarith)
-        ((l34s_cont ε x q χ (w x) hk).intervalIntegrable _ _)
-        (((continuous_finsetSum _ (fun i _ => l34s_cont ε x q χ (u i x) hk)).const_mul
-          _).intervalIntegrable _ _) (fun t _ => ?_)
-      have hd : 0 < (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2 :=
-        add_pos_of_pos_of_nonneg (pow_pos hk 2) (sq_nonneg t)
-      have hsum : ∑ m ∈ rightInterval ε x, (w x m : ℂ) * χ (m : ZMod q) /
-            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) =
-          ∑ i ∈ Ix x, ∑ m ∈ rightInterval ε x, (u i x m : ℂ) * χ (m : ZMod q) /
-            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl (fun m hm => ?_)
-        rw [hw x hx0 m hm]; push_cast; rw [Finset.sum_mul, Finset.sum_div]
-      rw [hsum]
-      exact l34L_pt _ _ hd
-    have hsub : ∀ i ∈ Ix x,
-        ((Finset.univ : Finset (DirichletCharacter ℂ q)) \
-          (Ix x).biUnion (fun i => E i (A + e) x q)).filter (· ≠ 1) ⊆
-        ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E i (A + e) x q).filter (· ≠ 1) := by
-      intro i hi χ hχ
-      simp only [Finset.mem_filter, Finset.mem_sdiff, Finset.mem_biUnion, Finset.mem_univ,
-        true_and, not_exists, not_and] at hχ ⊢
-      exact ⟨fun h => hχ.1 i hi h, hχ.2⟩
-    have hnn : ∀ i (χ : DirichletCharacter ℂ q),
-        0 ≤ ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-          ‖∑ m ∈ rightInterval ε x, (u i x m : ℂ) * χ (m : ZMod q) /
-              (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) := by
-      intro i χ
-      exact intervalIntegral.integral_nonneg (by linarith)
-        (fun t _ => div_nonneg (sq_nonneg _) (add_nonneg (sq_nonneg _) (sq_nonneg _)))
-    refine (Finset.sum_le_sum (fun χ _ => hpt χ)).trans ?_
-    rw [← Finset.mul_sum, Finset.sum_comm]
-    refine (mul_le_mul_of_nonneg_left (Finset.sum_le_sum (fun i hi =>
-      (Finset.sum_le_sum_of_subset_of_nonneg (hsub i hi) (fun χ _ _ => hnn i χ)).trans
-        (hC x hxC i hi q hq1 hq2).2)) (Nat.cast_nonneg _)).trans ?_
-    rw [Finset.sum_const, nsmul_eq_mul, hr2]
-    have h1 : ((Ix x).card : ℝ) * ((Ix x).card *
-        (C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
-          (Real.log x ^ (-A') * (Real.log x ^ (2 * e))⁻¹))) =
-        ((Ix x).card * (Ix x).card * (Real.log x ^ (2 * e))⁻¹) *
-          (C * ((x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
-            Real.log x ^ (-A'))) := by ring
-    rw [h1]
-    have h5 : 0 ≤ ((Ix x).card : ℝ) * (Ix x).card * (Real.log x ^ (2 * e))⁻¹ :=
-      mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (inv_nonneg.2 hP.le)
-    refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (le_abs_self C) hX) h5).trans
-      ((mul_le_mul_of_nonneg_right hfrac2 (mul_nonneg (abs_nonneg _) hX)).trans ?_)
-    rw [one_mul, mul_assoc (max (max C |C|) (max (max CI C0) (Real.exp 1)))]
-    exact mul_le_mul_of_nonneg_right hCa hX
-
 /-- P0069 page 49: the double dyadic split of g_m, by n ~ 2^j and p1 ~ 2^i, the h_m of page 49.
 PROVED. -/
 theorem l34L_g_decomp {ε x : ℝ} (P Q : ℕ → Prop) [DecidablePred P] [DecidablePred Q]
@@ -271,7 +95,151 @@ theorem l34L_g_decomp {ε x : ℝ} (P Q : ℕ → Prop) [DecidablePred P] [Decid
     _ = _ := Finset.sum_fiberwise_of_maps_to
         (fun n hn => l34L_mem hm (Nat.divisor_le (Finset.mem_filter.1 hn).1)) _
 
-/-- LEAF: P0069 page 44, Lemma 30 for one dyadic block n ~ N, N = 2^j, as used on page 49,
+/-- Extract uniform bounds from bounds for every scale-dependent selection of indices.
+This makes the uniformity on P0069 page 3 explicit when using Lemma 30 on page 44. -/
+theorem l34L_uniform_of_selections {ι : Type*} [Inhabited ι] (P : ℝ → ℝ → ι → Prop)
+    (hmono : ∀ C D x i, C ≤ D → P C x i → P D x i)
+    (h : ∀ select : ℝ → ι, ∃ C : ℝ, ∀ x ≥ C, P C x (select x)) :
+    ∃ C : ℝ, ∀ x ≥ C, ∀ i, P C x i := by
+  classical
+  by_contra hn
+  push Not at hn
+  choose y hy i hbad using hn
+  let K : ℕ → ℝ :=
+    Nat.rec 0 fun n previous => max (y previous + 1) (n + 1 : ℝ)
+  have hK (n : ℕ) : (n : ℝ) ≤ K n := by
+    cases n with
+    | zero => simp [K]
+    | succ n => simpa only [K, Nat.cast_succ] using
+        (le_max_right (y (K n) + 1) (n + 1 : ℝ))
+  have hinj : Function.Injective (fun n => y (K n)) := by
+    apply StrictMono.injective
+    refine strictMono_nat_of_lt_succ fun n => ?_
+    calc
+      y (K n) < y (K n) + 1 := lt_add_of_pos_right _ zero_lt_one
+      _ ≤ K (n + 1) := le_max_left _ _
+      _ ≤ y (K (n + 1)) := hy _
+  let select (x : ℝ) : ι :=
+    if he : ∃ n : ℕ, y (K n) = x then i (K (Classical.choose he)) else default
+  obtain ⟨C, hC⟩ := h select
+  obtain ⟨n, hn⟩ := exists_nat_ge C
+  have hCn : C ≤ K n := hn.trans (hK n)
+  have hselect : select (y (K n)) = i (K n) := by
+    have he : ∃ j : ℕ, y (K j) = y (K n) := ⟨n, rfl⟩
+    dsimp only [select]
+    rw [dite_eq_left he, hinj (Classical.choose_spec he)]
+  have hp := hC (y (K n)) (hCn.trans (hy (K n)))
+  rw [hselect] at hp
+  exact hbad (K n) (hmono C (K n) (y (K n)) (i (K n)) hCn hp)
+
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the general Lemma 30 estimate.
+A family of coefficients satisfying displays 3.1 and 5.5 uniformly in its index obeys a
+uniform display 5.1 with exceptional sets chosen independently of the saving exponent.
+P0069 pages 3, 43 and 44. -/
+theorem l34L_lemma30_uniform_family (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (b : ℕ → ℝ → ℕ → ℝ) {B : ℝ}
+    (hb : ∃ C : ℝ, ∀ j x n, |b j x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
+    (hsupp : ∀ j x, 0 < x → ∀ n : ℕ,
+      (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - ε) < (n : ℝ) →
+        b j x n = 0) :
+    ∃ E : ℕ → ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
+      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ j : ℕ, ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ((E j A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
+        ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E j A x q).filter (· ≠ 1),
+          ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ rightInterval ε x,
+                ((∑ n ∈ m.divisors, b j x n * upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) : ℝ) : ℂ) *
+                χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+              ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
+          C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
+            Real.log x ^ (-A') := by
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let coeff (j : ℕ) (x : ℝ) (m : ℕ) := ∑ n ∈ m.divisors,
+    b j x n * upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ)))
+  let budget (A x : ℝ) (q : ℕ) := (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A)
+  let scale (A' x : ℝ) (q : ℕ) :=
+    Y x / (Y x / (q * sieveQ ε x)) ^ 2 * Real.log x ^ (-A')
+  let energy (j : ℕ) (x : ℝ) (q : ℕ) (E : Finset (DirichletCharacter ℂ q)) :=
+    ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E).filter (· ≠ 1),
+      ∫ t in (-(Y x))..(Y x),
+        ‖∑ m ∈ rightInterval ε x, (coeff j x m : ℂ) * χ (m : ZMod q) /
+          (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+          ((Y x / (q * sieveQ ε x)) ^ 2 + t ^ 2)
+  have hmin (j : ℕ) (A x : ℝ) (q : ℕ) :
+      ∃ E : Finset (DirichletCharacter ℂ q),
+        (E.card : ℝ) ≤ max 0 (budget A x q) ∧
+          ∀ E' : Finset (DirichletCharacter ℂ q),
+            (E'.card : ℝ) ≤ max 0 (budget A x q) → energy j x q E ≤ energy j x q E' := by
+    let domain := (Finset.univ : Finset (DirichletCharacter ℂ q)).powerset.filter
+      (fun E => (E.card : ℝ) ≤ max 0 (budget A x q))
+    have hdom : domain.Nonempty := ⟨∅, by simp [domain]⟩
+    obtain ⟨E, hE, hminE⟩ := Finset.exists_min_image domain (energy j x q) hdom
+    refine ⟨E, (Finset.mem_filter.mp hE).2, fun E' hE' => hminE E' ?_⟩
+    exact Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ E'), hE'⟩
+  choose E hEcard hEmin using hmin
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  let P (C x : ℝ) (j : ℕ) := 1 ≤ x ∧ ∀ q, 1 ≤ q → q ≤ sieveQ ε x →
+    energy j x q (E j A x q) ≤ C * scale A' x q
+  have hscale (x : ℝ) (q : ℕ) (hx : 1 ≤ x) : 0 ≤ scale A' x q :=
+    mul_nonneg (div_nonneg (Real.rpow_nonneg (by linarith : 0 ≤ x) _) (sq_nonneg _))
+      (Real.rpow_nonneg (Real.log_nonneg hx) _)
+  have hMono (C D x : ℝ) (j : ℕ) (hCD : C ≤ D) (hP : P C x j) : P D x j :=
+    ⟨hP.1, fun q hq1 hqQ => (hP.2 q hq1 hqQ).trans
+      (mul_le_mul_of_nonneg_right hCD (hscale x q hP.1))⟩
+  have hsel (select : ℝ → ℕ) : ∃ C : ℝ, ∀ x ≥ C, P C x (select x) := by
+    obtain ⟨C₀, hC₀⟩ := hb
+    obtain ⟨E', hE'⟩ := leaf_l34s_lemma30_gen h4 h9 hε hε8
+      (fun x n => b (select x) x n) ⟨C₀, fun x n => hC₀ (select x) x n⟩
+      (fun x hx n hn => hsupp (select x) x hx n hn)
+    obtain ⟨C, hC⟩ := hE' (A + 1) (by linarith) A' hA'
+    refine ⟨max C (Real.exp (max 1 (|C| + 1))), fun x hx => ?_⟩
+    have hxC := (le_max_left C (Real.exp (max 1 (|C| + 1)))).trans hx
+    have hxexp := (le_max_right C (Real.exp (max 1 (|C| + 1)))).trans hx
+    have hx0 := (Real.exp_pos _).trans_le hxexp
+    have hL := (Real.le_log_iff_exp_le hx0).mpr hxexp
+    have hL1 : 1 ≤ Real.log x := (le_max_left _ _).trans hL
+    have hLC : |C| + 1 ≤ Real.log x := (le_max_right _ _).trans hL
+    have hL0 : 0 < Real.log x := by linarith
+    have hx1 := Real.log_nonneg_iff hx0 |>.mp hL0.le
+    refine ⟨hx1, fun q hq1 hqQ => ?_⟩
+    obtain ⟨hc, hI⟩ := hC x hxC q hq1 hqQ
+    have hcap : (E' (A + 1) x q).card ≤ max 0 (budget A x q) := by
+      have hfac : C / Real.log x ^ (2 : ℕ) ≤ 1 := by
+        apply (div_le_one (by positivity)).mpr
+        nlinarith [le_abs_self C, sq_nonneg (Real.log x - 1)]
+      have hbudget : 0 ≤ budget A x q :=
+        mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (Real.rpow_nonneg hL0.le _)
+      calc
+        _ ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * (A + 1)) := hc
+        _ = (C / Real.log x ^ (2 : ℕ)) * budget A x q := by
+          rw [show -2 * (A + 1) = -2 * A - 2 by ring, Real.rpow_sub hL0, Real.rpow_two]
+          unfold budget
+          ring
+        _ ≤ budget A x q := mul_le_of_le_one_left hbudget hfac
+        _ ≤ _ := le_max_right _ _
+    simp only [mul_assoc C] at hI
+    exact (hEmin (select x) A x q _ hcap).trans
+      (hI.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (hscale x q hx1)))
+  obtain ⟨C, hC⟩ := l34L_uniform_of_selections P hMono hsel
+  refine ⟨max C 1, fun x hx j q hq1 hqQ => ?_⟩
+  have hp := hMono C (max C 1) x j (le_max_left _ _) (hC x ((le_max_left _ _).trans hx) j)
+  have hNonneg : 0 ≤ budget A x q :=
+    mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (Real.rpow_nonneg (Real.log_nonneg hp.1) _)
+  have hcard := hEcard j A x q
+  rw [max_eq_right hNonneg] at hcard
+  refine ⟨?_, ?_⟩
+  · calc
+      (E j A x q).card ≤ budget A x q := hcard
+      _ = 1 * budget A x q := (one_mul _).symm
+      _ ≤ max C 1 * budget A x q := mul_le_mul_of_nonneg_right (le_max_right _ _) hNonneg
+      _ = _ := by unfold budget; ring
+  · rw [mul_assoc]
+    exact hp.2 q hq1 hqQ
+
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the general Lemma 30 estimate.
+P0069 page 44, Lemma 30 for one dyadic block n ~ N, N = 2^j, as used on page 49,
 "Here f_m satisfies (5.1) and (5.2) by Lemma 30", the part for 5.1 on page 43 with the page 19
 set E and its size from page 3. The coefficients are b_m = sum over nl = m, n ~ N,
 n <= Y^(1/2 + theta2/4 - 2 eps), of a_n psi(l, w), w = exp(log^(9/10) x) from page 25, so N
@@ -296,14 +264,46 @@ theorem l34L_f_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let e : ℝ := 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε
+  let b (j : ℕ) (x : ℝ) (n : ℕ) :=
+    if (n : ℝ) ≤ (Y x) ^ e ∧ Nat.log 2 n = j then a x n else 0
+  have hb : ∃ C : ℝ, ∀ j x n, |b j x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B := by
+    obtain ⟨C, hC⟩ := ha
+    have hC0 : 0 ≤ C := by
+      have h := hC 0 1
+      simp at h
+      exact (abs_nonneg _).trans h
+    refine ⟨C, fun j x n => ?_⟩
+    dsimp only [b]
+    split_ifs
+    · exact hC x n
+    · simpa only [abs_zero] using mul_nonneg hC0
+        (Real.rpow_nonneg (Nat.cast_nonneg (α := ℝ) n.divisors.card) B)
+  have hsupp : ∀ j x, 0 < x → ∀ n : ℕ,
+      (Y x) ^ (e + ε) < (n : ℝ) → b j x n = 0 := by
+    intro j x hx n hn
+    refine ite_eq_right_iff.mpr fun h => ?_
+    have hY0 : 0 < Y x := Real.rpow_pos_of_pos hx _
+    by_cases hx1 : 1 ≤ x
+    · have hY1 : 1 ≤ Y x := Real.one_le_rpow hx1 (by linarith)
+      have hpow := Real.rpow_le_rpow_of_exponent_le hY1 (show e ≤ e + ε by linarith)
+      exact (not_lt_of_ge (h.1.trans hpow) hn).elim
+    · have hY1 : Y x < 1 := Real.rpow_lt_one hx.le (lt_of_not_ge hx1) (by linarith)
+      have he : 0 < e := by dsimp [e]; linarith
+      have hpow : (Y x) ^ e < 1 := Real.rpow_lt_one hY0.le hY1 he
+      have hn0 : 0 < n := by exact_mod_cast (Real.rpow_pos_of_pos hY0 (e + ε)).trans hn
+      have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn0
+      linarith [h.1]
+  have hrange : e + ε = 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - ε := by dsimp [e]; ring
+  rw [hrange] at hsupp
+  simpa only [b, Finset.filter_filter, Finset.sum_filter, ite_mul, zero_mul] using
+    l34L_lemma30_uniform_family h4 h9 hε hε8 b hb hsupp
 
-/-- LEAF: P0069 pages 49 and 50, proof of Lemma 34, h_m, "the contribution to g_m from n ~ N,
-p1 ~ P", with N = 2^j, P = 2^i and Y^eps <= p1 < Y^c1: "we know from Lemma 5 that (3.2) holds,
-and of course if P >= Y^eps we may obtain (5.1) and (5.2) from Lemma 33", case 5.13 on page 48,
-for 5.1 on page 43 with the page 19 set E and its size from page 3. Uniform in i and j. Lemma 33
-in case 5.13 rests on Lemma 32, which uses Lemma 2. CONDITIONAL on the cited Theorem 4 and
-Lemma 9. HARD. -/
+
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the inputs to
+`l34Lsplit_big_low` and `l34Lsplit_big_high`. P0069 pages 43, 49 and 50. -/
 theorem l34L_g_big_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -325,15 +325,10 @@ theorem l34L_g_big_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34L_g_big_block_split h4 h9 hε hε8 a ha
 
-/-- LEAF: P0069 page 50, proof of Lemma 34, h_m, the contribution to g_m from n ~ N, p1 ~ P,
-with N = 2^j, P = 2^i and w <= p1 < Y^eps: "For w <= P <= Y^eps, we iterate the decomposition
-in the same fashion as case (ii) of Lemma 13 ... The process terminates after O(L^(1/10))
-steps", for 5.1 on page 43 with the page 19 set E and its size from page 3, w =
-exp(log^(9/10) x) from page 25. Uniform in i and j. Case ii of Lemma 13 is on page 26; the
-finished terms are handled by Lemma 30 and by Lemma 33 with Lemma 5. CONDITIONAL on the cited
-Theorem 4 and Lemma 9. HARD. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the inputs to
+`l34Lsplit_small_low` and `l34Lsplit_small_high`. P0069 pages 43 and 50. -/
 theorem l34L_g_small_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -355,7 +350,7 @@ theorem l34L_g_small_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34L_g_small_block_split h4 h9 hε hε8 a ha
 
 /-- P0069 page 49, the exact statement of the leaf `l34s_f_lemma30` of Prep1122Lemma34Split51:
 f_m satisfies 5.1 by Lemma 30. PROVED from the LEAF `l34L_f_block` by the dyadic split of n and

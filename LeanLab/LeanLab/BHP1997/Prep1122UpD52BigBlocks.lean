@@ -18,18 +18,13 @@ P <= p1 < Y^c1 inside the sum keeps the LEAF equally faithful.
 No new definition. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1122UpD52Combine
+import LeanLab.BHP1997.SPLIT_upD52_leaf_lemma33_block
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 
-/-- LEAF: P0069 pages 49 and 50, proof of Lemma 34, the block h_m of g_m with p1 ~ P, here
-P <= p1 < 2P, P a power of 2 below Y^c1, restricted to Y^eps <= p1: 5.2 of page 43 for the
-principal character follows from Lemma 33 case 5.13, with N(s, chi) the sum over p1 ~ P of
-chi(p1) p1^(-s) satisfying 3.2 by Lemma 5. The constant is uniform in P. Stated for every
-P with 1 <= P <= Y^c1. CONDITIONAL on the cited Theorem 4 and Lemma 9. Class HARD. The lowest
-nonempty block may straddle Y^eps, the boundary of the strict inequality eps < beta2 of case
-5.13, as in the paper's own P >= Y^eps; the paper also treats h_m as a product although
-psi(n1, p1) couples n1 to p1. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the positive-height one-prime block estimate.
+P0069 pages 43 and 48. -/
 theorem upD52_leaf_lemma33_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -53,57 +48,7 @@ theorem upD52_leaf_lemma33_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A) := by
-  intro A hA
-  have hnonempty : ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ P : ℕ,
-      (x ^ (11 / 20 + ε)) ^ ε < 2 * (P : ℝ) →
-      (P : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ upperC1 ε → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
-      (∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (Real.log x ^ (1 / 3 : ℝ))),
-          ‖∑ m ∈ rightInterval ε x, (c x P m : ℂ) *
-              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) +
-        (∫ t in (Real.exp (Real.log x ^ (1 / 3 : ℝ)))..(x ^ (11 / 20 + ε)),
-          ‖∑ m ∈ rightInterval ε x, (c x P m : ℂ) *
-              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
-        C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
-          Real.log x ^ (-A) := by
-    -- BLOCKED: the nonempty-block case (Y^eps < 2P) reduces to the well-spaced block bound hws:
-    -- for well-spaced t in an interval of length Y/(q*sieveQ eps x),
-    --   Σ ‖Σ_{m∈rightInterval eps x} c(x,P,m) χ(m) m^(-1/2-it)‖² ≤ C x^(11/20+eps) log x^(-A).
-    -- This is the page-48 Lemma 33 well-spaced bound for the one-prime coefficient. Its paper
-    -- proof needs cited Lemma 5 bound 3.2 for the prime polynomial (case 5.13, p. 48), i.e.
-    -- Huxley's large values estimate and the discrete mean value over well-spaced sets.
-    -- Neither result is formalized in Mathlib or in this lab, so hws and hnonempty are sorry.
-    sorry
-  obtain ⟨C, hC⟩ := hnonempty
-  refine ⟨max C 1, fun x hx P hP1 hPc1 q hq1 hqQ => ?_⟩
-  have hCx : C ≤ x := le_trans (le_max_left _ _) hx
-  have hx1 : 1 ≤ x := le_trans (le_max_right _ _) hx
-  have hx0 : 0 ≤ x := by linarith
-  have hR : 0 ≤ x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 := by
-    have : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg hx0 _
-    positivity
-  have hL : 0 ≤ Real.log x ^ (-A) := Real.rpow_nonneg (Real.log_nonneg hx1) _
-  by_cases hPempty : 2 * (P : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ ε
-  · have hzero : ∀ m : ℕ, c x P m = 0 := by
-      intro m
-      rw [hc x P m]
-      refine Finset.sum_eq_zero (fun n _ => ?_)
-      have hfilt : ((m / n).primeFactors.filter (fun p : ℕ =>
-            ((Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
-              (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC1 ε) ∧
-            (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ)) ∧ (P ≤ p ∧ p < 2 * P))) = ∅ := by
-        rw [Finset.filter_eq_empty_iff]
-        intro p _ hcond
-        have hp_lt : (p : ℝ) < 2 * (P : ℝ) := by exact_mod_cast hcond.2.2
-        linarith [hcond.1.2]
-      rw [hfilt, Finset.sum_empty, mul_zero]
-    simp only [hzero, Complex.ofReal_zero, zero_mul, zero_div, Finset.sum_const_zero,
-      norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      intervalIntegral.integral_zero, add_zero]
-    exact mul_nonneg (mul_nonneg (le_trans zero_le_one (le_max_right _ _)) hR) hL
-  · exact le_trans (hC x hCx P (lt_of_not_ge hPempty) hPc1 q hq1 hqQ)
-      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) hR) hL)
+  exact upD52_leaf_lemma33_block_split h4 h9 hε hε8 a ha c hc
 
 /-- The dyadic split of a sum over nonzero p along Nat.log 2 p: if every p in s is nonzero
 with Nat.log 2 p < J, the sum over s is the sum over j < J of the sums over the blocks

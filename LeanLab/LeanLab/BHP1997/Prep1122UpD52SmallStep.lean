@@ -16,6 +16,8 @@ for g_small. The first piece is PROVED from the one-block Lemma 30 LEAF
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1122UpD52Lemma30Blocks
+import LeanLab.BHP1997.SPLIT_upD52_leaf_gs_pair_big
+import LeanLab.BHP1997.SPLIT_upD52_leaf_gs_pair_small
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -298,13 +300,8 @@ p1 p2 with p2 < p1 needs Lemma 5 and a separation of variables, which the paper 
 out; the cut Y^eps <= p1 p2 sits at the boundary of the strict inequality of case 5.13, as in
 the paper's own P >= Y^eps. -/
 
-/-- LEAF: P0069 page 50, proof of Lemma 34, the pair part of the second Buchstab step with
-Y^eps <= p1 p2: after two steps p1 p2 >= Y^eps, and p1 p2 <= Y^(2 eps) < Y^c1, so 5.1 and 5.2
-follow from Lemma 33 case 5.13 with p1 p2 as the variable of size between Y^eps and Y^c1, and
-Lemma 5 for the prime sums. `c` is the sum over n, over w <= p1 < Y^eps and over primes
-w <= p2 < p1 with Y^eps <= p1 p2, of a_n psi(k / n / p1 / p2, p2). Conclusion 5.2 of page 43
-for the principal character. CONDITIONAL on the cited Theorem 4, through Lemma 33, and
-Lemma 9. Class HARD. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9 and `upD52_spb_wellspaced_pos`.
+P0069 pages 43 and 50. -/
 theorem upD52_leaf_gs_pair_big (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -330,16 +327,7 @@ theorem upD52_leaf_gs_pair_big (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A) := by
-  -- Attempt, FREE-nv-12 task11760: the proved rule `upD52_gbig_of_wellspaced` of the Split
-  -- file, generic in the coefficient, turns 5.2 into the one interval well spaced bound. The
-  -- remaining goal is the pair version of the well spaced bound of
-  -- `s130w_leaf_gs_pair_big_wellspaced` of S130UpD52Wellspaced.lean, sorry there too.
-  refine upD52_gbig_of_wellspaced c ?_
-  intro A hA
-  -- OUT OF REACH here: the Lemma 32 with j = 8 well spaced moment bound for the double prime
-  -- polynomial, which needs Lemma 5 condition 3.2 for the sum over p1 p2 and the Theorem 4
-  -- wiring for the coupled n psi factor. Neither is in Mathlib or in this lab.
-  sorry
+  exact upD52_leaf_gs_pair_big_split h4 h9 hε hε8 a ha c hc
 
 /- QUESTION on `upD52_leaf_gs_pair_small`, from review: this piece is the parent g_small one
 Buchstab step deeper and still needs the remaining iteration; repeating upD52_combine3 per
@@ -347,12 +335,8 @@ level costs a factor 3 per level, and 3^(L^(1/10)) is not absorbed by L^(-A), so
 a uniform induction over the depth j with a Cauchy loss of L^(1/10) and the 3.1 exponent
 growing with j. -/
 
-/-- LEAF: P0069 page 50, proof of Lemma 34, the pair part of the second Buchstab step with
-p1 p2 < Y^eps: then n p1 p2 < Y^(1/2 + theta2/4 - eps) and the decomposition is applied again;
-the process terminates after O(L^(1/10)) steps since each prime is at least w = exp(L^(9/10)).
-`c` is the sum over n, over w <= p1 < Y^eps and over primes w <= p2 < p1 with p1 p2 < Y^eps,
-of a_n psi(k / n / p1 / p2, p2). Conclusion 5.2 of page 43 for the principal character.
-CONDITIONAL on the cited Theorem 4 and Lemma 9. Class HARD. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9 and `upD52_sps_wellspaced_pos`.
+P0069 pages 43 and 50. -/
 theorem upD52_leaf_gs_pair_small (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -378,14 +362,7 @@ theorem upD52_leaf_gs_pair_small (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A) := by
-  -- Attempt, FREE-nv-12 task11760: the same proved rule `upD52_gbig_of_wellspaced` turns 5.2
-  -- into the one interval well spaced bound for this coefficient too.
-  refine upD52_gbig_of_wellspaced c ?_
-  intro A hA
-  -- OUT OF REACH here: for this piece the paper iterates the decomposition over the depth j,
-  -- and the well spaced bound would need the uniform in depth moment estimate with the 3.1
-  -- exponent growing in j, on top of the missing Lemma 32 j = 8 input of the pair big leaf.
-  sorry
+  exact upD52_leaf_gs_pair_small_split h4 h9 hε hε8 a ha c hc
 
 /-- P0069 page 50, Lemma 34, the part of g_m with w <= p1 < Y^eps, with the exact statement of
 `upD52_leaf_g_small_iterate`. PROVED from the three LEAFs above, one step of the iterated

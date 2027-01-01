@@ -7,7 +7,9 @@ The assembly adds the two components by the elementary square bound |u + v|^2 <=
 2 |u|^2 + 2 |v|^2 and combines the two ranges. No new definition, and no existing statement
 is changed. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122UpD52Lemma30Blocks
+import LeanLab.BHP1997.Lemma34Glue51
+import LeanLab.BHP1997.UpD52IntegralGlue
+import LeanLab.BHP1997.UpD52PrincipalReflection
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -58,20 +60,6 @@ private theorem upD52_split_sum_sq_le (S : Finset ℕ) (hS : ∀ m ∈ S, m ≠ 
         div_le_div_of_nonneg_right hsq hd.le
     _ = 2 * (‖u‖ ^ 2 / (T ^ 2 + t ^ 2)) + 2 * (‖v‖ ^ 2 / (T ^ 2 + t ^ 2)) := by ring
 
-/-- LEAF: the first part of the coefficient split of Lemma 30, the truncated divisor sum contribution G1, on the negative t range, bounded by the window kernel -/
-theorem upD52_split_block_G1_neg (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
-    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
-    ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ N : ℕ, 1 ≤ N →
-      (N : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - ε) →
-      ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
-      (∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (Real.log x ^ (1 / 3 : ℝ))),
-          ‖∑ m ∈ rightInterval ε x, ((((∑ n ∈ m.divisors.filter (fun n : ℕ => N ≤ n ∧ n < 2 * N), a x n * (∑ d ∈ (Thm2.primorialBelow (Real.exp (Real.log x ^ (9 / 10 : ℝ)))).divisors.filter (fun d : ℕ => d ∣ m / n ∧ (d : ℝ) ≤ x ^ (ε / 2)), (ArithmeticFunction.moebius d : ℝ))) : ℝ) : ℂ)) *
-              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
-        C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) * Real.log x ^ (-A) := by
-  sorry
-
 /-- LEAF: the first part of the coefficient split of Lemma 30, the truncated divisor sum contribution G1, on the positive t range, bounded by the window kernel -/
 theorem upD52_split_block_G1_pos (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
@@ -86,19 +74,25 @@ theorem upD52_split_block_G1_pos (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) * Real.log x ^ (-A) := by
   sorry
 
-/-- LEAF: the second part of the coefficient split of Lemma 30, the residual contribution G2, on the negative t range, bounded by the window kernel -/
-theorem upD52_split_block_G2_neg (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+/-- CONDITIONAL on Theorem 4, Lemma 9 and upD52_split_block_G1_pos.
+The negative principal Mellin tail equals the positive tail by reflection.
+P0069 pages 43 and 44. -/
+theorem upD52_split_block_G1_neg (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
     ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ N : ℕ, 1 ≤ N →
       (N : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - ε) →
       ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
       (∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (Real.log x ^ (1 / 3 : ℝ))),
-          ‖∑ m ∈ rightInterval ε x, ((((∑ n ∈ m.divisors.filter (fun n : ℕ => N ≤ n ∧ n < 2 * N), a x n * (upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) - (∑ d ∈ (Thm2.primorialBelow (Real.exp (Real.log x ^ (9 / 10 : ℝ)))).divisors.filter (fun d : ℕ => d ∣ m / n ∧ (d : ℝ) ≤ x ^ (ε / 2)), (ArithmeticFunction.moebius d : ℝ)))) : ℝ) : ℂ)) *
+          ‖∑ m ∈ rightInterval ε x, ((((∑ n ∈ m.divisors.filter (fun n : ℕ => N ≤ n ∧ n < 2 * N), a x n * (∑ d ∈ (Thm2.primorialBelow (Real.exp (Real.log x ^ (9 / 10 : ℝ)))).divisors.filter (fun d : ℕ => d ∣ m / n ∧ (d : ℝ) ≤ x ^ (ε / 2)), (ArithmeticFunction.moebius d : ℝ))) : ℝ) : ℂ)) *
               (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ := upD52_split_block_G1_pos h4 h9 hε hε8 a ha A hA
+  refine ⟨C, fun x hx N hxN hN q hq1 hqQ => ?_⟩
+  rw [upD52_principal_integral_reflect]
+  exact hC x hx N hxN hN q hq1 hqQ
 
 /-- LEAF: the second part of the coefficient split of Lemma 30, the residual contribution G2, on the positive t range, bounded by the window kernel -/
 theorem upD52_split_block_G2_pos (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
@@ -113,6 +107,26 @@ theorem upD52_split_block_G2_pos (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) * Real.log x ^ (-A) := by
   sorry
+
+/-- CONDITIONAL on Theorem 4, Lemma 9 and upD52_split_block_G2_pos.
+The negative principal Mellin tail equals the positive tail by reflection.
+P0069 pages 43 and 44. -/
+theorem upD52_split_block_G2_neg (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
+    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
+    ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ N : ℕ, 1 ≤ N →
+      (N : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - ε) →
+      ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      (∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (Real.log x ^ (1 / 3 : ℝ))),
+          ‖∑ m ∈ rightInterval ε x, ((((∑ n ∈ m.divisors.filter (fun n : ℕ => N ≤ n ∧ n < 2 * N), a x n * (upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) - (∑ d ∈ (Thm2.primorialBelow (Real.exp (Real.log x ^ (9 / 10 : ℝ)))).divisors.filter (fun d : ℕ => d ∣ m / n ∧ (d : ℝ) ≤ x ^ (ε / 2)), (ArithmeticFunction.moebius d : ℝ)))) : ℝ) : ℂ)) *
+              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
+        C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) * Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨C, hC⟩ := upD52_split_block_G2_pos h4 h9 hε hε8 a ha A hA
+  refine ⟨C, fun x hx N hxN hN q hq1 hqQ => ?_⟩
+  rw [upD52_principal_integral_reflect]
+  exact hC x hx N hxN hN q hq1 hqQ
 
 theorem upD52_leaf_lemma30_block_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}

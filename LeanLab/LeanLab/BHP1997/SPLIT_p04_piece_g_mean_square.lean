@@ -8,6 +8,7 @@ is proved from the four leaves without using the target theorem. New file, no ne
 definition, no existing statement changed. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.SPLIT_P04_upper_slack
+import LeanLab.BHP1997.Prep1122Lemma34Split51
 import LeanLab.BakerHarmanPintz1997.StatementsHelpers_k7q2
 
 namespace LeanLab.BHP1997.DecompC165d
@@ -54,7 +55,8 @@ theorem p04_piece_g_convolution {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (x : ℝ)
     have := Real.one_le_rpow h1le hexp
     simpa using this
 
-/-- LEAF: the display 5.1 estimate for a general coefficient given as that convolution sum, producing the exceptional family with its cardinality bound and the weighted horizontal integral estimate for every pair of logarithms A and A-prime. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the analytic inputs of
+Lemma 34. P0069 pages 43, 49, 50 and 52. -/
 theorem p04_piece_g_lemma34_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a b : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -73,7 +75,7 @@ theorem p04_piece_g_lemma34_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34s_lemma34_51 h4 h9 hε hε8 a b ha hrep
 
 private theorem fourier_pairing_k4z9 (f : ℝ → ℂ) (h₁ : Integrable f) (h₂ : MemLp f 2)
     (g : 𝓢(ℝ, ℂ)) :

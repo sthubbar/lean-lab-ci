@@ -12,7 +12,8 @@ give the analytic statement; that stays the cited LEAF here.
 No new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122Lemma34Split51
+import LeanLab.BHP1997.Lemma34Glue51
+import LeanLab.BHP1997.SPLIT_leaf_l34s_lemma30_gen
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -119,12 +120,8 @@ theorem l34s_gs30_support {Y e w Z : ℝ} (hY : 0 < Y) (a : ℕ → ℝ) (k : �
       _ < Y ^ e * Y ^ Z := mul_lt_mul_of_pos_left hlt (Real.rpow_pos_of_pos hY e)
   linarith
 
-/-- LEAF: P0069 page 44, Lemma 30, with 5.5: if b_m is the sum over n l = m of a_n psi(l, w) where
-a_n satisfies 3.1 and vanishes unless n <= Y^(1/2 + theta2/4 - eps), then 5.1 holds, here for 5.1
-on page 43 with the page 19 set E and its size from page 3, the n range cut into O(L) dyadic
-ranges n ~ N as on page 49. Y = x^(11/20 + eps), w = exp(log^(9/10) x) from page 25. The proof of
-Lemma 30 on pages 44 and 45 runs as for Lemma 12 through 3.3 and Lemma 9. CONDITIONAL on the cited
-Theorem 4 and Lemma 9. HARD. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the positive-height Lemma 30 estimate.
+P0069 pages 43 and 44, displays 5.1 and 5.5. -/
 theorem leaf_l34s_lemma30_gen (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (b : ℝ → ℕ → ℝ) {B : ℝ}
     (hb : ∃ C : ℝ, ∀ x n, |b x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -143,7 +140,7 @@ theorem leaf_l34s_lemma30_gen (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact leaf_l34s_lemma30_gen_split h4 h9 hε hε8 b hb hsupp
 
 /-- P0069 page 50, proof of Lemma 34, the first Buchstab term n p1 psi(n1, w) of the iteration.
 Exactly the statement of `leaf_l34s_gs_lemma30` of SPLIT_l34s_g_small_iterate. PROVED from

@@ -25,6 +25,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.DecompC165dBase312
 import LeanLab.BHP1997.Prep1122KeptLemma33Pieces52
+import LeanLab.BHP1997.UpD52IntegralGlue
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -289,26 +290,6 @@ theorem upD52_buchstab_split {ε : ℝ} (a b : ℝ → ℕ → ℝ)
   simp only [Finset.filter_filter]
   ring
 
-/-- The window integrand of 5.2 is interval integrable on any range that avoids t = 0. -/
-theorem upD52_intble (S : Finset ℕ) (hS : ∀ m ∈ S, m ≠ 0) (χ : ℕ → ℂ) (c : ℕ → ℝ)
-    (T a d : ℝ) (h0 : ∀ t ∈ Set.uIcc a d, t ≠ 0) :
-    IntervalIntegrable (fun t : ℝ =>
-      ‖∑ m ∈ S, (c m : ℂ) * χ m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-        (T ^ 2 + t ^ 2)) MeasureTheory.volume a d := by
-  apply ContinuousOn.intervalIntegrable
-  apply ContinuousOn.div
-  · apply Continuous.continuousOn
-    refine Continuous.pow (Continuous.norm (continuous_finsetSum _ (fun m hm => ?_))) 2
-    have hm0 : (m : ℂ) ≠ 0 := by exact_mod_cast hS m hm
-    refine Continuous.div continuous_const (Continuous.const_cpow (by fun_prop) (Or.inl hm0))
-      (fun t => ?_)
-    rw [Ne, Complex.cpow_eq_zero_iff]
-    exact fun h => hm0 h.1
-  · exact (by fun_prop : Continuous fun t : ℝ => T ^ 2 + t ^ 2).continuousOn
-  · intro t ht
-    have := h0 t ht
-    positivity
-
 /-- One t range of 5.2: if b = f - g1 - g2 on S, then the window integral of b is at most
 three times the sum of those of f, g1 and g2, by |u - v - w|^2 <= 3(|u|^2 + |v|^2 + |w|^2).
 PROVED. -/
@@ -357,13 +338,6 @@ theorem upD52_interval (S : Finset ℕ) (hS : ∀ m ∈ S, m ≠ 0) (χ : ℕ �
       ≤ 3 * (‖u‖ ^ 2 + ‖v‖ ^ 2 + ‖w‖ ^ 2) / (T ^ 2 + t ^ 2) := by gcongr
     _ = 3 * (‖u‖ ^ 2 / (T ^ 2 + t ^ 2)) + 3 * (‖v‖ ^ 2 / (T ^ 2 + t ^ 2)) +
         3 * (‖w‖ ^ 2 / (T ^ 2 + t ^ 2)) := by ring
-
-/-- A window integral of 5.2 taken with reversed limits is at most 0. PROVED. -/
-theorem upD52_reversed (F : ℝ → ℝ) (hF : ∀ t, 0 ≤ F t) (a d : ℝ) (hda : d ≤ a) :
-    (∫ t in a..d, F t) ≤ 0 := by
-  rw [intervalIntegral.integral_symm]
-  have := intervalIntegral.integral_nonneg (μ := MeasureTheory.volume) hda (fun t _ => hF t)
-  linarith
 
 /-- P0069 page 49, Lemma 34, the conclusion 5.2 of page 43 for the principal character, with
 the exact statement of `upD_lemma34_52`. PROVED from the three LEAFs above, one per term of
