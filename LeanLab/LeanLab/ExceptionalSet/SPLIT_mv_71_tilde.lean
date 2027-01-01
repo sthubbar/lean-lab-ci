@@ -37,7 +37,58 @@ theorem mv_71_tilde_nonexceptional : ∀ a : ℝ, 0 < a → ∃ B₁ c₁ : ℝ,
       χ.LFunction β = 0 →
         |mvW (X ^ θ) X - Wnorm (X ^ θ) X χ| ≤
           B₁ * Real.sqrt X * (1 - β) * Real.exp (-(c₁ / θ)) * Real.log (X ^ θ) := by
-  sorry
+  intro a ha
+  obtain ⟨B, c, hB, hc, hmain⟩ := mv_71_tilde a ha
+  refine ⟨B, c, hB, hc, ?_⟩
+  intro θ hθ hθ6
+  obtain ⟨P₀, hP₀⟩ := hmain θ hθ hθ6
+  refine ⟨P₀, ?_⟩
+  intro X hX hPX r hr1 hr1' hrP hsel hNZ χ β hprim hsq hne hβ hβ1 hL
+  have hmem : r ∈ Icc 1 ⌊X ^ θ⌋₊ := mem_Icc.mpr ⟨hr1, Nat.le_floor hrP⟩
+  have hnn : ∀ (q : ℕ) (ψ : DirichletCharacter ℂ q), 0 ≤ Wnorm (X ^ θ) X ψ :=
+    fun q ψ => Real.sqrt_nonneg _
+  have h1 : Wnorm (X ^ θ) X χ ≤
+      ∑ᶠ ψ : {ψ : DirichletCharacter ℂ r // ψ.IsPrimitive},
+        Wnorm (X ^ θ) X ψ.1 := by
+    let g : {ψ : DirichletCharacter ℂ r // ψ.IsPrimitive} → ℝ :=
+      fun ψ => Wnorm (X ^ θ) X ψ.1
+    have hfin : Function.HasFiniteSupport g := Set.toFinite _
+    have hg : ∀ j, 0 ≤ g j := fun ψ => hnn r ψ.1
+    exact single_le_finsum (⟨χ, hprim⟩ : {ψ : DirichletCharacter ℂ r // ψ.IsPrimitive})
+      hfin hg
+  have h2 : (∑ᶠ ψ : {ψ : DirichletCharacter ℂ r // ψ.IsPrimitive},
+        Wnorm (X ^ θ) X ψ.1) ≤
+      ∑ q ∈ Icc 1 ⌊X ^ θ⌋₊,
+        ∑ᶠ ψ : {ψ : DirichletCharacter ℂ q // ψ.IsPrimitive},
+          Wnorm (X ^ θ) X ψ.1 :=
+    single_le_sum
+      (f := fun q => ∑ᶠ ψ : {ψ : DirichletCharacter ℂ q // ψ.IsPrimitive},
+        Wnorm (X ^ θ) X ψ.1)
+      (fun q _ => finsum_nonneg fun ψ => hnn q ψ.1) hmem
+  have hWle : Wnorm (X ^ θ) X χ ≤ mvW (X ^ θ) X := by
+    rw [mvW]
+    exact h1.trans h2
+  have hnonneg : 0 ≤ mvW (X ^ θ) X - Wnorm (X ^ θ) X χ := sub_nonneg.mpr hWle
+  have hT0 : 0 ≤ WnormTilde β (X ^ θ) X χ := by
+    unfold WnormTilde
+    exact Real.sqrt_nonneg _
+  have hdecomp : mvWtilde β (X ^ θ) X χ =
+      (mvW (X ^ θ) X - Wnorm (X ^ θ) X χ) + WnormTilde β (X ^ θ) X χ := by
+    unfold mvWtilde
+    ring
+  have hle_abs : mvW (X ^ θ) X - Wnorm (X ^ θ) X χ ≤
+      |mvWtilde β (X ^ θ) X χ| := by
+    have hle_sum : mvW (X ^ θ) X - Wnorm (X ^ θ) X χ ≤
+        mvWtilde β (X ^ θ) X χ := by
+      rw [hdecomp]
+      linarith
+    exact hle_sum.trans (le_abs_self _)
+  calc
+    |mvW (X ^ θ) X - Wnorm (X ^ θ) X χ|
+        = mvW (X ^ θ) X - Wnorm (X ^ θ) X χ := abs_of_nonneg hnonneg
+    _ ≤ |mvWtilde β (X ^ θ) X χ| := hle_abs
+    _ ≤ B * Real.sqrt X * (1 - β) * Real.exp (-(c / θ)) * Real.log (X ^ θ) :=
+        hP₀ X hX hPX r hr1 hr1' hrP hsel hNZ χ β hprim hsq hne hβ hβ1 hL
 
 /-- LEAF: the exceptional summand of the modified sum. The exceptional character term
 `WnormTilde` alone is bounded by the right side of the target estimate. This is the second of
