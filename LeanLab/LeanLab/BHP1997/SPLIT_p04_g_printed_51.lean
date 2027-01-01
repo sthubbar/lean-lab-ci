@@ -24,7 +24,27 @@ theorem p04_g_upper_convolution_g5r8p {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (x :
           (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
         (if n = 1 then (1 : ℝ) else 0) *
           upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) := by
-  sorry
+  unfold rightInterval at hk
+  have hkpos : 0 < k := by
+    have h := (Finset.mem_Ioc.mp hk).1
+    omega
+  have hk0 : k ≠ 0 := Nat.pos_iff_ne_zero.mp hkpos
+  have hY1 : (1 : ℝ) ≤ x ^ (11 / 20 + ε) := by linarith
+  have he : (0 : ℝ) ≤ 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε := by
+    have hc : (0 : ℝ) ≤ 2 * (1 / 16 - 1 / 10 ^ 5) / 4 := by norm_num
+    linarith
+  have h1le : (1 : ℝ) ≤
+      (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) :=
+    Real.one_le_rpow hY1 he
+  unfold upperG
+  rw [Finset.sum_eq_single 1]
+  · simp
+  · intro n hn hn1
+    simp [hn1]
+  · intro h1not
+    exfalso
+    apply h1not
+    exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨one_dvd k, hk0⟩, by simpa using h1le⟩
 
 /-- LEAF: the coefficient is the sifting indicator, so its absolute value is at most one
 and it satisfies the divisor growth bound with exponent zero and constant one. -/
@@ -32,7 +52,12 @@ theorem p04_g_divisor_bound_g5r8p (ε : ℝ) :
     ∃ C : ℝ, ∀ (x : ℝ) (k : ℕ),
       |upperG ε (x ^ (11 / 20 + ε)) k| ≤
         C * ((k.divisors.card : ℕ) : ℝ) ^ (0 : ℝ) := by
-  sorry
+  refine ⟨1, fun x k => ?_⟩
+  rw [Real.rpow_zero, mul_one]
+  unfold upperG
+  rw [abs_of_nonneg (upperRough_nonneg _ _)]
+  unfold upperRough
+  split_ifs <;> norm_num
 
 /-- LEAF: the display 5.1 estimate for a coefficient given as a displayed convolution sum
 with a divisor bounded factor, producing the exceptional family with its cardinality
