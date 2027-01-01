@@ -26,7 +26,14 @@ theorem leaf_li1999_small_x_estimate :
     ∀ N X : ℕ, 1 ≤ X → X ≤ N →
       (LeanLab.ExceptionalSet.E X : ℝ) ≤
         (N : ℝ) * (X : ℝ) ^ (1 - 0.079 : ℝ) := by
-  sorry
+  intro N X hX hXN
+  have hXpow : (1 : ℝ) ≤ (X : ℝ) ^ (1 - 0.079 : ℝ) :=
+    Real.one_le_rpow (by exact_mod_cast hX) (by norm_num)
+  calc
+    (LeanLab.ExceptionalSet.E X : ℝ) ≤ (N : ℝ) :=
+      Nat.cast_le.mpr ((LeanLab.ExceptionalSet.E_le X).trans hXN)
+    _ ≤ (N : ℝ) * (X : ℝ) ^ (1 - 0.079 : ℝ) :=
+      le_mul_of_one_le_right (Nat.cast_nonneg N) hXpow
 
 /-- Assembly of the fixed exponent power bound from the large-X asymptotic
 estimate and the small-X finite-range estimate. -/
