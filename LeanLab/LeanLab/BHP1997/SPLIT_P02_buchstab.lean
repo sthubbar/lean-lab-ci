@@ -14,7 +14,6 @@ Open leaves, each smaller than the target:
 * `leaf_c2_c3_selected`, pages 32 to 41: the second and third terms of display 4.24 minus the
   discarded sums are such a list, and the discarded sums are a finite sum of prime cell counts
   whose principal mass on I1 is below 0.0047.
-* `leaf_prime_cell_reference_density`, page 33: a prime cell count has a reference density.
 
 Everything else in this file is PROVED. In particular `base_supplied` proves that the
 Lemma 12 term of the first Buchstab step, psi of k at the Lemma 12 cutoff, is supplied: its
@@ -23,7 +22,8 @@ periodic coefficients. So `c1_supplied` needs only the tail leaf.
 The reference density one of the primes on I1 comes
 from `SPLIT_P02_prime_density`, a transplant of the lab proof, which could not be imported
 because its file imports the target file. The assembly is `selected_lower_buchstab_data`.
-It is CONDITIONAL on Theorem 4 and on the three leaves.
+The affine prime cell density follows from the existing Recut949 proof.
+The assembly is CONDITIONAL on Theorem 4 and the two open leaves.
 
 AI wrote the Lean code. Goldbach is open.
 -/
@@ -32,6 +32,8 @@ import LeanLab.BHP1997.Decomp528g
 import LeanLab.BHP1997.Decomp312aSupplyAdd
 import LeanLab.BHP1997.SPLIT_P02_prime_density
 import LeanLab.BHP1997.Section4ZeroOuter860
+import LeanLab.BHP1997.P02PrimeCell
+import LeanLab.BHP1997.Recut949_SPLIT_P02_buchstab
 
 namespace LeanLab.BHP1997.P02Buchstab
 
@@ -106,20 +108,6 @@ def Supplied (ε : ℝ) (c : ℝ → ℕ → ℝ) : Prop :=
     ∀ᶠ x : ℝ in atTop, ∀ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
       c x k = ∑ i : Fin J, (-1 : ℝ) ^ (P i).j * (P i).raw x k
 
-/-- P0069 page 33. An affine cell counts ordered prime tuples with product k. Each prime is
-at least x to the power δ. Each row gives a normal vector, a bound and a flag for a strict
-boundary, applied to the exponents log p over log x. Same definition as
-`LowerSupply795.Recut888.primeCellCount`. -/
-noncomputable def primeCellCount (r : ℕ) (δ : ℝ)
-    (rows : List ((Fin r → ℝ) × ℝ × Bool)) (x : ℝ) (k : ℕ) : ℝ :=
-  (((Fintype.piFinset fun _ : Fin r => k.divisors).filter
-    (fun p : Fin r → ℕ =>
-      (∏ i, p i) = k ∧
-      (∀ i, (p i).Prime ∧ δ ≤ Real.log (p i) / Real.log x) ∧
-      (∀ row ∈ rows,
-        let α := ∑ i, row.1 i * (Real.log (p i) / Real.log x)
-        if row.2.2 then α < row.2.1 else α ≤ row.2.1))).card : ℝ)
-
 /-! ### The open leaves -/
 
 /-- P0069 pages 27 and 30, identity 4.14 applied to the first term of display 4.24. Minus
@@ -164,14 +152,12 @@ theorem leaf_c2_c3_selected (h4 : Thm4.Theorem4Paper) :
       Supplied ε (fun x k => lowerC2 x k + lowerC3 x k - lost x k) := by
   sorry
 
-/-- LEAF: P0069 page 33, the reference interval use of Siegel Walfisz. Class HARD.
-A fixed affine cell in the exponents of a bounded number of primes, each at least a fixed
-positive power of x, has a reference density uniform over characters. Same statement as
-`LowerSupply795.Recut888.leaf_prime_cell_reference_density`, which is also open. -/
+/-- P0069 page 33. A fixed affine prime cell has a reference density uniform over
+characters. Use the proved Recut949 reference density for the same count. -/
 theorem leaf_prime_cell_reference_density (r : ℕ) {δ : ℝ} (hδ : 0 < δ)
     (rows : List ((Fin r → ℝ) × ℝ × Bool)) :
     ∃ v : ℝ, 0 ≤ v ∧ ReferenceDensity v (primeCellCount r δ rows) := by
-  sorry
+  exact Recut949.leaf_prime_cell_reference_density r hδ rows
 
 /-- P0069 page 33, Siegel Walfisz on I1. The primes have reference density one. PROVED in
 `SPLIT_P02_prime_density`, a transplant of `Decomp312bFeed1122.t131_prime_density_I1`. -/
@@ -786,8 +772,8 @@ theorem eventually_outer_cut_exponent_lt {δ : ℝ} (hδ : 0 < δ) :
 /-! ### The assembly -/
 
 /-- P0069 pages 24 to 41. The statement of the sealed target, with `piece` and `coeff` in
-place of their word for word twins in the target file. CONDITIONAL on Theorem 4 and on the
-three leaves of this file. It has no open step of its own. -/
+place of their word for word twins in the target file. CONDITIONAL on Theorem 4 and the
+two open supply leaves in this file. -/
 theorem selected_lower_buchstab_data (h4 : Thm4.Theorem4Paper) :
     ∃ η : ℝ, 0 < η ∧ ∀ ε : ℝ, 0 < ε → ε < η →
     ∃ (w : ℝ) (D4 : (Fin 4 → ℝ) → Prop) (D6 : (Fin 6 → ℝ) → Prop)
