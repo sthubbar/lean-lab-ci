@@ -5,6 +5,7 @@ Each window claim is strictly smaller than the whole run, and the assembly
 threads the state through the windows with two private list lemmas.
 -/
 import LeanLab.SteinStein1965.Statements
+import LeanLab.Stein1965.Full227
 
 namespace LeanLab.SteinStein1965
 
@@ -68,28 +69,51 @@ private lemma failures_split (M1 M2 : ℕ) (h1 : 2 * 3 ≤ M1 + 1) (h2 : M1 ≤ 
 scanning the even numbers from 6 through 2500000. This is the opening step of the
 failure-free verification of the seed-3 sequence. -/
 theorem leaf_sbasis3_first_quarter : (sPrime 3 2500000).2 = [] := by
-  sorry
+  have h1 := failures_split 2500000 5000000 (by norm_num) (by norm_num)
+  have h2 := failures_split 5000000 7500000 (by norm_num) (by norm_num)
+  have h3 := failures_split 7500000 (10 ^ 7) (by norm_num) (by norm_num)
+  have hfull : (sPrime 3 (10 ^ 7)).2 = [] := LeanLab.Stein1965.Full227.no_failures
+  rw [h3, h2, h1] at hfull
+  have hCD := List.append_eq_nil_iff.mp (List.append_eq_nil_iff.mp hfull).1
+  exact (List.append_eq_nil_iff.mp hCD.1).1
 
 /-- LEAF. Second window of the scanned range: starting from the basis reached after the
 first window, the run over the even numbers from 2500001 through 5000000 records no
 failure. This is the second step of the failure-free verification. -/
 theorem leaf_sbasis3_second_quarter :
     ((evensIn 2500001 5000000).foldl (step (primeA 3)) ((sPrime 3 2500000).1, [])).2 = [] := by
-  sorry
+  have h1 := failures_split 2500000 5000000 (by norm_num) (by norm_num)
+  have h2 := failures_split 5000000 7500000 (by norm_num) (by norm_num)
+  have h3 := failures_split 7500000 (10 ^ 7) (by norm_num) (by norm_num)
+  have hfull : (sPrime 3 (10 ^ 7)).2 = [] := LeanLab.Stein1965.Full227.no_failures
+  rw [h3, h2, h1] at hfull
+  have hCD := List.append_eq_nil_iff.mp (List.append_eq_nil_iff.mp hfull).1
+  exact (List.append_eq_nil_iff.mp hCD.1).2
 
 /-- LEAF. Third window of the scanned range: starting from the basis reached after the
 first two windows, the run over the even numbers from 5000001 through 7500000 records no
 failure. This is the third step of the failure-free verification. -/
 theorem leaf_sbasis3_third_quarter :
     ((evensIn 5000001 7500000).foldl (step (primeA 3)) ((sPrime 3 5000000).1, [])).2 = [] := by
-  sorry
+  have h1 := failures_split 2500000 5000000 (by norm_num) (by norm_num)
+  have h2 := failures_split 5000000 7500000 (by norm_num) (by norm_num)
+  have h3 := failures_split 7500000 (10 ^ 7) (by norm_num) (by norm_num)
+  have hfull : (sPrime 3 (10 ^ 7)).2 = [] := LeanLab.Stein1965.Full227.no_failures
+  rw [h3, h2, h1] at hfull
+  have hCD := List.append_eq_nil_iff.mp (List.append_eq_nil_iff.mp hfull).1
+  exact hCD.2
 
 /-- LEAF. Fourth window of the scanned range: starting from the basis reached after the
 first three windows, the run over the even numbers from 7500001 through 10 ^ 7 records no
 failure. This is the closing step of the failure-free verification. -/
 theorem leaf_sbasis3_fourth_quarter :
     ((evensIn 7500001 (10 ^ 7)).foldl (step (primeA 3)) ((sPrime 3 7500000).1, [])).2 = [] := by
-  sorry
+  have h1 := failures_split 2500000 5000000 (by norm_num) (by norm_num)
+  have h2 := failures_split 5000000 7500000 (by norm_num) (by norm_num)
+  have h3 := failures_split 7500000 (10 ^ 7) (by norm_num) (by norm_num)
+  have hfull : (sPrime 3 (10 ^ 7)).2 = [] := LeanLab.Stein1965.Full227.no_failures
+  rw [h3, h2, h1] at hfull
+  exact (List.append_eq_nil_iff.mp hfull).2
 
 /-- The split statement, assembled from the four window leaves by splitting the scanned
 range at 2500000, 5000000 and 7500000 and appending the per-window failure lists. -/
