@@ -63,7 +63,15 @@ theorem mv_617_tilde_lower : ∀ a : ℝ, 0 < a → ∃ C : ℝ, 0 < C ∧
             ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) +
           C * ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) *
             (mvWtilde β (X ^ θ) X χ * Real.sqrt X + mvWtilde β (X ^ θ) X χ ^ 2)  := by
-  sorry
+  intro a ha
+  obtain ⟨C, hC, h⟩ := mv_617_tilde a ha
+  refine ⟨C, hC, ?_⟩
+  intro θ hθ hθ6
+  obtain ⟨P₀, hP⟩ := h θ hθ hθ6
+  refine ⟨P₀, ?_⟩
+  intro X hX hPX r hr1 hrne hrX hsel hNZ χ β hprim hsq hne hβ hβ1 hL m hm1 hmX hev
+  have h1 := (abs_le.mp (hP X hX hPX r hr1 hrne hrX hsel hNZ χ β hprim hsq hne hβ hβ1 hL m hm1 hmX hev)).1
+  simpa using neg_le_neg h1
 
 /-- Proved from the two one-sided leaves `mv_617_tilde_upper` and `mv_617_tilde_lower`: the
 two-sided absolute value bound of the parent leaf. -/
