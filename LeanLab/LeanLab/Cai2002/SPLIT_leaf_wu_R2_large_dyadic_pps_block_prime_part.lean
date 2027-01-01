@@ -71,7 +71,119 @@ theorem leaf_wu_R2_large_dyadic_pps_block_prime_part_upper_prime :
                       n.Prime))).filter (fun n => ¬ n ≤ ⌊x ^ ((1 : ℝ) / 4)⌋₊),
                   (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)‖ ≤
           K * Q' * x ^ θ / log x ^ (A + 6) := by
-  sorry
+  intro θ ε A hε hθ1 hθ2 hA hle
+  obtain ⟨Bf, hBf, rf, hrf, Kf, hKf, xf, hf⟩ :=
+    leaf_wu_R2_large_dyadic_pps_block_prime_part θ ε A hε hθ1 hθ2 hA hle
+  obtain ⟨Bl, hBl, rl, hrl, Kl, hKl, xl, hl⟩ :=
+    leaf_wu_R2_large_dyadic_pps_block_prime_part_lower_prime θ ε A hε hθ1 hθ2 hA hle
+  refine ⟨max Bf Bl, lt_max_of_lt_left hBf, max rf rl, lt_max_of_lt_left hrf,
+    Kf + Kl, add_pos hKf hKl, max (max xf xl) 3, ?_⟩
+  intro x hx g hg hgs M H Z hMHZ Q' hQ1 hQ2 j hj
+  have hxf : xf ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
+  have hxl : xl ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
+  have hx3 : 3 ≤ x := le_trans (le_max_right _ _) hx
+  have hxpos : 0 < x := by linarith
+  have hlog : 1 ≤ Real.log x := by
+    rw [Real.le_log_iff_exp_le (by linarith)]
+    have := Real.exp_one_lt_d9
+    linarith
+  have hlogpos : 0 < Real.log x := by linarith
+  have hlogmono : ∀ a b : ℝ, a ≤ b → Real.log x ^ a ≤ Real.log x ^ b :=
+    fun a b hab => Real.rpow_le_rpow_of_exponent_le hlog hab
+  have hdiv : ∀ a b : ℝ, a ≤ b →
+      x ^ (θ - 1 / 2) / Real.log x ^ b ≤ x ^ (θ - 1 / 2) / Real.log x ^ a :=
+    fun a b hab => div_le_div_of_nonneg_left (Real.rpow_nonneg hxpos.le _)
+      (Real.rpow_pos_of_pos hlogpos _) (hlogmono a b hab)
+  have hMHZf : ∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ Bf ∧
+      0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x := by
+    intro f χ
+    obtain ⟨a, b, c', d, e, f'⟩ := hMHZ f χ
+    exact ⟨a, b.trans (hdiv _ _ (le_max_left _ _)), c', d, e, f'⟩
+  have hMHZl : ∀ f χ, 1 ≤ M f χ ∧ (M f χ : ℝ) ≤ x ^ (θ - 1 / 2) / Real.log x ^ Bl ∧
+      0 ≤ H f χ ∧ H f χ ≤ x ^ θ ∧ x / 2 < Z f χ ∧ Z f χ ≤ x := by
+    intro f χ
+    obtain ⟨a, b, c', d, e, f'⟩ := hMHZ f χ
+    exact ⟨a, b.trans (hdiv _ _ (le_max_right _ _)), c', d, e, f'⟩
+  have hQf1 : Real.log x ^ rf ≤ Q' := (hlogmono _ _ (le_max_left _ _)).trans hQ1
+  have hQf2 : Q' ≤ x ^ (θ - 1 / 2) / Real.log x ^ Bf :=
+    hQ2.trans (hdiv _ _ (le_max_left _ _))
+  have hQl1 : Real.log x ^ rl ≤ Q' := (hlogmono _ _ (le_max_right _ _)).trans hQ1
+  have hQl2 : Q' ≤ x ^ (θ - 1 / 2) / Real.log x ^ Bl :=
+    hQ2.trans (hdiv _ _ (le_max_right _ _))
+  have keyf := hf x hxf g hg hgs M H Z hMHZf Q' hQf1 hQf2 j hj
+  have keyl := hl x hxl g hg hgs M H Z hMHZl Q' hQl1 hQl2 j hj
+  set LL : ℕ := ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ with hLL
+  set Ncut : ℕ := ⌊x ^ ((1 : ℝ) / 4)⌋₊ with hNcut
+  set Blk : Finset ℕ := (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)) with hBlk
+  set Prim : (f : ℕ) → Finset (DirichletCharacter ℂ f) :=
+    fun f => (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive) with hPrim
+  set Lset : (f : ℕ) → DirichletCharacter ℂ f → Finset ℕ :=
+    fun f χ => (Icc 1 LL).filter (fun l => l.Coprime (M f χ) ∧ Nat.log 2 l = j) with hLset
+  set Inner : (f : ℕ) → DirichletCharacter ℂ f → ℕ → ℂ :=
+    fun f χ n => (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f) with hInner
+  set Sset : (f : ℕ) → DirichletCharacter ℂ f → ℕ → Finset ℕ :=
+    fun f χ l => (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+      ((Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ) ∧ n.Prime)) with hSset
+  set Slow : (f : ℕ) → DirichletCharacter ℂ f → ℕ → Finset ℕ :=
+    fun f χ l => (Sset f χ l).filter (fun n => n ≤ Ncut) with hSlow
+  set Shigh : (f : ℕ) → DirichletCharacter ℂ f → ℕ → Finset ℕ :=
+    fun f χ l => (Sset f χ l).filter (fun n => ¬ n ≤ Ncut) with hShigh
+  set U : (f : ℕ) → DirichletCharacter ℂ f → ℕ → ℂ :=
+    fun f χ l => (g l : ℂ) * χ (l : ZMod f) * ∑ n ∈ Sset f χ l, Inner f χ n with hU
+  set P : (f : ℕ) → DirichletCharacter ℂ f → ℕ → ℂ :=
+    fun f χ l => (g l : ℂ) * χ (l : ZMod f) * ∑ n ∈ Slow f χ l, Inner f χ n with hP
+  set Qup : (f : ℕ) → DirichletCharacter ℂ f → ℕ → ℂ :=
+    fun f χ l => (g l : ℂ) * χ (l : ZMod f) * ∑ n ∈ Shigh f χ l, Inner f χ n with hQup
+  have hinner : ∀ f χ l,
+      ∑ n ∈ Sset f χ l, Inner f χ n =
+        ∑ n ∈ Slow f χ l, Inner f χ n + ∑ n ∈ Shigh f χ l, Inner f χ n := by
+    intro f χ l
+    simp only [Slow, Shigh]
+    exact (Finset.sum_filter_add_sum_filter_not (Sset f χ l) (fun n : ℕ => n ≤ Ncut)
+      (Inner f χ)).symm
+  have hu : ∀ f χ l, U f χ l = P f χ l + Qup f χ l := by
+    intro f χ l
+    simp only [U, P, Qup]
+    rw [hinner f χ l, mul_add]
+  have hQbound : ∀ f χ,
+      ‖∑ l ∈ Lset f χ, Qup f χ l‖ ≤
+        ‖∑ l ∈ Lset f χ, U f χ l‖ + ‖∑ l ∈ Lset f χ, P f χ l‖ := by
+    intro f χ
+    have hsum : ∑ l ∈ Lset f χ, Qup f χ l =
+        (∑ l ∈ Lset f χ, U f χ l) - ∑ l ∈ Lset f χ, P f χ l := by
+      have hadd : ∑ l ∈ Lset f χ, U f χ l =
+          ∑ l ∈ Lset f χ, P f χ l + ∑ l ∈ Lset f χ, Qup f χ l := by
+        rw [← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl (fun l _ => hu f χ l)
+      rw [hadd]
+      abel
+    rw [hsum]
+    exact norm_sub_le _ _
+  have hmain :
+      ∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖∑ l ∈ Lset f χ, Qup f χ l‖ ≤
+        (∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖∑ l ∈ Lset f χ, U f χ l‖) +
+        (∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖∑ l ∈ Lset f χ, P f χ l‖) := by
+    calc
+      ∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖∑ l ∈ Lset f χ, Qup f χ l‖
+          ≤ ∑ f ∈ Blk, ∑ χ ∈ Prim f,
+              (‖∑ l ∈ Lset f χ, U f χ l‖ + ‖∑ l ∈ Lset f χ, P f χ l‖) :=
+            Finset.sum_le_sum (fun f _ => Finset.sum_le_sum (fun χ _ => hQbound f χ))
+      _ = (∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖∑ l ∈ Lset f χ, U f χ l‖) +
+            (∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖∑ l ∈ Lset f χ, P f χ l‖) := by
+            simp_rw [Finset.sum_add_distrib]
+  have hUbound :
+      (∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖∑ l ∈ Lset f χ, U f χ l‖) ≤
+        Kf * Q' * x ^ θ / Real.log x ^ (A + 6) := by
+    simpa only [Blk, Prim, Lset, LL, Sset, Inner, U] using keyf
+  have hPbound :
+      (∑ f ∈ Blk, ∑ χ ∈ Prim f, ‖∑ l ∈ Lset f χ, P f χ l‖) ≤
+        Kl * Q' * x ^ θ / Real.log x ^ (A + 6) := by
+    simpa only [Blk, Prim, Lset, LL, Ncut, Slow, Sset, Inner, P] using keyl
+  have hK : Kf * Q' * x ^ θ / Real.log x ^ (A + 6) +
+      Kl * Q' * x ^ θ / Real.log x ^ (A + 6) =
+      (Kf + Kl) * Q' * x ^ θ / Real.log x ^ (A + 6) := by ring
+  have hfinal := hmain.trans ((add_le_add hUbound hPbound).trans hK.le)
+  simpa only [Blk, Prim, Lset, LL, Ncut, Shigh, Sset, Inner, Qup] using hfinal
 
 open Classical in
 /-- ASSEMBLY: combine the lower and upper prime range estimates by splitting the inner
