@@ -3,7 +3,7 @@ Helper lemmas for the principal prime cell asymptotic: the one-dimensional
 principal envelope estimate, the zero-dimensional case and the exponent sum
 overflow regime, transplanted from the upper split helpers and renamed.
 -/
-import LeanLab.BHP1997.P02PrimeCellTask915
+import LeanLab.BHP1997.P02PrimeCellCore
 import Mathlib.Tactic
 
 namespace LeanLab.BHP1997.P02Buchstab.Task915

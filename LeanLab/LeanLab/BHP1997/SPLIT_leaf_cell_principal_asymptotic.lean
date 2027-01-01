@@ -6,7 +6,7 @@ two-sided absolute value estimate, and their conjunction gives the sealed statem
 The assembly `leaf_cell_principal_asymptotic_split` has the exact statement of the
 target and uses no sorry.
 -/
-import LeanLab.BHP1997.P02PrimeCellTask915
+import LeanLab.BHP1997.P02PrimeCellCore
 import LeanLab.BHP1997.PrimeCellGrid_m4x8
 import LeanLab.BHP1997.CellPrincipalAux_m4x8
 
