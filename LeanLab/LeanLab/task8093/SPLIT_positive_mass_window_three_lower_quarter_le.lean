@@ -47,7 +47,73 @@ theorem positive_mass_window_three_lower_band_split (q : ℕ) [NeZero q]
         0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
         Set.indicator {ρ | 5 / 2 < ρ.val.im ∧ ρ.val.im ≤ 3}
           (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ)) := by
-  sorry
+  classical
+  have hlow_le : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+      Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 5 / 2}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ ≤
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ := by
+    intro ρ
+    by_cases h4 : 2 < ρ.val.im ∧ ρ.val.im ≤ 4
+    · by_cases h : 2 < ρ.val.im ∧ ρ.val.im ≤ 5 / 2
+      · simp [h4, h]
+      · rw [Set.indicator_of_notMem (show ρ ∉ {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 5 / 2} from h)
+            (fun ρ => ‖mellinMassTerm χ δ ρ.val‖),
+          Set.indicator_of_mem (show ρ ∈ {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 4} from h4)
+            (fun ρ => ‖mellinMassTerm χ δ ρ.val‖)]
+        exact norm_nonneg _
+    · have h : ¬ (2 < ρ.val.im ∧ ρ.val.im ≤ 5 / 2) := fun hh => h4 ⟨hh.1, by linarith [hh.2]⟩
+      simp [h4, h]
+  have hs1 : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 5 / 2}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := by
+    refine Summable.of_nonneg_of_le (fun ρ => ?_) (fun ρ => ?_) hs
+    · by_cases h : 2 < ρ.val.im ∧ ρ.val.im ≤ 5 / 2
+      · simp [h]
+      · simp [h]
+    · exact hlow_le ρ
+  have hhigh_le : ∀ ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T},
+      Set.indicator {ρ | 5 / 2 < ρ.val.im ∧ ρ.val.im ≤ 3}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ ≤
+        Set.indicator {ρ | 2 < ρ.val.im ∧ ρ.val.im ≤ 4}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ := by
+    intro ρ
+    by_cases h4 : 2 < ρ.val.im ∧ ρ.val.im ≤ 4
+    · by_cases h : 5 / 2 < ρ.val.im ∧ ρ.val.im ≤ 3
+      · simp [h4, h]
+      · simp [h4, h]
+    · have h : ¬ (5 / 2 < ρ.val.im ∧ ρ.val.im ≤ 3) :=
+        fun hh => h4 ⟨by linarith [hh.1], by linarith [hh.2]⟩
+      simp [h4, h]
+  have hs2 : Summable (fun ρ : {ρ : ℂ // DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T} =>
+        Set.indicator {ρ | 5 / 2 < ρ.val.im ∧ ρ.val.im ≤ 3}
+          (fun ρ => ‖mellinMassTerm χ δ ρ.val‖) ρ) := by
+    refine Summable.of_nonneg_of_le (fun ρ => ?_) (fun ρ => ?_) hs
+    · by_cases h : 5 / 2 < ρ.val.im ∧ ρ.val.im ≤ 3
+      · simp [h]
+      · simp [h]
+    · exact hhigh_le ρ
+  rw [← Summable.tsum_add hs1 hs2]
+  apply tsum_congr
+  intro ρ
+  simp only [Set.indicator_apply, Pi.add_apply]
+  by_cases h1 : 2 < ρ.val.im ∧ ρ.val.im ≤ 5 / 2
+  · have h3 : 2 < ρ.val.im ∧ ρ.val.im ≤ 3 := ⟨h1.1, by linarith [h1.2]⟩
+    have h2 : ¬ (5 / 2 < ρ.val.im ∧ ρ.val.im ≤ 3) := fun hh => by linarith [h1.2, hh.1]
+    simp [h1, h2, h3]
+  · by_cases h2 : 5 / 2 < ρ.val.im ∧ ρ.val.im ≤ 3
+    · have h3 : 2 < ρ.val.im ∧ ρ.val.im ≤ 3 := ⟨by linarith [h2.1], h2.2⟩
+      simp [h1, h2, h3]
+    · have h3 : ¬ (2 < ρ.val.im ∧ ρ.val.im ≤ 3) := by
+        intro hh
+        by_cases hle : ρ.val.im ≤ 5 / 2
+        · exact h1 ⟨hh.1, hle⟩
+        · exact h2 ⟨by linarith, hh.2⟩
+      simp [h1, h2, h3]
 
 /-- LEAF 2 of 3, the lower half of the band. The multiplicity weighted sum of the Gaussian
 Mellin norms over the zeros whose ordinate lies above two and at most five halves is at most
