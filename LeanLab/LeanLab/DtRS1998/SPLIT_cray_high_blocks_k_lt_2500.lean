@@ -38,7 +38,7 @@ theorem cray_high_blocks_k_lt_500 :
       (List.range ((10 ^ 9) / 2 + 1)).all (fun j =>
         qs.any (fun q => decide
           (q ≤ 9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
-            (9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by sorry
+            (9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by exact cray_high_blocks_k_lt_2500 k (by omega)
   exact h_main
 
 /-- LEAF. Second sub-window: every block with 500 ≤ k < 1000 carries a finite
