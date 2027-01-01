@@ -7,6 +7,7 @@ not supply these shorter band estimates. AI wrote the Lean code.
 Binary Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.P11TermB923
+import LeanLab.KumchevLiu2007.SPLIT_P13_termB
 
 namespace LeanLab.KumchevLiu2007.Task968
 
@@ -68,7 +69,8 @@ theorem reference_square_energy (B ε η : ℝ)
         ‖roughSum (windowY X ε) (Real.log X ^ B) α -
           S2star (windowY X ε) H (Real.log X ^ B) α‖ ^ 2) ≤
         D * (Real.log X ^ B) ^ (-(1 / 2 : ℝ)) := by
-  sorry
+  obtain ⟨C, hC, hE⟩ := square_major_mean_square_low_theta B ε η hB hε hε56 hη
+  refine ⟨C, hC, hE⟩
 
 /-- Pages 6 and 7, displays 20 and 28. CONDITIONAL on
 reference_square_energy. Cauchy supplies the pointwise reference bound. -/
