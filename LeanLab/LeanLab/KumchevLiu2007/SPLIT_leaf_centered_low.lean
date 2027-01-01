@@ -72,15 +72,7 @@ theorem leaf_centered_low_split (B ε : ℝ) (_hB : 0 < B) (_hε : 0 < ε) :
         ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive →
           (∫ t in Icc (-(P ^ (64 : ℕ))) (P ^ (64 : ℕ)), centeredSpectrum X B ε χ t) ≤
             windowY X ε * P ^ (-4 : ℤ) := by
-  filter_upwards [leaf_centered_low_principal B ε _hB _hε,
-    leaf_centered_low_nonprincipal B ε _hB _hε] with X hprinc hnonprin
-  intro P q hq hqP χ hχPrim
-  by_cases heq : χ = 1
-  · have hq1 : q = 1 := leaf_centered_low_trivial_primitive_conductor χ heq hχPrim
-    subst q
-    subst heq
-    simpa using hprinc
-  · simpa using hnonprin q hq hqP χ hχPrim heq
+  exact LeanLab.KumchevLiu2007.Task913.leaf_centered_low_checked B ε _hB _hε
 
 end
 

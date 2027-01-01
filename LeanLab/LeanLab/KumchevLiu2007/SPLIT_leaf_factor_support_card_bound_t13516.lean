@@ -24,16 +24,15 @@ between `2` and `M / z`, so there are at most `M / z` of them. -/
 theorem leaf_factor_support_card_le_div_t13516 (M z : ℝ)
     (hz : 0 < z) (hM : 1 ≤ M / z) :
     ((factorSupport M z).card : ℝ) ≤ M / z := by
-  have hdiv : 0 ≤ M / z := le_trans (by norm_num) hM
+  have hdiv : 0 ≤ M / z := zero_le_one.trans hM
   have hsub : factorSupport M z ⊆ Finset.Icc 1 ⌊M / z⌋₊ := by
     intro p hp
     simp only [factorSupport, Finset.mem_filter, Finset.mem_range] at hp
-    obtain ⟨_hr, hpr, _hzle, hple⟩ := hp
-    rw [Finset.mem_Icc]
-    exact ⟨hpr.one_le, (Nat.le_floor_iff hdiv).2 hple⟩
-  calc ((factorSupport M z).card : ℝ)
-      ≤ ((Finset.Icc 1 ⌊M / z⌋₊).card : ℝ) := by
-        exact_mod_cast Finset.card_le_card hsub
+    obtain ⟨_, hprime, _, hle⟩ := hp
+    exact Finset.mem_Icc.mpr ⟨hprime.one_le, (Nat.le_floor_iff hdiv).2 hle⟩
+  calc
+    ((factorSupport M z).card : ℝ) ≤ ((Finset.Icc 1 ⌊M / z⌋₊).card : ℝ) := by
+      exact_mod_cast Finset.card_le_card hsub
     _ = (⌊M / z⌋₊ : ℝ) := by simp
     _ ≤ M / z := Nat.floor_le hdiv
 
@@ -45,14 +44,11 @@ theorem leaf_factor_support_eventually_pos_t13516 (B ε : ℝ)
     ∀ᶠ X : ℝ in atTop, 0 < windowY X ε ∧ 0 < Real.log X ^ B ∧
       0 < Task506b.z0 X B ε := by
   filter_upwards [eventually_gt_atTop (1 : ℝ)] with X hX
-  have hX0 : 0 < X := by linarith
-  have hYpos : 0 < windowY X ε := Real.rpow_pos_of_pos hX0 _
-  have hLpos : 0 < Real.log X := Real.log_pos hX
-  have hPpos : 0 < Real.log X ^ B := Real.rpow_pos_of_pos hLpos B
-  have hzpos : 0 < Task506b.z0 X B ε := by
-    change 0 < windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ)
-    exact mul_pos (Real.rpow_pos_of_pos hYpos _) (zpow_pos hPpos (-2))
-  exact ⟨hYpos, hPpos, hzpos⟩
+  have hY : 0 < windowY X ε := Real.rpow_pos_of_pos (zero_lt_one.trans hX) _
+  have hP : 0 < Real.log X ^ B := Real.rpow_pos_of_pos (Real.log_pos hX) _
+  refine ⟨hY, hP, ?_⟩
+  change 0 < windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ)
+  exact mul_pos (Real.rpow_pos_of_pos hY _) (zpow_pos hP _)
 
 /-- LEAF. Step 3: algebraic identity for the quotient.
 When the window and the exponent factor are positive, the quotient
@@ -62,22 +58,12 @@ theorem leaf_factor_support_ratio_eq_t13516 (B ε X : ℝ)
     (hY : 0 < windowY X ε) (hP : 0 < Real.log X ^ B) :
     Real.sqrt (windowY X ε) / Task506b.z0 X B ε =
       windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ 2 := by
-  have hz0 : Task506b.z0 X B ε =
-      windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ (-2 : ℤ) := rfl
-  rw [hz0]
-  set Y := windowY X ε
-  set P := Real.log X ^ B
-  have hYdiv : Y ^ (1 / 2 : ℝ) / Y ^ (1 / 4 : ℝ) = Y ^ (1 / 4 : ℝ) := by
-    rw [← Real.rpow_sub hY]
-    norm_num
-  have hPneg : (P ^ (-2 : ℤ)) = (P ^ 2)⁻¹ := by
-    rw [zpow_neg]
-    norm_num
-  rw [Real.sqrt_eq_rpow, hPneg]
-  calc Y ^ (1 / 2 : ℝ) / (Y ^ (1 / 4 : ℝ) * (P ^ 2)⁻¹)
-      = (Y ^ (1 / 2 : ℝ) / Y ^ (1 / 4 : ℝ)) * P ^ 2 := by
-        field_simp [hP.ne', hY.ne']
-    _ = Y ^ (1 / 4 : ℝ) * P ^ 2 := by rw [hYdiv]
+  let Y := windowY X ε
+  let P := Real.log X ^ B
+  change Real.sqrt Y / (Y ^ (1 / 4 : ℝ) * P ^ (-2 : ℤ)) = Y ^ (1 / 4 : ℝ) * P ^ 2
+  rw [zpow_neg, zpow_ofNat, ← div_eq_mul_inv, div_div_eq_mul_div,
+    ← div_mul_eq_mul_div₀, Real.sqrt_eq_rpow, ← Real.rpow_sub (show 0 < Y from hY),
+    show (1 / 2 : ℝ) - 1 / 4 = 1 / 4 by norm_num]
 
 /-- LEAF. Step 4: eventual lower bound of one for the quotient.
 For positive `B` and `ε`, eventually
@@ -86,24 +72,12 @@ theorem leaf_factor_support_ratio_ge_one_t13516 (B ε : ℝ)
     (hB : 0 < B) (hε : 0 < ε) :
     ∀ᶠ X : ℝ in atTop,
       1 ≤ windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ 2 := by
-  have hlog_ev : ∀ᶠ X : ℝ in atTop, 1 ≤ Real.log X :=
-    Real.tendsto_log_atTop.eventually (Filter.eventually_ge_atTop 1)
-  filter_upwards [hlog_ev, eventually_ge_atTop (1 : ℝ)] with X hlog1 hX1
-  have ha : 0 ≤ 7 / 12 + ε / 2 := by linarith
-  have hW : 1 ≤ windowY X ε := by
-    change 1 ≤ X ^ (7 / 12 + ε / 2)
-    exact Real.one_le_rpow hX1 ha
-  have hY1 : 1 ≤ windowY X ε ^ (1 / 4 : ℝ) :=
-    Real.one_le_rpow hW (by norm_num)
-  have hP1 : 1 ≤ Real.log X ^ B := by
-    have h := Real.rpow_le_rpow (by norm_num : (0 : ℝ) ≤ 1) hlog1 hB.le
-    simpa using h
-  have hP2 : 1 ≤ (Real.log X ^ B) ^ 2 := by
-    calc (1 : ℝ) = 1 ^ 2 := by norm_num
-      _ ≤ (Real.log X ^ B) ^ 2 := pow_le_pow_left₀ zero_le_one hP1 2
-  calc (1 : ℝ) = 1 * 1 := by norm_num
-    _ ≤ windowY X ε ^ (1 / 4 : ℝ) * (Real.log X ^ B) ^ 2 :=
-      mul_le_mul hY1 hP2 zero_le_one (le_trans zero_le_one hY1)
+  filter_upwards [eventually_ge_atTop (1 : ℝ),
+    Real.tendsto_log_atTop.eventually_ge_atTop (1 : ℝ)] with X hX hL
+  have hY : 1 ≤ windowY X ε :=
+    Real.one_le_rpow hX (show 0 ≤ 7 / 12 + ε / 2 by linarith)
+  exact one_le_mul_of_one_le_of_one_le (Real.one_le_rpow hY (by norm_num))
+    (one_le_pow₀ (Real.one_le_rpow hL hB.le))
 
 /-- Assembly theorem for `leaf_factor_support_card_bound_t13516`.
 The cardinality bound follows by inserting the eventual positivity,

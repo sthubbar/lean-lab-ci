@@ -23,7 +23,7 @@ power gap `12800 ≤ L ^ (2 - 20 * B)` for large positive `L`, using only
 theorem leaf_P09_small_B_budget_power_gap_t372_x7k4 (B : ℝ)
     (hB : 0 < B) (hB' : B < 1 / 10) :
     ∀ᶠ L : ℝ in atTop, (12800 : ℝ) ≤ L ^ (2 - 20 * B) := by
-  sorry
+  exact (tendsto_rpow_atTop (show 0 < 2 - 20 * B by linarith)).eventually_ge_atTop _
 
 /-- LEAF. Second step of `leaf_P09_small_B_budget_t372_x7k4`: convert the
 power gap at `L = Real.log X` and `P = L ^ B` into the budget inequality
@@ -32,7 +32,12 @@ theorem leaf_P09_small_B_budget_power_convert_t372_x7k4 (B X : ℝ)
     (hB : 0 < B) (hX0 : 0 < X) (hL1 : 1 ≤ Real.log X)
     (hgap : (12800 : ℝ) ≤ (Real.log X) ^ (2 - 20 * B)) :
     12800 * (Real.log X ^ B) ^ 20 ≤ (Real.log X) ^ 2 := by
-  sorry
+  have hL : 0 < Real.log X := zero_lt_one.trans_le hL1
+  rw [← Real.rpow_mul_natCast hL.le, ← Real.rpow_natCast]
+  calc
+    _ ≤ Real.log X ^ (2 - 20 * B) * Real.log X ^ (B * (20 : ℕ)) :=
+      mul_le_mul_of_nonneg_right hgap (Real.rpow_nonneg hL.le _)
+    _ = _ := by rw [← Real.rpow_add hL]; congr 1; push_cast; ring
 
 /-- LEAF. Third step of `leaf_P09_small_B_budget_t372_x7k4`: the algebraic
 identity rewriting the left-hand side with `Y = windowY X ε`,
@@ -45,7 +50,16 @@ theorem leaf_P09_small_B_budget_identity_t372_x7k4 (B ε X : ℝ)
     let M := Y ^ (1 / 4 : ℝ) * P ^ 2
     4 * (2 * M ^ 2) * (40 * M / Real.log X) ^ 2 =
       12800 * P ^ 8 * Y / (Real.log X) ^ 2 := by
-  sorry
+  intro Y P M
+  have hY : 0 < Y := Real.rpow_pos_of_pos hX0 _
+  have hpow : (Y ^ (1 / 4 : ℝ)) ^ (4 : ℕ) = Y := by
+    rw [← Real.rpow_mul_natCast hY.le]
+    norm_num
+  rw [div_pow]
+  dsimp only [M]
+  calc
+    _ = 12800 * P ^ 8 * (Y ^ (1 / 4 : ℝ)) ^ (4 : ℕ) / Real.log X ^ 2 := by ring
+    _ = _ := by rw [hpow]
 
 /-- LEAF. Fourth step of `leaf_P09_small_B_budget_t372_x7k4`: the final
 division and negative integer power comparison, turning
@@ -56,7 +70,13 @@ theorem leaf_P09_small_B_budget_final_compare_t372_x7k4 (B X Y P : ℝ)
     (hL1 : 1 ≤ Real.log X) (hP1 : 1 ≤ P)
     (hP20 : 12800 * P ^ 20 ≤ (Real.log X) ^ 2) :
     12800 * P ^ 8 * Y / (Real.log X) ^ 2 ≤ Y * P ^ (-12 : ℤ) := by
-  sorry
+  have hP : 0 < P := zero_lt_one.trans_le hP1
+  have hL : 0 < Real.log X := zero_lt_one.trans_le hL1
+  rw [zpow_neg, zpow_ofNat, ← div_eq_mul_inv]
+  apply (div_le_div_iff₀ (pow_pos hL _) (pow_pos hP _)).2
+  calc
+    _ = Y * (12800 * P ^ 20) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hP20 hY.le
 
 theorem leaf_P09_small_B_budget_t372_x7k4_split (B ε : ℝ)
     (hB : 0 < B) (hB' : B < 1 / 10) (hε : 0 < ε) :
