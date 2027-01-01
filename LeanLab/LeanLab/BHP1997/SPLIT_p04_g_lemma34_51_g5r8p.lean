@@ -9,7 +9,6 @@ without using the target theorem.
 New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.SPLIT_p04_g_printed_51
 import LeanLab.BHP1997.Prep1122Lemma34Split51
 
 namespace LeanLab.BHP1997.DecompC165d
@@ -45,6 +44,20 @@ theorem g51split_buchstab_identity {ε : ℝ} (hε : 0 < ε) (a b : ℝ → ℕ 
             Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧ (p : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
           upperRough (k / n / p : ℕ) (p : ℝ)) := by
   sorry
+
+/-- Buchstab's ordered split commutes with the convolution sum. P0069 pages 49 and 50. -/
+theorem p04_buchstab_convolution_ordered (S : Finset ℕ) (a : ℕ → ℝ) (k : ℕ)
+    {w z y : ℝ} (hwz : w ≤ z) (hzy : z ≤ y) :
+    (∑ n ∈ S, a n * upperRough (k / n) y) =
+      (∑ n ∈ S, a n * upperRough (k / n) w) -
+      (∑ n ∈ S, a n * ∑ p ∈ (k / n).primeFactors.filter (fun p : ℕ => z ≤ (p : ℝ) ∧ (p : ℝ) < y),
+        upperRough (k / n / p) (p : ℝ)) -
+      (∑ n ∈ S, a n * ∑ p ∈ (k / n).primeFactors.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < z),
+        upperRough (k / n / p) (p : ℝ)) := by
+  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl (fun n _ => ?_)
+  rw [l34s_buchstab (k / n) hwz hzy]
+  ring
 
 /-- LEAF: the rough part of the coefficient, the displayed sum over n with the inner factor
 upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))), satisfies display 5.1 with an
@@ -178,7 +191,7 @@ theorem p04_g_lemma34_51_g5r8p_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue13
     exact hCw x (le_trans (le_max_right _ _) hx)
   have hz : (x ^ (11 / 20 + ε)) ^ ε ≤ (x ^ (11 / 20 + ε)) ^ upperC1 ε :=
     Real.rpow_le_rpow_of_exponent_le (by linarith) hεc1
-  have hid := g51split_buchstab_identity hε a b hrep hY hw' m hm
-  rw [hid]; ring
+  rw [hrep x hY m hm, p04_buchstab_convolution_ordered _ (a x) m hw' hz]
+  ring
 
 end LeanLab.BHP1997.DecompC165d

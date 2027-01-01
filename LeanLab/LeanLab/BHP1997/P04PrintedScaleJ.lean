@@ -4,6 +4,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.P04PrintedScaleG
 import LeanLab.BHP1997.P04KeptDivisor967
+import LeanLab.BHP1997.Prep1122Lemma34Split51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -121,6 +122,57 @@ private theorem pair_count_le_divisors_sq_k7q2 (ε x : ℝ) (m : ℕ) :
     _ = (S.card : ℝ) * D := by simp [Finset.sum_const, nsmul_eq_mul]
     _ ≤ D * D := mul_le_mul_of_nonneg_right hScard hDnn
     _ = D ^ (2 : ℝ) := by rw [Real.rpow_two]; ring
+
+/-- LEAF: Step 1. Every summand of the double sum is a sifting indicator, and each
+sifting indicator is nonnegative, so the whole double sum is nonnegative. This is the
+step that removes the absolute value on the left side. -/
+theorem p04_j_upperJ_nonneg (ε x : ℝ) (m : ℕ) :
+    0 ≤ upperJ ε (x ^ (11 / 20 + ε)) m := by
+  exact upperJ_nonneg_k7q2 ε (x ^ (11 / 20 + ε)) m
+
+/-- LEAF: Step 2. Each sifting indicator is at most 1, so the double sum is at most the
+number of prime factor pairs in the range, read as a real number. -/
+theorem p04_j_upperJ_le_pair_count (ε x : ℝ) (m : ℕ) :
+    upperJ ε (x ^ (11 / 20 + ε)) m ≤
+      ∑ p1 ∈ m.primeFactors.filter
+          (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧
+            (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε),
+        (((m / p1 : ℕ).primeFactors.filter
+          (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧
+            (p : ℝ) < (p1 : ℝ))).card : ℝ) := by
+  exact upperJ_le_pair_card_k7q2 ε (x ^ (11 / 20 + ε)) m
+
+/-- LEAF: Step 3a. The inner sum runs over prime factors of m / p1 lying below p1, and
+every such prime factor is a divisor of m / p1. Since p1 divides m, every divisor of
+m / p1 is a divisor of m, so the inner count is at most the divisor count of m. -/
+theorem p04_j_inner_card_le_divisors (ε x : ℝ) (m p1 : ℕ) (hp1 : p1 ∈ m.primeFactors) :
+    ((m / p1 : ℕ).primeFactors.filter
+      (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧
+        (p : ℝ) < (p1 : ℝ))).card ≤ m.divisors.card := by
+  exact inner_card_le_divisors_k7q2 ε x m p1 hp1
+
+/-- LEAF: Step 3b. The outer sum runs over prime factors of m in the cutoff range, and
+every prime factor of m is a divisor of m, so the outer count is at most the divisor
+count of m. -/
+theorem p04_j_outer_card_le_divisors (ε x : ℝ) (m : ℕ) :
+    (m.primeFactors.filter
+      (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧
+        (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε)).card ≤ m.divisors.card := by
+  exact outer_card_le_divisors_k7q2 ε x m
+
+/-- LEAF: Step 4. The number of prime factor pairs is the sum over the outer prime
+factors of the inner count. Each inner count is at most the divisor count of m and
+there are at most the divisor count of m outer terms, so the total is at most the
+square of the divisor count of m. -/
+theorem p04_j_pair_count_le_divisors_sq (ε x : ℝ) (m : ℕ) :
+    ∑ p1 ∈ m.primeFactors.filter
+        (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧
+          (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε),
+      (((m / p1 : ℕ).primeFactors.filter
+        (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧
+          (p : ℝ) < (p1 : ℝ))).card : ℝ) ≤
+      (m.divisors.card : ℝ) ^ (2 : ℝ) := by
+  exact pair_count_le_divisors_sq_k7q2 ε x m
 
 /-- LEAF: P0069 page 53. The coefficient is bounded by the divisor count
 to the power 2 because each term is a sifting indicator. -/
@@ -297,8 +349,6 @@ private theorem p04_j_convolution_form_k7q2 {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8
   intro n hn
   rw [sum_prime_indicator_eq_k7q2 (ε := ε) (Y := x ^ (11 / 20 + ε)) n]
 
-
-
 /-- Private helper, k7q2. A sum of terms bounded by one is bounded by the number of terms. -/
 private theorem abs_sum_le_card_k7q2 {ι : Type*} (S : Finset ι) (f : ι → ℝ)
     (hf : ∀ i ∈ S, |f i| ≤ 1) : |∑ i ∈ S, f i| ≤ (S.card : ℝ) := by
@@ -368,7 +418,7 @@ private theorem p04_j_printed_51_of_lemma34_k7q2
 
 /-- LEAF: P0069 pages 43 and 49. Lemma 34 applies with the coefficient supported on products of two ordered primes between the cutoffs.
 The weighted moment uses the printed prefactor. The exceptional set obeys the page 3 count.
-CONDITIONAL on the cited Theorem 4 and Lemma 9. -/
+CONDITIONAL on Theorem 4, Lemma 9 and the three analytic pieces of Lemma 34. -/
 theorem p04_j_printed_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
     ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
@@ -382,7 +432,7 @@ theorem p04_j_printed_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact p04_j_printed_51_of_lemma34_k7q2 l34s_lemma34_51 h4 h9 hε hε8
 
 /-- P0069 page 53. The unchanged j window statement follows from the printed moment and Lemma 29.
 CONDITIONAL on `p04_j_printed_51`, `p04_j_divisor_bound_one`, and `p04_nonprincipal_perron_energy`. -/

@@ -6,7 +6,7 @@ The assembly theorem p04_kept_printed_51_split has the exact target statement an
 proved from the new leaves without using the target theorem.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.SPLIT_p04_piece_kept_mean_square
+import LeanLab.BHP1997.Prep1122KeptBoxes
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -19,13 +19,13 @@ theorem p04_kept_leaf_window_cs {ι : Type*} (S : Finset ι) (s : Finset ℕ)
         (T0 ^ 2 + t ^ 2) ≤
       (S.card : ℝ) * ∑ i ∈ S, ∫ t in a..b,
         ‖∑ m ∈ s, c i m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T0 ^ 2 + t ^ 2) := by
-  sorry
+  exact upK_window_cs S s hs c hT hab
 
 /-- LEAF: the box count estimate: the number of dyadic logarithm boxes for the three ordered prime factors below 2 times x to the power 11 over 20 plus epsilon is at most five times the logarithm of x once x is at least 3 and epsilon is in the tiny positive range. -/
 theorem p04_kept_leaf_box_count {ε x : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8)
     (hx : 3 ≤ x) :
     ((Nat.log 2 ⌊2 * x ^ (11 / 20 + ε)⌋₊ + 1 : ℕ) : ℝ) ≤ 5 * Real.log x := by
-  sorry
+  exact upK_box_count hε hε8 hx
 
 /-- LEAF: the dyadic split identity for the kept coefficient: for m at most N, inserting the indicator that the three dyadic logarithm indices equal the box index i and summing over all boxes leaves the kept triple sum unchanged. -/
 theorem p04_kept_leaf_dyadic (ε Y : ℝ) {N m : ℕ} (hm : m ≤ N) :
@@ -42,7 +42,7 @@ theorem p04_kept_leaf_dyadic (ε Y : ℝ) {N m : ℕ} (hm : m ≤ N) :
                   upperPrimeCovered ε (Real.log p1 / Real.log Y) (Real.log p2 / Real.log Y)
                     (Real.log p3 / Real.log Y)
                 then upperRough (m / p1 / p2 / p3 : ℕ) (p3 : ℝ) else 0) := by
-  sorry
+  exact upK_kept_dyadic ε Y hm
 
 /-- LEAF: the one-box weighted moment estimate for the kept coefficient: with the exceptional set family and its cardinality bound, every fixed dyadic box of the three ordered prime factors satisfies the printed display 5.1 integral bound with the printed prefactor. This is the single estimate left to the analytic moment input. -/
 theorem p04_kept_leaf_box_estimate (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)

@@ -34,7 +34,18 @@ theorem upD52_leaf_lemma33_block_empty_vanish {ε : ℝ}
           upperRough (k / n / p) (p : ℝ))
     {x : ℝ} {P : ℕ} (hPempty : 2 * (P : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ ε) :
     ∀ m : ℕ, c x P m = 0 := by
-  sorry
+  intro m
+  rw [hc x P m]
+  refine Finset.sum_eq_zero (fun n _ => ?_)
+  have hfilt : ((m / n).primeFactors.filter (fun p : ℕ =>
+        ((Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
+          (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC1 ε) ∧
+        (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ)) ∧ (P ≤ p ∧ p < 2 * P))) = ∅ := by
+    rw [Finset.filter_eq_empty_iff]
+    intro p _ hcond
+    have hp_lt : (p : ℝ) < 2 * (P : ℝ) := by exact_mod_cast hcond.2.2
+    linarith [hcond.1.2]
+  rw [hfilt, Finset.sum_empty, mul_zero]
 
 /-- LEAF: the negative Mellin tail of the block bound. With Y = x ^ (11/20+eps) and
 a = Y / (q * sieveQ eps x), the integral of ‖S(t)‖^2 / (a^2 + t^2) over

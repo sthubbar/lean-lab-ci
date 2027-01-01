@@ -15,8 +15,8 @@ namespace LeanLab.Routes.U1514
 open LeanLab.KadiriLumley2014 LeanLab.GoldbachGaps.Sumset LeanLab.Tao2012
   LeanLab.SchnirelmannConstant
 
-/-- Exact type check: `RS3` is definitionally the type of `RamareSaouter2003.theorem3`. -/
-example : RS3 = type_of% @LeanLab.RamareSaouter2003.theorem3 := rfl
+/-- Exact type check: `RS3` is definitionally the statement `RamareSaouter2003.theorem3_stmt`. -/
+example : RS3 = LeanLab.RamareSaouter2003.theorem3_stmt := rfl
 
 /-- Exact type check: `theorem3_of_chain` concludes `RS3`. -/
 example (h2 : LeanLab.RamareSaouter2003.Smooth.Theorem2At1e20)
