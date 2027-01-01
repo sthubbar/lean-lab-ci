@@ -38,10 +38,88 @@ theorem exception_le_rpow_large : ∀ ε : ℝ, 0 < ε → ∃ X₁ : ℝ, ∀ X
     (((Finset.Ioc ⌊X⌋₊ ⌊X + X ^ ((1 : ℝ) / 3 + ε)⌋₊).filter
         (fun n => Even n ∧ ¬ IsGoldbachSum n)).card : ℝ) ≤ X ^ ((1 : ℝ) / 3 + ε) := by
   intro ε hε
-  refine ⟨1, ?_⟩
+  refine ⟨(8 : ℝ), ?_⟩
   intro X hX
-  -- The following is a placeholder proof; the detailed argument is omitted.
-  sorry
+  set a : ℝ := (1 : ℝ) / 3 + ε
+  let m : ℕ := ⌊X⌋₊
+  let N : ℕ := ⌊X + X ^ a⌋₊
+  let B : Finset ℕ := (Finset.Ioc m N).filter Even
+  let T : Finset ℕ := (Finset.Ioc m N).filter (fun n => Even n ∧ ¬ IsGoldbachSum n)
+  have hTcard : T.card ≤ B.card := by
+    apply Finset.card_le_card
+    intro n hn
+    simp only [T, B, Finset.mem_filter] at hn ⊢
+    exact ⟨hn.1, hn.2.1⟩
+  have hXpos : (0 : ℝ) < X := by linarith
+  have hXge1 : (1 : ℝ) ≤ X := by linarith
+  have ha13 : (1 : ℝ) / 3 ≤ a := by simp only [a]; linarith
+  have hXa2 : (2 : ℝ) ≤ X ^ a := by
+    have h1 : (8 : ℝ) ^ ((1 : ℝ) / 3) ≤ X ^ ((1 : ℝ) / 3) :=
+      Real.rpow_le_rpow (by norm_num) hX (by norm_num)
+    have h2 : (8 : ℝ) ^ ((1 : ℝ) / 3) = 2 := by
+      norm_num [Real.rpow_def_of_pos]
+    have h3 : X ^ ((1 : ℝ) / 3) ≤ X ^ a :=
+      Real.rpow_le_rpow_of_exponent_le hXge1 ha13
+    linarith
+  have hmN : m ≤ N := by
+    apply Nat.floor_le_floor
+    have hXa_nonneg : (0 : ℝ) ≤ X ^ a := (Real.rpow_pos_of_pos hXpos a).le
+    linarith
+  have hBcard : B.card ≤ N / 2 - m / 2 := by
+    have hmap : Set.MapsTo (fun n : ℕ => n / 2) ↑B ↑(Finset.Ioc (m / 2) (N / 2)) := by
+      intro n hn
+      simp only [B, Finset.mem_coe, Finset.mem_filter, Finset.mem_Ioc] at hn
+      obtain ⟨⟨hmn, hnN⟩, hEven⟩ := hn
+      simp only [Finset.mem_coe, Finset.mem_Ioc]
+      constructor
+      · have hmod : n % 2 = 0 := Nat.even_iff.mp hEven
+        have hdm := Nat.div_add_mod n 2
+        have h2n : (n / 2) * 2 = n := by omega
+        rw [Nat.div_lt_iff_lt_mul (by norm_num : 0 < 2), h2n]
+        exact hmn
+      · exact Nat.div_le_div_right hnN
+    have hinj : Set.InjOn (fun n : ℕ => n / 2) ↑B := by
+      intro x hx y hy hxy
+      simp only [B, Finset.mem_coe, Finset.mem_filter] at hx hy
+      have hx2 : (x / 2) * 2 = x := by
+        have hmod : x % 2 = 0 := Nat.even_iff.mp hx.2
+        have hdm := Nat.div_add_mod x 2
+        omega
+      have hy2 : (y / 2) * 2 = y := by
+        have hmod : y % 2 = 0 := Nat.even_iff.mp hy.2
+        have hdm := Nat.div_add_mod y 2
+        omega
+      change x / 2 = y / 2 at hxy
+      rw [← hx2, ← hy2, hxy]
+    have h := Finset.card_le_card_of_injOn (fun n : ℕ => n / 2) hmap hinj
+    rwa [Nat.card_Ioc] at h
+  have hle_half : m / 2 ≤ N / 2 := Nat.div_le_div_right hmN
+  have hBreal : (B.card : ℝ) ≤ ((N / 2 - m / 2 : ℕ) : ℝ) := by
+    exact_mod_cast hBcard
+  have hsubcast : ((N / 2 - m / 2 : ℕ) : ℝ) =
+      ((N / 2 : ℕ) : ℝ) - ((m / 2 : ℕ) : ℝ) := by
+    rw [Nat.cast_sub hle_half]
+  have hNhalf : ((N / 2 : ℕ) : ℝ) ≤ (N : ℝ) / 2 := Nat.cast_div_le
+  have hmhalf : (m : ℝ) / 2 - 1 / 2 ≤ ((m / 2 : ℕ) : ℝ) := by
+    have hNat : m ≤ 2 * (m / 2) + 1 := by
+      have hdm := Nat.div_add_mod m 2
+      have hmod : m % 2 < 2 := Nat.mod_lt m (by norm_num)
+      omega
+    have hR : (m : ℝ) ≤ 2 * ((m / 2 : ℕ) : ℝ) + 1 := by exact_mod_cast hNat
+    linarith
+  have hNle : (N : ℝ) ≤ X + X ^ a :=
+    Nat.floor_le (by linarith [Real.rpow_pos_of_pos hXpos a])
+  have hmgt : X - 1 < (m : ℝ) := by
+    have := Nat.lt_floor_add_one X
+    linarith
+  have hNm : (N : ℝ) - (m : ℝ) ≤ X ^ a + 1 := by linarith
+  have hTreal : (T.card : ℝ) ≤ X ^ a := by
+    have h1 : (T.card : ℝ) ≤ ((N / 2 : ℕ) : ℝ) - ((m / 2 : ℕ) : ℝ) := by
+      calc (T.card : ℝ) ≤ (B.card : ℝ) := by exact_mod_cast hTcard
+        _ ≤ ((N / 2 - m / 2 : ℕ) : ℝ) := hBreal
+        _ = ((N / 2 : ℕ) : ℝ) - ((m / 2 : ℕ) : ℝ) := hsubcast
+    linarith
+  simpa [T, m, N, a] using hTreal
 
 /-- LEAF: step 2 of the split, the cutoff. For every `η > 0` there is an `X₂` such
 that for all `X ≥ X₂` the reciprocal of the logarithm satisfies
@@ -50,10 +128,21 @@ assembly below. -/
 theorem reciprocal_log_small : ∀ η : ℝ, 0 < η → ∃ X₂ : ℝ, ∀ X : ℝ, X₂ ≤ X →
     (1 : ℝ) / Real.log X ≤ η := by
   intro η hη
-  refine ⟨Real.exp 1, ?_⟩
+  refine ⟨Real.exp (1 / η), ?_⟩
   intro X hX
-  -- The following is a placeholder proof; the detailed argument is omitted.
-  sorry
+  have hpos : (0 : ℝ) < Real.exp (1 / η) := Real.exp_pos _
+  have hXpos : (0 : ℝ) < X := lt_of_lt_of_le hpos hX
+  have hlog : (1 : ℝ) / η ≤ Real.log X := by
+    have h := Real.log_le_log hpos hX
+    simpa [Real.log_exp] using h
+  have hlogpos : (0 : ℝ) < Real.log X :=
+    lt_of_lt_of_le (one_div_pos.mpr hη) hlog
+  rw [div_le_iff₀ hlogpos]
+  have hmul : (1 : ℝ) ≤ η * Real.log X := by
+    have h := mul_le_mul_of_nonneg_right hlog hη.le
+    rw [one_div_mul_cancel (ne_of_gt hη)] at h
+    simpa [mul_comm] using h
+  exact hmul
 
 /-- LEAF: step 3 of the split, the engine of the proof. For every `ε > 0` there is an
 `X₁` such that for all `X ≥ X₁` the number of even integers in `(X, X + X^{1/3+ε}]`

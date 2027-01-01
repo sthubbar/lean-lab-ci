@@ -30,7 +30,10 @@ theorem actual_c2_tail_upper899_k7q3 :
 /-- LEAF. The termwise nonnegativity step: every term actualC2term125 j is at least zero,
 because paperWeight is nonnegative and the order of two in the finite ring is a positive
 natural number. This holds for every index j, including zero and one. -/
-theorem actual_c2_term_nonneg899_k7q3 : ∀ j : ℕ, 0 ≤ actualC2term125 j := by sorry
+theorem actual_c2_term_nonneg899_k7q3 : ∀ j : ℕ, 0 ≤ actualC2term125 j := by
+  intro j
+  unfold actualC2term125
+  exact div_nonneg (paperWeight_nonneg _) (Nat.cast_nonneg _)
 
 /-- Assembly of pt_c2_c0_upper_bound899 from the four leaves above. The series splits into
 its finite partial sum and its tail, the tail bound completes the upper bound on
