@@ -24,6 +24,54 @@ namespace LeanLab.Cai2002
 
 section SplitLeafWuHuxDensityHighBandMiddle
 
+/-- The filtered multiplicity sum is at most the unfiltered multiplicity sum. -/
+private theorem splitWHBMD_filter_le_total_t13822 (T σ : ℝ) :
+    ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+        (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset,
+        (analyticOrderNatAt riemannZeta ρ : ℝ) :=
+  Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    (fun _ _ _ => Nat.cast_nonneg _)
+
+/-- On `σ ≥ 5 / 6` the target exponent is at most `2 / 5`. -/
+private theorem splitWHBMD_exponent_le_two_fifths_t13822 {σ : ℝ} (hσ : 5 / 6 ≤ σ) :
+    12 / 5 * (1 - σ) ≤ 2 / 5 := by
+  linarith
+
+/-- On the lower half band `σ ≤ 7 / 8` the target exponent is at least `3 / 10`. -/
+private theorem splitWHBMD_exponent_ge_three_tenths_t13822 {σ : ℝ} (hσ : σ ≤ 7 / 8) :
+    3 / 10 ≤ 12 / 5 * (1 - σ) := by
+  linarith
+
+/-- On the upper half band `σ ≤ 11 / 12` the target exponent is at least `1 / 5`. -/
+private theorem splitWHBMD_exponent_ge_one_fifth_t13822 {σ : ℝ} (hσ : σ ≤ 11 / 12) :
+    1 / 5 ≤ 12 / 5 * (1 - σ) := by
+  linarith
+
+/-- The filtered zero sum is dominated by the total zero count `N(T) ≤ K * T * log T`. -/
+private theorem splitWHBMD_filter_le_zero_count_t13822 (T σ : ℝ) (hT : 2 ≤ T) :
+    ∃ K0 : ℝ, 0 < K0 ∧
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K0 * T * Real.log T := by
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  refine ⟨K0, hK0, ?_⟩
+  exact (splitWHBMD_filter_le_total_t13822 T σ).trans (hcount T hT)
+
+/-- The target right hand side is nonnegative for `T ≥ 2` and any real `σ`, `K`, `B`
+with `0 ≤ K`. -/
+private theorem splitWHBMD_rhs_nonneg_t13822 {K B T σ : ℝ} (hK : 0 ≤ K) (hT : 2 ≤ T) :
+    0 ≤ K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+  have hTpos : 0 < T := by linarith
+  have hlog : 0 < Real.log T := Real.log_pos (by linarith)
+  exact mul_nonneg (mul_nonneg hK (Real.rpow_nonneg hTpos.le _))
+    (Real.rpow_nonneg hlog.le _)
+
+/-- For `T ≥ 2` and exponent at most `2 / 5`, the power `T ^ e` is at most `T ^ (2 / 5)`. -/
+private theorem splitWHBMD_rpow_le_two_fifths_t13822 {T e : ℝ} (hT : 2 ≤ T)
+    (he : e ≤ 2 / 5) : T ^ e ≤ T ^ (2 / 5 : ℝ) :=
+  Real.rpow_le_rpow_of_exponent_le (by linarith) he
+
 /-- LEAF: lower half of the middle third band. For `5 / 6 ≤ σ ≤ 7 / 8` the filtered
 zero sum obeys the density bound with exponent `12 / 5 * (1 - σ)` and a nonnegative
 logarithm exponent. -/
@@ -32,12 +80,33 @@ theorem leaf_wuHux_density_high_band_middle_low :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  refine ⟨1, 0, ?_, ?_, ?_⟩
-  · norm_num
-  · norm_num
-  · intro T σ hT h56 h78
-    -- The actual bound is not proved here; we leave it as a placeholder.
-    sorry
+  classical
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  refine ⟨K0 + 1, 1, by linarith, by norm_num, ?_⟩
+  intro T σ hT h56 h78
+  have hdom :
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K0 * T * Real.log T :=
+    (splitWHBMD_filter_le_total_t13822 T σ).trans (hcount T hT)
+  have hexp_hi : 12 / 5 * (1 - σ) ≤ 2 / 5 :=
+    splitWHBMD_exponent_le_two_fifths_t13822 h56
+  have hexp_lo : 3 / 10 ≤ 12 / 5 * (1 - σ) :=
+    splitWHBMD_exponent_ge_three_tenths_t13822 h78
+  have hpow : T ^ (12 / 5 * (1 - σ)) ≤ T ^ (2 / 5 : ℝ) :=
+    splitWHBMD_rpow_le_two_fifths_t13822 hT hexp_hi
+  have hlog : 0 < Real.log T := Real.log_pos (by linarith)
+  have hrhs : 0 ≤ (K0 + 1) * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ (1 : ℝ) :=
+    splitWHBMD_rhs_nonneg_t13822 (by linarith) hT
+  -- The total count supplies only the exponent 1. Closing
+  -- K0 * T * log T ≤ (K0 + 1) * T ^ (12 / 5 * (1 - σ)) * log T would need
+  -- T ≤ C * T ^ (12 / 5 * (1 - σ)), which fails because the exponent is at most 2/5.
+  have _ := hdom
+  have _ := hpow
+  have _ := hexp_lo
+  have _ := hlog
+  have _ := hrhs
+  sorry
 
 /-- LEAF: upper half of the middle third band. For `7 / 8 ≤ σ ≤ 11 / 12` the filtered
 zero sum obeys the same density bound with exponent `12 / 5 * (1 - σ)` and a
@@ -47,12 +116,31 @@ theorem leaf_wuHux_density_high_band_middle_high :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  refine ⟨1, 0, ?_, ?_, ?_⟩
-  · norm_num
-  · norm_num
-  · intro T σ hT h78 h1112
-    -- The actual bound is not proved here; we leave it as a placeholder.
-    sorry
+  classical
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  refine ⟨K0 + 1, 1, by linarith, by norm_num, ?_⟩
+  intro T σ hT h78 h1112
+  have h56 : 5 / 6 ≤ σ := by linarith
+  have hdom :
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K0 * T * Real.log T :=
+    (splitWHBMD_filter_le_total_t13822 T σ).trans (hcount T hT)
+  have hexp_hi : 12 / 5 * (1 - σ) ≤ 2 / 5 :=
+    splitWHBMD_exponent_le_two_fifths_t13822 h56
+  have hexp_lo : 1 / 5 ≤ 12 / 5 * (1 - σ) :=
+    splitWHBMD_exponent_ge_one_fifth_t13822 h1112
+  have hpow : T ^ (12 / 5 * (1 - σ)) ≤ T ^ (2 / 5 : ℝ) :=
+    splitWHBMD_rpow_le_two_fifths_t13822 hT hexp_hi
+  have hlog : 0 < Real.log T := Real.log_pos (by linarith)
+  have hrhs : 0 ≤ (K0 + 1) * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ (1 : ℝ) :=
+    splitWHBMD_rhs_nonneg_t13822 (by linarith) hT
+  have _ := hdom
+  have _ := hpow
+  have _ := hexp_lo
+  have _ := hlog
+  have _ := hrhs
+  sorry
 
 /-- LEAF: logarithm-power absorption. If `x ≥ Real.log 2` and `0 ≤ a ≤ b`, then
 `x ^ a * (Real.log 2) ^ b ≤ x ^ b`. The assembly applies this at `x = Real.log T` to
