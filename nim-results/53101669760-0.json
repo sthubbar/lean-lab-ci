@@ -1,0 +1,197 @@
+{
+ "run_id": "53101669760",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "c7f400f39e74ec916f4823f2a6272de6c1e867d6",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Cai2002",
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_large_dyadic_pps_block_prime_part.lean",
+   "declaration": "leaf_wu_R2_large_dyadic_pps_block_prime_part_upper_prime",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 74,
+   "old": "  sorry",
+   "new": "  intro \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA hle\n  obtain \u27e8Bf, hBf, rf, hrf, Kf, hKf, xf, hf\u27e9 :=\n    leaf_wu_R2_large_dyadic_pps_block_prime_part \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA hle\n  obtain \u27e8Bl, hBl, rl, hrl, Kl, hKl, xl, hl\u27e9 :=\n    leaf_wu_R2_large_dyadic_pps_block_prime_part_lower_prime \u03b8 \u03b5 A h\u03b5 h\u03b81 h\u03b82 hA hle\n  refine \u27e8max Bf Bl, lt_max_of_lt_left hBf, max rf rl, lt_max_of_lt_left hrf,\n    Kf + Kl, add_pos hKf hKl, max (max xf xl) 3, ?_\u27e9\n  intro x hx g hg hgs M H Z hMHZ Q' hQ1 hQ2 j hj\n  have hxf : xf \u2264 x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx\n  have hxl : xl \u2264 x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx\n  have hx3 : 3 \u2264 x := le_trans (le_max_right _ _) hx\n  have hxpos : 0 < x := by linarith\n  have hlog : 1 \u2264 Real.log x := by\n    rw [Real.le_log_iff_exp_le (by linarith)]\n    have := Real.exp_one_lt_d9\n    linarith\n  have hlogpos : 0 < Real.log x := by linarith\n  have hlogmono : \u2200 a b : \u211d, a \u2264 b \u2192 Real.log x ^ a \u2264 Real.log x ^ b :=\n    fun a b hab => Real.rpow_le_rpow_of_exponent_le hlog hab\n  have hdiv : \u2200 a b : \u211d, a \u2264 b \u2192\n      x ^ (\u03b8 - 1 / 2) / Real.log x ^ b \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ a :=\n    fun a b hab => div_le_div_of_nonneg_left (Real.rpow_nonneg hxpos.le _)\n      (Real.rpow_pos_of_pos hlogpos _) (hlogmono a b hab)\n  have hMHZf : \u2200 f \u03c7, 1 \u2264 M f \u03c7 \u2227 (M f \u03c7 : \u211d) \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ Bf \u2227\n      0 \u2264 H f \u03c7 \u2227 H f \u03c7 \u2264 x ^ \u03b8 \u2227 x / 2 < Z f \u03c7 \u2227 Z f \u03c7 \u2264 x := by\n    intro f \u03c7\n    obtain \u27e8a, b, c', d, e, f'\u27e9 := hMHZ f \u03c7\n    exact \u27e8a, b.trans (hdiv _ _ (le_max_left _ _)), c', d, e, f'\u27e9\n  have hMHZl : \u2200 f \u03c7, 1 \u2264 M f \u03c7 \u2227 (M f \u03c7 : \u211d) \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ Bl \u2227\n      0 \u2264 H f \u03c7 \u2227 H f \u03c7 \u2264 x ^ \u03b8 \u2227 x / 2 < Z f \u03c7 \u2227 Z f \u03c7 \u2264 x := by\n    intro f \u03c7\n    obtain \u27e8a, b, c', d, e, f'\u27e9 := hMHZ f \u03c7\n    exact \u27e8a, b.trans (hdiv _ _ (le_max_right _ _)), c', d, e, f'\u27e9\n  have hQf1 : Real.log x ^ rf \u2264 Q' := (hlogmono _ _ (le_max_left _ _)).trans hQ1\n  have hQf2 : Q' \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ Bf :=\n    hQ2.trans (hdiv _ _ (le_max_left _ _))\n  have hQl1 : Real.log x ^ rl \u2264 Q' := (hlogmono _ _ (le_max_right _ _)).trans hQ1\n  have hQl2 : Q' \u2264 x ^ (\u03b8 - 1 / 2) / Real.log x ^ Bl :=\n    hQ2.trans (hdiv _ _ (le_max_right _ _))\n  have keyf := hf x hxf g hg hgs M H Z hMHZf Q' hQf1 hQf2 j hj\n  have keyl := hl x hxl g hg hgs M H Z hMHZl Q' hQl1 hQl2 j hj\n  set LL : \u2115 := \u230ax ^ ((5 * \u03b8 - 3) / 2 - \u03b5)\u230b\u208a with hLL\n  set Ncut : \u2115 := \u230ax ^ ((1 : \u211d) / 4)\u230b\u208a with hNcut\n  set Blk : Finset \u2115 := (Icc 2 \u230a2 * Q'\u230b\u208a).filter (fun (f : \u2115) => Q' < (f : \u211d)) with hBlk\n  set Prim : (f : \u2115) \u2192 Finset (DirichletCharacter \u2102 f) :=\n    fun f => (univ : Finset (DirichletCharacter \u2102 f)).filter (fun \u03c7 => \u03c7.IsPrimitive) with hPrim\n  set Lset : (f : \u2115) \u2192 DirichletCharacter \u2102 f \u2192 Finset \u2115 :=\n    fun f \u03c7 => (Icc 1 LL).filter (fun l => l.Coprime (M f \u03c7) \u2227 Nat.log 2 l = j) with hLset\n  set Inner : (f : \u2115) \u2192 DirichletCharacter \u2102 f \u2192 \u2115 \u2192 \u2102 :=\n    fun f \u03c7 n => (ArithmeticFunction.vonMangoldt n : \u2102) * \u03c7 (n : ZMod f) with hInner\n  set Sset : (f : \u2115) \u2192 DirichletCharacter \u2102 f \u2192 \u2115 \u2192 Finset \u2115 :=\n    fun f \u03c7 l => (range (\u230aZ f \u03c7 + H f \u03c7\u230b\u208a + 1)).filter (fun n =>\n      ((Z f \u03c7 < ((l * n : \u2115) : \u211d) \u2227 ((l * n : \u2115) : \u211d) \u2264 Z f \u03c7 + H f \u03c7) \u2227 n.Prime)) with hSset\n  set Slow : (f : \u2115) \u2192 DirichletCharacter \u2102 f \u2192 \u2115 \u2192 Finset \u2115 :=\n    fun f \u03c7 l => (Sset f \u03c7 l).filter (fun n => n \u2264 Ncut) with hSlow\n  set Shigh : (f : \u2115) \u2192 DirichletCharacter \u2102 f \u2192 \u2115 \u2192 Finset \u2115 :=\n    fun f \u03c7 l => (Sset f \u03c7 l).filter (fun n => \u00ac n \u2264 Ncut) with hShigh\n  set U : (f : \u2115) \u2192 DirichletCharacter \u2102 f \u2192 \u2115 \u2192 \u2102 :=\n    fun f \u03c7 l => (g l : \u2102) * \u03c7 (l : ZMod f) * \u2211 n \u2208 Sset f \u03c7 l, Inner f \u03c7 n with hU\n  set P : (f : \u2115) \u2192 DirichletCharacter \u2102 f \u2192 \u2115 \u2192 \u2102 :=\n    fun f \u03c7 l => (g l : \u2102) * \u03c7 (l : ZMod f) * \u2211 n \u2208 Slow f \u03c7 l, Inner f \u03c7 n with hP\n  set Qup : (f : \u2115) \u2192 DirichletCharacter \u2102 f \u2192 \u2115 \u2192 \u2102 :=\n    fun f \u03c7 l => (g l : \u2102) * \u03c7 (l : ZMod f) * \u2211 n \u2208 Shigh f \u03c7 l, Inner f \u03c7 n with hQup\n  have hinner : \u2200 f \u03c7 l,\n      \u2211 n \u2208 Sset f \u03c7 l, Inner f \u03c7 n =\n        \u2211 n \u2208 Slow f \u03c7 l, Inner f \u03c7 n + \u2211 n \u2208 Shigh f \u03c7 l, Inner f \u03c7 n := by\n    intro f \u03c7 l\n    simp only [Slow, Shigh]\n    exact (Finset.sum_filter_add_sum_filter_not (Sset f \u03c7 l) (fun n : \u2115 => n \u2264 Ncut)\n      (Inner f \u03c7)).symm\n  have hu : \u2200 f \u03c7 l, U f \u03c7 l = P f \u03c7 l + Qup f \u03c7 l := by\n    intro f \u03c7 l\n    simp only [U, P, Qup]\n    rw [hinner f \u03c7 l, mul_add]\n  have hQbound : \u2200 f \u03c7,\n      \u2016\u2211 l \u2208 Lset f \u03c7, Qup f \u03c7 l\u2016 \u2264\n        \u2016\u2211 l \u2208 Lset f \u03c7, U f \u03c7 l\u2016 + \u2016\u2211 l \u2208 Lset f \u03c7, P f \u03c7 l\u2016 := by\n    intro f \u03c7\n    have hsum : \u2211 l \u2208 Lset f \u03c7, Qup f \u03c7 l =\n        (\u2211 l \u2208 Lset f \u03c7, U f \u03c7 l) - \u2211 l \u2208 Lset f \u03c7, P f \u03c7 l := by\n      have hadd : \u2211 l \u2208 Lset f \u03c7, U f \u03c7 l =\n          \u2211 l \u2208 Lset f \u03c7, P f \u03c7 l + \u2211 l \u2208 Lset f \u03c7, Qup f \u03c7 l := by\n        rw [\u2190 Finset.sum_add_distrib]\n        exact Finset.sum_congr rfl (fun l _ => hu f \u03c7 l)\n      rw [hadd]\n      abel\n    rw [hsum]\n    exact norm_sub_le _ _\n  have hmain :\n      \u2211 f \u2208 Blk, \u2211 \u03c7 \u2208 Prim f, \u2016\u2211 l \u2208 Lset f \u03c7, Qup f \u03c7 l\u2016 \u2264\n        (\u2211 f \u2208 Blk, \u2211 \u03c7 \u2208 Prim f, \u2016\u2211 l \u2208 Lset f \u03c7, U f \u03c7 l\u2016) +\n        (\u2211 f \u2208 Blk, \u2211 \u03c7 \u2208 Prim f, \u2016\u2211 l \u2208 Lset f \u03c7, P f \u03c7 l\u2016) := by\n    calc\n      \u2211 f \u2208 Blk, \u2211 \u03c7 \u2208 Prim f, \u2016\u2211 l \u2208 Lset f \u03c7, Qup f \u03c7 l\u2016\n          \u2264 \u2211 f \u2208 Blk, \u2211 \u03c7 \u2208 Prim f,\n              (\u2016\u2211 l \u2208 Lset f \u03c7, U f \u03c7 l\u2016 + \u2016\u2211 l \u2208 Lset f \u03c7, P f \u03c7 l\u2016) :=\n            Finset.sum_le_sum (fun f _ => Finset.sum_le_sum (fun \u03c7 _ => hQbound f \u03c7))\n      _ = (\u2211 f \u2208 Blk, \u2211 \u03c7 \u2208 Prim f, \u2016\u2211 l \u2208 Lset f \u03c7, U f \u03c7 l\u2016) +\n            (\u2211 f \u2208 Blk, \u2211 \u03c7 \u2208 Prim f, \u2016\u2211 l \u2208 Lset f \u03c7, P f \u03c7 l\u2016) := by\n            simp_rw [Finset.sum_add_distrib]\n  have hUbound :\n      (\u2211 f \u2208 Blk, \u2211 \u03c7 \u2208 Prim f, \u2016\u2211 l \u2208 Lset f \u03c7, U f \u03c7 l\u2016) \u2264\n        Kf * Q' * x ^ \u03b8 / Real.log x ^ (A + 6) := by\n    simpa only [Blk, Prim, Lset, LL, Sset, Inner, U] using keyf\n  have hPbound :\n      (\u2211 f \u2208 Blk, \u2211 \u03c7 \u2208 Prim f, \u2016\u2211 l \u2208 Lset f \u03c7, P f \u03c7 l\u2016) \u2264\n        Kl * Q' * x ^ \u03b8 / Real.log x ^ (A + 6) := by\n    simpa only [Blk, Prim, Lset, LL, Ncut, Slow, Sset, Inner, P] using keyl\n  have hK : Kf * Q' * x ^ \u03b8 / Real.log x ^ (A + 6) +\n      Kl * Q' * x ^ \u03b8 / Real.log x ^ (A + 6) =\n      (Kf + Kl) * Q' * x ^ \u03b8 / Real.log x ^ (A + 6) := by ring\n  have hfinal := hmain.trans ((add_le_add hUbound hPbound).trans hK.le)\n  simpa only [Blk, Prim, Lset, LL, Ncut, Shigh, Sset, Inner, Qup] using hfinal",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "RieselVaughan1983",
+   "file": "LeanLab/LeanLab/RieselVaughan1983/SPLIT_a4_lower_214.lean",
+   "declaration": "leaf_gamma_upper",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 21,
+   "old": "  sorry",
+   "new": "  have hint : (\u2211 k \u2208 Finset.range 2048, (((10 ^ 15 : \u2115) + k) / (k + 1))) = (8202078771818742 : \u2115) := by\n    decide +kernel\n  have hH : harmonic 2048 \u2264 (8202078771818742 / 10 ^ 15 : \u211a) := by\n    have hle : (\u2211 k \u2208 Finset.range 2048, ((\u2191(k + 1) : \u211a))\u207b\u00b9) \u2264\n        \u2211 k \u2208 Finset.range 2048, ((((10 ^ 15 + k) / (k + 1) : \u2115) : \u211a) / 10 ^ 15) := by\n      apply Finset.sum_le_sum\n      intro k hk\n      have hmod : (10 ^ 15 + k) % (k + 1) \u2264 k := Nat.lt_succ_iff.mp (Nat.mod_lt _ (Nat.succ_pos k))\n      have hprod : (10 ^ 15 : \u2115) \u2264 ((10 ^ 15 + k) / (k + 1)) * (k + 1) := by\n        have h := Nat.div_add_mod' (10 ^ 15 + k) (k + 1); omega\n      have hqprod : (10 ^ 15 : \u211a) \u2264 ((((10 ^ 15 + k) / (k + 1) : \u2115) : \u211a)) * (k + 1) := by exact_mod_cast hprod\n      have hq := div_le_div_of_nonneg_right hqprod (by positivity : (0 : \u211a) \u2264 (10 ^ 15 : \u211a) * (k + 1))\n      have hkpos : (0 : \u211a) < ((k + 1 : \u2115) : \u211a) := by positivity\n      have h15 : (10 ^ 15 : \u211a) \u2260 0 := by norm_num\n      have e1 : (10 ^ 15 : \u211a) / (10 ^ 15 * (k + 1)) = ((k + 1 : \u2115) : \u211a)\u207b\u00b9 := by\n        field_simp [hkpos.ne', h15]; push_cast; ring\n      have e2 : (((((10 ^ 15 + k) / (k + 1) : \u2115) : \u211a)) * (k + 1)) / (10 ^ 15 * (k + 1)) =\n          ((((10 ^ 15 + k) / (k + 1) : \u2115) : \u211a)) / 10 ^ 15 := by field_simp [hkpos.ne', h15]\n      rw [e1, e2] at hq\n      exact hq\n    have hsum_eq : (\u2211 k \u2208 Finset.range 2048, ((((10 ^ 15 + k) / (k + 1) : \u2115) : \u211a) / 10 ^ 15)) =\n        (8202078771818742 / 10 ^ 15 : \u211a) := by\n      calc (\u2211 k \u2208 Finset.range 2048, ((((10 ^ 15 + k) / (k + 1) : \u2115) : \u211a) / 10 ^ 15))\n          = (((\u2211 k \u2208 Finset.range 2048, ((10 ^ 15 + k) / (k + 1))) : \u2115) : \u211a) / 10 ^ 15 := by\n              rw [Nat.cast_sum, Finset.sum_div]\n        _ = (8202078771818742 : \u211a) / 10 ^ 15 := by rw [hint]; norm_num\n        _ = (8202078771818742 / 10 ^ 15 : \u211a) := by norm_num\n    unfold harmonic\n    simpa [Nat.cast_sum] using hle.trans_eq hsum_eq\n  have h := LeanLab.RieselVaughan1983.gamma_le_emSeq 2047\n  have hHr : (harmonic 2048 : \u211d) \u2264 ((8202078771818742 / 10 ^ 15 : \u211a) : \u211d) := by\n    exact_mod_cast hH\n  have hl : (0.6931471803 : \u211d) \u2264 Real.log 2 := Real.log_two_gt_d9.le\n  have hn : (((2047 : \u2115) : \u211d) + 1) = (2048 : \u211d) := by norm_num\n  have he : Real.log (2048 : \u211d) = 11 * Real.log 2 := by\n    have h2 : (2048 : \u211d) = (2 : \u211d) ^ 11 := by norm_num\n    rw [h2, Real.log_pow]; norm_num\n  unfold LeanLab.RieselVaughan1983.emSeq at h\n  rw [hn, he] at h\n  have h' : eulerMascheroniConstant \u2264 (harmonic 2048 : \u211d) - 11 * Real.log 2 -\n      1 / (2 * (2048 : \u211d)) + 1 / (8 * (2048 : \u211d) ^ 2) := by\n    simp only [Nat.reduceAdd] at h\n    exact h\n  have hlog2 : 11 * (0.6931471803 : \u211d) \u2264 11 * Real.log 2 :=\n    mul_le_mul_of_nonneg_left hl (by norm_num)\n  have hrat : ((8202078771818742 / 10 ^ 15 : \u211a) : \u211d) - 11 * (0.6931471803 : \u211d) -\n      1 / (2 * (2048 : \u211d)) + 1 / (8 * (2048 : \u211d) ^ 2) < (5772157 / 10000000 : \u211d) := by\n    norm_num\n  linarith",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Burst8MinorBad.lean",
+   "result": "0 sites closed",
+   "seconds": 1025
+  },
+  {
+   "file": "LeanLab/LeanLab/GoldbachAverage/Decomp124b.lean",
+   "result": "0 sites closed",
+   "seconds": 353
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_large_dyadic_pps_block_prime_part.lean",
+   "result": "1 sites closed",
+   "seconds": 1881
+  },
+  {
+   "file": "LeanLab/LeanLab/RieselVaughan1983/SPLIT_a4_lower_214.lean",
+   "result": "1 sites closed",
+   "seconds": 286
+  },
+  {
+   "file": "LeanLab/LeanLab/HardyLittlewood1923/Decomp415b.lean",
+   "result": "0 sites closed",
+   "seconds": 315
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_mass_bulk_le.lean",
+   "result": "0 sites closed",
+   "seconds": 263
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/Fable1129M1Kept.lean",
+   "result": "0 sites closed",
+   "seconds": 4841
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_negative_bottom_order_lower_window.lean",
+   "result": "0 sites closed",
+   "seconds": 580
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_leaf_mid_zero_count_at_exp.lean",
+   "result": "0 sites closed",
+   "seconds": 2290
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_full51_prime_sieve_large_prime.lean",
+   "result": "0 sites closed",
+   "seconds": 183
+  },
+  {
+   "file": "LeanLab/LeanLab/DensityGoldbach/Alsetri2025.lean",
+   "result": "0 sites closed",
+   "seconds": 671
+  }
+ ],
+ "summary": {
+  "requests": 41,
+  "http429": 1,
+  "http_other": 8,
+  "empty": 8,
+  "tried": 25,
+  "compiled": 2,
+  "closed_sites": 2,
+  "closed_decls": 2,
+  "files": 11,
+  "declarations_closed": 2,
+  "sites": 2,
+  "skipped": 0,
+  "seconds": 12706
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 16,
+   "errors": 14,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 1,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 1,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 844.7106323242188,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 7,
+   "compiled": 2,
+   "closed": 2,
+   "requests": 13,
+   "errors": 10,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 2,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 84637
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
