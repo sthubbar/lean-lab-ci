@@ -29,7 +29,7 @@ theorem leaf_local_density_rough {ω : ℝ → ℝ}
           (upperRough m ((x ^ (11 / 20 + ε)) ^ upperC4 ε) -
             D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
-  sorry
+  exact upslack_rough_c4_density hω hz hε hε8
 
 /-- LEAF: second summand of the local density profile, the deleted part `upperK - upperKept`.
 It is nonnegative, is Lipschitz with constant `K / Y` on the right interval, stays below
@@ -49,7 +49,7 @@ theorem leaf_local_density_deleted {ω : ℝ → ℝ}
           ((upperK ε (x ^ (11 / 20 + ε)) m - upperKept ε (x ^ (11 / 20 + ε)) m) -
             D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
             C * x ^ (11 / 20 + ε) * Real.log x ^ (-A)) := by
-  sorry
+  exact upslack_deleted_density hω hz hε hε8
 
 /-- LEAF: nonnegativity of the main Buchstab density summand at the fixed argument
 `1/c4`. This is the single inequality needed for the lower bound on the main term. -/
@@ -57,7 +57,31 @@ theorem leaf_local_density_buchstab_nonneg {ω : ℝ → ℝ}
     (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
     0 ≤ ω (1/(1/4+(2*(1/16-1/10^5))/8-ε)) := by
-  sorry
+  have hcpos : 0 < (1 / 4 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 8 - ε : ℝ) := by
+    norm_num at hε8 ⊢; linarith
+  have hcle : (1 / 4 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 8 - ε : ℝ) ≤ 1 := by
+    norm_num; linarith
+  have hone : (1 : ℝ) ≤ 1/(1/4+(2*(1/16-1/10^5))/8-ε) := by
+    rw [le_div_iff₀ hcpos]
+    linarith
+  exact buchstab_nonneg hω hone
+
+/-- The conservative deleted integral is nonnegative. Private helper, tag `_z9m4x`. -/
+private theorem upperDeletedIntegral_nonneg_z9m4x {ω : ℝ → ℝ}
+    (hω : LeanLab.ChenDoubleSieve.Wu04Functional.IsBuchstab ω)
+    {ε : ℝ} (hε : 0 ≤ ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
+    0 ≤ upperDeletedIntegral ω ε := by
+  have hmono : Monotone upperGridReal := by
+    intro i j hij
+    norm_num [upperGridReal, upperGridPoint, Nat.cast_add, Nat.cast_mul]
+    have hR : (i : ℝ) ≤ j := by exact_mod_cast hij
+    linarith
+  have hle : upperGridReal 0 ≤ upperGridReal 64 := hmono (Nat.zero_le 64)
+  unfold upperDeletedIntegral
+  refine intervalIntegral.integral_nonneg_of_forall hle (fun a => ?_)
+  refine intervalIntegral.integral_nonneg_of_forall hle (fun b => ?_)
+  refine intervalIntegral.integral_nonneg_of_forall hle (fun c => ?_)
+  exact upper_deleted_nonneg hω hε hε8 a b c
 
 /-- LEAF: nonnegativity of the deleted integral `upperDeletedIntegral ω ε`. This is the
 single inequality needed to keep the slack density positive. -/
@@ -66,7 +90,7 @@ theorem leaf_local_density_deleted_integral_nonneg {ω : ℝ → ℝ}
     (hz : LeanLab.ChenDoubleSieve.Wu04Functional.ZeroBelowOne ω)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
     0 ≤ upperDeletedIntegral ω ε := by
-  sorry
+  exact upperDeletedIntegral_nonneg_z9m4x hω hε.le hε8
 
 /-- Page 53 local density profile assembled from the rough and deleted profiles, with
 `v = v1 + δ` and positivity of `v` from the two sign leaves. -/
