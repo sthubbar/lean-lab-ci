@@ -5,6 +5,7 @@ Finite Fourier reduction of the prime square fourth moment.
 AI wrote this Lean code. Binary Goldbach is OPEN.
 -/
 import LeanLab.Hathi2021.Decomp577b
+import LeanLab.Hathi2021.Decomp577d_t13709
 
 open Finset Real MeasureTheory Filter Topology
 open LeanLab.Hathi2021.Decomp319a LeanLab.Hathi2021.Decomp570b
