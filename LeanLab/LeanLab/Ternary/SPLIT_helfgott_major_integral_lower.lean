@@ -36,7 +36,7 @@ theorem integral_re_eq (N : ℕ)
       helfgottIntegrand N α).re =
       ∫ α in Set.Ioc (0 : ℝ) 1 ∩ helfgottMajorArcs (LeanLab.Helfgott2013.xOf N),
         (helfgottIntegrand N α).re := by
-  sorry
+  simpa using (integral_re hfi).symm
 
 /-- LEAF. The Fourier integrand is integrable on the major arc measurable set.
 One integrability estimate, inherited from the circle integral of the absolutely
@@ -45,7 +45,7 @@ theorem integrableOn_helfgottIntegrand_major (N : ℕ)
     (hN : (10 : ℝ) ^ (27 : ℕ) ≤ N) :
     IntegrableOn (helfgottIntegrand N)
       (Set.Ioc (0 : ℝ) 1 ∩ helfgottMajorArcs (LeanLab.Helfgott2013.xOf N)) := by
-  sorry
+  exact (helfgott_fourier_identity N hN).1.mono_set Set.inter_subset_left
 
 /-- LEAF. Adding the main term lower bound and the error bound: the sum `P + E`
 is at least `1.058298 / κ - 7.881e-7` times `xOf N ^ 2`. One inequality between
@@ -56,7 +56,14 @@ theorem major_split_lower (N : ℕ) {P E : ℝ}
     (hE : |E| ≤ 7.881e-7 * LeanLab.Helfgott2013.xOf N ^ 2) :
     (1.058298 / LeanLab.Helfgott2013.κ - 7.881e-7) * LeanLab.Helfgott2013.xOf N ^ 2 ≤
       P + E := by
-  sorry
+  have hE' : -(7.881e-7 * LeanLab.Helfgott2013.xOf N ^ 2) ≤ E := (abs_le.mp hE).1
+  have h1 : 1.058298 / LeanLab.Helfgott2013.κ * LeanLab.Helfgott2013.xOf N ^ 2 -
+      7.881e-7 * LeanLab.Helfgott2013.xOf N ^ 2 ≤ P + E := by linarith
+  have h2 : (1.058298 / LeanLab.Helfgott2013.κ - 7.881e-7) *
+      LeanLab.Helfgott2013.xOf N ^ 2 =
+      1.058298 / LeanLab.Helfgott2013.κ * LeanLab.Helfgott2013.xOf N ^ 2 -
+        7.881e-7 * LeanLab.Helfgott2013.xOf N ^ 2 := by ring
+  linarith
 
 /-- LEAF. The printed budget arithmetic: the bound `1.058259` times `xOf N ^ 2`
 divided by `κ` sits below `1.058298 / κ - 7.881e-7` times `xOf N ^ 2`. One pure
@@ -64,7 +71,15 @@ inequality between real numbers, the final constant check. -/
 theorem scaled_major_total (N : ℕ) :
     1.058259 * LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ ≤
       (1.058298 / LeanLab.Helfgott2013.κ - 7.881e-7) * LeanLab.Helfgott2013.xOf N ^ 2 := by
-  sorry
+  have hm : (1.058259 : ℝ) / LeanLab.Helfgott2013.κ ≤
+      1.058298 / LeanLab.Helfgott2013.κ - 7.881e-7 := by
+    unfold LeanLab.Helfgott2013.κ
+    norm_num
+  have h := mul_le_mul_of_nonneg_right hm (sq_nonneg (LeanLab.Helfgott2013.xOf N))
+  have e : 1.058259 * LeanLab.Helfgott2013.xOf N ^ 2 / LeanLab.Helfgott2013.κ =
+      1.058259 / LeanLab.Helfgott2013.κ * LeanLab.Helfgott2013.xOf N ^ 2 := by ring
+  rw [e]
+  exact h
 
 /-- The sealed major arc lower bound, assembled from the five leaves with no
 remaining open goal. The statement is character for character the sealed one in
