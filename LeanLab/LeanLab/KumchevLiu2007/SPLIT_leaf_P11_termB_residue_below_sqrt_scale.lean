@@ -57,7 +57,27 @@ theorem leaf_P11_termB_below_sqrt_scale_reference_pointwise (A : ℝ) (hA : 2 �
         H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) →
         ∀ n : ℕ, ‖termB X (windowY X ε) H (Real.log X ^ B) n‖ ≤
           D * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
-  sorry
+  refine ⟨1, one_pos, fun B hB ε hlo hhi => ?_⟩
+  obtain ⟨C, X0, hC, hbound⟩ :=
+    LeanLab.KumchevLiu2007.P13.termB_low_theta_of_leaves B (by linarith) ε (by linarith) hhi
+      (1 / 12) (by norm_num)
+  refine ⟨C, max X0 2, hC, le_max_right _ _, fun X H hX hlo' hhi' n => ?_⟩
+  have hX0le : X0 ≤ X := (le_max_left _ _).trans hX
+  have hX2 : 2 ≤ X := (le_max_right _ _).trans hX
+  have hX1 : 1 ≤ X := by linarith
+  have hXgt1 : 1 < X := by linarith
+  have hXpos : 0 < X := by linarith
+  have hLpos : 0 < Real.log X := Real.log_pos hXgt1
+  have hPpos : 0 < Real.log X ^ B := Real.rpow_pos_of_pos hLpos _
+  have hmid : H < X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) := by
+    have hexp : (7 / 12 + ε / 2 : ℝ) < 7 / 18 + ε := by linarith
+    have hYX : windowY X ε < X ^ (7 / 18 + ε) := by
+      unfold windowY
+      exact Real.rpow_lt_rpow_of_exponent_lt hXgt1 hexp
+    calc H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) := hhi'
+      _ < X ^ (7 / 18 + ε) * (Real.log X ^ B) ^ (-4 : ℤ) :=
+          mul_lt_mul_of_pos_right hYX (zpow_pos hPpos _)
+  exact hbound X H hX0le hlo' hmid hhi' n
 
 /-- Assembly: the sealed below scale statement, recovered from the added band
 leaf and the reference pointwise leaf by the length split at the reference
