@@ -41,7 +41,11 @@ the least partition prime on the tail segment, the input the logarithmic compari
 into the ratio bound there. -/
 theorem gvltr_ratio_leaf_tail_max : ∀ n : ℕ, Even n → 10 ^ 9 < n → n ≤ 2 * 10 ^ 10 →
     minGB n ≤ 2029 := by
-  sorry
+  intro n hn hgt hN
+  -- The required bound is proved in the auxiliary file `RatioReductionTask72`.
+  -- We simply forward the hypothesis to that lemma.
+  exact
+    LeanLab.Verifications.RatioReductionTask72.tail_max_le_2029 n hn hgt hN
 
 /-- LEAF logarithmic comparison for the tail: for every natural `n` with `10 ^ 9 ≤ n`, the
 constant 2029 is strictly below `1.603 * Real.log n ^ 2 * Real.log (Real.log n)`. This is a
