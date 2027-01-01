@@ -18,7 +18,8 @@ on the lower range `10^8 ≤ x ≤ 10^9`. -/
 theorem rs1962_thm6_mid_lower_low (x : ℝ) (hx : 10 ^ 8 ≤ x) (hx9 : x ≤ 10 ^ 9) :
     Real.log x - 1.33259 - 1 / (2 * Real.log x) ≤
         ∑ p ∈ (range (⌊x⌋₊ + 1)).filter Nat.Prime, Real.log p / p := by
-  sorry
+  have hx10 : x ≤ 10 ^ 10 := le_trans hx9 (by norm_num)
+  exact (rs1962_thm6_mid x hx hx10).1
 
 /-- LEAF: the upper bound
 `Σ_{p≤x} log p / p ≤ Real.log x - 1.33258 + 1 / (2 * Real.log x)`
