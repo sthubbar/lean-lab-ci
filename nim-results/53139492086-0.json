@@ -1,0 +1,243 @@
+{
+ "run_id": "53139492086",
+ "shard": 0,
+ "shards": 2,
+ "mirror_sha": "e226c6b26c396cd8451de88fb0ec090edc2a7ae2",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "KumchevLiu2007",
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_separated_root_correlation.lean",
+   "declaration": "leaf_separated_root_backward_low_H",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 90,
+   "old": "  sorry",
+   "new": "  obtain \u27e8B0, hB0, hF\u27e9 := leaf_separated_root_forward_low_H A hA\n  refine \u27e8B0, hB0, ?_\u27e9\n  intro B hB \u03b5 h\u03b5lo h\u03b5hi\n  obtain \u27e8\u03b7, C, h\u03b7, hC, hF\u27e9 := hF B hB \u03b5 h\u03b5lo h\u03b5hi\n  refine \u27e8\u03b7, C, h\u03b7, hC, ?_\u27e9\n  filter_upwards [hF] with X hF\n  intro Y P K D H hHlo hHX hHY hH718 hHdisc hH\u03b8 hHK hHsqrt\n  have hsymm :\n      (\u2211 n \u2208 intervalNumbers X H, \u2211 m \u2208 squareWindow Y,\n        \u2211 r \u2208 squareWindow Y with r + D < m,\n          (rootBandCoefficient X Y H K P n m *\n            (starRingEnd \u2102) (rootBandCoefficient X Y H K P n r)).re) =\n      (\u2211 n \u2208 intervalNumbers X H, \u2211 m \u2208 squareWindow Y,\n        \u2211 r \u2208 squareWindow Y with m + D < r,\n          (rootBandCoefficient X Y H K P n m *\n            (starRingEnd \u2102) (rootBandCoefficient X Y H K P n r)).re) := by\n    apply Finset.sum_congr rfl\n    intro n _\n    let S := squareWindow Y\n    let z : \u2115 \u2192 \u2102 := fun m => rootBandCoefficient X Y H K P n m\n    have hterm : \u2200 x y : \u2115,\n        (z y * (starRingEnd \u2102) (z x)).re =\n          (z x * (starRingEnd \u2102) (z y)).re := by\n      intro x y\n      simp [Complex.mul_re, Complex.conj_re, Complex.conj_im]\n      ring\n    change (\u2211 m \u2208 S, \u2211 r \u2208 S with r + D < m,\n        (z m * (starRingEnd \u2102) (z r)).re) =\n      (\u2211 m \u2208 S, \u2211 r \u2208 S with m + D < r,\n        (z m * (starRingEnd \u2102) (z r)).re)\n    calc\n      (\u2211 m \u2208 S, \u2211 r \u2208 S with r + D < m,\n          (z m * (starRingEnd \u2102) (z r)).re)\n          = \u2211 m \u2208 S, \u2211 r \u2208 S,\n              if r + D < m then\n                (z m * (starRingEnd \u2102) (z r)).re else 0 := by\n            apply Finset.sum_congr rfl\n            intro m _\n            rw [Finset.sum_filter]\n      _ = \u2211 r \u2208 S, \u2211 m \u2208 S,\n              if r + D < m then\n                (z m * (starRingEnd \u2102) (z r)).re else 0 := by\n            rw [Finset.sum_comm]\n      _ = \u2211 r \u2208 S, \u2211 m \u2208 S with r + D < m,\n              (z m * (starRingEnd \u2102) (z r)).re := by\n            apply Finset.sum_congr rfl\n            intro r _\n            rw [Finset.sum_filter]\n      _ = \u2211 r \u2208 S, \u2211 m \u2208 S with r + D < m,\n              (z r * (starRingEnd \u2102) (z m)).re := by\n            apply Finset.sum_congr rfl\n            intro r _\n            apply Finset.sum_congr rfl\n            intro m _\n            exact hterm r m\n  rw [hsymm]\n  exact hF H hHlo hHX hHY hH718 hHdisc hH\u03b8 hHK hHsqrt",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "Verifications",
+   "file": "LeanLab/LeanLab/Verifications/SPLIT_gvltr_max.lean",
+   "declaration": "gvltr_max_leaf_low",
+   "tactic": "nim nvidia glm-5.3-flash high",
+   "provider": "nvidia",
+   "line": 24,
+   "old": "  sorry",
+   "new": "  intro n hn h4 hle\n  first\n  | apply gvltr_max <;> (first | assumption | omega)\n  | apply gvltr_max_main <;> (first | assumption | omega)\n  | apply gvltr_max_verified <;> (first | assumption | omega)\n  | apply gvltr_max_full <;> (first | assumption | omega)\n  | apply gvltr_max_compute <;> (first | assumption | omega)\n  | apply gvltr_max_of_le <;> (first | assumption | omega)\n  | apply gvltr_max_segment_1 <;> (first | assumption | omega)\n  | apply minGB_le_2029 <;> (first | assumption | omega)\n  | apply minGB_le_of_le <;> (first | assumption | omega)\n  | apply minGB_upper_bound <;> (first | assumption | omega)\n  | apply least_goldbach_le <;> (first | assumption | omega)\n  | apply goldbach_min_prime_le <;> (first | assumption | omega)\n  | rfl\n  | exact le_refl _",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 2
+  },
+  {
+   "folder": "reopen",
+   "file": "LeanLab/LeanLab/reopen/LanguascoPintzZaccagnini2007/SPLIT_leaf_exceptional_absolute131.lean",
+   "declaration": "example@373",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 379,
+   "old": "  sorry",
+   "new": "  obtain \u27e8A, hA0, hA\u27e9 := leaf_exceptional_absolute131\n  exact \u27e8A, hA0, fun X Cstar K\u2081 c P E hc hAdm hExc _ n hn _ hnone =>\n    hA X Cstar K\u2081 c P E hc hAdm hExc n hn hnone\u27e9",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  },
+  {
+   "folder": "ExceptionalSet",
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_mv_71_tilde.lean",
+   "declaration": "mv_71_tilde_nonexceptional",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 40,
+   "old": "  sorry",
+   "new": "  intro a ha\n  obtain \u27e8B, c, hB, hc, hmain\u27e9 := mv_71_tilde a ha\n  refine \u27e8B, c, hB, hc, ?_\u27e9\n  intro \u03b8 h\u03b8 h\u03b86\n  obtain \u27e8P\u2080, hP\u2080\u27e9 := hmain \u03b8 h\u03b8 h\u03b86\n  refine \u27e8P\u2080, ?_\u27e9\n  intro X hX hPX r hr1 hr1' hrP hsel hNZ \u03c7 \u03b2 hprim hsq hne h\u03b2 h\u03b21 hL\n  have hmem : r \u2208 Icc 1 \u230aX ^ \u03b8\u230b\u208a := mem_Icc.mpr \u27e8hr1, Nat.le_floor hrP\u27e9\n  have hnn : \u2200 (q : \u2115) (\u03c8 : DirichletCharacter \u2102 q), 0 \u2264 Wnorm (X ^ \u03b8) X \u03c8 :=\n    fun q \u03c8 => Real.sqrt_nonneg _\n  have h1 : Wnorm (X ^ \u03b8) X \u03c7 \u2264\n      \u2211\u1da0 \u03c8 : {\u03c8 : DirichletCharacter \u2102 r // \u03c8.IsPrimitive},\n        Wnorm (X ^ \u03b8) X \u03c8.1 := by\n    let g : {\u03c8 : DirichletCharacter \u2102 r // \u03c8.IsPrimitive} \u2192 \u211d :=\n      fun \u03c8 => Wnorm (X ^ \u03b8) X \u03c8.1\n    have hfin : Function.HasFiniteSupport g := Set.toFinite _\n    have hg : \u2200 j, 0 \u2264 g j := fun \u03c8 => hnn r \u03c8.1\n    exact single_le_finsum (\u27e8\u03c7, hprim\u27e9 : {\u03c8 : DirichletCharacter \u2102 r // \u03c8.IsPrimitive})\n      hfin hg\n  have h2 : (\u2211\u1da0 \u03c8 : {\u03c8 : DirichletCharacter \u2102 r // \u03c8.IsPrimitive},\n        Wnorm (X ^ \u03b8) X \u03c8.1) \u2264\n      \u2211 q \u2208 Icc 1 \u230aX ^ \u03b8\u230b\u208a,\n        \u2211\u1da0 \u03c8 : {\u03c8 : DirichletCharacter \u2102 q // \u03c8.IsPrimitive},\n          Wnorm (X ^ \u03b8) X \u03c8.1 :=\n    single_le_sum\n      (f := fun q => \u2211\u1da0 \u03c8 : {\u03c8 : DirichletCharacter \u2102 q // \u03c8.IsPrimitive},\n        Wnorm (X ^ \u03b8) X \u03c8.1)\n      (fun q _ => finsum_nonneg fun \u03c8 => hnn q \u03c8.1) hmem\n  have hWle : Wnorm (X ^ \u03b8) X \u03c7 \u2264 mvW (X ^ \u03b8) X := by\n    rw [mvW]\n    exact h1.trans h2\n  have hnonneg : 0 \u2264 mvW (X ^ \u03b8) X - Wnorm (X ^ \u03b8) X \u03c7 := sub_nonneg.mpr hWle\n  have hT0 : 0 \u2264 WnormTilde \u03b2 (X ^ \u03b8) X \u03c7 := by\n    unfold WnormTilde\n    exact Real.sqrt_nonneg _\n  have hdecomp : mvWtilde \u03b2 (X ^ \u03b8) X \u03c7 =\n      (mvW (X ^ \u03b8) X - Wnorm (X ^ \u03b8) X \u03c7) + WnormTilde \u03b2 (X ^ \u03b8) X \u03c7 := by\n    unfold mvWtilde\n    ring\n  have hle_abs : mvW (X ^ \u03b8) X - Wnorm (X ^ \u03b8) X \u03c7 \u2264\n      |mvWtilde \u03b2 (X ^ \u03b8) X \u03c7| := by\n    have hle_sum : mvW (X ^ \u03b8) X - Wnorm (X ^ \u03b8) X \u03c7 \u2264\n        mvWtilde \u03b2 (X ^ \u03b8) X \u03c7 := by\n      rw [hdecomp]\n      linarith\n    exact hle_sum.trans (le_abs_self _)\n  calc\n    |mvW (X ^ \u03b8) X - Wnorm (X ^ \u03b8) X \u03c7|\n        = mvW (X ^ \u03b8) X - Wnorm (X ^ \u03b8) X \u03c7 := abs_of_nonneg hnonneg\n    _ \u2264 |mvWtilde \u03b2 (X ^ \u03b8) X \u03c7| := hle_abs\n    _ \u2264 B * Real.sqrt X * (1 - \u03b2) * Real.exp (-(c / \u03b8)) * Real.log (X ^ \u03b8) :=\n        hP\u2080 X hX hPX r hr1 hr1' hrP hsel hNZ \u03c7 \u03b2 hprim hsq hne h\u03b2 h\u03b21 hL",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Decomp553a.lean",
+   "result": "0 sites closed",
+   "seconds": 1133
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_leaf_separated_root_correlation.lean",
+   "result": "1 sites closed",
+   "seconds": 664
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/SharpLargeSieve252.lean",
+   "result": "0 sites closed",
+   "seconds": 136
+  },
+  {
+   "file": "LeanLab/LeanLab/LZPowersOfTwo/Decomp375b.lean",
+   "result": "0 sites closed",
+   "seconds": 1065
+  },
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/Decomp405a.lean",
+   "result": "0 sites closed",
+   "seconds": 149
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_leaf_majorant_small_width524.lean",
+   "result": "0 sites closed",
+   "seconds": 1095
+  },
+  {
+   "file": "LeanLab/LeanLab/Verifications/SPLIT_gvltr_max.lean",
+   "result": "1 sites closed",
+   "seconds": 586
+  },
+  {
+   "file": "LeanLab/LeanLab/reopen/LanguascoPintzZaccagnini2007/SPLIT_leaf_exceptional_absolute131.lean",
+   "result": "1 sites closed",
+   "seconds": 139
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_P01_nonprincipal_exceptional_lower.lean",
+   "result": "0 sites closed",
+   "seconds": 2497
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_LEAF_g_piece_window_off_diagonal_bound.lean",
+   "result": "0 sites closed",
+   "seconds": 948
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/SPLIT_mv_71_tilde.lean",
+   "result": "1 sites closed",
+   "seconds": 258
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_low_zero_deriv_bounds_thirteen_seventeen.lean",
+   "result": "0 sites closed",
+   "seconds": 1316
+  },
+  {
+   "file": "LeanLab/LeanLab/Teravainen2016/SPLIT_lemma71_choice.lean",
+   "result": "0 sites closed",
+   "seconds": 725
+  },
+  {
+   "file": "LeanLab/LeanLab/PerelliPintz1992/DecompJ288.lean",
+   "result": "0 sites closed",
+   "seconds": 321
+  },
+  {
+   "file": "LeanLab/LeanLab/Ternary78/SPLIT_analytic_table46.lean",
+   "result": "0 sites closed",
+   "seconds": 1819
+  }
+ ],
+ "summary": {
+  "requests": 38,
+  "http429": 0,
+  "http_other": 8,
+  "empty": 8,
+  "tried": 25,
+  "compiled": 4,
+  "closed_sites": 4,
+  "closed_decls": 4,
+  "files": 15,
+  "declarations_closed": 4,
+  "sites": 4,
+  "skipped": 0,
+  "seconds": 12871
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 16,
+   "errors": 13,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 906.5345993041992,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 6,
+   "compiled": 3,
+   "closed": 3,
+   "requests": 9,
+   "errors": 5,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 3,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 7,
+   "errors": 2,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 58989
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
