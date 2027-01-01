@@ -29,7 +29,13 @@ theorem crossingDefect_split_at_rho (N : ℕ) :
     if (q.2 : ℝ) < (N : ℝ) ^ sigma1 then
       S (primeSequence N) (q.1 * q.2) (N * q.1 * q.2) ((N : ℝ) ^ sigma1)
     else 0 : ℕ) : ℝ) := by
-  sorry
+  unfold crossingDefect
+  have h := Finset.sum_filter_add_sum_filter_not (crossingPairs N)
+    (fun q : ℕ × ℕ => (q.1 : ℝ) < (N : ℝ) ^ (1 / 4 : ℝ))
+    (fun q => if (q.2 : ℝ) < (N : ℝ) ^ sigma1 then
+      S (primeSequence N) (q.1 * q.2) (N * q.1 * q.2) ((N : ℝ) ^ sigma1)
+    else 0)
+  rw [← h, Nat.cast_add]
 
 /-- LEAF: the low first prime band of the crossing defect. On the part of the
 crossing pairs whose first prime is below the one quarter power of N, the defect
