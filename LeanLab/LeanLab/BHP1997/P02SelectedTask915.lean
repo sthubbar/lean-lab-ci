@@ -5,6 +5,7 @@ The arithmetic conversion of the five integral budgets is independent of that ch
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.P02PrimeCellTask915
+import LeanLab.BHP1997.SPLIT_P02_buchstab
 
 namespace LeanLab.BHP1997.P02Buchstab.Task915
 
@@ -78,9 +79,9 @@ theorem leaf_strict_budget_of_log_error (f : ℝ → ℝ) {v B C : ℝ} (hv : v 
   exact hsum
 
 /-- P0069 pages 32 to 41. The unchanged selected second and third term statement.
-The five integral bounds give the strict total budget. The principal cell
-asymptotics supply the inverse log squared remainder. CONDITIONAL on Theorem 4
-and on the cited schedule, principal asymptotic and budget leaves. -/
+The five integral bounds give the strict total budget. The proved principal cell
+asymptotic supplies the inverse log squared remainder. CONDITIONAL on Theorem 4
+and on the cited joint schedule. -/
 theorem leaf_c2_c3_selected_split (h4 : Thm4.Theorem4Paper) :
     ∃ η : ℝ, 0 < η ∧ ∀ ε : ℝ, 0 < ε → ε < η →
     ∃ (w : ℝ) (D4 : (Fin 4 → ℝ) → Prop) (D6 : (Fin 6 → ℝ) → Prop)
@@ -112,7 +113,7 @@ theorem leaf_c2_c3_selected_split (h4 : Thm4.Theorem4Paper) :
         Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun j _ => hparts j
       _ = _ := by norm_num [budget, Fin.sum_univ_succ]
   choose C X hcell using fun l : Fin N =>
-    leaf_cell_principal_asymptotic (r l) hδ (rows l) 2 (by norm_num)
+    leaf_cell_principal_asymptotic_split (r l) hδ (rows l) 2 (by norm_num)
   let f (x : ℝ) :=
     (∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊, ∑ l : Fin N, counts l x k) /
       referenceWidth x
