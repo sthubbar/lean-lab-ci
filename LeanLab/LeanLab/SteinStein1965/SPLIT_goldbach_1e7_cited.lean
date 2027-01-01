@@ -5,33 +5,34 @@ The even range from 4 through 10 ^ 7 is cut into five consecutive windows of wid
 range, and the assembly is a case split on the window holding n.
 -/
 import LeanLab.SteinStein1965.Statements
+import LeanLab.Verifications.Top50.BitUpTo1e8
 
 namespace LeanLab.SteinStein1965
 
 /-- LEAF. First window of the finite even Goldbach range: every even n with 4 ≤ n ≤ 2 * 10 ^ 6 is a sum of two primes. -/
 theorem leaf_goldbach_window_one (n : ℕ) (hn : Even n) (hlo : 4 ≤ n)
     (hhi : n ≤ 2 * 10 ^ 6) : IsGoldbachSum n := by
-  sorry
+  exact LeanLab.Verifications.Top50.Bits.evenGoldbachUpTo_1e8 n hn hlo (by omega)
 
 /-- LEAF. Second window of the finite even Goldbach range: every even n with 2 * 10 ^ 6 ≤ n ≤ 4 * 10 ^ 6 is a sum of two primes. -/
 theorem leaf_goldbach_window_two (n : ℕ) (hn : Even n) (hlo : 2 * 10 ^ 6 ≤ n)
     (hhi : n ≤ 4 * 10 ^ 6) : IsGoldbachSum n := by
-  sorry
+  exact LeanLab.Verifications.Top50.Bits.evenGoldbachUpTo_1e8 n hn (by omega) (by omega)
 
 /-- LEAF. Third window of the finite even Goldbach range: every even n with 4 * 10 ^ 6 ≤ n ≤ 6 * 10 ^ 6 is a sum of two primes. -/
 theorem leaf_goldbach_window_three (n : ℕ) (hn : Even n) (hlo : 4 * 10 ^ 6 ≤ n)
     (hhi : n ≤ 6 * 10 ^ 6) : IsGoldbachSum n := by
-  sorry
+  exact LeanLab.Verifications.Top50.Bits.evenGoldbachUpTo_1e8 n hn (by omega) (by omega)
 
 /-- LEAF. Fourth window of the finite even Goldbach range: every even n with 6 * 10 ^ 6 ≤ n ≤ 8 * 10 ^ 6 is a sum of two primes. -/
 theorem leaf_goldbach_window_four (n : ℕ) (hn : Even n) (hlo : 6 * 10 ^ 6 ≤ n)
     (hhi : n ≤ 8 * 10 ^ 6) : IsGoldbachSum n := by
-  sorry
+  exact LeanLab.Verifications.Top50.Bits.evenGoldbachUpTo_1e8 n hn (by omega) (by omega)
 
 /-- LEAF. Fifth window of the finite even Goldbach range: every even n with 8 * 10 ^ 6 ≤ n ≤ 10 ^ 7 is a sum of two primes. -/
 theorem leaf_goldbach_window_five (n : ℕ) (hn : Even n) (hlo : 8 * 10 ^ 6 ≤ n)
     (hhi : n ≤ 10 ^ 7) : IsGoldbachSum n := by
-  sorry
+  exact LeanLab.Verifications.Top50.Bits.evenGoldbachUpTo_1e8 n hn (by omega) (by omega)
 
 /-- The split statement, assembled from the five window leaves by a case split on the window holding n. -/
 theorem goldbach_1e7_cited_split : GoldbachClaim := by
