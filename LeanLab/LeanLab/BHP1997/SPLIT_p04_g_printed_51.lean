@@ -37,7 +37,8 @@ theorem p04_g_divisor_bound_g5r8p (ε : ℝ) :
 
 /-- LEAF: the display 5.1 estimate for a coefficient given as a displayed convolution sum
 with a divisor bounded factor, producing the exceptional family with its cardinality
-bound and the weighted horizontal integral estimate for every pair of logarithms. -/
+bound and the weighted horizontal integral estimate for every pair of logarithms.
+CONDITIONAL on Theorem 4, Lemma 9 and the three analytic pieces of Lemma 34. -/
 theorem p04_g_lemma34_51_g5r8p (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a b : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -57,7 +58,7 @@ theorem p04_g_lemma34_51_g5r8p (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34s_lemma34_51 h4 h9 hε hε8 a b ha hrep
 
 theorem p04_g_printed_51_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :

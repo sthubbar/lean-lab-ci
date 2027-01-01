@@ -10,6 +10,7 @@ No new definition, no existing statement changed. The target file is not edited 
 imports it.
 -/
 import LeanLab.BHP1997.Prep1122UpD52SmallStep
+import LeanLab.BHP1997.PrimeSample905
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -47,7 +48,8 @@ theorem upD52_spb_wellspaced_pos (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
 /-- LEAF: the well spaced mean square bound for the pair coefficient `c` of
 `upD52_leaf_gs_pair_big` on a negative interval [a, b] of length at most
 x^(11/20 + eps) / (q * sieveQ eps x) inside [-x^(11/20 + eps), -exp(log^(1/3) x)]. This is the
-negative half of the one interval estimate from the remarks before Lemma 33. Class HARD. -/
+negative half of the one interval estimate from the remarks before Lemma 33.
+CONDITIONAL on upD52_spb_wellspaced_pos, Theorem 4 and Lemma 9. -/
 theorem upD52_spb_wellspaced_neg (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -71,7 +73,38 @@ theorem upD52_spb_wellspaced_neg (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
             (1 : DirichletCharacter ℂ q) (m : ZMod q) /
               (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
           C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ := upD52_spb_wellspaced_pos h4 h9 hε hε8 a ha c hc A hA
+  refine ⟨C, ?_⟩
+  intro x hx q hq1 hqQ u v huv hlen hrange S hS hsep
+  let S' := S.image fun t : ℝ => -t
+  let g (t : ℝ) := ‖∑ m ∈ rightInterval ε x, (c x m : ℂ) * (1 : DirichletCharacter ℂ q) (m : ZMod q) /
+    (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2
+  have hS' : ∀ t ∈ S', -v ≤ t ∧ t ≤ -u := by
+    intro t ht
+    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp ht
+    exact ⟨neg_le_neg (hS b hb).2, neg_le_neg (hS b hb).1⟩
+  have hsep' : ∀ t ∈ S', ∀ t' ∈ S', t ≠ t' → 1 ≤ |t - t'| := by
+    intro t ht t' ht' hne
+    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp ht
+    obtain ⟨b', hb', rfl⟩ := Finset.mem_image.mp ht'
+    have hne' : b ≠ b' := fun h => hne (congrArg Neg.neg h)
+    rw [neg_sub_neg]
+    exact hsep b' hb' b hb hne'.symm
+  have hB := hC x hx q hq1 hqQ (-v) (-u) (neg_le_neg huv) (by linarith)
+    ⟨by linarith [hrange.2], by linarith [hrange.1]⟩ S' hS' hsep'
+  have hg (t : ℝ) : g (-t) = g t := by
+    have hnorm := LowerSupply795.Recut888.norm_dirichlet_sum_neg_eq_star
+      (c x) (rightInterval ε x) (1 : DirichletCharacter ℂ q) t
+    simp only [star_one, Thm4.half] at hnorm
+    simp only [g, hnorm]
+  have he : ∑ t ∈ S', g t = ∑ t ∈ S, g t := by
+    dsimp only [S']
+    rw [Finset.sum_image (fun a _ b _ hab => neg_injective hab)]
+    exact Finset.sum_congr rfl (fun t _ => hg t)
+  change (∑ t ∈ S', g t) ≤ C * x ^ (11 / 20 + ε) * Real.log x ^ (-A) at hB
+  exact he ▸ hB
+
 
 /-- The full well spaced bound for the pair coefficient `c`, obtained by choosing the positive
 or the negative LEAF according to which range the interval [u, v] lies in. -/

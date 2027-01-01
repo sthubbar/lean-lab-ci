@@ -1,6 +1,7 @@
 import LeanLab.BHP1997.Route1129UpslackDensitySplit
 import LeanLab.BHP1997.ShortMeanSquarePerturbation
 import LeanLab.BHP1997.ShortMeanSquareScaling
+import LeanLab.BHP1997.P04PrincipalProfileTransfer
 
 /-!
 P0069 pages 3, 51 and 53. The moving-window bound for one admissible density
@@ -191,9 +192,9 @@ theorem upper_raw_profiles_agree_logarithmically {ε K K' : ℝ}
       _ = B * Y * (L ^ (1 : ℝ) * L ^ (-(A + 1))) := by rw [rpow_one]; ring
       _ = _ := by rw [← rpow_add hL]; congr 1; ring
 
-/-- The slack moving-window problem for all admissible profiles reduces to
-the estimate for one admissible profile at the same density. -/
-theorem upper_slack_window_of_one_profile {ε v c c' K K' : ℝ}
+/-- P0069 page 53, stability of the normalized upper weight under an admissible
+change of density profile. CONDITIONAL on the two uniform cumulative density estimates. -/
+theorem upper_norm_profiles_agree_logarithmically {ε v c c' K K' : ℝ}
     (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) {D D' : ℝ → ℕ → ℝ}
     (hc : 0 < c) (hc' : 0 < c') (hD : ∀ x m, c ≤ D x m) (hD' : ∀ x m, c' ≤ D' x m)
     (hLip : ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ n ∈ rightInterval ε x,
@@ -210,9 +211,10 @@ theorem upper_slack_window_of_one_profile {ε v c c' K K' : ℝ}
         |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
           (upperRawWeight ε (x ^ (11 / 20 + ε)) m - D' x m / log (x ^ (11 / 20 + ε)))| ≤
             C * x ^ (11 / 20 + ε) * log x ^ (-A))
-    (hwindow : Task308.ShortMeanSquare ε v (upperNormCoeff ε (fun x m => v / D' x m))) :
-    Task308.ShortMeanSquare ε v (upperNormCoeff ε (fun x m => v / D x m)) := by
-  apply Task308.short_mean_square_of_pointwise_perturbation hwindow
+    : ∀ A : ℝ, 0 < A → ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, C ≤ x →
+      ∀ m ∈ rightInterval ε x,
+        |upperNormCoeff ε (fun x m => v / D x m) x m -
+          upperNormCoeff ε (fun x m => v / D' x m) x m| ≤ C * log x ^ (-A) := by
   intro A hA
   obtain ⟨B, hB, hclose⟩ :=
     upper_raw_profiles_agree_logarithmically hε hε8 hLip hLip' hPre hPre' A hA
@@ -251,6 +253,52 @@ theorem upper_slack_window_of_one_profile {ε v c c' K K' : ℝ}
       mul_le_mul hcoef hraw (abs_nonneg _) (by positivity)
     _ = (|v| * B / (c * c') * (1 + 18 + 18 ^ 2 + 18 ^ 3)) * log x ^ (-A) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (rpow_nonneg hlog _)
+
+/-- Display 5.22 for one admissible profile implies the same estimate for another.
+P0069 pages 52 and 53. CONDITIONAL on the two cumulative comparisons and display 5.22 for D'. -/
+theorem p04_principal_522_of_one_profile
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (v : ℝ) {D D' : ℝ → ℕ → ℝ} {c c' K K' : ℝ}
+    (hc : 0 < c) (hc' : 0 < c') (hD : ∀ x m, c ≤ D x m) (hD' : ∀ x m, c' ≤ D' x m)
+    (hLip : ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ n ∈ rightInterval ε x,
+      |D x m - D x n| ≤ K * |(m : ℝ) - n| / x ^ (11 / 20 + ε))
+    (hLip' : ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ n ∈ rightInterval ε x,
+      |D' x m - D' x n| ≤ K' * |(m : ℝ) - n| / x ^ (11 / 20 + ε))
+    (hPre : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
+      |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+        (upperRawWeight ε (x ^ (11 / 20 + ε)) m - D x m / Real.log (x ^ (11 / 20 + ε)))| ≤
+          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A))
+    (hPre' : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
+      |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+        (upperRawWeight ε (x ^ (11 / 20 + ε)) m - D' x m / Real.log (x ^ (11 / 20 + ε)))| ≤
+          C * x ^ (11 / 20 + ε) * Real.log x ^ (-A))
+    (h522 : type_of% (p04_principal_522_k922 hε hε8 v hc' hD' hLip' hPre')) :
+    type_of% (p04_principal_522_k922 hε hε8 v hc hD hLip hPre) := by
+  exact p04_principal_522_of_close_coefficients hε hε8 v hc hc' hD hD' hLip hLip' hPre hPre'
+    (upper_norm_profiles_agree_logarithmically hε hε8 hc hc' hD hD' hLip hLip' hPre hPre') h522
+
+/-- The slack moving-window problem for all admissible profiles reduces to
+the estimate for one admissible profile at the same density. -/
+theorem upper_slack_window_of_one_profile {ε v c c' K K' : ℝ}
+    (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) {D D' : ℝ → ℕ → ℝ}
+    (hc : 0 < c) (hc' : 0 < c') (hD : ∀ x m, c ≤ D x m) (hD' : ∀ x m, c' ≤ D' x m)
+    (hLip : ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ n ∈ rightInterval ε x,
+      |D x m - D x n| ≤ K * |(m : ℝ) - n| / x ^ (11 / 20 + ε))
+    (hLip' : ∀ x : ℝ, ∀ m ∈ rightInterval ε x, ∀ n ∈ rightInterval ε x,
+      |D' x m - D' x n| ≤ K' * |(m : ℝ) - n| / x ^ (11 / 20 + ε))
+    (hPre : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x →
+      ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
+        |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+          (upperRawWeight ε (x ^ (11 / 20 + ε)) m - D x m / log (x ^ (11 / 20 + ε)))| ≤
+            C * x ^ (11 / 20 + ε) * log x ^ (-A))
+    (hPre' : ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x →
+      ∀ t : ℝ, t ≤ 2 * x ^ (11 / 20 + ε) →
+        |∑ m ∈ (rightInterval ε x).filter (fun m : ℕ => (m : ℝ) ≤ t),
+          (upperRawWeight ε (x ^ (11 / 20 + ε)) m - D' x m / log (x ^ (11 / 20 + ε)))| ≤
+            C * x ^ (11 / 20 + ε) * log x ^ (-A))
+    (hwindow : Task308.ShortMeanSquare ε v (upperNormCoeff ε (fun x m => v / D' x m))) :
+    Task308.ShortMeanSquare ε v (upperNormCoeff ε (fun x m => v / D x m)) := by
+  apply Task308.short_mean_square_of_pointwise_perturbation hwindow
+  exact upper_norm_profiles_agree_logarithmically hε hε8 hc hc' hD hD' hLip hLip' hPre hPre'
 
 /-- The unit-density short-window estimate for a profile gives the estimate
 at every target density by scalar multiplication. -/

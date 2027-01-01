@@ -4,6 +4,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.P04PrintedScaleG
 import LeanLab.BHP1997.P04KeptDivisor967
+import LeanLab.BHP1997.Prep1122KeptBoxes
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -18,7 +19,7 @@ theorem p04_kept_divisor_growth (ε : ℝ) :
 
 /-- LEAF: P0069 pages 43 and 48. Lemma 33 applies on the retained groupings of the three ordered primes on page 53.
 The weighted moment uses the printed prefactor. The exceptional set obeys the page 3 count.
-CONDITIONAL on the cited Theorem 4 and Lemma 9. -/
+CONDITIONAL on Theorem 4, Lemma 9 and the one-box estimate upK_box_51. -/
 theorem p04_kept_printed_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
     ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
@@ -32,7 +33,7 @@ theorem p04_kept_printed_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact upK_kept_51 h4 h9 hε hε8
 
 /-- P0069 page 53. The unchanged kept window statement follows from the printed moment and Lemma 29.
 CONDITIONAL on `p04_kept_printed_51`, `p04_kept_divisor_growth`, and `p04_nonprincipal_perron_energy`. -/
