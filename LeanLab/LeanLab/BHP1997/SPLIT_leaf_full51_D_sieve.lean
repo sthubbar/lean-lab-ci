@@ -135,6 +135,182 @@ private theorem D_twoSieve_buchstab_terms (P : ℝ → ℝ → Prop) {ε x w y :
     ring
   · simp [hc]
 
+/-- Pair count of D region prime pairs whose product is `n`. Local to this file. -/
+private noncomputable def D_pairCount_t13699 (ε x : ℝ) (n : ℕ) : ℝ :=
+  ∑ p1 ∈ n.divisors, ∑ p2 ∈ n.divisors,
+    if p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 = n ∧
+        (pairBase ε (expo ε x p1) (expo ε x p2) ∧
+          regionD ε (expo ε x p1) (expo ε x p2)) then 1 else 0
+
+/-- The D pair count is at most the square of the divisor count. -/
+private theorem D_pairCount_abs_le_t13699 (ε x : ℝ) (n : ℕ) :
+    |D_pairCount_t13699 ε x n| ≤ ((n.divisors.card : ℕ) : ℝ) ^ 2 := by
+  unfold D_pairCount_t13699
+  have h1 : ∀ p1 ∈ n.divisors, |∑ p2 ∈ n.divisors,
+      (if p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 = n ∧
+          (pairBase ε (expo ε x p1) (expo ε x p2) ∧
+            regionD ε (expo ε x p1) (expo ε x p2))
+      then (1 : ℝ) else 0)| ≤ (n.divisors.card : ℝ) := by
+    intro p1 _
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    have : ∀ p2 ∈ n.divisors, |(if p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 = n ∧
+        (pairBase ε (expo ε x p1) (expo ε x p2) ∧
+          regionD ε (expo ε x p1) (expo ε x p2)) then (1 : ℝ) else 0)| ≤ 1 := by
+      intro p2 _
+      split_ifs <;> simp
+    simpa using Finset.sum_le_sum this
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum h1).trans ?_)
+  rw [Finset.sum_const, nsmul_eq_mul, sq]
+
+/-- Reindex the D two-prime sum as a convolution with the pair count. -/
+private theorem D_two_sum_eq_convolution_t13699 (P : ℝ → ℝ → Prop) {ε x : ℝ}
+    (f : ℕ → ℕ → ℝ) (m : ℕ) (hm : m ≠ 0) :
+    (∑ p1 ∈ m.divisors, ∑ p2 ∈ m.divisors,
+      if p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 ∣ m ∧ P (expo ε x p1) (expo ε x p2)
+      then f (p1 * p2) (m / (p1 * p2)) else 0) =
+    ∑ n ∈ m.divisors,
+      (∑ p1 ∈ n.divisors, ∑ p2 ∈ n.divisors,
+        if p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 = n ∧ P (expo ε x p1) (expo ε x p2)
+        then (1 : ℝ) else 0) * f n (m / n) := by
+  have hext : ∀ n ∈ m.divisors,
+      (∑ p1 ∈ n.divisors, ∑ p2 ∈ n.divisors,
+        if p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 = n ∧ P (expo ε x p1) (expo ε x p2)
+        then (1 : ℝ) else 0) =
+      ∑ p1 ∈ m.divisors, ∑ p2 ∈ m.divisors,
+        if p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 = n ∧ P (expo ε x p1) (expo ε x p2)
+        then (1 : ℝ) else 0 := by
+    intro n hn
+    have hnm : n ∣ m := Nat.dvd_of_mem_divisors hn
+    have hn0 : n ≠ 0 := fun h => hm (by simpa [h] using hnm)
+    rw [← Finset.sum_product', ← Finset.sum_product']
+    refine Finset.sum_subset (Finset.product_subset_product
+      (Nat.divisors_subset_of_dvd hm hnm) (Nat.divisors_subset_of_dvd hm hnm)) ?_
+    rintro ⟨p1, p2⟩ _ hnot
+    simp only
+    rw [if_neg]
+    rintro ⟨-, -, -, hprod, -⟩
+    apply hnot
+    rw [Finset.mem_product]
+    exact ⟨Nat.mem_divisors.mpr ⟨Dvd.intro _ hprod, hn0⟩,
+      Nat.mem_divisors.mpr ⟨Dvd.intro_left _ hprod, hn0⟩⟩
+  rw [Finset.sum_congr rfl fun n hn => by rw [hext n hn]]
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun p1 _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun p2 _ => ?_
+  by_cases hd : p1 * p2 ∣ m
+  · rw [Finset.sum_eq_single_of_mem (p1 * p2) (Nat.mem_divisors.mpr ⟨hd, hm⟩)]
+    · by_cases hc : p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ P (expo ε x p1) (expo ε x p2)
+      · rw [if_pos ⟨hc.1, hc.2.1, hc.2.2.1, hd, hc.2.2.2⟩,
+          if_pos ⟨hc.1, hc.2.1, hc.2.2.1, rfl, hc.2.2.2⟩, one_mul]
+      · rw [if_neg (by rintro ⟨h1, h2, h3, -, h5⟩; exact hc ⟨h1, h2, h3, h5⟩),
+          if_neg (by rintro ⟨h1, h2, h3, -, h5⟩; exact hc ⟨h1, h2, h3, h5⟩), zero_mul]
+    · intro n _ hne
+      rw [if_neg (by rintro ⟨-, -, -, h, -⟩; exact hne h.symm), zero_mul]
+  · rw [if_neg (by rintro ⟨-, -, -, h, -⟩; exact hd h)]
+    refine (Finset.sum_eq_zero fun n hn => ?_).symm
+    rw [if_neg (by rintro ⟨-, -, -, h, -⟩; exact hd (h ▸ Nat.dvd_of_mem_divisors hn)), zero_mul]
+
+/-- Convolution form of the logarithmic-cutoff main term. -/
+private theorem D_sieve_main_eq_convolution_t13699 {ε x : ℝ} (m : ℕ) (hm : m ≠ 0) :
+    (∑ p1 ∈ m.divisors, ∑ p2 ∈ m.divisors,
+      if p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 ∣ m ∧
+          (pairBase ε (expo ε x p1) (expo ε x p2) ∧
+            regionD ε (expo ε x p1) (expo ε x p2))
+      then upperRough (m / (p1 * p2)) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) else 0) =
+    ∑ n ∈ m.divisors, D_pairCount_t13699 ε x n *
+      upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) := by
+  simpa [D_pairCount_t13699] using
+    D_two_sum_eq_convolution_t13699
+      (fun a b => pairBase ε a b ∧ regionD ε a b)
+      (fun _ k => upperRough k (Real.exp (Real.log x ^ (9 / 10 : ℝ)))) m hm
+
+/-- Convolution form of the large-prime remainder. -/
+private theorem D_sieve_large_eq_convolution_t13699 {ε x : ℝ} (m : ℕ) (hm : m ≠ 0) :
+    (∑ p1 ∈ m.divisors, ∑ p2 ∈ m.divisors,
+      if p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 ∣ m ∧
+          (pairBase ε (expo ε x p1) (expo ε x p2) ∧
+            regionD ε (expo ε x p1) (expo ε x p2))
+      then ∑ p ∈ (m / (p1 * p2)).primeFactors.filter (fun p : ℕ =>
+          (Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
+            (p : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) ∧
+          (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ)),
+        upperRough (m / (p1 * p2) / p) (p : ℝ) else 0) =
+    ∑ n ∈ m.divisors, D_pairCount_t13699 ε x n *
+      ∑ p ∈ (m / n).primeFactors.filter (fun p : ℕ =>
+          (Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
+            (p : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) ∧
+          (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ)),
+        upperRough (m / n / p) (p : ℝ) := by
+  simpa [D_pairCount_t13699] using
+    D_two_sum_eq_convolution_t13699
+      (fun a b => pairBase ε a b ∧ regionD ε a b)
+      (fun _ k => ∑ p ∈ k.primeFactors.filter (fun p : ℕ =>
+          (Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
+            (p : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) ∧
+          (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ)),
+        upperRough (k / p) (p : ℝ)) m hm
+
+/-- Convolution form of the small-prime remainder. -/
+private theorem D_sieve_small_eq_convolution_t13699 {ε x : ℝ} (m : ℕ) (hm : m ≠ 0) :
+    (∑ p1 ∈ m.divisors, ∑ p2 ∈ m.divisors,
+      if p1.Prime ∧ p2.Prime ∧ p2 < p1 ∧ p1 * p2 ∣ m ∧
+          (pairBase ε (expo ε x p1) (expo ε x p2) ∧
+            regionD ε (expo ε x p1) (expo ε x p2))
+      then ∑ p ∈ (m / (p1 * p2)).primeFactors.filter (fun p : ℕ =>
+          (Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
+            (p : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) ∧
+          (p : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
+        upperRough (m / (p1 * p2) / p) (p : ℝ) else 0) =
+    ∑ n ∈ m.divisors, D_pairCount_t13699 ε x n *
+      ∑ p ∈ (m / n).primeFactors.filter (fun p : ℕ =>
+          (Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
+            (p : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) ∧
+          (p : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
+        upperRough (m / n / p) (p : ℝ) := by
+  simpa [D_pairCount_t13699] using
+    D_two_sum_eq_convolution_t13699
+      (fun a b => pairBase ε a b ∧ regionD ε a b)
+      (fun _ k => ∑ p ∈ k.primeFactors.filter (fun p : ℕ =>
+          (Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
+            (p : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) ∧
+          (p : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
+        upperRough (k / p) (p : ℝ)) m hm
+
+/-- Full51 holds for the zero family. -/
+private theorem full51_zero_t13699 {ε : ℝ} : Full51 ε (fun _ _ => (0 : ℝ)) := by
+  intro A' hA'
+  refine ⟨1, fun x hx q hq1 hq2 => ?_⟩
+  have hx1 : (1 : ℝ) ≤ x := hx
+  have hL : (∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ excSet ε x q).filter (· ≠ 1),
+      ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
+        ‖∑ m ∈ rightInterval ε x,
+            (((fun _ _ => (0 : ℝ)) x m) : ℂ) * χ (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+          ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) = 0 := by
+    refine Finset.sum_eq_zero fun χ _ => ?_
+    have hzero : (fun t : ℝ => ‖∑ m ∈ rightInterval ε x,
+            ((((fun _ _ => (0 : ℝ)) x m) : ℂ) * χ (m : ZMod q) /
+            (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I))‖ ^ 2 /
+          ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) = fun _ => 0 := by
+      funext t
+      simp
+    rw [hzero]
+    simp
+  rw [hL]
+  have hY : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (by linarith) _
+  have hlog : 0 ≤ Real.log x := Real.log_nonneg hx1
+  have hR : 0 ≤ (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
+      Real.log x ^ (-A') := by positivity
+  simpa using mul_nonneg zero_le_one hR
+
+/-- Every integer in the right interval is nonzero. -/
+private theorem rightInterval_ne_zero_t13699 {ε x : ℝ} {m : ℕ}
+    (hm : m ∈ rightInterval ε x) : m ≠ 0 := by
+  have h := (Finset.mem_Ioc.mp hm).1
+  exact (lt_of_le_of_lt (Nat.zero_le _) h).ne'
+
 /-- LEAF: 1 of 3, the main term of the one-step Buchstab decomposition of the D two-prime
 sieve coefficient. With w = exp((log x)^(9/10)) eventually below Z^c1, this bounds the
 coefficient that uses upperRough at w. Non-vacuous: at q = 1 the sum over nonprincipal
@@ -146,7 +322,13 @@ theorem leaf_full51_D_sieve_main (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
           (pairBase ε (expo ε x p1) (expo ε x p2) ∧
             regionD ε (expo ε x p1) (expo ε x p2))
       then upperRough (m / (p1 * p2)) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) else 0) := by
-  sorry
+  refine full51_congr (b := fun x m => ∑ n ∈ m.divisors, D_pairCount_t13699 ε x n *
+      upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ)))) ?_ ?_
+  · -- Display 5.1 for the Lemma 30 convolution at the logarithmic cutoff.
+    sorry
+  · refine ⟨2, fun x hx m hm => ?_⟩
+    exact (D_sieve_main_eq_convolution_t13699 (ε := ε) (x := x) m
+      (rightInterval_ne_zero_t13699 hm)).symm
 
 /-- LEAF: 2 of 3, the large-prime remainder of the one-step Buchstab decomposition of the D
 two-prime sieve coefficient. The new prime in the remainder is at least Y^epsilon. -/
@@ -161,7 +343,17 @@ theorem leaf_full51_D_sieve_large_prime (h4 : Thm4.Theorem4Paper) (h9 : MeanValu
             (p : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) ∧
           (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ)),
         upperRough (m / (p1 * p2) / p) (p : ℝ) else 0) := by
-  sorry
+  refine full51_congr (b := fun x m => ∑ n ∈ m.divisors, D_pairCount_t13699 ε x n *
+      ∑ p ∈ (m / n).primeFactors.filter (fun p : ℕ =>
+          (Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
+            (p : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) ∧
+          (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ)),
+        upperRough (m / n / p) (p : ℝ)) ?_ ?_
+  · -- Display 5.1 for the large-prime Buchstab remainder of Lemma 34.
+    sorry
+  · refine ⟨2, fun x hx m hm => ?_⟩
+    exact (D_sieve_large_eq_convolution_t13699 (ε := ε) (x := x) m
+      (rightInterval_ne_zero_t13699 hm)).symm
 
 /-- LEAF: 3 of 3, the small-prime remainder of the one-step Buchstab decomposition of the D
 two-prime sieve coefficient. The new prime in the remainder is below Y^epsilon. -/
@@ -176,7 +368,17 @@ theorem leaf_full51_D_sieve_small_prime (h4 : Thm4.Theorem4Paper) (h9 : MeanValu
             (p : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) ∧
           (p : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
         upperRough (m / (p1 * p2) / p) (p : ℝ) else 0) := by
-  sorry
+  refine full51_congr (b := fun x m => ∑ n ∈ m.divisors, D_pairCount_t13699 ε x n *
+      ∑ p ∈ (m / n).primeFactors.filter (fun p : ℕ =>
+          (Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
+            (p : ℝ) < scaleZ ε x ^ ((1+7*(2*(1/16-1/10^5)))/15-ε)) ∧
+          (p : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
+        upperRough (m / n / p) (p : ℝ)) ?_ ?_
+  · -- Display 5.1 for the small-prime Buchstab remainder of Lemma 34.
+    sorry
+  · refine ⟨2, fun x hx m hm => ?_⟩
+    exact (D_sieve_small_eq_convolution_t13699 (ε := ε) (x := x) m
+      (rightInterval_ne_zero_t13699 hm)).symm
 
 /-- The three Full51 estimates assemble along the proved one-step Buchstab identity. -/
 theorem leaf_full51_D_sieve_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
