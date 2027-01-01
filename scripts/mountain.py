@@ -6,7 +6,7 @@ Classes:
   CITED  a published result entered without proof on purpose: doc comment or section says cited, not proved in the lab,
          quoted, taken from the paper; or the file is a Statements.lean; or the doc names a paper id P0nnn; or the
          theorem is just `theorem x : PaperProp := by sorry`. A doc comment naming a lab unit, Unit U-nnnn, is OPEN unless it says cited itself.
-  OPEN   any other sorry: a sealed statement waiting for a proof; this is the mountain
+  OPEN   any other sorry: a sealed statement waiting for a proof; this is the mountain. A ROUTE row of an ACTIVE target is always OPEN
 Writes MOUNTAIN.md: one row per FILE with open sorries, sorted by fewest open sorries first, which is the unit a
 prover takes; claims are per file since 2026-10-26, CLAIMS/<Folder>/<FileStem>. Workers never edit statements: scripts/seal_check.py.
 """
@@ -46,6 +46,13 @@ try:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import labpaths; RET = labpaths.retired_steps()
 except Exception: RET = set()
 nret = 0
+# ROUTE ROWS ARE OPEN WORK, lrefresh 20261231: a leaf comment that names its paper id or says published made 24 of the 26 ROUTE rows of ACTIVE targets CITED, so the steps the
+# lab most needs were on no MOUNTAIN row and the ROUTE FIRST rung of omos_tick.js never saw them. A ROUTE row of RUNS/decompose_wanted.tsv whose target is ACTIVE is OPEN whatever its
+# comment says; retired and REFUTED ones stay out. Unreadable list: the comment rules alone, as before. Old copy scripts/old/20261231S-mountain.py.
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import split_mode; ROUTE = split_mode.route_units()
+except Exception as e: print(f"WARNING mountain.py: ROUTE rows unreadable, comment rules only: {str(e)[:120]}"); ROUTE = set()
+nroute = 0
 # A published result entered without proof on purpose. Fixed 2026-10-25 after lean-jules found that files write
 # cited, Cited., not proved in the lab, quoted in, or mark the whole Statements.lean file as paper statements.
 CITED_RE = re.compile(r"\bcited\b|not proved in the lab|\bquoted\b|taken from the paper|\bpublished\b|paper\W+cited", re.I)
@@ -69,7 +76,9 @@ for f, t in texts():
         if re.match(r"/--\s*REFUTED\b", docs): continue  # architect U-1614: a leaf a kernel check refuted is no work for a prover; audit theorem named in its doc
         unit = re.search(r"\bUnit U-\d+", docs)
         paper_main = re.search(r"\bP\d{4}\b", docs) or re.match(r"(?:theorem|lemma)\s+\S+\s*:\s*[A-Z][\w.]*\s*:=\s*by\s+sorry", body.strip())
-        if CITED_RE.search(docs) or (not unit and (CITED_RE.search(section) or file_cited or paper_main)): cited += 1
+        is_cited = bool(CITED_RE.search(docs) or (not unit and (CITED_RE.search(section) or file_cited or paper_main)))
+        if is_cited and (f.split("LeanLab/LeanLab/", 1)[-1][:-5], m.group(2)) in ROUTE: is_cited = False; nroute += 1
+        if is_cited: cited += 1
         elif (f.split("LeanLab/LeanLab/", 1)[-1][:-5], m.group(2)) in RET: nret += 1
         else: opens.append(m.group(2))
     tot["cited"] += cited; tot["open"] += len(opens); citedby[f.split("/")[2]] += cited  # lrefresh 20261105T1150Z
@@ -89,4 +98,4 @@ if not rows:
     print(f"WARNING mountain.py: zero rows from {REF}, files scanned {len(files)}; MOUNTAIN.md not written"); sys.exit(1)
 with open("MOUNTAIN.md.tmp", "w", encoding="utf-8", newline="\n") as w: w.write("\n".join(out) + "\n")
 os.replace("MOUNTAIN.md.tmp", "MOUNTAIN.md")
-print(f"OPEN {tot['open']} CITED {tot['cited']} FILES {len(rows)}")
+print(f"OPEN {tot['open']} CITED {tot['cited']} FILES {len(rows)} ROUTE rows kept OPEN {nroute}")
