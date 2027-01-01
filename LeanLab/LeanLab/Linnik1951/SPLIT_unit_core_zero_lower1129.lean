@@ -17,6 +17,7 @@ closed form integral identity. The assembly uses the three leaves and no other o
 step, and never the target theorem.
 -/
 import LeanLab.Linnik1951.FALSE_localArc_core_small_residual_unit1622
+import LeanLab.Linnik1951.PROOF_prime_fourier_core_model1129p3
 
 namespace LeanLab.Linnik1951
 
@@ -44,7 +45,13 @@ theorem prime_fourier_core_model_split1129 :
           (((N : ℝ) / Real.log N : ℝ) : ℂ) /
             (1 + ((2 * Real.pi * N * z : ℝ) : ℂ) * Complex.I)‖ ≤
         ε * ((N : ℝ) / Real.log N) := by
-  sorry
+  exact prime_fourier_core_model_proved1129p3
+
+/-- The model denominator 1 plus i t never vanishes, helper for the closed form leaf. -/
+private theorem split1129_den_ne_z4m8p (t : ℝ) : (1 + (t : ℂ) * Complex.I) ≠ 0 := by
+  intro h
+  have := congrArg Complex.re h
+  simp at this
 
 /-- LEAF. The closed form identity step. The integral over minus one to one of the square
 of 1 over 1 plus 2 pi i u is 2 over 1 plus 4 pi squared. This is the value of the model
@@ -53,7 +60,83 @@ theorem core_model_square_integral_split1129 :
     (∫ u in (-1 : ℝ)..1,
         (1 / (1 + ((2 * Real.pi * u : ℝ) : ℂ) * Complex.I)) ^ 2) =
       ((2 / (1 + 4 * Real.pi ^ 2) : ℝ) : ℂ) := by
-  sorry
+  have hderiv : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
+      HasDerivAt (fun u : ℝ =>
+          (Complex.I / ((2 * Real.pi : ℝ) : ℂ)) *
+            (1 / (1 + ((2 * Real.pi * u : ℝ) : ℂ) * Complex.I)))
+        ((1 / (1 + ((2 * Real.pi * u : ℝ) : ℂ) * Complex.I)) ^ 2) u := by
+    intro u _
+    have hlinR : HasDerivAt (fun y : ℝ => 2 * Real.pi * y) (2 * Real.pi) u := by
+      simpa [mul_comm] using (hasDerivAt_id u).const_mul (2 * Real.pi)
+    have hlin : HasDerivAt (fun y : ℝ => ((2 * Real.pi * y : ℝ) : ℂ))
+        ((2 * Real.pi : ℝ) : ℂ) u := hlinR.ofReal_comp
+    have hci : HasDerivAt (fun y : ℝ => ((2 * Real.pi * y : ℝ) : ℂ) * Complex.I)
+        (((2 * Real.pi : ℝ) : ℂ) * Complex.I) u := hlin.mul_const Complex.I
+    have hbase : HasDerivAt (fun y : ℝ => 1 + ((2 * Real.pi * y : ℝ) : ℂ) * Complex.I)
+        (((2 * Real.pi : ℝ) : ℂ) * Complex.I) u := by
+      exact hci.const_add 1
+    have hne : 1 + ((2 * Real.pi * u : ℝ) : ℂ) * Complex.I ≠ 0 :=
+      split1129_den_ne_z4m8p (2 * Real.pi * u)
+    have hinv : HasDerivAt
+        (fun y : ℝ => (1 + ((2 * Real.pi * y : ℝ) : ℂ) * Complex.I)⁻¹)
+        (-(((2 * Real.pi : ℝ) : ℂ) * Complex.I) /
+          (1 + ((2 * Real.pi * u : ℝ) : ℂ) * Complex.I) ^ 2) u := hbase.inv hne
+    have hmul := hinv.const_mul (Complex.I / ((2 * Real.pi : ℝ) : ℂ))
+    have hval : (Complex.I / ((2 * Real.pi : ℝ) : ℂ)) *
+        (-(((2 * Real.pi : ℝ) : ℂ) * Complex.I) /
+          (1 + ((2 * Real.pi * u : ℝ) : ℂ) * Complex.I) ^ 2) =
+        (1 / (1 + ((2 * Real.pi * u : ℝ) : ℂ) * Complex.I)) ^ 2 := by
+      have hPne : (((2 * Real.pi : ℝ) : ℂ)) ≠ 0 := by
+        exact_mod_cast (by positivity : (2 * Real.pi : ℝ) ≠ 0)
+      rw [one_div]
+      field_simp [hPne, hne]
+      ring_nf
+      simp [Complex.I_sq]
+    rw [← hval]
+    simpa only [one_div] using hmul
+  have hcont : Continuous (fun u : ℝ =>
+      (1 / (1 + ((2 * Real.pi * u : ℝ) : ℂ) * Complex.I)) ^ 2) := by
+    exact (Continuous.div continuous_const (by fun_prop)
+      (fun u => split1129_den_ne_z4m8p (2 * Real.pi * u))).pow 2
+  have hint : IntervalIntegrable (fun u : ℝ =>
+      (1 / (1 + ((2 * Real.pi * u : ℝ) : ℂ) * Complex.I)) ^ 2)
+      MeasureTheory.volume (-1 : ℝ) 1 := hcont.intervalIntegrable _ _
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
+  have hPne : (((2 * Real.pi : ℝ) : ℂ)) ≠ 0 := by
+    exact_mod_cast (by positivity : (2 * Real.pi : ℝ) ≠ 0)
+  have e1 : (1 + ((2 * Real.pi * (1 : ℝ) : ℝ) : ℂ) * Complex.I) =
+      1 + ((2 * Real.pi : ℝ) : ℂ) * Complex.I := by push_cast; ring
+  have e2 : (1 + ((2 * Real.pi * (-1 : ℝ) : ℝ) : ℂ) * Complex.I) =
+      1 - ((2 * Real.pi : ℝ) : ℂ) * Complex.I := by push_cast; ring
+  rw [e1, e2]
+  have hne1 : 1 + ((2 * Real.pi : ℝ) : ℂ) * Complex.I ≠ 0 := by
+    simpa using split1129_den_ne_z4m8p (2 * Real.pi)
+  have hne2 : 1 - ((2 * Real.pi : ℝ) : ℂ) * Complex.I ≠ 0 := by
+    have := split1129_den_ne_z4m8p (-(2 * Real.pi))
+    simpa [sub_eq_add_neg] using this
+  field_simp [hPne, hne1, hne2]
+  push_cast
+  ring_nf
+  have ha : (1 + Complex.I * (Real.pi : ℂ) * 2) ≠ 0 := by
+    intro h
+    have := congrArg Complex.re h
+    simp at this
+  have hb : (1 - Complex.I * (Real.pi : ℂ) * 2) ≠ 0 := by
+    intro h
+    have := congrArg Complex.re h
+    simp at this
+  field_simp [ha, hb]
+  ring_nf
+  have hc : 1 + (Real.pi : ℂ) ^ 2 * 4 ≠ 0 := by
+    have hcast : 1 + (Real.pi : ℂ) ^ 2 * 4 = ((1 + 4 * Real.pi ^ 2 : ℝ) : ℂ) := by
+      rw [← Complex.ofReal_pow]
+      push_cast
+      ring
+    rw [hcast]
+    exact Complex.ofReal_ne_zero.mpr (by positivity)
+  field_simp [hc]
+  rw [Complex.I_sq]
+  ring
 
 /-- The model denominator 1 plus i t never vanishes. -/
 private theorem split1129_den_ne (t : ℝ) : (1 + (t : ℂ) * Complex.I) ≠ 0 := by
@@ -141,7 +224,7 @@ theorem unit_core_zero_lower1129_split :
   have hgc : Continuous g := by
     rw [hg]
     exact (Continuous.div continuous_const (by fun_prop)
-      (fun u => split1129_den_ne (2 * Real.pi * u))).pow 2
+      (fun u => split1129_den_ne_z4m8p (2 * Real.pi * u))).pow 2
   have hhc : Continuous h := by
     rw [hh]
     exact continuous_const.mul (hgc.comp (continuous_const.mul continuous_id))
