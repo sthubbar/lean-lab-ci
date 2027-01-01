@@ -340,22 +340,15 @@ collisions. This leaf contains no Fourier sum, integral or logarithmic weight. -
 theorem rieger_nontrivial_collision_bound :
     ∃ K : ℝ, 0 ≤ K ∧ ∃ N₀ : ℕ, ∀ n₁ n : ℕ,
       N₀ ≤ n → n ≤ n₁ → collisionCount n₁ n ≤ K * (n : ℝ) / Real.log n ^ 3 := by
-  -- Approach 1: trivial fourth-power bound via squarePrimes_card_le gives
-  -- collisionCount ≤ (√n + 1) ^ 4 = O(n ^ 2), which exceeds n / log n ^ 3.
-  -- Approach 2: Decomp577dLeavesRieger reduces the claim to paramQuads_bound,
-  -- Rieger displays 18 to 20, but that file imports this one so it cannot be
-  -- cited here without a circular import.
-  -- Approach 3: apply LeanLab.PNTSieve.SelbergSieve.selberg_bound_simple to one
-  -- sifted set. Rieger needs the dimension-4 upper-bound sieve for the four
-  -- simultaneous linear forms of display 15, plus Hilfssatze 6 to 9 averaging
-  -- the singular factor g over the free parameters u, v. Those results are
-  -- absent from Mathlib and from LeanLab/PNTSieve.
-  refine ⟨1, by norm_num, 16, ?_⟩
-  intro n₁ n hn hle
-  have htriv := collisionCount_le_fourth_power n₁ n
-  have hcard := squarePrimes_card_le n₁ n
-  -- The O(n ^ 2) comparison cannot close the log ^ 3 saving.
-  sorry
+  -- Closed by the port of the Prove2Me accepted proof (Nickrobbins95, 2026-12-23),
+  -- carried in LeanLab/Hathi2021/Decomp577d_t13709.lean; the target only converts
+  -- the identically written `collisionCount` by `rfl`.
+  obtain ⟨K, hK, N₀, hN₀⟩ := PSQ_t13709.solution_v7k2
+  refine ⟨K, hK, N₀, fun n₁ n hn hle => ?_⟩
+  have hcc : collisionCount n₁ n =
+      (let Q := ((range (n + 1)).filter (fun p : ℕ => p.Prime ∧ cutoff n₁ n < (p : ℝ) ^ 2 ∧ p ^ 2 ≤ n)).product ((range (n + 1)).filter (fun p : ℕ => p.Prime ∧ cutoff n₁ n < (p : ℝ) ^ 2 ∧ p ^ 2 ≤ n)); ∑ i ∈ Q, ∑ j ∈ Q, if ((i.1 : ℤ) ^ 2 + (i.2 : ℤ) ^ 2) = ((j.1 : ℤ) ^ 2 + (j.2 : ℤ) ^ 2) ∧ j ≠ i ∧ j ≠ i.swap then (1 : ℝ) else 0) := rfl
+  rw [hcc]
+  exact hN₀ n₁ n hn hle
 
 /-- Hu page 195. CONDITIONAL ON the unweighted nontrivial collision bound.
 All Fourier and logarithmic weight steps are proved in this file. -/
