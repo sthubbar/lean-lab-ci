@@ -4,7 +4,8 @@ The principal main term uses the section approached from below. The reference
 window ends at x. A separate estimate handles the nonprincipal characters.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.SPLIT_P02_buchstab
+import LeanLab.BHP1997.P02PrimeCell
+import LeanLab.BHP1997.SPLIT_P02_prime_density
 
 namespace LeanLab.BHP1997.P02Buchstab.Task915
 
