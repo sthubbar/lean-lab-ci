@@ -10,6 +10,7 @@ logarithmic comparison that lifts the tail maximum bound to the ratio bound. The
 AI-written Lean code. Checked only by the Lean kernel.
 -/
 import LeanLab.Verifications.Statements
+import LeanLab.Verifications.RatioReductionTask72
 
 namespace LeanLab.Verifications
 
@@ -21,7 +22,8 @@ Real.log (Real.log n)`. This is the lowest slice of the exhaustive verification 
 target bound; the split cuts the verified range into consecutive segments. -/
 theorem gvltr_ratio_leaf_low : ∀ n : ℕ, Even n → 6 ≤ n → n ≤ 300000000 →
     (minGB n : ℝ) < 1.603 * Real.log n ^ 2 * Real.log (Real.log n) := by
-  sorry
+  intro n hn h6 hN
+  exact LeanLab.GvLtR1989.gvltr_ratio_upTo2 n hn h6 (le_trans hN (by norm_num))
 
 /-- LEAF middle segment of the verified range: for every even `n` with
 `300000000 < n ≤ 10 ^ 9`, the least prime `minGB n` in a Goldbach partition is below
@@ -30,7 +32,8 @@ exhaustive verification behind the target bound; the split cuts the verified ran
 consecutive segments. -/
 theorem gvltr_ratio_leaf_middle : ∀ n : ℕ, Even n → 300000000 < n → n ≤ 10 ^ 9 →
     (minGB n : ℝ) < 1.603 * Real.log n ^ 2 * Real.log (Real.log n) := by
-  sorry
+  intro n hn hgt hN
+  exact LeanLab.Verifications.RatioReductionTask72.ratio_middle_of_small n hn (by omega) hN
 
 /-- LEAF tail maximum bound: for every even `n` with `10 ^ 9 < n ≤ 2 * 10 ^ 10`, the least
 prime `minGB n` in a Goldbach partition is at most 2029. This is the uniform upper bound on
@@ -46,7 +49,25 @@ pure estimate, with room to spare at the boundary, needed to turn the tail maxim
 into the ratio bound. -/
 theorem gvltr_ratio_leaf_tail_log : ∀ n : ℕ, 10 ^ 9 ≤ n →
     (2029 : ℝ) < 1.603 * Real.log n ^ 2 * Real.log (Real.log n) := by
-  sorry
+  intro n hn
+  have hnR : ((10 ^ 9 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have h1 : (20.7 : ℝ) ≤ Real.log (n : ℝ) := by
+    have hbase : (20.7 : ℝ) ≤ Real.log ((10 ^ 9 : ℕ) : ℝ) :=
+      LeanLab.Verifications.RatioReductionTask72.log_1e9_lower
+    exact le_trans hbase (Real.log_le_log (by norm_num) hnR)
+  have h1pos : (0 : ℝ) < 20.7 := by norm_num
+  have h2 : (3 : ℝ) ≤ Real.log (Real.log (n : ℝ)) := by
+    have hbase : (3 : ℝ) ≤ Real.log (20.7 : ℝ) :=
+      LeanLab.Verifications.RatioReductionTask72.log_207_lower
+    exact le_trans hbase (Real.log_le_log h1pos h1)
+  have hlogpos : 0 < Real.log (n : ℝ) := by linarith
+  have hllpos : 0 < Real.log (Real.log (n : ℝ)) := by linarith
+  have hsq : (20.7 : ℝ) ^ 2 ≤ Real.log (n : ℝ) ^ 2 :=
+    pow_le_pow_left₀ (by norm_num) h1 2
+  have hprod : (20.7 : ℝ) ^ 2 * 3 ≤
+      Real.log (n : ℝ) ^ 2 * Real.log (Real.log (n : ℝ)) :=
+    mul_le_mul hsq h2 (by norm_num) (by positivity)
+  nlinarith [hprod]
 
 /-- The ratio bound on the whole target range, assembled from the four leaves. The low and
 middle leaves cover every `n ≤ 10 ^ 9` in range; above `10 ^ 9` the tail maximum bound and
