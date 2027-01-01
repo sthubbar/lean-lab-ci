@@ -59,7 +59,7 @@ theorem leaf_wu_R2_large_dyadic_pps_coprime_removal_error_algebra
       4 * Q' ^ 2 * (C * Real.log x ^ 3 *
           (x ^ θ * ((⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊ : ℕ) : ℝ) / x + 1)) ≤
         K * Q' * x ^ θ / Real.log x ^ (A + 5) := by
-  sorry
+  exact _root_.LeanLab.Cai2002.leaf_wu_R2_case1_general_error_algebra θ ε A C B hε hθ1 hθ2 hA hC hB
 
 open Classical in
 /-- ASSEMBLY: combine the pointwise removal, the character-free count, the block
