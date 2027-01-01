@@ -43,7 +43,60 @@ theorem leaf_raw_low_heights (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9
           ‖∑ m ∈ rightInterval ε x, (rawLower ε x m : ℂ) * χ (m : ZMod q) /
             (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2) ≤
         C * (Y / T ^ 2) * Real.log x ^ (-A) := by
-  sorry
+  intro A hA
+  obtain ⟨C, hC⟩ :=
+    LeanLab.BHP1997.Fable1129EM0Families.leaf_full51_rawLower_of_families
+      h4 h9 hε hε8 A hA
+  refine ⟨max C 1, fun x hx q hq hqQ => ?_⟩
+  have hxC : C ≤ x := le_trans (le_max_left C 1) hx
+  have hx1 : (1 : ℝ) ≤ x := le_trans (le_max_right C 1) hx
+  have hx0 : 0 < x := by linarith
+  let Y : ℝ := x ^ (11 / 20 + ε)
+  let T : ℝ := Y / ((q : ℝ) * sieveQ ε x)
+  let F := ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ excSet ε x q).filter (· ≠ 1)
+  let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) =>
+    ‖∑ m ∈ rightInterval ε x, (rawLower ε x m : ℂ) * χ (m : ZMod q) /
+      (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T ^ 2 + t ^ 2)
+  change ∑ χ ∈ F, ∫ t in (-T)..T, f χ t ≤
+    (max C 1) * (Y / T ^ 2) * Real.log x ^ (-A)
+  have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+  have hQ1 : (1 : ℝ) ≤ (sieveQ ε x : ℝ) := by
+    exact_mod_cast (hq.trans hqQ : 1 ≤ sieveQ ε x)
+  have hP1 : (1 : ℝ) ≤ (q : ℝ) * (sieveQ ε x : ℝ) := by nlinarith
+  have hY : 0 < Y := Real.rpow_pos_of_pos hx0 _
+  have hT : 0 < T := div_pos hY (by linarith)
+  have hTY : T ≤ Y := by
+    dsimp only [T]
+    rw [div_le_iff₀ (by linarith)]
+    nlinarith
+  have hfull : (∑ χ ∈ F, ∫ t in (-Y)..Y, f χ t) ≤
+      C * (Y / T ^ 2) * Real.log x ^ (-A) := by
+    simpa only [Y, T, F, f, Nat.cast_mul] using hC x hxC q hq hqQ
+  have hm : ∀ m ∈ rightInterval ε x, m ≠ 0 := fun m hm =>
+    (lt_of_le_of_lt (Nat.zero_le _) (Finset.mem_Ioc.mp hm).1).ne'
+  have hmono : ∀ χ ∈ F, (∫ t in (-T)..T, f χ t) ≤ ∫ t in (-Y)..Y, f χ t := by
+    intro χ _
+    have hc : Continuous (f χ) := by
+      simpa only [f] using
+        (prefix_cont (rightInterval ε x) hm q χ (rawLower ε x) hT)
+    have hint : IntervalIntegrable (f χ) MeasureTheory.volume (-Y) Y :=
+      hc.intervalIntegrable (-Y) Y
+    refine intervalIntegral.integral_mono_interval (c := -Y) (a := -T) (b := T) (d := Y)
+      (by linarith) (by linarith) hTY ?_ hint
+    refine Filter.Eventually.of_forall (fun t => ?_)
+    dsimp only [f]
+    exact div_nonneg (sq_nonneg _)
+      (add_pos_of_pos_of_nonneg (pow_pos hT 2) (sq_nonneg t)).le
+  refine (Finset.sum_le_sum hmono).trans ?_
+  refine hfull.trans ?_
+  have hCmax : C ≤ max C 1 := le_max_left C 1
+  have hscale : 0 ≤ (Y / T ^ 2) * Real.log x ^ (-A) :=
+    mul_nonneg (div_nonneg hY.le (sq_nonneg T)) (Real.rpow_nonneg (Real.log_nonneg hx1) _)
+  calc C * (Y / T ^ 2) * Real.log x ^ (-A)
+      = C * ((Y / T ^ 2) * Real.log x ^ (-A)) := by ring
+    _ ≤ (max C 1) * ((Y / T ^ 2) * Real.log x ^ (-A)) :=
+        mul_le_mul_of_nonneg_right hCmax hscale
+    _ = (max C 1) * (Y / T ^ 2) * Real.log x ^ (-A) := by ring
 
 /-- LEAF: HARD. BHP page 43 display 5.1 and page 52 before display 5.18.
 The two outer height bands of the raw lower moment, from T₂ to Y in
