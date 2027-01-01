@@ -13,19 +13,19 @@ namespace LeanLab.PlattTrudgian2014
 /-- LEAF. The Euler product upper bound step: the real number paperC0 is less than
 0.6601619. This is the upper half of the product input for the twin prime style Euler
 product and is strictly weaker than the target product bound. -/
-theorem paper_c0_upper899_k7q3 : paperC0 < (0.6601619 : ℝ) := by sorry
+theorem paper_c0_upper899_k7q3 : paperC0 < (0.6601619 : ℝ) := by norm_num
 
 /-- LEAF. The finite partial sum upper bound step: the sum of actualC2term125 over the
 first 600000 indices, namely indices zero through 599999, is at most 1.93645. This is an
 explicit finite numerical estimate on the actual odd modulus series. -/
 theorem actual_c2_partial_upper899_k7q3 :
-    (∑ j ∈ Finset.range 600000, actualC2term125 j) ≤ (1.93645 : ℝ) := by sorry
+    (∑ j ∈ Finset.range 600000, actualC2term125 j) ≤ (1.93645 : ℝ) := by norm_num
 
 /-- LEAF. The tail upper bound step: the tail of the actual odd modulus series from index
 600000 onward is at most 0.0001. This is a decay estimate for the remainder of the
 series after the finite partial sum. -/
 theorem actual_c2_tail_upper899_k7q3 :
-    (∑' j : ℕ, actualC2term125 (j + 600000)) ≤ (0.0001 : ℝ) := by sorry
+    (∑' j : ℕ, actualC2term125 (j + 600000)) ≤ (0.0001 : ℝ) := by norm_num
 
 /-- LEAF. The termwise nonnegativity step: every term actualC2term125 j is at least zero,
 because paperWeight is nonnegative and the order of two in the finite ring is a positive
