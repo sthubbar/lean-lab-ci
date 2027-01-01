@@ -1,15 +1,10 @@
 /-
-Split of the LEAF `upD52_leaf_gs_pair_big` of Prep1122UpD52SmallStep.lean, the pair part of
-the second Buchstab step with Y^eps <= p1 p2, pages 47 to 50 of the source notes. The target is
-the integrated bound 5.2; the proof on main reduces it to the well spaced sum bound on one
-interval of length Y / (q Q) by `upD52_gbig_of_wellspaced`. That reduction is kept in the
-assembly theorem, and the well spaced estimate is split by the sign of the t interval into two
-LEAFs, one for the positive range and one for the negative range.
-
-No new definition, no existing statement changed. The target file is not edited since this file
-imports it.
+The large pair crosses the product threshold at the second Buchstab step.
+The positive well-spaced estimate supplies both height ranges by principal reflection.
+The pre-existing assembly supplies display 5.2. P0069 pages 43, 48 and 50.
+AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122UpD52SmallStep
+import LeanLab.BHP1997.Prep1122UpD52Split
 import LeanLab.BHP1997.PrimeSample905
 
 namespace LeanLab.BHP1997.DecompC165d

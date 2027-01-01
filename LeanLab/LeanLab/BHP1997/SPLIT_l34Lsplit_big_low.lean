@@ -7,7 +7,7 @@ exactly and is proved from the two leaves with the uniform summation helper
 below; it does not use the target split leaf. No existing statement changed,
 no new definition. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.SPLIT_l34L_g_big_block
+import LeanLab.BHP1997.Lemma34DyadicGlue51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b

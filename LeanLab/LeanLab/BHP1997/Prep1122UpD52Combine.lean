@@ -16,17 +16,10 @@ written exactly in the form of `upD52_lemma34_52` in `Prep1122UpD52Split`.
 No new definition, no sorry. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1122UpD52Split
+import LeanLab.BHP1997.Lemma34Glue51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
-
-/-- Cauchy's inequality for J complex numbers: |u_1 + ... + u_J|^2 <= J sum |u_j|^2. PROVED. -/
-theorem upD52_sq_sum_le {ι : Type*} (s : Finset ι) (u : ι → ℂ) :
-    ‖∑ j ∈ s, u j‖ ^ 2 ≤ (s.card : ℝ) * ∑ j ∈ s, ‖u j‖ ^ 2 := by
-  calc ‖∑ j ∈ s, u j‖ ^ 2 ≤ (∑ j ∈ s, ‖u j‖) ^ 2 := by
-        gcongr
-        exact norm_sum_le _ _
-    _ ≤ (s.card : ℝ) * ∑ j ∈ s, ‖u j‖ ^ 2 := sq_sum_le_card_mul_sum_sq
 
 /-- One t range of 5.2 for a sum of J pieces: if b is the sum of d_0, ..., d_(J-1) on S, the
 window integral of b is at most J times the sum of the window integrals of the pieces. PROVED. -/

@@ -13,15 +13,13 @@ from the blocks to f is `upD52_combine_blocks`, PROVED. The one LEAF is Lemma 30
 No new definition. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1122UpD52Combine
+import LeanLab.BHP1997.SPLIT_upD52_leaf_lemma30_block
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 
-/-- LEAF: P0069 page 44, Lemma 30, the conclusion 5.2 of page 43 for the principal character,
-for one dyadic block: b_m = sum over n ~ N, nl = m of a_n psi(l, w), with (a_n) satisfying 3.1,
-w = exp(log^(9/10) x) of page 25, and N at most Y^(1/2 + theta2/4 - eps), the range 5.5. Here
-n ~ N is read as N <= n < 2N, and the constant is uniform in N, as the paper uses it in
-Lemma 34. CONDITIONAL on the cited Theorem 4 and Lemma 9. Class HARD. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the positive-height estimates for G1 and G2.
+P0069 pages 43 and 44. -/
 theorem upD52_leaf_lemma30_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -41,7 +39,7 @@ theorem upD52_leaf_lemma30_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A) := by
-  sorry
+  exact upD52_leaf_lemma30_block_split h4 h9 hε hε8 a ha c hc
 
 /-- The dyadic cut of a divisor sum with n at most Z into the blocks 2^j <= n < 2^(j+1),
 j <= log_2 floor(Z), with the coefficient cut off above Z. PROVED. -/

@@ -13,7 +13,8 @@ otherwise the negative and the positive tail estimates are added.
 New file, no new definition, no existing statement changed. AI wrote the Lean code.
 Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122UpD52BigBlocks
+import LeanLab.BHP1997.Lemma34Glue51
+import LeanLab.BHP1997.UpD52PrincipalReflection
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -47,32 +48,6 @@ theorem upD52_leaf_lemma33_block_empty_vanish {ε : ℝ}
     linarith [hcond.1.2]
   rw [hfilt, Finset.sum_empty, mul_zero]
 
-/-- LEAF: the negative Mellin tail of the block bound. With Y = x ^ (11/20+eps) and
-a = Y / (q * sieveQ eps x), the integral of ‖S(t)‖^2 / (a^2 + t^2) over
-t in [-Y, -exp((log x)^(1/3))], where S(t) is the character sum over rightInterval eps x of
-c x P m against the principal character modulo q, m ^ (-1/2 - it), is at most
-C * (Y / a^2) * log x ^ (-A). One estimate, the negative half of the block bound. HARD. -/
-theorem upD52_leaf_lemma33_block_neg_tail (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
-    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
-    (c : ℝ → ℕ → ℕ → ℝ)
-    (hc : ∀ x P k, c x P k = ∑ n ∈ k.divisors.filter (fun n : ℕ =>
-          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
-        a x n * ∑ p ∈ (k / n).primeFactors.filter (fun p : ℕ =>
-            ((Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
-              (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC1 ε) ∧
-            (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ)) ∧ (P ≤ p ∧ p < 2 * P)),
-          upperRough (k / n / p) (p : ℝ)) :
-    ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ P : ℕ, 1 ≤ P →
-      (P : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ upperC1 ε → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
-      (∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (Real.log x ^ (1 / 3 : ℝ))),
-          ‖∑ m ∈ rightInterval ε x, (c x P m : ℂ) *
-              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
-        C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
-          Real.log x ^ (-A) := by
-  sorry
-
 /-- LEAF: the positive Mellin tail of the block bound. With Y = x ^ (11/20+eps) and
 a = Y / (q * sieveQ eps x), the integral of ‖S(t)‖^2 / (a^2 + t^2) over
 t in [exp((log x)^(1/3)), Y], where S(t) is the character sum over rightInterval eps x of
@@ -98,6 +73,34 @@ theorem upD52_leaf_lemma33_block_pos_tail (h4 : Thm4.Theorem4Paper) (h9 : MeanVa
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A) := by
   sorry
+
+/-- CONDITIONAL on Theorem 4, Lemma 9 and upD52_leaf_lemma33_block_pos_tail.
+The negative principal Mellin tail equals the positive tail by reflection.
+P0069 pages 43 and 48. -/
+theorem upD52_leaf_lemma33_block_neg_tail (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
+    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
+    (c : ℝ → ℕ → ℕ → ℝ)
+    (hc : ∀ x P k, c x P k = ∑ n ∈ k.divisors.filter (fun n : ℕ =>
+          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
+        a x n * ∑ p ∈ (k / n).primeFactors.filter (fun p : ℕ =>
+            ((Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧
+              (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC1 ε) ∧
+            (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ)) ∧ (P ≤ p ∧ p < 2 * P)),
+          upperRough (k / n / p) (p : ℝ)) :
+    ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ P : ℕ, 1 ≤ P →
+      (P : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ upperC1 ε → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      (∫ t in (-x ^ (11 / 20 + ε))..(-Real.exp (Real.log x ^ (1 / 3 : ℝ))),
+          ‖∑ m ∈ rightInterval ε x, (c x P m : ℂ) *
+              (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
+        C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
+          Real.log x ^ (-A) := by
+  intro A hA
+  obtain ⟨C, hC⟩ := upD52_leaf_lemma33_block_pos_tail h4 h9 hε hε8 a ha c hc A hA
+  refine ⟨C, fun x hx P hxP hP q hq1 hqQ => ?_⟩
+  rw [upD52_principal_integral_reflect]
+  exact hC x hx P hxP hP q hq1 hqQ
 
 /-- The exact statement of upD52_leaf_lemma33_block, proved from the three LEAFs
 upD52_leaf_lemma33_block_empty_vanish, upD52_leaf_lemma33_block_neg_tail and

@@ -6,7 +6,8 @@ sealed statement exactly and is proved from the two leaves with the uniform summ
 helper below; it does not use the sealed theorem. No existing statement changed, no new
 definition. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122Lemma34Leaves51
+import LeanLab.BHP1997.SPLIT_l34Lsplit_big_low
+import LeanLab.BHP1997.SPLIT_l34Lsplit_big_high
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -178,12 +179,8 @@ private theorem l34LsplitU_gbig {ε : ℝ} {κ ι : Type*} (e : ℕ) (Ix : ℝ �
       ((mul_le_mul_of_nonneg_right hfrac2 (mul_nonneg (abs_nonneg _) hX)).trans ?_)
     rw [one_mul, mul_assoc (max (max C |C|) (max (max CI C0) (Real.exp 1)))]
     exact mul_le_mul_of_nonneg_right hCa hX
-/-- LEAF 1 of 2: the block estimate for the part of the prime factor sum in the range
-Y^ε <= p < Y^upperC1 with p <= Y^(1/16), for one dyadic block Nat.log 2 n = ji.1,
-Nat.log 2 p = ji.2, uniform in ji, with the exceptional set, its cardinality bound and
-the character integral estimate. This is the lower half of the prime range, so the
-estimate is strictly weaker than the block estimate for the full coefficient.
-Conditional on the two hypotheses h4 and h9. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9, `l34Lsplit_low_lower` and
+`l34Lsplit_low_upper`. P0069 pages 43, 49 and 50. -/
 theorem l34Lsplit_big_low (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -206,14 +203,10 @@ theorem l34Lsplit_big_low (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34Lsplit_big_low_split h4 h9 hε hε8 a ha
 
-/-- LEAF 2 of 2: the block estimate for the part of the prime factor sum in the range
-Y^ε <= p < Y^upperC1 with Y^(1/16) < p, for one dyadic block Nat.log 2 n = ji.1,
-Nat.log 2 p = ji.2, uniform in ji, with the exceptional set, its cardinality bound and
-the character integral estimate. This is the upper half of the prime range, so the
-estimate is strictly weaker than the block estimate for the full coefficient.
-Conditional on the two hypotheses h4 and h9. -/
+/-- CONDITIONAL on Theorem 4, Lemma 9, `l34Lsplit_high_lower` and
+`l34Lsplit_high_upper`. P0069 pages 43, 49 and 50. -/
 theorem l34Lsplit_big_high (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -236,7 +229,7 @@ theorem l34Lsplit_big_high (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34Lsplit_big_high_split h4 h9 hε hε8 a ha
 
 /-- The sealed statement of `l34L_g_big_block` of Prep1122Lemma34Leaves51, assembled from
 `l34Lsplit_big_low` and `l34Lsplit_big_high` by splitting the prime factor sum at

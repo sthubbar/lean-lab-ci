@@ -5,7 +5,7 @@ height range and the positive height range. The assembly joins the three excepti
 by union and uses additivity of the interval integral on the two adjacent ranges.
 No new definition and no existing statement changed.
 -/
-import LeanLab.BHP1997.SPLIT_l34s_gs_lemma30
+import LeanLab.BHP1997.Lemma34Glue51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -174,6 +174,8 @@ theorem leaf_l34s_lemma30_neg
     rw [Finset.sum_congr rfl (fun χ' _ => hpoint χ')]
     exact hint'
 
+/-- CONDITIONAL on Theorem 4, Lemma 9 and the positive-height estimate.
+The negative-height estimate follows by character conjugation. P0069 pages 43 and 44. -/
 theorem leaf_l34s_lemma30_gen_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (b : ℝ → ℕ → ℝ) {B : ℝ}
     (hb : ∃ C : ℝ, ∀ x n, |b x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)

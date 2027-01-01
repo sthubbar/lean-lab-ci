@@ -10,8 +10,7 @@ pieces costs L in the size of E and L^2 in the integral, absorbed since A and A'
 Pointwise it is Cauchy's inequality `upD52_sq_sum_le`.
 No new definition. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122Lemma34Split51
-import LeanLab.BHP1997.Prep1122UpD52Combine
+import LeanLab.BHP1997.Lemma34Glue51
 
 namespace LeanLab.BHP1997.S113L34Combine51
 open Classical Complex Decomp132 DecompC165b LeanLab.BHP1997.DecompC165d

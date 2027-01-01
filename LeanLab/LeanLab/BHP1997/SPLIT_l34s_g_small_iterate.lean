@@ -22,8 +22,9 @@ the three LEAFs and the PROVED `l34s_add` and `l34s_neg`.
 No new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122Lemma34Split51
+import LeanLab.BHP1997.Lemma34Glue51
 import LeanLab.BHP1997.SPLIT_l34s_gs_lemma30
+import LeanLab.BHP1997.SPLIT_leaf_l34s_gs_iterate
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -81,9 +82,11 @@ theorem leaf_l34s_gs_lemma33 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9
             Real.log x ^ (-A') := by
   sorry
 
-/-- LEAF: P0069 page 50, proof of Lemma 34, the rest of the iteration: the terms n p1 p2 n2 with
+/-- CONDITIONAL on Theorem 4, Lemma 9, the general Lemma 30 estimate and
+the two remaining estimates at the third prime.
+P0069 page 50, proof of Lemma 34, the rest of the iteration: the terms n p1 p2 n2 with
 w <= p2 < p1 and p1 p2 < Y^eps "need only decompose again if p1 ... pj < Y^eps ... The process
-terminates after O(L^(1/10)) steps", in the same fashion as case ii of Lemma 13 on page 26, for
+terminates after O(L^(1/10)) steps", in the same fashion as case ii of Lemma 13 on page 29, for
 5.1 on page 43 with the page 19 set E and its size from page 3. CONDITIONAL on the cited Theorem 4
 and Lemma 9. HARD. -/
 theorem leaf_l34s_gs_iterate (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
@@ -108,7 +111,7 @@ theorem leaf_l34s_gs_iterate (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact leaf_l34s_gs_iterate_split h4 h9 hε hε8 a ha
 
 /-- P0069 page 50, the Buchstab step of the iteration for one `l = m / n`: for `w <= p1 < Z`,
 `psi(l/p1, p1) = psi(l/p1, w) - sum over w <= p2 < p1 of psi(l/p1/p2, p2)`, with the `p2` sum split
