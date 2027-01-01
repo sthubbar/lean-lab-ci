@@ -51,7 +51,8 @@ theorem LEAF_g_piece_bounded_by_one
 
 /-- LEAF: The mean square of the g-piece over non-principal characters satisfies the required
 bound with an exceptional set of size O(q^{1/2} L^{-2A}). This is the application of
-Lemma 34 and Lemma 29 to the g-piece on page 53. -/
+Lemma 34 and Lemma 29 to the g-piece on page 53.
+CONDITIONAL on Theorem 4, Lemma 9 and the open estimates of Lemma 34. -/
 theorem LEAF_g_piece_mean_square_bound
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -67,7 +68,7 @@ theorem LEAF_g_piece_mean_square_bound
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((upperG ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_g_mean_square_printed_split h4 h9 hε hε8
 
 /-- LEAF: The exceptional set E for the g-piece can be taken to be a subset of the exceptional
 set from the full non-principal mean square, and its cardinality satisfies the same bound. -/

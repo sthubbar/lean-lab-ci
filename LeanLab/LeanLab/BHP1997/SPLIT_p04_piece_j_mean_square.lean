@@ -78,154 +78,8 @@ theorem p04_piece_j_divisor_bound (ε : ℝ) :
           mul_le_mul_of_nonneg_right hc hω0
       _ ≤ (k.divisors.card : ℝ) ^ 2 := by nlinarith
 
-/-- Reindexing of the j-piece sum over pairs `p1 p2` of prime factors as a sum over the divisors `n` of `k` below the threshold power of `Y`, with the weight on `n` written as a sum over the prime divisors `p1` of `n` of the indicator that `n / p1` is a prime below `p1` in the displayed ranges. -/
-private theorem j_convolution_sum_form_2v6g {ε : ℝ} {Y : ℝ} (hY0 : 0 < Y) {k : ℕ} (hk0 : k ≠ 0) :
-    upperJ ε Y k =
-      ∑ n ∈ k.divisors.filter (fun n : ℕ =>
-          (n : ℝ) ≤ Y ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
-        (∑ p1 ∈ n.primeFactors.filter (fun p : ℕ =>
-            Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε),
-          if (n / p1).Prime ∧ Y ^ upperC1 ε ≤ ((n / p1 : ℕ) : ℝ) ∧
-              ((n / p1 : ℕ) : ℝ) < (p1 : ℝ) then (1 : ℝ) else 0) *
-          upperRough (k / n) (Y ^ upperC1 ε) := by
-  have hbd : Y ^ upperC4 ε * Y ^ upperC4 ε =
-      Y ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) := by
-    rw [← Real.rpow_add hY0]
-    congr 1
-    unfold upperC4
-    ring
-  simp only [Finset.sum_mul, ite_mul, one_mul, zero_mul]
-  simp only [← Finset.sum_filter]
-  symm
-  refine Eq.trans (Finset.sum_comm'
-    (t' := k.primeFactors.filter (fun p : ℕ => Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε))
-    (s' := fun p1 => ((k / p1).primeFactors.filter
-      (fun p : ℕ => Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < (p1 : ℝ))).image (fun p2 => p1 * p2))
-    ?_) ?_
-  · intro n p1
-    simp only [Finset.mem_filter, Nat.mem_divisors, Nat.mem_primeFactors, Finset.mem_image]
-    constructor
-    · rintro ⟨⟨⟨hnk, _⟩, hnb⟩, ⟨⟨hp1, hp1n, hn0⟩, hlo1, hhi1⟩, hpp, hlo2, hhi2⟩
-      have hp1k : p1 ∣ k := hp1n.trans hnk
-      have hmul : p1 * (n / p1) = n := Nat.mul_div_cancel' hp1n
-      refine ⟨⟨n / p1, ⟨⟨hpp, ?_, ?_⟩, hlo2, hhi2⟩, hmul⟩, ⟨hp1, hp1k, hk0⟩, hlo1, hhi1⟩
-      · refine Nat.dvd_div_of_mul_dvd ?_
-        rw [hmul]; exact hnk
-      · exact (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hk0) hp1k) hp1.pos).ne'
-    · rintro ⟨⟨p2, ⟨⟨hpp, hp2d, hkp⟩, hlo2, hhi2⟩, rfl⟩, ⟨hp1, hp1k, _⟩, hlo1, hhi1⟩
-      have hp1p : 0 < p1 := hp1.pos
-      have hdiv : p1 * p2 ∣ k := by
-        have := Nat.mul_dvd_mul_left p1 hp2d
-        rwa [Nat.mul_div_cancel' hp1k] at this
-      have hn0 : p1 * p2 ≠ 0 := (Nat.mul_pos hp1p hpp.pos).ne'
-      have hq : p1 * p2 / p1 = p2 := Nat.mul_div_cancel_left p2 hp1p
-      refine ⟨⟨⟨hdiv, hk0⟩, ?_⟩, ⟨⟨hp1, dvd_mul_right _ _, hn0⟩, hlo1, hhi1⟩, ?_⟩
-      · have h1 : (p2 : ℝ) < p1 := by exact_mod_cast hhi2
-        have h2 : ((p1 * p2 : ℕ) : ℝ) ≤ (p1 : ℝ) * (p1 : ℝ) := by
-          push_cast
-          exact mul_le_mul_of_nonneg_left h1.le (Nat.cast_nonneg _)
-        have h3 : (p1 : ℝ) * (p1 : ℝ) ≤ Y ^ upperC4 ε * Y ^ upperC4 ε :=
-          mul_le_mul hhi1.le hhi1.le (Nat.cast_nonneg _) (Real.rpow_nonneg hY0.le _)
-        rw [← hbd]
-        exact h2.trans h3
-      · rw [hq]; exact ⟨hpp, hlo2, hhi2⟩
-  · unfold upperJ
-    refine Finset.sum_congr rfl (fun p1 hp1 => ?_)
-    have hp1' := (Finset.mem_filter.mp hp1).1
-    have hp1p : 0 < p1 := (Nat.prime_of_mem_primeFactors hp1').pos
-    rw [Finset.sum_image (fun a _ b _ hab => Nat.eq_of_mul_eq_mul_left hp1p hab)]
-    refine Finset.sum_congr rfl (fun p2 _ => ?_)
-    rw [Nat.div_div_eq_div_mul]
-
-/-- A prime dividing a product of two primes is one of the two. -/
-private theorem prime_dvd_prime_mul_2v6g {p r s : ℕ} (hp : Nat.Prime p) (hr : Nat.Prime r)
-    (hs : Nat.Prime s) (h : p ∣ r * s) : p = r ∨ p = s := by
-  rcases (Nat.Prime.dvd_mul hp).mp h with h' | h'
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp hr).mp h')
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp hs).mp h')
-
-/-- For any natural number `n`, the sum over the prime divisors `p1` of `n` in the displayed range of the indicator that `n / p1` is a prime below `p1` equals the indicator that `n` is a product `p1 p2` of two primes with `p2` below `p1` in the displayed ranges. At most one such pair exists. -/
-private theorem sum_prime_indicator_eq_2v6g {ε : ℝ} {Y : ℝ} (n : ℕ) :
-    (∑ p1 ∈ n.primeFactors.filter (fun p : ℕ =>
-          Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε),
-        if (n / p1).Prime ∧ Y ^ upperC1 ε ≤ ((n / p1 : ℕ) : ℝ) ∧
-            ((n / p1 : ℕ) : ℝ) < (p1 : ℝ) then (1 : ℝ) else 0) =
-      if ∃ p1 p2 : ℕ, Nat.Prime p1 ∧ Nat.Prime p2 ∧ p1 * p2 = n ∧
-          Y ^ upperC1 ε ≤ (p2 : ℝ) ∧ (p2 : ℝ) < (p1 : ℝ) ∧ (p1 : ℝ) < Y ^ upperC4 ε
-      then (1 : ℝ) else 0 := by
-  by_cases h : ∃ p1 p2 : ℕ, Nat.Prime p1 ∧ Nat.Prime p2 ∧ p1 * p2 = n ∧
-      Y ^ upperC1 ε ≤ (p2 : ℝ) ∧ (p2 : ℝ) < (p1 : ℝ) ∧ (p1 : ℝ) < Y ^ upperC4 ε
-  · rw [ite_eq_left h]
-    obtain ⟨p1, p2, hp1, hp2, hmul, hc1, hc21, hc14⟩ := h
-    have hn0 : n ≠ 0 := by
-      intro h0
-      rw [h0] at hmul
-      rcases mul_eq_zero.mp hmul with h' | h'
-      · exact hp1.ne_zero h'
-      · exact hp2.ne_zero h'
-    have hp1d : p1 ∣ n := by rw [← hmul]; exact dvd_mul_right p1 p2
-    have hp1n : p1 ∈ n.primeFactors := Nat.Prime.mem_primeFactors hp1 hp1d hn0
-    have hc11 : Y ^ upperC1 ε ≤ (p1 : ℝ) := by
-      refine hc1.trans ?_
-      exact_mod_cast hc21.le
-    have hp1f : p1 ∈ n.primeFactors.filter (fun p : ℕ =>
-        Y ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < Y ^ upperC4 ε) :=
-      Finset.mem_filter.mpr ⟨hp1n, hc11, by exact_mod_cast hc14⟩
-    have hdiv : n / p1 = p2 := by
-      rw [← hmul]; exact Nat.mul_div_cancel_left p2 hp1.pos
-    rw [Finset.sum_eq_single p1]
-    · rw [ite_eq_left]
-      exact ⟨by rw [hdiv]; exact hp2, by rw [hdiv]; exact hc1, by rw [hdiv]; exact_mod_cast hc21⟩
-    · intro p hp hpne
-      rw [ite_eq_right]
-      intro h1
-      obtain ⟨hq, _, hqlt⟩ := h1
-      have hp' := Nat.mem_primeFactors.mp (Finset.mem_filter.mp hp).1
-      have hqdiv : n / p ∣ n := Nat.div_dvd_of_dvd hp'.2.1
-      rcases prime_dvd_prime_mul_2v6g hp'.1 hp1 hp2 (by rw [hmul]; exact hp'.2.1) with hpr | hpr
-      · exact hpne hpr
-      · rcases prime_dvd_prime_mul_2v6g hq hp1 hp2 (by rw [hmul]; exact hqdiv) with hqr | hqr
-        · rw [hqr, hpr] at hqlt
-          linarith
-        · rw [hqr, hpr] at hqlt
-          linarith
-    · intro hne
-      exact absurd hp1f hne
-  · rw [ite_eq_right h]
-    apply Finset.sum_eq_zero
-    intro p hp
-    rw [ite_eq_right]
-    intro h1
-    obtain ⟨hq, hcq1, hqlt⟩ := h1
-    have hp' := Nat.mem_primeFactors.mp (Finset.mem_filter.mp hp).1
-    have hpf := Finset.mem_filter.mp hp
-    exact h ⟨p, n / p, hp'.1, hq, Nat.mul_div_cancel' hp'.2.1, by exact_mod_cast hcq1,
-      by exact_mod_cast hqlt, by exact_mod_cast hpf.2.2⟩
-
-/-- LEAF: the j-piece coefficient equals the displayed convolution sum over divisors n of k at most the threshold power of Y, where the weight on n is one exactly when n is the product of two primes p1 p2 with Y^c1 <= p2 < p1 < Y^c4, which is the identity needed to feed it into the display 5.1 estimate. -/
-theorem p04_piece_j_convolution {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (x : ℝ)
-    (hx : 2 ≤ x ^ (11 / 20 + ε)) (k : ℕ) (hk : k ∈ rightInterval ε x) :
-    upperJ ε (x ^ (11 / 20 + ε)) k =
-      ∑ n ∈ k.divisors.filter (fun n : ℕ =>
-          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
-        (if ∃ p1 p2 : ℕ,
-            Nat.Prime p1 ∧ Nat.Prime p2 ∧ p1 * p2 = n ∧
-            (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p2 : ℝ) ∧
-            (p2 : ℝ) < (p1 : ℝ) ∧
-            (p1 : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε
-          then (1 : ℝ) else 0) *
-          upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) := by
-  have hk0 : k ≠ 0 := by
-    unfold rightInterval at hk
-    have := (Finset.mem_Ioc.mp hk).1
-    omega
-  have hY0 : 0 < x ^ (11 / 20 + ε) := by linarith
-  rw [j_convolution_sum_form_2v6g hY0 hk0]
-  apply Finset.sum_congr rfl
-  intro n hn
-  rw [sum_prime_indicator_eq_2v6g (ε := ε) (Y := x ^ (11 / 20 + ε)) n]
-
-/-- LEAF: the display 5.1 estimate for a general coefficient given as that convolution sum, producing the exceptional family with its cardinality bound and the weighted horizontal integral estimate for every pair of logarithms A and A-prime. -/
+/-- LEAF: the display 5.1 estimate for a general coefficient given as that convolution sum, producing the exceptional family with its cardinality bound and the weighted horizontal integral estimate for every pair of logarithms A and A-prime.
+CONDITIONAL on Theorem 4, Lemma 9 and the three open Lemma 34 estimates. -/
 theorem p04_piece_j_display_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a b : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -244,7 +98,7 @@ theorem p04_piece_j_display_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34s_lemma34_51 h4 h9 hε hε8 a b ha hrep
 
 private theorem fourier_pairing_2v6g (f : ℝ → ℂ) (h₁ : Integrable f) (h₂ : MemLp f 2)
     (g : 𝓢(ℝ, ℂ)) :

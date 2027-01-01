@@ -47,7 +47,7 @@ theorem upslack_window_integrable (s : Finset ℕ) (g : ℕ → ℂ) (z a b : �
 
 /-- LEAF: P0069 page 53 with Lemma 34 on page 49, applied with a_n the indicator of n = 1, so that b_m is g_m = psi(m, Y^c1), giving 5.1 and 5.2 on page 43, and then Lemma 29 on page 43
 for the characters of F = E_q^c minus the principal character, where the `delta chi` term is zero.
-HARD. -/
+CONDITIONAL on Theorem 4, Lemma 9 and the three open estimates of Lemma 34. -/
 theorem upslack_piece_g_mean_square
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -63,11 +63,11 @@ theorem upslack_piece_g_mean_square
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((upperG ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_g_mean_square_printed_split h4 h9 hε hε8
 
 /-- LEAF: P0069 page 53 with Lemma 34 on page 49, applied with a_n the indicator of the primes Y^c1 <= n < Y^c4, so that b_m is h_m, giving 5.1 and 5.2 on page 43, and then Lemma 29 on page 43
 for the characters of F = E_q^c minus the principal character, where the `delta chi` term is zero.
-HARD. -/
+CONDITIONAL on Theorem 4, Lemma 9 and the three open estimates of Lemma 34. -/
 theorem upslack_piece_h_mean_square
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -83,11 +83,11 @@ theorem upslack_piece_h_mean_square
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((upperH ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_h_mean_square_printed_split h4 h9 hε hε8
 
 /-- LEAF: P0069 page 53 with Lemma 34 on page 49, applied with a_n counting n = p1 p2, Y^c1 <= p2 < p1 < Y^c4, so n < Y^(2 c4) = Y^(1/2 + theta2/4 - 2 eps), and b_m is j_m, giving 5.1 and 5.2 on page 43, and then Lemma 29 on page 43
 for the characters of F = E_q^c minus the principal character, where the `delta chi` term is zero.
-HARD. -/
+CONDITIONAL on Theorem 4, Lemma 9 and the three open estimates of Lemma 34. -/
 theorem upslack_piece_j_mean_square
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -103,11 +103,11 @@ theorem upslack_piece_j_mean_square
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((upperJ ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_j_mean_square_printed_split h4 h9 hε hε8
 
 /-- LEAF: P0069 page 53 with Lemma 33 on page 48, case 5.13, the triangle R or the parallelograms P1, P2, for each kept term of k_m, those for which Lemma 33 applies to some arrangement of the variables, giving 5.1 and 5.2 on page 43, and then Lemma 29 on page 43
 for the characters of F = E_q^c minus the principal character, where the `delta chi` term is zero.
-HARD. -/
+CONDITIONAL on Theorem 4, Lemma 9 and the open Lemma 33 box estimate. -/
 theorem upslack_piece_kept_mean_square
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -123,7 +123,7 @@ theorem upslack_piece_kept_mean_square
                   (fun m : ℕ => y ≤ (m : ℝ) ∧ (m : ℝ) ≤ y + y * z),
                 ((upperKept ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exact p04_piece_kept_mean_square_split h4 h9 hε hε8
 
 /-- The window lies strictly above `Y`. -/
 private theorem upslack_window_gt {ε x : ℝ} {m : ℕ} (hm : m ∈ rightInterval ε x) :

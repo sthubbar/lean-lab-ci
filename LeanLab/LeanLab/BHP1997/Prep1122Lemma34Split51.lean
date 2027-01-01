@@ -19,8 +19,7 @@ g_big by Lemma 5 and Lemma 33, g_small by the iteration.
 New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.DecompC165dBase312
-import LeanLab.BHP1997.Thm4Statement
+import LeanLab.BHP1997.Prep1122Lemma34Leaves51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -91,23 +90,6 @@ theorem l34s_two_le {ε x : ℝ} (hε : 0 < ε) (hx : 4 ≤ x) : 2 ≤ x ^ (11 /
       rw [show (4 : ℝ) = 2 ^ 2 by norm_num]; exact Real.sqrt_sq (by norm_num)
     rw [← h4]; exact Real.sqrt_le_sqrt hx
   linarith
-
-/-- The integrand of 5.1 is continuous in t, for any real coefficients on J and `k > 0`. PROVED. -/
-theorem l34s_cont (ε x : ℝ) (q : ℕ) (χ : DirichletCharacter ℂ q) (c : ℕ → ℝ) {k : ℝ}
-    (hk : 0 < k) :
-    Continuous (fun t : ℝ => ‖∑ m ∈ rightInterval ε x, (c m : ℂ) * χ (m : ZMod q) /
-        (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (k ^ 2 + t ^ 2)) := by
-  refine Continuous.div ?_ ((continuous_const.pow 2).add (continuous_id.pow 2))
-    (fun t => (add_pos_of_pos_of_nonneg (pow_pos hk 2) (sq_nonneg t)).ne')
-  refine (Continuous.norm ?_).pow 2
-  refine continuous_finsetSum _ (fun m hm => ?_)
-  have hm0 : (m : ℂ) ≠ 0 := by
-    have h := (Finset.mem_Ioc.mp hm).1
-    have : 0 < m := lt_of_le_of_lt (Nat.zero_le _) h
-    exact_mod_cast this.ne'
-  refine continuous_const.div ?_ (fun t h => hm0 ((Complex.cpow_eq_zero_iff _ _).mp h).1)
-  exact Continuous.const_cpow
-    (continuous_const.add (Complex.continuous_ofReal.mul continuous_const)) (Or.inl hm0)
 
 /-- An interval integral inequality for continuous integrands. PROVED. -/
 theorem l34s_int_le {Y : ℝ} (hY : 0 ≤ Y) (Fw Fu Fv : ℝ → ℝ) (hwc : Continuous Fw)
@@ -310,7 +292,7 @@ the part for 5.1 on page 43 with the page 19 set E and its size from page 3. f_m
 term of the Buchstab display on page 49, the sum over nl = m with n <= Y^(1/2 + theta2/4 - 2 eps)
 of a_n psi(l, w), with w = exp(log^(9/10) x) from page 25. Lemma 30 on page 44 is applied to each
 dyadic range n ~ N, where N << Y^(1/2 + theta2/4 - eps) is 5.5. CONDITIONAL on the cited
-Theorem 4 and Lemma 9. HARD. -/
+Theorem 4 and Lemma 9. Uses the dyadic estimate l34L_f_block. -/
 theorem l34s_f_lemma30 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -328,14 +310,14 @@ theorem l34s_f_lemma30 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34L_f_lemma30 h4 h9 hε hε8 a ha
 
 /-- LEAF: P0069 pages 49 and 50, proof of Lemma 34, the part of g_m with P >= Y^eps: "With
 N(s, chi) = sum over p1 ~ P of chi(p1) p1^(-s) we know from Lemma 5 that (3.2) holds, and of
 course if P >= Y^eps we may obtain (5.1) and (5.2) from Lemma 33", in case 5.13 on page 48, for
 5.1 on page 43 with the page 19 set E and its size from page 3. The terms are those of g_m, the
 sum over n p1 n1 = m, n <= Y^(1/2 + theta2/4 - 2 eps), of a_n psi(n1, p1), with
-Y^eps <= p1 < Y^c1. CONDITIONAL on the cited Theorem 4 and Lemma 9. HARD. -/
+Y^eps <= p1 < Y^c1. CONDITIONAL on the cited Theorem 4 and Lemma 9. Uses the dyadic estimate l34L_g_big_block. -/
 theorem l34s_g_big_lemma33 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -355,7 +337,7 @@ theorem l34s_g_big_lemma33 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34L_g_big_lemma33 h4 h9 hε hε8 a ha
 
 /-- LEAF: P0069 page 50, proof of Lemma 34, the part of g_m with w <= P <= Y^eps: "we iterate the
 decomposition in the same fashion as case (ii) of Lemma 13. After j steps we have reached a
@@ -363,7 +345,7 @@ decomposition n p1 ... pj n_(j+1) where p1 ... p_(j-1) <= Y^eps, and need only d
 p1 ... pj <= Y^eps. ... The process terminates after O(L^(1/10)) steps", for 5.1 on page 43 with
 the page 19 set E and its size from page 3. The terms are those of g_m with w <= p1 < Y^eps,
 w = exp(log^(9/10) x) from page 25. Case ii of Lemma 13 is on page 26. CONDITIONAL on the cited
-Theorem 4 and Lemma 9. HARD. -/
+Theorem 4 and Lemma 9. Uses the dyadic estimate l34L_g_small_block. -/
 theorem l34s_g_small_iterate (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -383,7 +365,7 @@ theorem l34s_g_small_iterate (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34L_g_small_iterate h4 h9 hε hε8 a ha
 
 /-- P0069 page 49, Lemma 34, conclusion 5.1 on page 43 with the page 19 set E and its size. The
 exact statement of the leaf `upD_lemma34_51` of Prep1121DUpslackPieces on the branch

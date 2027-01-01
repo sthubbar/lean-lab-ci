@@ -18,7 +18,7 @@ Theorem 4 and Lemma 9; the leaves take only Theorem 4 and Lemma 9 as hypotheses.
 New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122Lemma34Split51
+import LeanLab.BHP1997.Prep1122Lemma34Cont51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b

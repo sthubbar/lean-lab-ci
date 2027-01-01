@@ -132,6 +132,254 @@ theorem LEAF_g_piece_window_integral_diagonal_identity
       intro m hm
       exact intervalIntegral.integral_finsetSum fun n _ => hOi m n
 
+private theorem g_window_overlap
+    {Y z a b : ℝ} (hY : 0 < Y) (hz0 : 0 ≤ z) (hz1 : z ≤ 1)
+    (ha : Y ≤ a ∧ a ≤ 2 * Y) (hb : Y ≤ b ∧ b ≤ 2 * Y) (C : ℝ) :
+    (∫ u in Y / 2..3 * Y,
+      if (u ≤ a ∧ a ≤ u + u * z) ∧ (u ≤ b ∧ b ≤ u + u * z) then C else 0) =
+      C * max 0 (min a b - max a b / (1 + z)) := by
+  classical
+  have hz : 0 < 1 + z := by linarith
+  let L := max a b / (1 + z)
+  let U := min a b
+  have hL : Y / 2 ≤ L := by
+    apply (le_div_iff₀ hz).mpr
+    calc
+      _ ≤ Y := by nlinarith [mul_nonneg hY.le (sub_nonneg.mpr hz1)]
+      _ ≤ max a b := ha.1.trans (le_max_left _ _)
+  have hU : U ≤ 3 * Y := (min_le_left _ _).trans (ha.2.trans (by linarith))
+  have hf : (fun u : ℝ =>
+      if (u ≤ a ∧ a ≤ u + u * z) ∧ (u ≤ b ∧ b ≤ u + u * z) then C else 0) =
+      (Set.Icc L U).indicator (fun _ => C) := by
+    funext u
+    rw [Set.indicator_apply]
+    congr 1
+    simp only [Set.mem_Icc, L, U, div_le_iff₀ hz, max_le_iff, le_min_iff]
+    rw [show u * (1 + z) = u + u * z by ring]
+    exact propext (by tauto)
+  have hs : Set.Icc L U ⊆ Set.Icc (Y / 2) (3 * Y) := Set.Icc_subset_Icc hL hU
+  change (∫ u in Y / 2..3 * Y, _) = C * max 0 (U - L)
+  rw [hf, intervalIntegral.integral_of_le (by linarith), setIntegral_congr_set Ioc_ae_eq_Icc,
+    integral_indicator measurableSet_Icc, Measure.restrict_restrict measurableSet_Icc,
+    Set.inter_eq_left.mpr hs, setIntegral_const, measureReal_def, Real.volume_Icc]
+  by_cases h : 0 ≤ U - L
+  · rw [ENNReal.toReal_ofReal h, max_eq_right h, smul_eq_mul, mul_comm]
+  · have hn : U - L ≤ 0 := le_of_lt (lt_of_not_ge h)
+    rw [ENNReal.ofReal_eq_zero.mpr hn, ENNReal.toReal_zero, zero_smul, max_eq_left hn, mul_zero]
+
+/-- The second moment over the lab window equals the signed sum of pair overlaps. -/
+theorem g_window_integral_pair_overlaps
+    {Y z : ℝ} (hY : 0 < Y) (hz : 0 ≤ z) (hz1 : z ≤ 1)
+    (S : Finset ℕ) (hS : ∀ m ∈ S, Y ≤ (m : ℝ) ∧ (m : ℝ) ≤ 2 * Y) (c : ℕ → ℂ) :
+    (∫ u in Y / 2..3 * Y, ‖∑ m ∈ S.filter
+        (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z), c m‖ ^ 2) =
+      ∑ m ∈ S, ∑ n ∈ S, (c m * (starRingEnd ℂ) (c n)).re *
+        max 0 (min (m : ℝ) n - max (m : ℝ) n / (1 + z)) := by
+  let F : ℕ → ℕ → ℝ := fun m n => (c m * (starRingEnd ℂ) (c n)).re *
+    max 0 (min (m : ℝ) n - max (m : ℝ) n / (1 + z))
+  change _ = ∑ m ∈ S, ∑ n ∈ S, F m n
+  rw [LEAF_g_piece_window_integral_diagonal_identity S c z (Y / 2) (3 * Y)]
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro m hm
+  have hself : (c m * (starRingEnd ℂ) (c m)).re = ‖c m‖ ^ 2 := by
+    simpa only [Complex.ofReal_re, Complex.normSq_eq_norm_sq] using
+      congrArg Complex.re (Complex.mul_conj (c m))
+  have hdiag : (∫ u in Y / 2..3 * Y,
+        if u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z then ‖c m‖ ^ 2 else 0) = F m m := by
+    simpa only [and_self, F, hself] using
+      g_window_overlap hY hz hz1 (hS m hm) (hS m hm) (‖c m‖ ^ 2)
+  rw [hdiag]
+  have hoff : (∑ n ∈ S.filter (fun n : ℕ => n ≠ m), ∫ u in Y / 2..3 * Y,
+        if (u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z) ∧
+            (u ≤ (n : ℝ) ∧ (n : ℝ) ≤ u + u * z) then
+          (c m * (starRingEnd ℂ) (c n)).re else 0) = ∑ n ∈ S.erase m, F m n := by
+    have hf : S.filter (fun n : ℕ => n ≠ m) = S.erase m := by
+      ext n
+      simp only [Finset.mem_filter, Finset.mem_erase, and_comm]
+    rw [hf]
+    exact Finset.sum_congr rfl fun n hn =>
+      g_window_overlap hY hz hz1 (hS m hm) (hS n (Finset.mem_of_mem_erase hn)) _
+  rw [hoff, add_comm, Finset.sum_erase_add _ _ hm]
+
+private theorem sum_pair_eq_diagonal_add_upper (S : Finset ℕ) (F : ℕ → ℕ → ℝ)
+    (hs : ∀ m n, F m n = F n m) :
+    (∑ m ∈ S, ∑ n ∈ S, F m n) =
+      (∑ m ∈ S, F m m) + 2 * (∑ m ∈ S, ∑ n ∈ S.filter (m < ·), F m n) := by
+  classical
+  have hsplit (m : ℕ) (hm : m ∈ S) :
+      (∑ n ∈ S, F m n) = F m m +
+        (∑ n ∈ S.filter (m < ·), F m n) + ∑ n ∈ S.filter (· < m), F m n := by
+    rw [← Finset.sum_erase_add _ _ hm, add_comm]
+    have h : (∑ n ∈ S.erase m, F m n) =
+        (∑ n ∈ S.filter (m < ·), F m n) + ∑ n ∈ S.filter (· < m), F m n := by
+      have he : S.erase m = S.filter (· ≠ m) := by
+        ext n
+        simp only [Finset.mem_erase, Finset.mem_filter, and_comm]
+      rw [he, Finset.sum_filter, Finset.sum_filter, Finset.sum_filter, ← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl
+      intro n hn
+      rcases lt_trichotomy n m with h | rfl | h
+      · simp [h, h.ne, h.not_gt]
+      · simp
+      · simp [h, h.ne', h.not_gt]
+    rw [h, add_assoc]
+  have hreorder :
+      (∑ m ∈ S, ∑ n ∈ S.filter (· < m), F m n) =
+        ∑ m ∈ S, ∑ n ∈ S.filter (m < ·), F m n := by
+    simp only [Finset.sum_filter]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro m hm
+    apply Finset.sum_congr rfl
+    intro n hn
+    rw [hs n m]
+  calc
+    _ = ∑ m ∈ S, (F m m + (∑ n ∈ S.filter (m < ·), F m n) +
+          ∑ n ∈ S.filter (· < m), F m n) := Finset.sum_congr rfl hsplit
+    _ = _ := by rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hreorder]; ring
+
+/-- The exact window energy grouped by the difference of the two indices.
+For a relative width W over Y, the only positive shifts are below twice W. -/
+theorem g_window_integral_shift_sum
+    {Y W : ℕ} (hW : 0 < W) (hWY : W ≤ Y) (c : ℕ → ℂ) :
+    let z : ℝ := (W : ℝ) / Y
+    ((Y : ℝ) + W) * (∫ u in (Y : ℝ) / 2..3 * Y,
+        ‖∑ m ∈ (Finset.Ioc Y (2 * Y)).filter
+            (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) ≤ u + u * z), c m‖ ^ 2) =
+      (∑ m ∈ Finset.Ioc Y (2 * Y), ‖c m‖ ^ 2 * ((W : ℝ) * m)) +
+        2 * (∑ d ∈ Finset.Ioo 0 (2 * W),
+          ∑ m ∈ Finset.Ioc (max Y (d * Y / W)) (2 * Y - d),
+            (c m * (starRingEnd ℂ) (c (m + d))).re * ((W : ℝ) * m - (d : ℝ) * Y)) := by
+  dsimp only
+  let S := Finset.Ioc Y (2 * Y)
+  let z : ℝ := (W : ℝ) / Y
+  let P : ℕ → ℕ → ℝ := fun m n => (c m * (starRingEnd ℂ) (c n)).re
+  let F : ℕ → ℕ → ℝ := fun m n =>
+    ((Y : ℝ) + W) * (P m n * max 0 (min (m : ℝ) n - max (m : ℝ) n / (1 + z)))
+  have hYr : (0 : ℝ) < Y := by exact_mod_cast hW.trans_le hWY
+  have hWr : (0 : ℝ) < W := by exact_mod_cast hW
+  have hz : 0 ≤ z := div_nonneg hWr.le hYr.le
+  have hz1 : z ≤ 1 := (div_le_one hYr).mpr (by exact_mod_cast hWY)
+  have hSum : ∀ m ∈ S, (Y : ℝ) ≤ (m : ℝ) ∧ (m : ℝ) ≤ 2 * Y := by
+    intro m hm
+    have h := Finset.mem_Ioc.mp hm
+    exact ⟨by exact_mod_cast h.1.le, by exact_mod_cast h.2⟩
+  have hsym : ∀ m n, F m n = F n m := by
+    intro m n
+    have h : P m n = P n m := by
+      dsimp [P]
+      simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im]
+      ring
+    simp only [F, h, min_comm, max_comm (m : ℝ) (n : ℝ)]
+  have hYWr : (0 : ℝ) ≤ (Y : ℝ) + W := by positivity
+  have hweight (m d : ℕ) :
+      F m (m + d) = P m (m + d) * max 0 ((W : ℝ) * m - (d : ℝ) * Y) := by
+    have hmd : (m : ℝ) ≤ ((m + d : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_right m d
+    have hyz : 1 + z = ((Y : ℝ) + W) / Y := by
+      dsimp [z]
+      field_simp
+    dsimp [F]
+    rw [min_eq_left hmd, max_eq_right hmd, hyz]
+    calc
+      _ = P m (m + d) *
+          (((Y : ℝ) + W) * max 0 ((m : ℝ) - (↑(m + d) : ℝ) / ((↑Y + ↑W) / ↑Y))) := by ring
+      _ = _ := by
+        rw [mul_max_of_nonneg _ _ hYWr, mul_zero]
+        congr 2
+        push_cast
+        field_simp
+        ring
+  have hdiag (m : ℕ) : F m m = ‖c m‖ ^ 2 * ((W : ℝ) * m) := by
+    have hp : P m m = ‖c m‖ ^ 2 := by
+      simpa only [P, Complex.ofReal_re, Complex.normSq_eq_norm_sq] using
+        congrArg Complex.re (Complex.mul_conj (c m))
+    simpa [hp, max_eq_right (show 0 ≤ (W : ℝ) * m by positivity)] using hweight m 0
+  have hoff : (∑ m ∈ S, ∑ n ∈ S.filter (m < ·), F m n) =
+      ∑ d ∈ Finset.Ioo 0 (2 * W), ∑ m ∈ Finset.Ioc (max Y (d * Y / W)) (2 * Y - d),
+        P m (m + d) * ((W : ℝ) * m - (d : ℝ) * Y) := by
+    have hshift (m : ℕ) (hm : m ∈ S) :
+        (∑ n ∈ S.filter (m < ·), F m n) =
+          ∑ d ∈ Finset.Ioc 0 (2 * Y - m), F m (m + d) := by
+      have hmf := (Finset.mem_Ioc.mp hm).1
+      symm
+      refine Finset.sum_bij (fun d _ => m + d) ?_ ?_ ?_ (fun _ _ => rfl)
+      · intro d hd
+        simp only [Finset.mem_filter, S, Finset.mem_Ioc] at *
+        omega
+      · intro d hd d' hd' h
+        omega
+      · intro n hn
+        have hh := Finset.mem_filter.mp hn
+        have hnU := (Finset.mem_Ioc.mp hh.1).2
+        refine ⟨n - m, Finset.mem_Ioc.mpr ?_, by omega⟩
+        omega
+    have htrunc (m : ℕ) (hm : m ∈ S) :
+        (∑ d ∈ Finset.Ioc 0 (2 * Y - m), F m (m + d)) =
+          ∑ d ∈ Finset.Ioo 0 (2 * W), if m + d ≤ 2 * Y then F m (m + d) else 0 := by
+      have hmU := (Finset.mem_Ioc.mp hm).2
+      rw [← Finset.sum_filter]
+      let I := Finset.Ioc 0 (2 * Y - m)
+      let J := (Finset.Ioo 0 (2 * W)).filter (fun d => m + d ≤ 2 * Y)
+      change (∑ d ∈ I, F m (m + d)) = ∑ d ∈ J, F m (m + d)
+      symm
+      refine Finset.sum_subset (fun d hd => ?_) ?_
+      · simp only [I, J, Finset.mem_Ioc, Finset.mem_filter, Finset.mem_Ioo] at *
+        omega
+      · intro d hdi hdj
+        have hdI := Finset.mem_Ioc.mp hdi
+        have hdW : 2 * W ≤ d := by
+          by_contra h
+          apply hdj
+          exact Finset.mem_filter.mpr ⟨Finset.mem_Ioo.mpr ⟨hdI.1, by omega⟩, by omega⟩
+        have hmU' : (m : ℝ) ≤ 2 * (Y : ℝ) := by exact_mod_cast hmU
+        have hdW' : 2 * (W : ℝ) ≤ (d : ℝ) := by exact_mod_cast hdW
+        have hnonpos : (W : ℝ) * m - (d : ℝ) * Y ≤ 0 := by
+          have h1 := mul_le_mul_of_nonneg_left hmU' hWr.le
+          have h2 := mul_le_mul_of_nonneg_right hdW' hYr.le
+          linarith
+        rw [hweight, max_eq_left hnonpos, mul_zero]
+    calc
+      _ = ∑ m ∈ S, ∑ d ∈ Finset.Ioo 0 (2 * W),
+          if m + d ≤ 2 * Y then F m (m + d) else 0 :=
+        Finset.sum_congr rfl fun m hm => (hshift m hm).trans (htrunc m hm)
+      _ = ∑ d ∈ Finset.Ioo 0 (2 * W), ∑ m ∈ (S.filter (fun m => m + d ≤ 2 * Y)),
+          F m (m + d) := by
+        rw [Finset.sum_comm]
+        simp only [Finset.sum_filter]
+      _ = _ := by
+        apply Finset.sum_congr rfl
+        intro d hd
+        have hdY : d ≤ 2 * Y := le_trans (Finset.mem_Ioo.mp hd).2.le (by omega)
+        have hset : S.filter (fun m => m + d ≤ 2 * Y) = Finset.Ioc Y (2 * Y - d) := by
+          ext m
+          simp only [S, Finset.mem_Ioc, Finset.mem_filter]
+          omega
+        rw [hset]
+        have htest (m : ℕ) :
+            (0 : ℝ) < (W : ℝ) * m - (d : ℝ) * Y ↔ d * Y / W < m := by
+          rw [sub_pos]
+          have hdiv := Nat.div_lt_iff_lt_mul hW (x := d * Y) (y := m)
+          rw [hdiv, mul_comm m W]
+          exact_mod_cast Iff.rfl
+        have hfilter : (Finset.Ioc Y (2 * Y - d)).filter (fun m => d * Y / W < m) =
+            Finset.Ioc (max Y (d * Y / W)) (2 * Y - d) := by
+          ext m
+          simp only [Finset.mem_Ioc, Finset.mem_filter, max_lt_iff]
+          tauto
+        rw [← hfilter, Finset.sum_filter]
+        apply Finset.sum_congr rfl
+        intro m hm
+        rw [hweight]
+        by_cases h : d * Y / W < m
+        · rw [ite_eq_left h, max_eq_right ((htest m).2 h).le]
+        · rw [ite_eq_right h, max_eq_left (le_of_not_gt (fun h' => h ((htest m).1 h'))), mul_zero]
+  rw [g_window_integral_pair_overlaps hYr hz hz1 S hSum c]
+  simp only [Finset.mul_sum]
+  change (∑ m ∈ S, ∑ n ∈ S, F m n) = _
+  rw [sum_pair_eq_diagonal_add_upper S F hsym, hoff]
+  simp only [hdiag, P, S, Finset.mul_sum]
+
 /-- LEAF Bound the ordered unequal-index character correlations after removing the
 diagonal mass. The remaining slack is the requested first-power window factor times
 the integration length, less that diagonal mass. -/

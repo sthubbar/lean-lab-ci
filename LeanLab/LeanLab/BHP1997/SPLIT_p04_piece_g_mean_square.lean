@@ -27,34 +27,8 @@ theorem p04_piece_g_divisor_bound (ε : ℝ) :
   unfold upperG upperRough
   split_ifs <;> norm_num
 
-/-- LEAF: the g-piece coefficient equals the displayed convolution sum with the indicator of n = 1 weighted by the sifting indicator of k divided by n, which is the identity needed to feed it into the display 5.1 estimate. -/
-theorem p04_piece_g_convolution {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (x : ℝ)
-    (hx : 2 ≤ x ^ (11 / 20 + ε)) (k : ℕ) (hk : k ∈ rightInterval ε x) :
-    upperG ε (x ^ (11 / 20 + ε)) k =
-      ∑ n ∈ k.divisors.filter (fun n : ℕ =>
-          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
-        (if n = 1 then (1 : ℝ) else 0) *
-          upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) := by
-  have hk0 : k ≠ 0 := by
-    unfold rightInterval at hk
-    have := (Finset.mem_Ioc.mp hk).1
-    omega
-  have hexp : 0 ≤ 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε := by
-    norm_num at hε8 ⊢
-    linarith
-  rw [Finset.sum_eq_single 1]
-  · simp [upperG]
-  · intro n _ hn
-    simp [hn]
-  · intro h1
-    exfalso
-    apply h1
-    refine Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨one_dvd k, hk0⟩, ?_⟩
-    have h1le : (1 : ℝ) ≤ x ^ (11 / 20 + ε) := by linarith
-    have := Real.one_le_rpow h1le hexp
-    simpa using this
-
-/-- LEAF: the display 5.1 estimate for a general coefficient given as that convolution sum, producing the exceptional family with its cardinality bound and the weighted horizontal integral estimate for every pair of logarithms A and A-prime. -/
+/-- LEAF: the display 5.1 estimate for a general coefficient given as that convolution sum, producing the exceptional family with its cardinality bound and the weighted horizontal integral estimate for every pair of logarithms A and A-prime.
+CONDITIONAL on Theorem 4, Lemma 9 and the three open Lemma 34 estimates. -/
 theorem p04_piece_g_lemma34_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a b : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -73,7 +47,7 @@ theorem p04_piece_g_lemma34_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34s_lemma34_51 h4 h9 hε hε8 a b ha hrep
 
 private theorem fourier_pairing_k4z9 (f : ℝ → ℂ) (h₁ : Integrable f) (h₂ : MemLp f 2)
     (g : 𝓢(ℝ, ℂ)) :

@@ -50,53 +50,8 @@ theorem p04_piece_h_divisor_bound (ε : ℝ) :
         have hp' := Nat.mem_primeFactors.mp hp
         exact Nat.mem_divisors.mpr ⟨hp'.2.1, hp'.2.2⟩
 
-/-- LEAF: the h-piece coefficient equals the displayed convolution sum over divisors n of k at most the threshold power of Y, where the weight on n is one exactly when n is a prime in the interval from Y^c1 to Y^c4, which is the identity needed to feed it into the display 5.1 estimate. -/
-theorem p04_piece_h_convolution {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (x : ℝ)
-    (hx : 2 ≤ x ^ (11 / 20 + ε)) (k : ℕ) (hk : k ∈ rightInterval ε x) :
-    upperH ε (x ^ (11 / 20 + ε)) k =
-      ∑ n ∈ k.divisors.filter (fun n : ℕ =>
-          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
-        (if Nat.Prime n ∧
-            (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (n : ℝ) ∧
-            (n : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε
-          then (1 : ℝ) else 0) *
-          upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) := by
-  have hY1 : 1 ≤ x ^ (11 / 20 + ε) := by linarith
-  have hc4 : 0 < upperC4 ε := by unfold upperC4; norm_num at hε8 ⊢; linarith
-  have hσ : 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε = 2 * upperC4 ε := by
-    unfold upperC4; ring
-  have hc4σ : upperC4 ε ≤ 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε := by
-    rw [hσ]; linarith [hc4]
-  have hYσ : (x ^ (11 / 20 + ε)) ^ upperC4 ε ≤
-      (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) :=
-    Real.rpow_le_rpow_of_exponent_le hY1 hc4σ
-  have hfin : (k.divisors.filter (fun n : ℕ =>
-        (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε))).filter
-        (fun n : ℕ => Nat.Prime n ∧ (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (n : ℝ) ∧
-          (n : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε)
-      = k.primeFactors.filter
-        (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧
-          (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε) := by
-    ext n
-    simp only [Finset.mem_filter, Nat.mem_divisors, Nat.mem_primeFactors]
-    constructor
-    · rintro ⟨⟨⟨hdvd, hk0⟩, _hle⟩, hprime, hc1, hc4'⟩
-      exact ⟨⟨hprime, hdvd, hk0⟩, hc1, hc4'⟩
-    · rintro ⟨⟨hprime, hdvd, hk0⟩, hc1, hc4'⟩
-      have hnσ : (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
-          (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) :=
-        le_trans (le_of_lt hc4') hYσ
-      exact ⟨⟨⟨hdvd, hk0⟩, hnσ⟩, hprime, hc1, hc4'⟩
-  unfold upperH
-  rw [← hfin, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro n hn
-  by_cases hP : Nat.Prime n ∧ (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (n : ℝ) ∧
-      (n : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε
-  · rw [if_pos hP, if_pos hP, one_mul]
-  · rw [if_neg hP, if_neg hP, zero_mul]
-
-/-- LEAF: the display 5.1 estimate for a general coefficient given as that convolution sum, producing the exceptional family with its cardinality bound and the weighted horizontal integral estimate for every pair of logarithms A and A-prime. -/
+/-- LEAF: the display 5.1 estimate for a general coefficient given as that convolution sum, producing the exceptional family with its cardinality bound and the weighted horizontal integral estimate for every pair of logarithms A and A-prime.
+CONDITIONAL on Theorem 4, Lemma 9 and the three open Lemma 34 estimates. -/
 theorem p04_piece_h_display_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a b : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
@@ -115,7 +70,7 @@ theorem p04_piece_h_display_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l34s_lemma34_51 h4 h9 hε hε8 a b ha hrep
 
 private theorem fourier_pairing_q8n3 (f : ℝ → ℂ) (h₁ : Integrable f) (h₂ : MemLp f 2)
     (g : 𝓢(ℝ, ℂ)) :

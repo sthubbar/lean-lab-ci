@@ -6,6 +6,7 @@ import LeanLab.BHP1997.UpperCoefficientCore
 import LeanLab.BHP1997.S64LowExcCharNonprincipal
 import LeanLab.BHP1997.MeanValue132
 import LeanLab.BHP1997.Decomp132
+import LeanLab.BHP1997.Prep1122Lemma34Split51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -320,9 +321,37 @@ theorem p04_piece_from_printed_51
     exact mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h2M (sq_nonneg _)) hY0) hLA
 
+/-- LEAF: the g-piece coefficient equals the displayed convolution sum with the indicator of n = 1 weighted by the sifting indicator of k divided by n, which is the identity needed to feed it into the display 5.1 estimate. -/
+theorem p04_piece_g_convolution {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (x : ℝ)
+    (hx : 2 ≤ x ^ (11 / 20 + ε)) (k : ℕ) (hk : k ∈ rightInterval ε x) :
+    upperG ε (x ^ (11 / 20 + ε)) k =
+      ∑ n ∈ k.divisors.filter (fun n : ℕ =>
+          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
+        (if n = 1 then (1 : ℝ) else 0) *
+          upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) := by
+  have hk0 : k ≠ 0 := by
+    unfold rightInterval at hk
+    have := (Finset.mem_Ioc.mp hk).1
+    omega
+  have hexp : 0 ≤ 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε := by
+    norm_num at hε8 ⊢
+    linarith
+  rw [Finset.sum_eq_single 1]
+  · simp [upperG]
+  · intro n _ hn
+    simp [hn]
+  · intro h1
+    exfalso
+    apply h1
+    refine Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨one_dvd k, hk0⟩, ?_⟩
+    have h1le : (1 : ℝ) ≤ x ^ (11 / 20 + ε) := by linarith
+    have := Real.one_le_rpow h1le hexp
+    simpa using this
+
 /-- LEAF: P0069 pages 43 and 49. Lemma 34 applies with the coefficient supported at one.
 The weighted moment uses the printed prefactor. The exceptional set obeys the page 3 count.
-CONDITIONAL on the cited Theorem 4 and Lemma 9. -/
+CONDITIONAL on Theorem 4, Lemma 9 and the open Lemma 34 estimates
+l34s_f_lemma30, l34s_g_big_lemma33 and l34s_g_small_iterate. -/
 theorem p04_g_printed_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
     ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
@@ -336,7 +365,12 @@ theorem p04_g_printed_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  refine l34s_lemma34_51 h4 h9 hε hε8
+    (fun _ n => if n = 1 then 1 else 0)
+    (fun x m => upperG ε (x ^ (11 / 20 + ε)) m) (B := 0) ⟨1, ?_⟩ ?_
+  · intro x n
+    split_ifs <;> simp
+  · exact p04_piece_g_convolution hε8
 
 /-- P0069 page 53. The unchanged g window statement follows from the printed moment and Lemma 29.
 CONDITIONAL on `p04_g_printed_51` and `p04_nonprincipal_perron_energy`. -/

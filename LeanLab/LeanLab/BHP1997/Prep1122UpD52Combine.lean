@@ -15,7 +15,7 @@ written exactly in the form of `upD52_lemma34_52` in `Prep1122UpD52Split`.
    |u_1 + ... + u_J|^2 <= J (|u_1|^2 + ... + |u_J|^2).
 No new definition, no sorry. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122UpD52Split
+import LeanLab.BHP1997.Prep1122UpD52Intervals
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
