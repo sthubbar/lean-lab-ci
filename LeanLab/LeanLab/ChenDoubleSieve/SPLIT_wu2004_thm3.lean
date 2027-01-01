@@ -32,13 +32,46 @@ that, for all sufficiently large real `x`, `1 / (log x)^2` is at most
 theorem leaf_twin_upper_inv_log_sq_small :
     ∃ x₁ : ℝ, ∀ x : ℝ, x₁ ≤ x →
       1 / Real.log x ^ 2 ≤ (1 / 100000 : ℝ) * twinC := by
-  sorry
+  have ht : 0 < twinC := twinC_pos
+  set M : ℝ := Real.sqrt (100000 / twinC) with hM
+  have hM0 : 0 ≤ M := by
+    rw [hM]
+    exact Real.sqrt_nonneg _
+  have hM2 : M ^ 2 = 100000 / twinC := by
+    rw [hM]
+    exact Real.sq_sqrt (by positivity)
+  refine ⟨Real.exp (max M 1), fun x hx => ?_⟩
+  have hxpos : 0 < x := lt_of_lt_of_le (Real.exp_pos _) hx
+  have hlog : max M 1 ≤ Real.log x := by
+    have h := Real.log_le_log (Real.exp_pos (max M 1)) hx
+    rwa [Real.log_exp] at h
+  have hMle : M ≤ Real.log x := le_trans (le_max_left M 1) hlog
+  have h1le : (1 : ℝ) ≤ Real.log x := le_trans (le_max_right M 1) hlog
+  have hlpos : 0 < Real.log x := lt_of_lt_of_le zero_lt_one h1le
+  have hsq : M ^ 2 ≤ Real.log x ^ 2 := by
+    exact pow_le_pow_left₀ hM0 hMle 2
+  have hsq' : 100000 / twinC ≤ Real.log x ^ 2 := by
+    rwa [hM2] at hsq
+  have hR : (1 / 100000 : ℝ) * twinC = 1 / (100000 / twinC) := by
+    field_simp [ht.ne']
+  rw [hR]
+  exact one_div_le_one_div_of_le (by positivity : 0 < (100000 : ℝ) / twinC) hsq'
 
 /-- LEAF. Step three of the upper bound: for every real `x ≥ 2`, `PiX x`
 dominates its leading factor `twinC * x / (log x)^2`. -/
 theorem leaf_twin_upper_pix_lower (x : ℝ) (hx : 2 ≤ x) :
     twinC * x / Real.log x ^ 2 ≤ PiX x := by
-  sorry
+  unfold PiX
+  have hx1 : (1 : ℝ) < x := by linarith
+  have hl : 0 < Real.log x := Real.log_pos hx1
+  have hbase : 0 ≤ twinC * x / Real.log x ^ 2 := by
+    have ht := twinC_pos
+    positivity
+  have hsplit : 2 * twinC * x / Real.log x ^ 2 =
+      2 * (twinC * x / Real.log x ^ 2) := by
+    field_simp [hl.ne']
+  rw [hsplit]
+  linarith
 
 /-- Assembly of the upper bound from the three leaves. -/
 theorem wu2004_thm3_split : TwinUpper 3.3996 := by
