@@ -23,7 +23,10 @@ theorem seventeen_right_rect_lower_left_F9917_om7d (χ : DirichletCharacter ℂ 
     (hχ : χ.IsPrimitive) (hq : q = 17) (z : ℂ) :
     1 / 2 ≤ z.re → z.re ≤ 1 → -1 ≤ z.im → z.im ≤ 1 / 2 →
       ‖DirichletCharacter.LFunction χ z‖ ≤ 2 := by
-  sorry
+  intro hre0 hre1 him0 him1
+  have hre1' : z.re ≤ 3 / 2 := by linarith
+  have him1' : z.im ≤ 2 := by linarith
+  exact seventeen_right_rectangle_bound_F9917 χ hχ hq z hre0 hre1' him0 him1'
 
 /-- LEAF: upper-left subrectangle step. For a primitive character modulo seventeen and
 `z` with real part between one half and one and imaginary part between one half and two,
