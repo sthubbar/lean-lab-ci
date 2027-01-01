@@ -3,6 +3,8 @@ Split of the display 5.21 principal-character window estimate into
 smaller estimates. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.P04PrincipalLinearization
+import LeanLab.BHP1997.Route1129ConditionIvSpecific
+import LeanLab.BHP1997.Decomp386c
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -39,7 +41,10 @@ theorem p04_split_521_pointwise
           ‖W y - (z : ℂ) * H y‖ ≤
             max (16 * (|v| / c * (1 + 18 + 18 ^ 2 + 18 ^ 3))) (Real.exp 64) *
               Real.exp (Real.log x ^ (1 / 3 : ℝ)) ^ 2 * x ^ (11 / 20 + ε) * z ^ 2 := by
-  sorry
+  intro x hx q hq hqQ z hz₁ hz₂
+  dsimp only
+  intro y hy
+  exact route1129_523_pointwise_at_threshold hε hε8 v hc hDc x hx q hq hqQ z hz₁ hz₂ y hy.1 hy.2
 
 /-- LEAF: regularity of the window integrand. The map y ↦ W y - z * H y is continuous on the
 closed window Set.Icc (x ^ (11 / 20 + ε) / 2) (3 * x ^ (11 / 20 + ε)); both contour integrals
@@ -68,7 +73,16 @@ theorem p04_split_521_continuous
               G ((1 / 2 : ℂ) + (t : ℂ) * I) * (y : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)
         ContinuousOn (fun y => W y - (z : ℂ) * H y)
           (Set.Icc (x ^ (11 / 20 + ε) / 2) (3 * x ^ (11 / 20 + ε))) := by
-  sorry
+  intro x hx q _ _ z hz _
+  let Y := x ^ (11 / 20 + ε)
+  let b := upperNormCoeff ε (fun x m => v / D x m)
+  have hx0 : 0 < x := (Real.exp_pos 64).trans_le ((le_max_right _ _).trans hx)
+  have hY : 0 < Y := Real.rpow_pos_of_pos hx0 _
+  have hz0 : 0 ≤ z := (by positivity : 0 ≤
+    (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε))).trans hz
+  obtain ⟨hW, hH⟩ := route1129_523_continuity ε b x q hz0
+  exact (hW.sub (continuousOn_const.mul hH)).mono (fun y hy =>
+    (show 0 < Y / 2 by positivity).trans_le hy.1)
 
 /-- LEAF: the sieve range forces z to decay like a negative power of the window height.
 From z ≤ 6 * q * sieveQ / (x ^ (11 / 20 + ε)) and q * sieveQ ≤ (x ^ (11 / 20 + ε)) ^ (1 / 8),
@@ -80,7 +94,30 @@ theorem p04_split_521_z_decay
       ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
         z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
         z ≤ 6 * (x ^ (11 / 20 + ε)) ^ (-7 / 8 : ℝ) := by
-  sorry
+  intro x hx q _ hqQ z _ hz
+  let Y := x ^ (11 / 20 + ε)
+  let Q := (sieveQ ε x : ℝ)
+  have hY1 : 1 ≤ Y := Real.one_le_rpow hx (by linarith)
+  have hY : 0 < Y := by linarith
+  have hQ : Q ≤ Y ^ (1 / 16 : ℝ) := S64LowExcCharNP.sieveQ_le_sixteenth hY1
+  have hqQ' : (q : ℝ) ≤ Q := by
+    dsimp [Q]
+    exact_mod_cast hqQ
+  have hP : (q : ℝ) * Q ≤ Y ^ (1 / 8 : ℝ) := by
+    calc
+      _ ≤ Y ^ (1 / 16 : ℝ) * Y ^ (1 / 16 : ℝ) :=
+        mul_le_mul (hqQ'.trans hQ) hQ (Nat.cast_nonneg _) (Real.rpow_nonneg hY.le _)
+      _ = _ := by rw [← Real.rpow_add hY]; norm_num
+  calc
+    z ≤ 6 * ((q : ℝ) * Q) / Y := by simpa only [Q, Y, mul_assoc] using hz
+    _ ≤ 6 * Y ^ (1 / 8 : ℝ) / Y :=
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hP (by norm_num)) hY.le
+    _ = 6 * Y ^ (-7 / 8 : ℝ) := by
+      have hpow : Y ^ (1 / 8 : ℝ) / Y = Y ^ (-7 / 8 : ℝ) := by
+        calc
+          _ = Y ^ (1 / 8 : ℝ) / Y ^ (1 : ℝ) := by rw [Real.rpow_one]
+          _ = _ := by rw [← Real.rpow_sub hY]; norm_num
+      rw [mul_div_assoc, hpow]
 
 /-- LEAF: the window height swallows the contour factor and the log power. For every A > 0
 there is a threshold M ≥ 1 beyond which
@@ -94,7 +131,40 @@ theorem p04_split_521_log_decay
       12 * max (16 * (|v| / c * (1 + 18 + 18 ^ 2 + 18 ^ 3))) (Real.exp 64) *
         Real.exp (2 * Real.log x ^ (1 / 3 : ℝ)) * Real.log x ^ A ≤
           (x ^ (11 / 20 + ε)) ^ (7 / 8 : ℝ) := by
-  sorry
+  intro A hA
+  let K := max (16 * (|v| / c * (1 + 18 + 18 ^ 2 + 18 ^ 3))) (Real.exp 64)
+  have hK : 0 < K := (Real.exp_pos _).trans_le (le_max_right _ _)
+  have hK12 : 0 < 12 * K := by positivity
+  have hLog := Asymptotics.isLittleO_iff.mp
+    (isLittleO_log_rpow_rpow_atTop A (by norm_num : (0 : ℝ) < 1 / 8))
+    (inv_pos.mpr hK12)
+  have hEvent : ∀ᶠ x : ℝ in Filter.atTop,
+      12 * K * Real.exp (2 * Real.log x ^ (1 / 3 : ℝ)) * Real.log x ^ A ≤
+        (x ^ (11 / 20 + ε)) ^ (7 / 8 : ℝ) := by
+    filter_upwards [hLog, (Decomp386c.eventually_low_height_le_power (α := 1 / 16) (by norm_num)), Filter.eventually_ge_atTop (1 : ℝ)] with x hl ht hx
+    have hx0 : 0 < x := by linarith
+    have hL := Real.rpow_nonneg (Real.log_nonneg hx) A
+    have hX := Real.rpow_nonneg hx0.le (1 / 8 : ℝ)
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hL, abs_of_nonneg hX] at hl
+    have hLog' : 12 * K * Real.log x ^ A ≤ x ^ (1 / 8 : ℝ) := by
+      calc
+        _ ≤ (12 * K) * ((12 * K)⁻¹ * x ^ (1 / 8 : ℝ)) :=
+          mul_le_mul_of_nonneg_left hl hK12.le
+        _ = _ := by rw [← mul_assoc, mul_inv_cancel₀ hK12.ne', one_mul]
+    have hExp : Real.exp (2 * Real.log x ^ (1 / 3 : ℝ)) ≤ x ^ (1 / 8 : ℝ) := by
+      have hs := pow_le_pow_left₀ (Real.exp_pos _).le ht 2
+      rw [← Real.exp_nat_mul, ← Real.rpow_natCast, ← Real.rpow_mul hx0.le] at hs
+      norm_num at hs ⊢
+      exact hs
+    calc
+      _ = (12 * K * Real.log x ^ A) * Real.exp (2 * Real.log x ^ (1 / 3 : ℝ)) := by ring
+      _ ≤ x ^ (1 / 8 : ℝ) * x ^ (1 / 8 : ℝ) :=
+        mul_le_mul hLog' hExp (Real.exp_pos _).le hX
+      _ ≤ (x ^ (11 / 20 + ε)) ^ (7 / 8 : ℝ) := by
+        rw [← Real.rpow_add hx0, ← Real.rpow_mul hx0.le]
+        exact Real.rpow_le_rpow_of_exponent_le hx (by linarith)
+  obtain ⟨M, hM⟩ := Filter.eventually_atTop.mp hEvent
+  exact ⟨max M 1, le_max_right _ _, fun x hx => hM x ((le_max_left _ _).trans hx)⟩
 
 /-- The display 5.21 window estimate of the principal-character case, assembled from the
 pointwise z-squared bound, the continuity of the window integrand, the z-decay forced by the

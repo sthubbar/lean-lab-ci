@@ -583,24 +583,20 @@ theorem route1129_523_G_bound
         apply mul_le_mul_of_nonneg_left hsum hB0
     _ = 4 * B * Y ^ (1 / 2 : ℝ) := by ring
 
-/-- P0069 page 52 display 5.21, "The proof of (4.4) yields", the pointwise form behind display
-5.23: for `y` in `[Y/2, 3Y]` the difference `W(y, z) - z H(y)` is at most `K T0^2 Y z^2` in norm,
-`T0 = exp(L^(1/3))`. The bracket `((1+z)^s - 1)/s - z` is `O(|s| z^2)` by
-`route1129_523_cpow_sub_one_div_sub_le`, `|G(1/2 + it)|` is bounded by `route1129_523_G_bound`,
-`|y^s| = y^(1/2)`, and the segment has length `2 T0`. PROVED. -/
-theorem route1129_523_pointwise_proved
+/-- P0069 page 52 display 5.21. The pointwise contour error uses the explicit
+threshold and coefficient constant. -/
+theorem route1129_523_pointwise_at_threshold
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (v : ℝ) {D : ℝ → ℕ → ℝ} {c : ℝ}
     (hc : 0 < c) (hDc : ∀ x m, c ≤ D x m) :
-    ∃ K : ℝ, ∀ x : ℝ, K ≤ x → ∀ q : ℕ,
+    ∀ x : ℝ, max (16 * (|v| / c * (1 + 18 + 18 ^ 2 + 18 ^ 3))) (Real.exp 64) ≤ x → ∀ q : ℕ,
         1 ≤ q → q ≤ sieveQ ε x →
         ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
           z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
           ∀ y : ℝ, x ^ (11 / 20 + ε) / 2 ≤ y → y ≤ 3 * x ^ (11 / 20 + ε) →
             ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
                 z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ≤
-              K * Real.exp (Real.log x ^ (1 / 3 : ℝ)) ^ 2 * x ^ (11 / 20 + ε) * z ^ 2 := by
-  refine ⟨max (16 * (|v| / c * (1 + 18 + 18 ^ 2 + 18 ^ 3))) (Real.exp 64),
-    fun x hx q hq1 hqQ z hzl hzu y hy1 hy2 => ?_⟩
+              max (16 * (|v| / c * (1 + 18 + 18 ^ 2 + 18 ^ 3))) (Real.exp 64) * Real.exp (Real.log x ^ (1 / 3 : ℝ)) ^ 2 * x ^ (11 / 20 + ε) * z ^ 2 := by
+  intro x hx q hq1 hqQ z hzl hzu y hy1 hy2
   set Y : ℝ := x ^ (11 / 20 + ε) with hY
   set B : ℝ := |v| / c * (1 + 18 + 18 ^ 2 + 18 ^ 3) with hB
   set T0 : ℝ := Real.exp (Real.log x ^ (1 / 3 : ℝ)) with hT0
@@ -868,6 +864,26 @@ theorem route1129_523_pointwise_proved
         nlinarith [mul_le_mul_of_nonneg_right h1 h2]
     _ = max (16 * B) (Real.exp 64) * Real.exp (Real.log x ^ (1 / 3 : ℝ)) ^ 2 *
           x ^ (11 / 20 + ε) * z ^ 2 := by rw [hT0, hY]
+
+
+/-- P0069 page 52 display 5.21, "The proof of (4.4) yields", the pointwise form behind display
+5.23: for `y` in `[Y/2, 3Y]` the difference `W(y, z) - z H(y)` is at most `K T0^2 Y z^2` in norm,
+`T0 = exp(L^(1/3))`. The bracket `((1+z)^s - 1)/s - z` is `O(|s| z^2)` by
+`route1129_523_cpow_sub_one_div_sub_le`, `|G(1/2 + it)|` is bounded by `route1129_523_G_bound`,
+`|y^s| = y^(1/2)`, and the segment has length `2 T0`. PROVED. -/
+theorem route1129_523_pointwise_proved
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (v : ℝ) {D : ℝ → ℕ → ℝ} {c : ℝ}
+    (hc : 0 < c) (hDc : ∀ x m, c ≤ D x m) :
+    ∃ K : ℝ, ∀ x : ℝ, K ≤ x → ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ∀ z : ℝ, (q * sieveQ ε x : ℝ) / (6 * x ^ (11 / 20 + ε)) ≤ z →
+          z ≤ 6 * q * sieveQ ε x / x ^ (11 / 20 + ε) →
+          ∀ y : ℝ, x ^ (11 / 20 + ε) / 2 ≤ y → y ≤ 3 * x ^ (11 / 20 + ε) →
+            ‖route1129W ε (upperNormCoeff ε (fun x m => v / D x m)) x q y z -
+                z * route1129H ε (upperNormCoeff ε (fun x m => v / D x m)) x q y‖ ≤
+              K * Real.exp (Real.log x ^ (1 / 3 : ℝ)) ^ 2 * x ^ (11 / 20 + ε) * z ^ 2 := by
+  exact ⟨max (16 * (|v| / c * (1 + 18 + 18 ^ 2 + 18 ^ 3))) (Real.exp 64),
+    route1129_523_pointwise_at_threshold hε hε8 v hc hDc⟩
 
 /-- P0069 page 52 display 5.23, the last step, the size comparison: the square of the
 pointwise bound `K T0^2 Y z^2` times the length `3Y - Y/2` of the range of `y` is at most

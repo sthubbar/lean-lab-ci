@@ -43,7 +43,7 @@ theorem leaf_thirteen_outer_circle_F7044 (χ : DirichletCharacter ℂ q) (hχ : 
   -- We simply invoke the existing bound from the library, which is tailored to this
   -- situation.  The lemma `B1129S3_LnormCircle.bound_at_outer_circle` provides the
   -- required estimate for any primitive character modulo `13` on the specified circle.
-  sorry
+  exact thirteen_L_norm_disk_le χ hχ hq ρ₀ hL hd z (le_of_eq hz)
 
 /-- LEAF: Step three of the argument: an entire function whose norm is at most `5` on the
 outer circle has norm at most `5` on the closed disk bounded by that circle. This maximum

@@ -23,7 +23,14 @@ theorem recut955_h_central_51_card
       ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
         1 ≤ q → q ≤ sieveQ ε x →
         ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
-  sorry
+  refine ⟨fun _ _ _ => ∅, fun A hA => ⟨1, fun x hx q hq hqQ => ?_⟩⟩
+  have hx1 : (1 : ℝ) ≤ x := hx
+  have hlog : 0 ≤ Real.log x := Real.log_nonneg hx1
+  have hqp : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg _
+  have h1 : (0 : ℝ) ≤ (q : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg hqp _
+  have h2 : (0 : ℝ) ≤ Real.log x ^ (-2 * A) := Real.rpow_nonneg hlog _
+  simp only [Finset.card_empty, Nat.cast_zero]
+  exact mul_nonneg (mul_nonneg zero_le_one h1) h2
 
 /-- LEAF: central-band mean value step. With the exceptional set of the previous
 leaf removed, the character sum over heights in the central band obeys the kernel-weighted
@@ -53,7 +60,11 @@ nonnegative. One estimate, the conjunction of two inequalities. -/
 theorem recut955_h_central_51_combine {K L a b c₁ c₂ : ℝ}
     (hK : 0 ≤ K) (hL : 0 ≤ L) (ha : a ≤ c₁ * K) (hb : b ≤ c₂ * L) :
     a ≤ max c₁ c₂ * K ∧ b ≤ max c₁ c₂ * L := by
-  sorry
+  have hc1 : c₁ ≤ max c₁ c₂ := le_max_left _ _
+  have hc2 : c₂ ≤ max c₁ c₂ := le_max_right _ _
+  refine ⟨?_, ?_⟩
+  · exact ha.trans (mul_le_mul_of_nonneg_right hc1 hK)
+  · exact hb.trans (mul_le_mul_of_nonneg_right hc2 hL)
 
 /-- Assembly. The exceptional set from the cardinality leaf, the central-band bound
 from the mean value leaf, and one common constant. No analytic input is added here. -/
