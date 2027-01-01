@@ -58,7 +58,27 @@ theorem leaf_split118_wu_small_high_upper (θ ε A : ℝ) (hε : 0 < ε) (hθ1 :
   -- Gap 2 (cited wall): re-proving Wu §2-3 (zero density, Heath-Brown, Gallagher-Ricci) from scratch is OUT OF REACH.
   -- Mathlib / LeanSearch / Loogle / exact? / apply? / #find: no Wu mean-value bound.
   -- sorry left in place; statement untouched.
-  sorry
+  obtain ⟨K, hK, x0, hx0⟩ := leaf_split118_wu_small_high θ ε A hε hθ1 hθ2 hA
+  refine ⟨K, hK, x0, ?_⟩
+  intro x hx g hg a h z ha hh hz
+  let Q : ℕ := ⌊x ^ (θ - 1 / 2) / log x ^ (A + 10)⌋₊
+  have hsub :
+      (Icc 1 Q).filter (fun q => 3 * Q / 8 < q ∧ q ≤ Q / 2) ⊆
+        (Icc 1 Q).filter (fun q => Q / 4 < q ∧ q ≤ Q / 2) := by
+    intro q hq
+    simp only [mem_filter] at hq ⊢
+    refine ⟨hq.1, ?_, hq.2.2⟩
+    have hle : Q / 4 ≤ 3 * Q / 8 := by omega
+    omega
+  have hsum :
+      (∑ q ∈ (Icc 1 Q).filter (fun q => 3 * Q / 8 < q ∧ q ≤ Q / 2),
+        |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+          g l * wuH1 (z q) (h q) q (a q) l|) ≤
+      (∑ q ∈ (Icc 1 Q).filter (fun q => Q / 4 < q ∧ q ≤ Q / 2),
+        |∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime q),
+          g l * wuH1 (z q) (h q) q (a q) l|) :=
+    Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => abs_nonneg _)
+  exact hsum.trans (by simpa only [Q] using hx0 x hx g hg a h z ha hh hz)
 
 /-- LEAF: the finite-index identity for the middle-quarter step. The range above one
 quarter of Q and at most Q / 2 is the disjoint union of the range above one quarter
