@@ -193,6 +193,111 @@ theorem leaf_wuHux_density_low_band :
   rw [h3] at h2
   exact h2
 
+/-- The filtered multiplicity sum is at most the unfiltered multiplicity sum. -/
+private theorem wuHux_filter_sum_le_total_t13807 (T σ : ℝ) :
+    ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+        (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset,
+        (analyticOrderNatAt riemannZeta ρ : ℝ) :=
+  Finset.sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
+    (fun _ _ _ => Nat.cast_nonneg _)
+
+/-- On a bounded height range the filtered multiplicity sum is at most the total
+multiplicity of zeros up to the cutoff height. -/
+private theorem wuHux_bounded_height_sum_t13807 (T0 : ℝ) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ T σ : ℝ, T ≤ T0 →
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ M := by
+  refine ⟨∑ ρ ∈ (wuHux_zeros_finite T0).toFinset,
+      (analyticOrderNatAt riemannZeta ρ : ℝ),
+    Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _, ?_⟩
+  intro T σ hTT
+  have hsub : (wuHux_zeros_finite T).toFinset ⊆ (wuHux_zeros_finite T0).toFinset := by
+    intro ρ hρ
+    rw [Set.Finite.mem_toFinset] at hρ ⊢
+    exact ⟨hρ.1, hρ.2.1, hρ.2.2.1, le_trans hρ.2.2.2 hTT⟩
+  exact (wuHux_filter_sum_le_total_t13807 T σ).trans
+    (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => Nat.cast_nonneg _)
+
+/-- If a uniform density bound holds from some height `T0 ≥ 2` onward, then it holds
+for every height `T ≥ 2`, after enlarging the constant to cover the compact range
+`2 ≤ T ≤ T0`. The exponent lower bound `emin` is used only to absorb the compact range. -/
+private theorem wuHux_density_of_large_height_t13807 {σlo σhi emin : ℝ}
+    (hemin0 : 0 ≤ emin)
+    (hemin : ∀ σ : ℝ, σlo ≤ σ → σ ≤ σhi → emin ≤ 12 / 5 * (1 - σ))
+    {T0 : ℝ} (hT0 : 2 ≤ T0)
+    (hlarge : ∃ K B : ℝ, 0 < K ∧ 0 ≤ B ∧ ∀ T σ : ℝ, T0 ≤ T → σlo ≤ σ → σ ≤ σhi →
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B) :
+    ∃ K B : ℝ, 0 < K ∧ 0 ≤ B ∧ ∀ T σ : ℝ, 2 ≤ T → σlo ≤ σ → σ ≤ σhi →
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+  obtain ⟨K1, B, hK1, hB, hL⟩ := hlarge
+  obtain ⟨M, hM, hbd⟩ := wuHux_bounded_height_sum_t13807 T0
+  have h2pos : (0 : ℝ) < 2 := by norm_num
+  have hL2 : 0 < Real.log 2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have hpow2 : 0 < (2 : ℝ) ^ emin := rpow_pos_of_pos h2pos emin
+  have hlog2B : 0 < Real.log 2 ^ B := rpow_pos_of_pos hL2 B
+  let K0 : ℝ := M / ((2 : ℝ) ^ emin * Real.log 2 ^ B)
+  have hK0 : 0 ≤ K0 := div_nonneg hM (mul_nonneg hpow2.le hlog2B.le)
+  refine ⟨K0 + K1, B, add_pos_of_nonneg_of_pos hK0 hK1, hB, ?_⟩
+  intro T σ hT hlo hhi
+  have hTpos : 0 < T := by linarith
+  have he : emin ≤ 12 / 5 * (1 - σ) := hemin σ hlo hhi
+  have hlogT : 0 < Real.log T := Real.log_pos (by linarith)
+  have hL2T : Real.log 2 ≤ Real.log T := Real.log_le_log h2pos hT
+  have hXnn : 0 ≤ T ^ (12 / 5 * (1 - σ)) := rpow_nonneg hTpos.le _
+  have hLBnn : 0 ≤ Real.log T ^ B := rpow_nonneg hlogT.le _
+  rcases le_total T T0 with hsmall | hbig
+  · have hsumM := hbd T σ hsmall
+    have hTpow : (2 : ℝ) ^ emin ≤ T ^ emin :=
+      split118WHD_rpow_le_rpow_base h2pos hT hemin0
+    have hpow : T ^ emin ≤ T ^ (12 / 5 * (1 - σ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by linarith : (1 : ℝ) ≤ T) he
+    have hlogB : Real.log 2 ^ B ≤ Real.log T ^ B :=
+      split118WHD_rpow_le_rpow_base hL2 hL2T hB
+    have hden : 0 < (2 : ℝ) ^ emin * Real.log 2 ^ B := mul_pos hpow2 hlog2B
+    have hMle : M ≤ K0 * ((2 : ℝ) ^ emin * Real.log 2 ^ B) := by
+      dsimp [K0]
+      rw [div_mul_cancel₀ _ hden.ne']
+    have hcore : (2 : ℝ) ^ emin * Real.log 2 ^ B ≤
+        T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B :=
+      mul_le_mul (hTpow.trans hpow) hlogB hlog2B.le hXnn
+    have hbound : M ≤ K0 * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+      calc M ≤ K0 * ((2 : ℝ) ^ emin * Real.log 2 ^ B) := hMle
+        _ ≤ K0 * (T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B) :=
+            mul_le_mul_of_nonneg_left hcore hK0
+        _ = K0 * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by ring
+    have hK0le : K0 * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B ≤
+        (K0 + K1) * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+      have hKle : K0 ≤ K0 + K1 := by linarith
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right hKle hXnn) hLBnn
+    exact hsumM.trans (hbound.trans hK0le)
+  · have h1 := hL T σ hbig hlo hhi
+    have hK1le : K1 * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B ≤
+        (K0 + K1) * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
+      have hKle : K1 ≤ K0 + K1 := by linarith
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right hKle hXnn) hLBnn
+    exact h1.trans hK1le
+
+/-- The left endpoint of the middle band: at `σ = 7 / 12` the target exponent equals `1`,
+so the total zero count `leaf_wuHux_zero_count` supplies the bound. -/
+theorem wuHux_density_mid_left_endpoint_t13807 :
+    ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 2 ≤ T →
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => (7 / 12 : ℝ) ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
+        K * T ^ (12 / 5 * (1 - 7 / 12)) * Real.log T := by
+  obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+  refine ⟨K0, hK0, ?_⟩
+  intro T hT
+  have hexp : (12 : ℝ) / 5 * (1 - 7 / 12) = 1 := by norm_num
+  rw [hexp, Real.rpow_one]
+  exact (wuHux_filter_sum_le_total_t13807 T (7 / 12)).trans (hcount T hT)
+
 /-- LEAF: the middle threshold band of the density family. For thresholds `7/12 ≤ σ ≤ 3/4` the
 exponent `12 / 5 * (1 - σ)` lies strictly between `2 / 5` and `1`, below the exponent of the
 total zero count, so this range needs a genuine zero density estimate: a bound
@@ -204,7 +309,28 @@ theorem leaf_wuHux_density_mid_band :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  refine wuHux_density_of_large_height_t13807 (emin := (3 : ℝ) / 5) (T0 := 3)
+    (by norm_num) ?_ (by norm_num) ?_
+  · intro σ _ hσ
+    linarith
+  · -- Attempt 1: dominate by the total zero count. The filtered sum is at most
+    -- K0 * T * log T. For σ > 7 / 12 one has 12 / 5 * (1 - σ) < 1, so
+    -- T * log T / (T ^ (12 / 5 * (1 - σ)) * log T ^ B) tends to infinity and no
+    -- fixed K, B absorbs the comparison.
+    obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+    have hdom : ∀ T σ : ℝ, 2 ≤ T →
+        ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+            (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ K0 * T * Real.log T :=
+      fun T σ hT =>
+        (wuHux_filter_sum_le_total_t13807 T σ).trans (hcount T hT)
+    have _ := hdom
+    have _ := wuHux_density_mid_left_endpoint_t13807
+    -- Attempt 2: the left endpoint is closed above. Transferring that bound to
+    -- larger σ fails because N(σ, T) is decreasing in σ while the target
+    -- right-hand side is strictly smaller for σ > 7 / 12.
+    -- Attempt 3: Mathlib, LeanSearch and Loogle supply no Ingham or Huxley
+    -- density theorem. The remaining large-height estimate is the cited wall.
+    sorry
 
 /-- LEAF: the high threshold band of the density family. For thresholds `3 / 4 ≤ σ ≤ 1` the
 target exponent `12 / 5 * (1 - σ)` is at most `3 / 5`, and the estimate is the sharp zero
@@ -216,7 +342,28 @@ theorem leaf_wuHux_density_high_band :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  refine wuHux_density_of_large_height_t13807 (emin := (0 : ℝ)) (T0 := 3)
+    (by norm_num) ?_ (by norm_num) ?_
+  · intro σ _ hσ
+    have : 0 ≤ 1 - σ := by linarith
+    nlinarith
+  · -- Attempt 1: the total zero count. On this band the target exponent is at
+    -- most 3 / 5, strictly below 1, so T * log T is not absorbed.
+    obtain ⟨K0, hK0, hcount⟩ := leaf_wuHux_zero_count
+    have hdom : ∀ T σ : ℝ, 2 ≤ T →
+        ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+            (analyticOrderNatAt riemannZeta ρ : ℝ) ≤ K0 * T * Real.log T :=
+      fun T σ hT =>
+        (wuHux_filter_sum_le_total_t13807 T σ).trans (hcount T hT)
+    have _ := hdom
+    -- Attempt 2: the endpoint σ = 1 is empty by `leaf_wuHux_density_at_one`.
+    -- The statement is uniform on `3 / 4 ≤ σ ≤ 1`, so the empty endpoint does
+    -- not close the band. A classical zero-free region only empties a thin
+    -- strip near Re = 1, not the threshold σ = 3 / 4.
+    have _ := leaf_wuHux_density_at_one
+    -- Attempt 3: Huxley 1972 display 1.9 is the matching input and is not
+    -- proved in Mathlib or in the lab without a remaining sorry.
+    sorry
 
 /-- The assembly: the sealed statement of `leaf_wuHux_density`, proved from the four leaves
 above with no gap of its own. The three bands are merged at the common logarithm exponent
