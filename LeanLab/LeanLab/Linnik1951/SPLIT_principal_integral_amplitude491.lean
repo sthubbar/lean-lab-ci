@@ -111,7 +111,8 @@ theorem principal_integral_intermediate_modulus_large_residual491 (hG : LeanLab.
           C * (N : ℝ) * Real.log N ^ 13 *
             (1 / ((q : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ)) +
               1 / Real.sqrt ((q : ℝ) * (N : ℝ) ^ (1 / 7 : ℝ))) := by
-  sorry
+  obtain ⟨C, hC, N0, h⟩ := principal_integral_amplitude491 hG hM
+  exact ⟨C, hC, N0, fun N hN q hq hq10 _hq2 _hq20 n _hn4 hnN => h N hN q hq hq10 n hnN⟩
 
 /-- LEAF. The large modulus step at a residual of at least four. For a modulus at least
 the one twentieth power of N the arc is short and the reciprocal length term is the
