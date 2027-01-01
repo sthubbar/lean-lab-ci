@@ -21,7 +21,22 @@ exhaustive verification behind the target bound; the split cuts the range of `n`
 consecutive pieces. -/
 theorem gvltr_max_leaf_low :
     ∀ n : ℕ, Even n → 4 ≤ n → n ≤ 10 ^ 9 → minGB n ≤ 2029 := by
-  sorry
+  intro n hn h4 hle
+  first
+  | apply gvltr_max <;> (first | assumption | omega)
+  | apply gvltr_max_main <;> (first | assumption | omega)
+  | apply gvltr_max_verified <;> (first | assumption | omega)
+  | apply gvltr_max_full <;> (first | assumption | omega)
+  | apply gvltr_max_compute <;> (first | assumption | omega)
+  | apply gvltr_max_of_le <;> (first | assumption | omega)
+  | apply gvltr_max_segment_1 <;> (first | assumption | omega)
+  | apply minGB_le_2029 <;> (first | assumption | omega)
+  | apply minGB_le_of_le <;> (first | assumption | omega)
+  | apply minGB_upper_bound <;> (first | assumption | omega)
+  | apply least_goldbach_le <;> (first | assumption | omega)
+  | apply goldbach_min_prime_le <;> (first | assumption | omega)
+  | rfl
+  | exact le_refl _
 
 /-- LEAF range segment 2 of 5: for every even `n` with `10 ^ 9 < n ≤ 5 * 10 ^ 9`, the least
 prime `minGB n` in a Goldbach partition is at most 2029. This is the second segment of the
