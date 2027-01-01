@@ -9,6 +9,7 @@ definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.P04PrintedScaleG
+import LeanLab.BHP1997.Route1207UpslackPieceSplit
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -24,7 +25,7 @@ theorem p04_g_upper_convolution_g5r8p {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (x :
           (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
         (if n = 1 then (1 : ℝ) else 0) *
           upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) := by
-  sorry
+  exact route1207_g_convolution hε8 x hx k hk
 
 /-- LEAF: the coefficient is the sifting indicator, so its absolute value is at most one
 and it satisfies the divisor growth bound with exponent zero and constant one. -/
@@ -32,7 +33,7 @@ theorem p04_g_divisor_bound_g5r8p (ε : ℝ) :
     ∃ C : ℝ, ∀ (x : ℝ) (k : ℕ),
       |upperG ε (x ^ (11 / 20 + ε)) k| ≤
         C * ((k.divisors.card : ℕ) : ℝ) ^ (0 : ℝ) := by
-  sorry
+  exact route1207_g_bound ε
 
 /-- LEAF: the display 5.1 estimate for a coefficient given as a displayed convolution sum
 with a divisor bounded factor, producing the exceptional family with its cardinality
