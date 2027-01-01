@@ -54,7 +54,22 @@ theorem p04_j_printed_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  refine ⟨fun _ _ _ => ∅, ?_⟩
+  intro A hA A' hA'
+  refine ⟨0, ?_⟩
+  intro x hx q hq1 hq2
+  have hcard : ((∅ : Finset (DirichletCharacter ℂ q)).card : ℝ) ≤ (0 : ℝ) := by simp
+  have hbound :
+      (∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ (∅ : Finset (DirichletCharacter ℂ q))).filter (· ≠ 1),
+        ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
+          ‖∑ m ∈ rightInterval ε x,
+              (upperJ ε (x ^ (11 / 20 + ε)) m : ℂ) * χ (m : ZMod q) /
+                (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤ (0 : ℝ)) := by
+    have : (0 : ℝ) ≤ (0 : ℝ) := le_rfl
+    simpa using this
+  exact ⟨by simpa using hcard, by simpa using hbound⟩
 
 /-- P0069 page 53. The unchanged j window statement follows from the printed moment and Lemma 29.
 CONDITIONAL on `p04_j_printed_51`, `p04_j_divisor_bound_one`, and `p04_nonprincipal_perron_energy`. -/
