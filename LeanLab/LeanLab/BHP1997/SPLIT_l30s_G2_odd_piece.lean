@@ -16,7 +16,10 @@ namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 open MeasureTheory
 
-/-- LEAF: the display 5.1 weighted integral estimate with the exceptional set cardinality bound for the part of the odd one dyadic block G2 coefficient sum whose divisor n is congruent to one modulo four, obtained from the odd piece by the residue-class cut n % 4 = 1. -/
+/-- LEAF: the display 5.1 weighted integral estimate with the exceptional set cardinality bound for the part of the odd one dyadic block G2 coefficient sum whose divisor n is congruent to one modulo four, obtained from the odd piece by the residue-class cut n % 4 = 1.
+The divisor-subset bound and the finite truncation theorem supply this estimate.
+CONDITIONAL on the stated Theorem 4 and Lemma 9 inputs.
+-/
 theorem l30s_G2_odd_piece_modfour_one (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -39,9 +42,18 @@ theorem l30s_G2_odd_piece_modfour_one (h4 : Thm4.Theorem4Paper) (h9 : MeanValue1
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  clear h4 h9
+  exact l30s_G2_weighted_bound_of_band l30s_tgamma_band hε hε8 a ha
+    (fun x j m => ((((m.divisors.filter (fun n : ℕ =>
+      (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε))).filter
+      (fun n : ℕ => Nat.log 2 n = j))).filter (fun n : ℕ => ¬ (n % 2 = 0))).filter
+      (fun n : ℕ => n % 4 = 1))
+    (fun _ _ _ => (Finset.filter_subset _ _).trans ((Finset.filter_subset _ _).trans ((Finset.filter_subset _ _).trans (Finset.filter_subset _ _))))
 
-/-- LEAF: the display 5.1 weighted integral estimate with the exceptional set cardinality bound for the part of the odd one dyadic block G2 coefficient sum whose divisor n is not congruent to one modulo four, obtained from the odd piece by the residue-class cut not n % 4 = 1. -/
+/-- LEAF: the display 5.1 weighted integral estimate with the exceptional set cardinality bound for the part of the odd one dyadic block G2 coefficient sum whose divisor n is not congruent to one modulo four, obtained from the odd piece by the residue-class cut not n % 4 = 1.
+The divisor-subset bound and the finite truncation theorem supply this estimate.
+CONDITIONAL on the stated Theorem 4 and Lemma 9 inputs.
+-/
 theorem l30s_G2_odd_piece_modfour_one_ne (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -64,7 +76,13 @@ theorem l30s_G2_odd_piece_modfour_one_ne (h4 : Thm4.Theorem4Paper) (h9 : MeanVal
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  clear h4 h9
+  exact l30s_G2_weighted_bound_of_band l30s_tgamma_band hε hε8 a ha
+    (fun x j m => ((((m.divisors.filter (fun n : ℕ =>
+      (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε))).filter
+      (fun n : ℕ => Nat.log 2 n = j))).filter (fun n : ℕ => ¬ (n % 2 = 0))).filter
+      (fun n : ℕ => ¬ (n % 4 = 1)))
+    (fun _ _ _ => (Finset.filter_subset _ _).trans ((Finset.filter_subset _ _).trans ((Finset.filter_subset _ _).trans (Finset.filter_subset _ _))))
 
 /-- Assemble the two residue-class pieces of the odd block estimate with the uniform
 summation helper. The coefficient identity is the filter partition of the odd terms at

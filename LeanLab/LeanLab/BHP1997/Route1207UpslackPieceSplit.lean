@@ -35,6 +35,7 @@ import LeanLab.BHP1997.Prep1121LowExcLemma29
 import LeanLab.BHP1997.Prep1122Lemma34Split51
 import LeanLab.BHP1997.Prep1122KeptBoxes
 import LeanLab.BHP1997.P04KeptDivisor967
+import LeanLab.BHP1997.P04PrintedScaleGMoment
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -217,37 +218,6 @@ theorem route1207_j_bound (ε : ℝ) :
         C * ((k.divisors.card : ℕ) : ℝ) ^ (2 : ℝ) := by
   exact ⟨1, fun x m => by simpa only [one_mul] using
     p04_j_divisor_bound_one ε x m⟩
-
-/-- The exponent bound of Lemma 34 on page 49 is nonnegative for eps at most 10^-8. PROVED. -/
-theorem route1207_exp_nonneg {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) :
-    0 ≤ 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε := by
-  norm_num at hε8 ⊢
-  linarith
-
-/-- P0069 page 53: g_m = psi(m, Y^c1) is the Lemma 34 coefficient `sum_{n l = m} a_n psi(l, Y^c1)`
-with `a_n` the indicator of `n = 1`. PROVED. -/
-theorem route1207_g_convolution {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (x : ℝ)
-    (hx : 2 ≤ x ^ (11 / 20 + ε)) (k : ℕ) (hk : k ∈ rightInterval ε x) :
-    upperG ε (x ^ (11 / 20 + ε)) k =
-      ∑ n ∈ k.divisors.filter (fun n : ℕ =>
-          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
-        (if n = 1 then (1 : ℝ) else 0) *
-          upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) := by
-  have hk0 : k ≠ 0 := by
-    unfold rightInterval at hk
-    have := (Finset.mem_Ioc.mp hk).1
-    omega
-  rw [Finset.sum_eq_single 1]
-  · simp [upperG]
-  · intro n _ hn
-    simp [hn]
-  · intro h1
-    exfalso
-    apply h1
-    refine Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨one_dvd k, hk0⟩, ?_⟩
-    have := Real.one_le_rpow (by linarith : (1 : ℝ) ≤ x ^ (11 / 20 + ε))
-      (route1207_exp_nonneg hε8)
-    simpa using this
 
 /-- P0069 page 53: h_m is the Lemma 34 coefficient with `a_n` the indicator of the primes
 `Y^c1 <= n < Y^c4`; such `n` are below the cutoff `Y^(1/2 + theta2/4 - 2 eps)` of Lemma 34. PROVED. -/
