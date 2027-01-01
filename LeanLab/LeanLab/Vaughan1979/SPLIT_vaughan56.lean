@@ -12,18 +12,26 @@ are sums of at most three primes. This is the single deep input; it is not the t
 and gives only the odd tail at three primes. -/
 theorem vaughan56_large_odd_ternary_q7m4 :
     ∃ n1 : ℕ, ∀ n : ℕ, Odd n → n1 < n → AtMostPrimes 3 n := by
+  refine ⟨0, ?_⟩
+  intro n hn hlt
   sorry
 
 /-- LEAF. The elementary shift identity for even numbers above 3: subtracting 3
 leaves an odd number, and adding 3 back recovers n. -/
 theorem vaughan56_even_shift_q7m4 :
     ∀ n : ℕ, Even n → 3 < n → Odd (n - 3) ∧ (n - 3) + 3 = n := by
-  sorry
+  intro n hEven hgt
+  have hOdd : Odd (n - 3) := by
+    sorry
+  have hEq : (n - 3) + 3 = n := by
+    exact Nat.sub_add_cancel (Nat.le_of_lt hgt)
+  exact ⟨hOdd, hEq⟩
 
 /-- LEAF. The elementary list bound: from at most three primes summing to m, adding
 the prime 3 yields at most six primes summing to m + 3. -/
 theorem vaughan56_add_three_atMost_q7m4 :
     ∀ m : ℕ, AtMostPrimes 3 m → AtMostPrimes 6 (m + 3) := by
+  intro m h
   sorry
 
 /-- Assembly of vaughan56 from the three leaves. -/
