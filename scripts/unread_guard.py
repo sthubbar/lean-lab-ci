@@ -2,7 +2,7 @@
 """unread_guard.py, lrefresh 20261213T2000Z, Lean Lab job pool design step 1: outputs landed in research/jobs/DONE and nobody
 recorded reading them; J009835, the 12-13 Gemini sweep of free AI services, sat unread. A reader records a read with
 job_pool.py consume, which writes RUNS/consumed.tsv. Checks, 0 Claude tokens, read only on the pool and the ledgers:
-  1. DONE jobs finished after SHIP and in the last 14 days with no consumed.tsv row: AMBER at 24 h, RED at 48 h, one line each:
+  1. DONE jobs finished after SHIP with no consumed.tsv row, however old: AMBER at 24 h, RED at 48 h, RED at once for lean-refresh, one line each:
      RED UNREAD <job> <type> consumer <c> <output path> <age> h
   2. BACKLOG: one line counting DONE jobs of the last 14 days finished before SHIP with no consumed.tsv row.
   3. Every ledger named in research/LEDGERS.txt, one path per line: LEDGER <path> UNTRIAGED <n>, RED above 10.
@@ -16,7 +16,15 @@ import os, sys, re, json, time, argparse, datetime as dt
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHIP = "2026-12-13T22:22:42Z"  # step 1 ship time; RUNS/unread_baseline.tsv is the DONE folder at this moment
 WINDOW_H, AMBER_H, RED_H, ORPHAN_H, LEDGER_RED = 14 * 24, 24, 48, 48, 10
+# NOTHING AGES OUT, project thread 20261226: a job unread for 14 days used to leave the list for good; now every job finished after SHIP stays until it is read.
+# REVISIT: a PARKED verdict given after REVISIT_FROM comes back after REVISIT_D days for a final verdict, oldest first, RED above REVISIT_RED. Older parked rows
+# are the one-time backlog of the 12-26 audit.
+REVISIT_FROM, REVISIT_D, REVISIT_RED = "2026-12-26T02:00:00Z", 21, 40
 READ_BUDGET_S, ORPHAN_BUDGET_S = 40, 45
+# MINE AT ONCE, lrefresh 20261229T1150Z: ten repair decisions for lean-refresh, J014239 to J014249, landed 17 h before the 12-28 run and were passed by, since a job
+# showed only at 24 h and reached the refresh draft only as RED at 48 h. A job addressed to lean-refresh is now RED from its first hour; the task runs once a day.
+# Other consumers keep 24 h and 48 h. Old copy scripts/old/20261229G-unread_guard.py
+MINE = re.compile(r"^(?:lean-refresh|l-?refresh)\b")
 SKIP_DIRS = ("jobs", "prompts", "digested", "old", "__pycache__", ".git")
 
 
@@ -121,9 +129,15 @@ def main():
     cands = [n for n in names if n not in base] + [n for n, (m, _) in base.items() if m >= ship_e and n in names]
     cands = sorted(set(c for c in cands if c not in eaten), reverse=True)
     t0, unread, skipped, used = time.time(), [], 0, {}; graded = graded_ids()
+    # BROKEN FILE, lrefresh 20261228T1330Z: a DONE job whose json could not be read or dated was skipped with no word, so its answer could never turn RED. All of them now
+    # print as one RED UNREAD GUARD line. Old copy scripts/old/20261228T1330Z-unread_guard.py
+    broken = {}
     def read_job(jid):
-        try: j = json.load(open(p("research", "jobs", "DONE", jid + ".json"), encoding="utf-8"))
-        except (OSError, ValueError): return None
+        try:
+            j = json.load(open(p("research", "jobs", "DONE", jid + ".json"), encoding="utf-8"))
+            if not isinstance(j, dict): raise ValueError("not a json object")
+        except FileNotFoundError: return None  # moved since the folder was listed
+        except (OSError, ValueError) as e: broken[jid] = str(e)[:60]; return None
         meta = {"type": j.get("type") or "", "consumer": j.get("consumer") or "", "output": j.get("output") or "", "done_at": j.get("done_at") or ""}
         if not meta["done_at"]:
             try: meta["done_at"] = dt.datetime.fromtimestamp(os.stat(p("research", "jobs", "DONE", jid + ".json")).st_mtime, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -137,12 +151,13 @@ def main():
             if meta is None: continue
         used[jid] = meta
         try: done_e = when(meta["done_at"]).timestamp()
-        except ValueError: continue
-        if done_e <= ship_e or done_e < win_e or done_e > now_e: continue
+        except (ValueError, TypeError): broken[jid] = "done_at unreadable: " + str(meta["done_at"])[:30]; continue
+        if done_e <= ship_e or done_e > now_e: continue
         g = re.search(r"grade-(J\d{6})", str(meta["output"])) if meta["type"].startswith("QUALITY") else None
         if g and g.group(1) in graded: continue  # the grade is in quality_log.tsv, so it was read
         age = (now_e - done_e) / 3600
-        if age >= AMBER_H: unread.append((age, jid, meta))
+        if age >= AMBER_H or MINE.match(meta["consumer"]): unread.append((age, jid, meta))
+    if broken: lines.append("RED UNREAD GUARD %d DONE job files broken, output never checked: %s" % (len(broken), "; ".join("%s %s" % x for x in sorted(broken.items())[:10])))
     # consumed jobs are never UNREAD, but their output paths are still named for the ORPHAN check; newest first, in what is left of the read budget
     for jid in sorted((n for n in names if n in eaten and n not in base), reverse=True):
         meta = cache.get(jid)
@@ -152,7 +167,7 @@ def main():
     for age, jid, meta in sorted(unread, key=lambda x: (-x[0], x[1])):
         if jid in park:
             nparked += 1; lines.append("PARKED %s %s %.0f h, %s" % (jid, (meta["type"].split() or ["none"])[0], age, park[jid])); continue
-        tag = "RED" if age >= RED_H else "AMBER"; reds += tag == "RED"
+        tag = "RED" if age >= RED_H or MINE.match(meta["consumer"]) else "AMBER"; reds += tag == "RED"
         lines.append("%s UNREAD %s %s consumer %s %s %.0f h%s" % (tag, jid, (meta["type"].split() or ["none"])[0], (meta["consumer"].split() or ["none"])[0].rstrip(",;"), rel(meta["output"]) or "no-output", age, moved_to(meta["output"])))
     if skipped: lines.append("RED UNREAD GUARD read budget %d s spent, %d post-ship jobs not read; run again, the cache keeps what was read" % (READ_BUDGET_S, skipped))
     try:
@@ -162,6 +177,18 @@ def main():
     # 2. BACKLOG before SHIP
     back = sum(1 for n, (m, _) in base.items() if win_e <= m < ship_e and m <= now_e and n not in eaten)
     lines.append("BACKLOG %d DONE jobs of the last 14 days finished before ship %s have no consumed.tsv row" % (back, ship.strftime("%Y-%m-%dT%H:%MZ")))
+    # 2b. REVISIT
+    last = {}
+    try:
+        for l in open(p("RUNS", "consumed.tsv"), encoding="utf-8", errors="replace"):
+            c = l.rstrip("\r\n").split("\t")
+            if len(c) > 5 and c[1].startswith("J"): last[c[1]] = c
+    except OSError: pass
+    lim = (now - dt.timedelta(days=REVISIT_D)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    again = sorted((c[0], c[1], c[3], c[5]) for c in last.values() if c[4] == "PARKED" and REVISIT_FROM < c[0] < lim)
+    if again:
+        reds += len(again) > REVISIT_RED
+        lines.append("%sREVISIT %d parked over %d days, give each a final verdict with job_pool.py consume; oldest: %s" % ("RED " if len(again) > REVISIT_RED else "", len(again), REVISIT_D, "; ".join("%s by %s, %s" % (j, b, w[:60]) for _, j, b, w in again[:10])))
     # 3. LEDGERS
     ledgers, ledger_text = [], ""
     try: ledgers = [l.strip() for l in open(p("research", "LEDGERS.txt"), encoding="utf-8") if l.strip() and not l.startswith("#")]
@@ -173,6 +200,20 @@ def main():
         n = sum(1 for l in text.splitlines() if l.lstrip().startswith("|") and "UNTRIAGED" in [c.strip() for c in l.split("|")])
         if n > LEDGER_RED: reds += 1
         lines.append("%sLEDGER %s UNTRIAGED %d" % ("RED " if n > LEDGER_RED else "", lg, n))
+    # 3b. INTAKE, project thread 20261226, Steve live 12-25: scripts/result_intake.py gives every report without a pool job a named reader; a stopped intake is itself RED
+    try:
+        st = json.load(open(p("RUNS", "result_intake_status.json"), encoding="utf-8")); h = (now_e - when(st["at"]).timestamp()) / 3600
+        if h > 3: reds += 1; lines.append("RED INTAKE last ran %.0f h ago, results are piling up unseen; see RUNS/jules_windows_last.log" % h)
+        for x in st.get("red") or []: reds += 1; lines.append("RED " + x)
+        lines.append(st.get("line", ""))
+    except (OSError, ValueError, KeyError) as e: reds += 1; lines.append("RED INTAKE no status from scripts/result_intake.py: %s" % str(e)[:80])
+    try:  # steps shown false, or not provable as written, that nobody has retired or restated; provers keep spending on them
+        act = json.load(open(p("RUNS", "duet_flow.json"), encoding="utf-8")).get("false_to_act") or []
+        if act: reds += 1; lines.append("RED FALSE STEPS %d in RUNS/false_claims.tsv, CONFIRMED or OPENPROBLEM over 48 h and still open, lean-refresh retires or restates them: %s" % (len(act), ", ".join(act[:8])))
+    except (OSError, ValueError): pass
+    try:  # 3c. RULES LINE, project thread 20261226, Steve live 12-25: a prompt sent out without the line that points at GLOBAL.md
+        import rules_line_check as _rl; got = _rl.check(); reds += sum(l.startswith("RED") for l in got); lines += got[:12]
+    except Exception as e: reds += 1; lines.append("RED RULES LINE check failed: %s" % str(e)[:80])
     # 4. ORPHANS
     if not a.no_orphans:
         named = set(rel(o) for _, o in base.values() if o) | set(rel(m.get("output")) for m in used.values() if m.get("output")) | set(rel(l) for l in ledgers) | {"research/LEDGERS.txt"}
