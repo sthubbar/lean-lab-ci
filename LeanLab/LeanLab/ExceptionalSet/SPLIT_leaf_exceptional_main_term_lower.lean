@@ -68,6 +68,16 @@ theorem leaf_exceptional_major_arc_formula (a : ℝ) (ha : 0 < a) :
                   C * X * ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) * (1 - β) *
                     Real.exp (-(c₂ / θ)) * Real.log (X ^ θ) ≤
                 (R1 (X ^ θ) X m).re := by
+  -- BLOCKED, OUT OF REACH.  The statement is the lower side of P0082 Lemma 3,
+  -- display 20 on page 363, which is (6.17) of Montgomery and Vaughan 1975 with
+  -- the error of (6.19) and their (7.1) kept explicit.  Every lab path to it is
+  -- an open sorry wall: DQCaseIIdSplit.leaf_bp_lemma3_shared (sorry),
+  -- Lemma3Split.bpLemma3Hyp_of_leaves (rests on the sorry leaves
+  -- Lemma3MVSplit.mv_617_tilde and Lemma3MVSplit.mv_71_tilde), and
+  -- CaseIIdFromLemma3.bp_lemma3_shared_of_lemma3 (needs BPLemma3Hyp, unproved).
+  -- Citing any of them imports sorryAx into this leaf, which the gate rejects.
+  -- No Mathlib or lab theorem gives the major arc evaluation of R1.  Searches
+  -- run are recorded in PROGRESS.md.
   sorry
 
 /-- LEAF. Singular series lower bound for even frequencies: the singular
@@ -77,7 +87,7 @@ input and no frequency window is used. -/
 theorem leaf_exceptional_singular_series_lower :
     ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ m : ℤ, 1 ≤ m → Even m →
       c₀ * ((m.toNat : ℝ) / (m.toNat.totient : ℝ)) ≤ singSeries m := by
-  sorry
+  exact LeanLab.ExceptionalSet.Task672.singSeriesLowerHyp_proved672
 
 /-- LEAF. Twisted singular series comparison: when every prime above three
 dividing the modulus also divides the frequency, the product of the signed
@@ -88,7 +98,7 @@ theorem leaf_exceptional_tildeS_le_singSeries (r : ℕ) [NeZero r]
     (χ : DirichletCharacter ℂ r) (m : ℤ) (hm : 1 ≤ m) (he : Even m)
     (hprod : ¬ ∃ p : ℕ, p.Prime ∧ p ∣ r ∧ 3 < p ∧ ¬ (p : ℤ) ∣ m) :
     |tildeS χ m| ≤ singSeries m := by
-  sorry
+  exact DQCaseIIdSplit.leaf_tildeS_le_of_empty r χ m hm he hprod
 
 /-- LEAF. The completed integral is nonnegative on its defining range: every
 summand of the truncated sum is a power of a nonnegative base, so the sum is
@@ -96,7 +106,7 @@ nonnegative. One nonnegativity estimate for a single even frequency. -/
 theorem leaf_exceptional_tildeI_nonneg (β P : ℝ) (m : ℤ)
     (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hm : 1 ≤ m) :
     0 ≤ tildeI β P m := by
-  sorry
+  exact (DQCaseIIdSplit.tildeI_bounds β P m hβ0 hβ1 hm).1
 
 /-- LEAF. The completed integral is at most `m` to the `β`: each summand in
 the defining range is at most `(m - 1)` to the `β - 1`, at most `m - 1`
@@ -105,7 +115,7 @@ estimate for a single even frequency. -/
 theorem leaf_exceptional_tildeI_le_rpow (β P : ℝ) (m : ℤ)
     (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hm : 1 ≤ m) :
     tildeI β P m ≤ (m : ℝ) ^ β := by
-  sorry
+  exact (DQCaseIIdSplit.tildeI_bounds β P m hβ0 hβ1 hm).2
 
 /-- Assembly. The exceptional character main term lower bound follows from
 the five leaves above by the elementary closing comparison of the argument:

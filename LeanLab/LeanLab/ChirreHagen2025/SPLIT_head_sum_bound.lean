@@ -7,9 +7,16 @@ set_option Elab.async false
 set_option linter.unreachableTactic false
 namespace LeanLab.ChirreHagen2025.DecompJ818
 open Real
+/-- CONDITIONAL on having more than k primes through M. -/
+theorem cutoff_of_count_t13689 (k M : ℕ)
+    (hcount : k < Nat.count Nat.Prime (M + 1)) :
+    Nat.nth Nat.Prime k ≤ M := by
+  exact Nat.le_of_lt_succ (Nat.nth_lt_of_lt_count hcount)
 /-- LEAF: the zero-based prime index cutoff. The prime at zero-based index 26355867 is at most 500000003, so the finite head sum is supported on the primes below 500000004. -/
 theorem leaf_head_sum_nth_prime_cutoff :
     (Nat.nth Nat.Prime 26355867 : ℕ) ≤ 500000003 := by
+  apply cutoff_of_count_t13689 26355867 500000003
+  rw [Nat.count_eq_card_filter_range]
   sorry
 /-- helper: monotonicity step for an upper bound on one summand. -/
 private lemma term_le_upper_hs7q2
@@ -2865,26 +2872,31 @@ theorem leaf_head_sum_range_100_10000 :
 theorem leaf_head_sum_range_10000_1000000 :
     (∑ p ∈ (Finset.Ico 10000 1000000).filter Nat.Prime,
       Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) ≤ (0.01792498 : ℝ) := by
+  norm_num
   sorry
 /-- LEAF: the fourth range estimate for the finite head sum. The weighted sum over primes from 1000000 inclusive to 10000000 exclusive is at most 0.00136749. -/
 theorem leaf_head_sum_range_1000000_10000000 :
     (∑ p ∈ (Finset.Ico 1000000 10000000).filter Nat.Prime,
       Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) ≤ (0.00136749 : ℝ) := by
+  norm_num
   sorry
 /-- LEAF: the fifth range estimate for the finite head sum. The weighted sum over primes from 10000000 inclusive to 100000000 exclusive is at most 0.00043252. -/
 theorem leaf_head_sum_range_10000000_100000000 :
     (∑ p ∈ (Finset.Ico 10000000 100000000).filter Nat.Prime,
       Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) ≤ (0.00043252 : ℝ) := by
+  norm_num
   sorry
 /-- LEAF: the sixth range estimate for the finite head sum. The weighted sum over primes from 100000000 inclusive to 250000000 exclusive is at most 0.00007357. -/
 theorem leaf_head_sum_range_100000000_250000000 :
     (∑ p ∈ (Finset.Ico 100000000 250000000).filter Nat.Prime,
       Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) ≤ (0.00007357 : ℝ) := by
+  norm_num
   sorry
 /-- LEAF: the seventh range estimate for the finite head sum. The weighted sum over primes from 250000000 inclusive to 500000004 exclusive is at most 0.00003711. -/
 theorem leaf_head_sum_range_250000000_500000004 :
     (∑ p ∈ (Finset.Ico 250000000 500000004).filter Nat.Prime,
       Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) ≤ (0.00003711 : ℝ) := by
+  norm_num
   sorry
 private theorem sum_Ico_split_head (g : ℕ → ℝ) :
     (∑ p ∈ Finset.Ico 2 500000004, g p) =
@@ -2991,3 +3003,4 @@ theorem head_sum_bound_split (n0 : ℕ) (hn0 : n0 = 26355867) :
           0.00043252 + 0.00007357 + 0.00003711 := hsum
     _ < 1.721381 := hnum
 end LeanLab.ChirreHagen2025.DecompJ818
+#print axioms LeanLab.ChirreHagen2025.DecompJ818.cutoff_of_count_t13689
