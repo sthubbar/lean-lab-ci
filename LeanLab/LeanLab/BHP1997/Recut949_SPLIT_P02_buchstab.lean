@@ -5,7 +5,7 @@ bounds use the established one-sided mass estimates and the terminal prime inter
 estimate. All four leaves use the same reference window.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.SPLIT_leaf_cell_principal_asymptotic
+import LeanLab.BHP1997.P02PrimeCellTask915
 
 namespace LeanLab.BHP1997.P02Buchstab.Recut949
 

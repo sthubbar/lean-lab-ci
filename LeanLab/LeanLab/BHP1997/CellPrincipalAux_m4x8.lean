@@ -3,7 +3,8 @@ Helper lemmas for the principal prime cell asymptotic: the one-dimensional
 principal envelope estimate, the zero-dimensional case and the exponent sum
 overflow regime, transplanted from the upper split helpers and renamed.
 -/
-import LeanLab.BHP1997.P02PrimeCellTask915
+import LeanLab.BHP1997.P02PrimeCell
+import LeanLab.BHP1997.SPLIT_P02_prime_density
 import Mathlib.Tactic
 
 namespace LeanLab.BHP1997.P02Buchstab.Task915
@@ -11,6 +12,45 @@ namespace LeanLab.BHP1997.P02Buchstab.Task915
 open Classical Filter MeasureTheory
 open Decomp312c
 open scoped BigOperators
+
+/-- P0069 page 33. A cell whose minimum exponents sum above one has no
+contributing tuples at indices at most x. -/
+theorem primeCellCount_zero_of_exponent_sum_gt_one {r : ℕ} {δ x : ℝ}
+    (rows : List ((Fin r → ℝ) × ℝ × Bool)) (hx : 1 < x)
+    (hδ : 1 < (r : ℝ) * δ) {k : ℕ} (hk : (k : ℝ) ≤ x) :
+    primeCellCount r δ rows x k = 0 := by
+  unfold primeCellCount
+  rw [Nat.cast_eq_zero, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  rintro p - ⟨hprod, hp, -⟩
+  have hk0 : 0 < (k : ℝ) := by
+    rw [← hprod, Nat.cast_prod]
+    exact Finset.prod_pos fun i _ => by exact_mod_cast (hp i).1.pos
+  have hlog : Real.log (k : ℝ) = ∑ i, Real.log (p i : ℝ) := by
+    rw [← hprod, Nat.cast_prod, Real.log_prod]
+    intro i _
+    exact_mod_cast (hp i).1.ne_zero
+  have hsum : (r : ℝ) * δ ≤ ∑ i, Real.log (p i : ℝ) / Real.log x := by
+    simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using
+      Finset.sum_le_sum (s := Finset.univ) (fun i _ => (hp i).2)
+  rw [← Finset.sum_div, ← hlog] at hsum
+  have hratio : Real.log (k : ℝ) / Real.log x ≤ 1 :=
+    (div_le_iff₀ (Real.log_pos hx)).2 (by simpa only [one_mul] using Real.log_le_log hk0 hk)
+  exact (not_le_of_gt hδ) (hsum.trans hratio)
+
+/-- P0069 page 33. The principal mass of an affine prime cell in prime
+coordinates. Approach the section of total exponent one from below to match I1.
+The empty tuple has zero mass because its product is one. -/
+noncomputable def cellMass (r : ℕ) (δ : ℝ)
+    (rows : List ((Fin r → ℝ) × ℝ × Bool)) : ℝ :=
+  match r with
+  | 0 => 0
+  | d + 1 =>
+    ∫ a in {a : Fin d → ℝ | ∃ η : ℝ, 0 < η ∧ ∀ u : ℝ, 0 < u → u < η →
+        let α := Fin.snoc (α := fun _ => ℝ) a (1 - (∑ i, a i) - u)
+        (∀ i, δ ≤ α i) ∧ (∀ row ∈ rows,
+          let value := ∑ i, row.1 i * α i
+          if row.2.2 then value < row.2.1 else value ≤ row.2.1)},
+      max 0 (1 / ((∏ i, a i) * (1 - ∑ i, a i)))
 
 private theorem I1_k_bounds_m4x8 {x : ℝ} (hx : 3 ≤ x) {k : ℕ}
     (hk : k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊) :

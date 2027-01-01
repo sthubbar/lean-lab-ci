@@ -6,51 +6,13 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.P02PrimeCell
 import LeanLab.BHP1997.SPLIT_P02_prime_density
+import LeanLab.BHP1997.SPLIT_leaf_cell_principal_asymptotic
 
 namespace LeanLab.BHP1997.P02Buchstab.Task915
 
 open Classical Filter MeasureTheory
 open Decomp312c
 open scoped BigOperators
-
-/-- P0069 page 33. A cell whose minimum exponents sum above one has no
-contributing tuples at indices at most x. -/
-theorem primeCellCount_zero_of_exponent_sum_gt_one {r : ℕ} {δ x : ℝ}
-    (rows : List ((Fin r → ℝ) × ℝ × Bool)) (hx : 1 < x)
-    (hδ : 1 < (r : ℝ) * δ) {k : ℕ} (hk : (k : ℝ) ≤ x) :
-    primeCellCount r δ rows x k = 0 := by
-  unfold primeCellCount
-  rw [Nat.cast_eq_zero, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  rintro p - ⟨hprod, hp, -⟩
-  have hk0 : 0 < (k : ℝ) := by
-    rw [← hprod, Nat.cast_prod]
-    exact Finset.prod_pos fun i _ => by exact_mod_cast (hp i).1.pos
-  have hlog : Real.log (k : ℝ) = ∑ i, Real.log (p i : ℝ) := by
-    rw [← hprod, Nat.cast_prod, Real.log_prod]
-    intro i _
-    exact_mod_cast (hp i).1.ne_zero
-  have hsum : (r : ℝ) * δ ≤ ∑ i, Real.log (p i : ℝ) / Real.log x := by
-    simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using
-      Finset.sum_le_sum (s := Finset.univ) (fun i _ => (hp i).2)
-  rw [← Finset.sum_div, ← hlog] at hsum
-  have hratio : Real.log (k : ℝ) / Real.log x ≤ 1 :=
-    (div_le_iff₀ (Real.log_pos hx)).2 (by simpa only [one_mul] using Real.log_le_log hk0 hk)
-  exact (not_le_of_gt hδ) (hsum.trans hratio)
-
-/-- P0069 page 33. The principal mass of an affine prime cell in prime
-coordinates. Approach the section of total exponent one from below to match I1.
-The empty tuple has zero mass because its product is one. -/
-noncomputable def cellMass (r : ℕ) (δ : ℝ)
-    (rows : List ((Fin r → ℝ) × ℝ × Bool)) : ℝ :=
-  match r with
-  | 0 => 0
-  | d + 1 =>
-    ∫ a in {a : Fin d → ℝ | ∃ η : ℝ, 0 < η ∧ ∀ u : ℝ, 0 < u → u < η →
-        let α := Fin.snoc (α := fun _ => ℝ) a (1 - (∑ i, a i) - u)
-        (∀ i, δ ≤ α i) ∧ (∀ row ∈ rows,
-          let value := ∑ i, row.1 i * α i
-          if row.2.2 then value < row.2.1 else value ≤ row.2.1)},
-      max 0 (1 / ((∏ i, a i) * (1 - ∑ i, a i)))
 
 private theorem exp_neg_rpow_le_target_z4q9m {lam p A : ℝ} (hlam : 0 < lam)
     (hp : 1 / 3 < p) (hA : 0 < A) (r : ℕ) :
@@ -449,17 +411,16 @@ private theorem sum_pi_snoc_split_z4q9m {d : ℕ} (B : Finset ℕ)
   · intro x hx
     rfl
 
-/-- LEAF: CITED. P0069 page 33. Principal reference asymptotic for one affine
+/-- P0069 page 33. Principal reference asymptotic for one affine
 prime cell. The paper states the Buchstab integral calculation for the selected
-regions. This is its lab form in prime coordinates. It needs prime sum to integral
-comparison on the left section. DOI 10.1017/CBO9780511526091.004. -/
+regions. This lab form uses prime coordinates and the proved upper and lower envelopes. DOI 10.1017/CBO9780511526091.004. -/
 theorem leaf_cell_principal_asymptotic (r : ℕ) {δ : ℝ} (hδ : 0 < δ)
     (rows : List ((Fin r → ℝ) × ℝ × Bool)) :
     ∀ A : ℝ, 0 < A → ∃ C X : ℝ, ∀ x : ℝ, X ≤ x →
       |(∑ k ∈ Finset.Ioc ⌊x - referenceWidth x⌋₊ ⌊x⌋₊,
           primeCellCount r δ rows x k) / referenceWidth x -
         cellMass r δ rows / Real.log x| ≤ C * Real.log x ^ (-A) := by
-  sorry
+  exact leaf_cell_principal_asymptotic_split r hδ rows
 
 private theorem one_apply_primeCellCount_ne_zero_z4q9m {r : ℕ} {δ x : ℝ}
     (rows : List ((Fin r → ℝ) × ℝ × Bool)) (hx : 1 < x)

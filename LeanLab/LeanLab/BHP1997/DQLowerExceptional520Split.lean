@@ -408,4 +408,35 @@ theorem leaf_520_of_subleaves (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma
 /-- Twin check: `leaf_520_of_subleaves` has exactly the type of `leaf_520`. -/
 theorem leaf_520_split_twin : type_of% @leaf_520 := @leaf_520_of_subleaves
 
+namespace Sub519
+
+/-- `T0^4 ≤ x^(1/20)` once `log x ≥ 729`: with `u = L^(1/3) ≥ 9`, `4u ≤ u^3/20`. -/
+theorem perronT0_pow4_le {x : ℝ} (hx : 0 < x) (hL : 729 ≤ Real.log x) :
+    perronT0 x ^ 4 ≤ x ^ (1 / 20 : ℝ) := by
+  set L := Real.log x with hLdef
+  set u := L ^ (1 / 3 : ℝ) with hu
+  have hL0 : 0 ≤ L := by linarith
+  have hu0 : 0 ≤ u := Real.rpow_nonneg hL0 _
+  have hu3 : u ^ 3 = L := by
+    rw [hu, ← Real.rpow_natCast, ← Real.rpow_mul hL0]; norm_num
+  have hu9 : 9 ≤ u := by
+    by_contra h
+    push Not at h
+    have : u ^ 3 < 9 ^ 3 := pow_lt_pow_left₀ h hu0 (by norm_num)
+    linarith
+  unfold perronT0
+  rw [← hLdef, ← hu, ← Real.exp_nat_mul, Real.rpow_def_of_pos hx, ← hLdef]
+  apply Real.exp_le_exp.mpr
+  push_cast
+  have h80 : 0 ≤ u * (u ^ 2 - 80) := mul_nonneg hu0 (by nlinarith)
+  rw [← hu3]
+  nlinarith [h80]
+
+/-- `1 ≤ T0` for `x ≥ 1`. -/
+theorem one_le_perronT0 {x : ℝ} (hx : 1 ≤ x) : 1 ≤ perronT0 x := by
+  unfold perronT0
+  exact Real.one_le_exp (Real.rpow_nonneg (Real.log_nonneg hx) _)
+
+end Sub519
+
 end LeanLab.BHP1997.DQLowerExceptionalMeanSquare
