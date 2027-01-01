@@ -16,19 +16,39 @@ namespace LeanLab.DtRS1998.Table2Band200
 open LeanLab LeanLab.DtRS1998.DQ3
 
 /-- LEAF: step 1 of 5 of the 395000000 through 397499998 band; the block 395000000 through 395499998, even x: some offset d of the banded list makes x + d prime. One banded kernel window, window 790 of the band. -/
-theorem cover_chunk39_part2_w790 : ∀ x : ℕ, 395000000 ≤ x → x ≤ 395499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by sorry
+theorem cover_chunk39_part2_w790 : ∀ x : ℕ, 395000000 ≤ x → x ≤ 395499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 395000000) (x1 := 395499998) (lo := 395000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: step 2 of 5 of the 395000000 through 397499998 band; the block 395500000 through 395999998, even x: some offset d of the banded list makes x + d prime. One banded kernel window, window 791 of the band. -/
-theorem cover_chunk39_part2_w791 : ∀ x : ℕ, 395500000 ≤ x → x ≤ 395999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by sorry
+theorem cover_chunk39_part2_w791 : ∀ x : ℕ, 395500000 ≤ x → x ≤ 395999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 395500000) (x1 := 395999998) (lo := 395500189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: step 3 of 5 of the 395000000 through 397499998 band; the block 396000000 through 396499998, even x: some offset d of the banded list makes x + d prime. One banded kernel window, window 792 of the band. -/
-theorem cover_chunk39_part2_w792 : ∀ x : ℕ, 396000000 ≤ x → x ≤ 396499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by sorry
+theorem cover_chunk39_part2_w792 : ∀ x : ℕ, 396000000 ≤ x → x ≤ 396499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 396000000) (x1 := 396499998) (lo := 396000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: step 4 of 5 of the 395000000 through 397499998 band; the block 396500000 through 396999998, even x: some offset d of the banded list makes x + d prime. One banded kernel window, window 793 of the band. -/
-theorem cover_chunk39_part2_w793 : ∀ x : ℕ, 396500000 ≤ x → x ≤ 396999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by sorry
+theorem cover_chunk39_part2_w793 : ∀ x : ℕ, 396500000 ≤ x → x ≤ 396999998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 396500000) (x1 := 396999998) (lo := 396500189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- LEAF: step 5 of 5 of the 395000000 through 397499998 band; the block 397000000 through 397499998, even x: some offset d of the banded list makes x + d prime. One banded kernel window, window 794 of the band. -/
-theorem cover_chunk39_part2_w794 : ∀ x : ℕ, 397000000 ≤ x → x ≤ 397499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by sorry
+theorem cover_chunk39_part2_w794 : ∀ x : ℕ, 397000000 ≤ x → x ≤ 397499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
+  intro x hx0 hx1 he
+  exact Certificate294.offset_window (x0 := 397000000) (x1 := 397499998) (lo := 397000189) (W := 899349)
+    (Ds := offsets) (by norm_num) (by norm_num [LeanLab.Verifications.Top50.Bits.B2])
+    (by decide +kernel) (by decide +kernel) hx0 hx1 (Nat.dvd_sub he (by decide))
 
 /-- The five window leaves together give the statement of the band 395000000 through 397499998, even x: some offset of the banded list makes x + d prime. Assembly from the five leaves above, with no leaf closed here and no use of the target theorem. -/
 theorem cover_chunk39_part2_split : ∀ x : ℕ, 395000000 ≤ x → x ≤ 397499998 → 2 ∣ x → ∃ d ∈ offsets, (x + d).Prime := by
