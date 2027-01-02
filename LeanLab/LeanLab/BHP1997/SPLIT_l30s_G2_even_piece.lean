@@ -6,8 +6,7 @@ leaf is the display 5.1 weighted integral estimate with the exceptional set card
 bound for one smaller part of the even one dyadic block G2 coefficient sum, and the
 assembly theorem l30s_G2_even_piece_split has the exact target statement and is proved
 from the two leaves through the available summation theorem l30s_sumU, without using
-the target theorem. The leaves end in sorry. New file, no new definition, no existing
-statement changed.
+the target theorem. Both leaves follow from the even block estimate by a divisor mask.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.SPLIT_l30s_G2_block
@@ -16,7 +15,8 @@ namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 open MeasureTheory
 
-/-- LEAF: the display 5.1 weighted integral estimate with the exceptional set cardinality bound for the part of the even one dyadic block G2 coefficient sum whose divisor n is divisible by four, obtained from the even piece by the residue-class cut n % 4 = 0. -/
+/-- LEAF: the display 5.1 weighted integral estimate with the exceptional set cardinality bound for the part of the even one dyadic block G2 coefficient sum whose divisor n is divisible by four, obtained from the even piece by the residue-class cut n % 4 = 0.
+CONDITIONAL on Theorem 4 and Lemma 9. -/
 theorem l30s_G2_even_piece_divfour (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -39,9 +39,30 @@ theorem l30s_G2_even_piece_divfour (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let b (x : ℝ) (n : ℕ) := if n % 4 = 0 then a x n else 0
+  obtain ⟨C, hC⟩ := ha
+  have hC0 : 0 ≤ C := by
+    have h := hC 0 1
+    simp at h
+    exact (abs_nonneg _).trans h
+  have hb : ∃ C : ℝ, ∀ x n, |b x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B := by
+    refine ⟨C, fun x n => ?_⟩
+    by_cases h : n % 4 = 0
+    · simpa only [b, ite_eq_left h] using hC x n
+    · simpa only [b, ite_eq_right h, abs_zero] using
+        mul_nonneg hC0 (Real.rpow_nonneg (Nat.cast_nonneg n.divisors.card) B)
+  have hsum (S : Finset ℕ) (x : ℝ) (f : ℕ → ℝ) :
+      (∑ n ∈ S, b x n * f n) =
+        ∑ n ∈ S.filter (fun n : ℕ => n % 4 = 0), a x n * f n := by
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro n _
+    by_cases h : n % 4 = 0 <;> simp [b, h]
+  simpa only [hsum] using l30s_G2_even_piece h4 h9 hε hε8 b hb
 
-/-- LEAF: the display 5.1 weighted integral estimate with the exceptional set cardinality bound for the part of the even one dyadic block G2 coefficient sum whose divisor n is not divisible by four, obtained from the even piece by the residue-class cut not n % 4 = 0. -/
+/-- LEAF: the display 5.1 weighted integral estimate with the exceptional set cardinality bound for the part of the even one dyadic block G2 coefficient sum whose divisor n is not divisible by four, obtained from the even piece by the residue-class cut not n % 4 = 0.
+CONDITIONAL on Theorem 4 and Lemma 9. -/
 theorem l30s_G2_even_piece_divfour_ne (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -64,7 +85,27 @@ theorem l30s_G2_even_piece_divfour_ne (h4 : Thm4.Theorem4Paper) (h9 : MeanValue1
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let b (x : ℝ) (n : ℕ) := if n % 4 ≠ 0 then a x n else 0
+  obtain ⟨C, hC⟩ := ha
+  have hC0 : 0 ≤ C := by
+    have h := hC 0 1
+    simp at h
+    exact (abs_nonneg _).trans h
+  have hb : ∃ C : ℝ, ∀ x n, |b x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B := by
+    refine ⟨C, fun x n => ?_⟩
+    by_cases h : n % 4 ≠ 0
+    · simpa only [b, ite_eq_left h] using hC x n
+    · simpa only [b, ite_eq_right h, abs_zero] using
+        mul_nonneg hC0 (Real.rpow_nonneg (Nat.cast_nonneg n.divisors.card) B)
+  have hsum (S : Finset ℕ) (x : ℝ) (f : ℕ → ℝ) :
+      (∑ n ∈ S, b x n * f n) =
+        ∑ n ∈ S.filter (fun n : ℕ => n % 4 ≠ 0), a x n * f n := by
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro n _
+    by_cases h : n % 4 ≠ 0 <;> simp [b, h]
+  simpa only [hsum] using l30s_G2_even_piece h4 h9 hε hε8 b hb
 
 /-- Assemble the two residue-class pieces of the even block estimate with the uniform
 summation helper. The coefficient identity is the filter partition of the even terms at

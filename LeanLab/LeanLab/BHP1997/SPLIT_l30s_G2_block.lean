@@ -5,7 +5,7 @@ has the exact target statement and is proved from the two leaves through l30s_su
 New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.S130Lemma30Block
+import LeanLab.BHP1997.Lemma30BlockTools988
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 open MeasureTheory
