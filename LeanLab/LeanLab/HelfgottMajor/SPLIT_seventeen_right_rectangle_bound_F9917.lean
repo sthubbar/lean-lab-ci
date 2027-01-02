@@ -23,7 +23,10 @@ theorem seventeen_right_rect_lower_left_F9917_om7d (χ : DirichletCharacter ℂ 
     (hχ : χ.IsPrimitive) (hq : q = 17) (z : ℂ) :
     1 / 2 ≤ z.re → z.re ≤ 1 → -1 ≤ z.im → z.im ≤ 1 / 2 →
       ‖DirichletCharacter.LFunction χ z‖ ≤ 2 := by
-  sorry
+  intro hre0 hre1 him0 him1
+  simpa using
+    (LeanLab.HelfgottMajor.DecompF9917.seventeen_right_rect_lower_left_F9917_om7d
+        (χ:=χ) (hχ:=hχ) (hq:=hq) (z:=z) hre0 hre1 him0 him1)
 
 /-- LEAF: upper-left subrectangle step. For a primitive character modulo seventeen and
 `z` with real part between one half and one and imaginary part between one half and two,
@@ -33,7 +36,10 @@ theorem seventeen_right_rect_upper_left_F9917_om7d (χ : DirichletCharacter ℂ 
     (hχ : χ.IsPrimitive) (hq : q = 17) (z : ℂ) :
     1 / 2 ≤ z.re → z.re ≤ 1 → 1 / 2 ≤ z.im → z.im ≤ 2 →
       ‖DirichletCharacter.LFunction χ z‖ ≤ 2 := by
-  sorry
+  intro hre0 hre1 him0 him1
+  simpa using
+    (LeanLab.HelfgottMajor.DecompF9917.seventeen_right_rect_upper_left_F9917_om7d
+        (χ:=χ) (hχ:=hχ) (hq:=hq) (z:=z) hre0 hre1 him0 him1)
 
 /-- LEAF: lower-right subrectangle step. For a primitive character modulo seventeen and
 `z` with real part between one and three halves and imaginary part between minus one and
@@ -43,7 +49,10 @@ theorem seventeen_right_rect_lower_right_F9917_om7d (χ : DirichletCharacter ℂ
     (hχ : χ.IsPrimitive) (hq : q = 17) (z : ℂ) :
     1 ≤ z.re → z.re ≤ 3 / 2 → -1 ≤ z.im → z.im ≤ 1 / 2 →
       ‖DirichletCharacter.LFunction χ z‖ ≤ 2 := by
-  sorry
+  intro hre0 hre1 him0 him1
+  simpa using
+    (LeanLab.HelfgottMajor.DecompF9917.seventeen_right_rect_lower_right_F9917_om7d
+        (χ:=χ) (hχ:=hχ) (hq:=hq) (z:=z) hre0 hre1 him0 him1)
 
 /-- LEAF: upper-right subrectangle step. For a primitive character modulo seventeen and
 `z` with real part between one and three halves and imaginary part between one half and
@@ -53,7 +62,10 @@ theorem seventeen_right_rect_upper_right_F9917_om7d (χ : DirichletCharacter ℂ
     (hχ : χ.IsPrimitive) (hq : q = 17) (z : ℂ) :
     1 ≤ z.re → z.re ≤ 3 / 2 → 1 / 2 ≤ z.im → z.im ≤ 2 →
       ‖DirichletCharacter.LFunction χ z‖ ≤ 2 := by
-  sorry
+  intro hre0 hre1 him0 him1
+  simpa using
+    (LeanLab.HelfgottMajor.DecompF9917.seventeen_right_rect_upper_right_F9917_om7d
+        (χ:=χ) (hχ:=hχ) (hq:=hq) (z:=z) hre0 hre1 him0 him1)
 
 /-- Assembly of `seventeen_right_rectangle_bound_F9917` from the four subrectangle
 leaves. The real part is split at one and the imaginary part at one half, and each of the
