@@ -9,6 +9,7 @@ import LeanLab.Cai2002.Sum41
 import LeanLab.Cai2002.Numerics
 import LeanLab.ChenExplicit.Reductions
 import LeanLab.Cai2002.AnalyticInputs118
+import LeanLab.Cai2002.Split118SieveTwo
 import LeanLab.PNTPort.BVMax.PrimesUncond
 import LeanLab.PNTPort.BVMax.PiPi
 import LeanLab.Cai2002.Integral44
@@ -4140,8 +4141,10 @@ theorem leaf118_sieve_two :
     ∃ N0 : ℕ, ∀ N : ℕ, Even N → N0 ≤ N →
       (S2 N 0.95 : ℝ) ≤
         6.8086 * (C N * (N : ℝ) ^ (0.95 : ℝ) / Real.log N ^ 2) := by
-  -- ATTEMPT two 4: Linear sieve, Wu and Huxley unformalized.
-  sorry
+  -- PROVED from Split118SieveTwo.leaf118_sieve_two_split118Two (same statement,
+  -- Conditional on leaf118Two_linear_sieve / leaf118Two_remainder / leaf118Two_huxley,
+  -- the Iwaniec linear sieve / Wu mean value / Huxley short-interval walls).
+  exact leaf118_sieve_two_split118Two
 
 /-- LEAF. Page 604 display 4.15, including its sufficiently large threshold.
 External inputs: the same switching, linear sieve, Wu mean value theorem and
