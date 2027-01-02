@@ -37,7 +37,39 @@ theorem l34s_f_lemma30_high_lower (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.L
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let keep : ℝ → ℕ → Prop := fun x n =>
+    (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 8 - ε) < (n : ℝ) ∧
+      (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+        (1 / 2 + 3 * (2 * (1 / 16 - 1 / 10 ^ 5)) / 16 - 3 / 2 * ε)
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep (by
+    intro x n hx hk
+    have hY : 1 ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx (by linarith [hε])
+    calc (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+          (1 / 2 + 3 * (2 * (1 / 16 - 1 / 10 ^ 5)) / 16 - 3 / 2 * ε) := hk.2
+      _ ≤ (x ^ (11 / 20 + ε)) ^
+          (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) :=
+        Real.rpow_le_rpow_of_exponent_le hY (by nlinarith [hε, hε8]))
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq1 hq2 => ?_⟩
+  obtain ⟨hcard, hint⟩ := hC x hx q hq1 hq2
+  refine ⟨hcard, ?_⟩
+  have hdec : ∀ m : ℕ,
+      @Finset.filter ℕ (keep x) (fun a => Classical.propDecidable (keep x a)) m.divisors =
+      m.divisors.filter (keep x) := by
+    intro m
+    exact Finset.filter_congr_decidable m.divisors (keep x) _
+  have hfilter : ∀ m : ℕ,
+      m.divisors.filter (fun n : ℕ =>
+        (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 8 - ε) < (n : ℝ) ∧
+      (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+        (1 / 2 + 3 * (2 * (1 / 16 - 1 / 10 ^ 5)) / 16 - 3 / 2 * ε)) =
+      m.divisors.filter (keep x) := by
+    intro m
+    refine Finset.filter_congr (fun n _ => ?_)
+    simp only [keep]
+  simpa only [hfilter, hdec] using hint
 
 /-- LEAF: divisor band estimate for the top sub-range, upper band: divisors n of m with
 (x ^ (11 / 20 + ε)) ^ (1 / 2 + 3 * (2 * (1 / 16 - 1 / 10 ^ 5)) / 16 - 3 / 2 * ε) < (n : ℝ) and
@@ -62,7 +94,36 @@ theorem l34s_f_lemma30_high_upper (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.L
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let keep : ℝ → ℕ → Prop := fun x n =>
+    (x ^ (11 / 20 + ε)) ^
+        (1 / 2 + 3 * (2 * (1 / 16 - 1 / 10 ^ 5)) / 16 - 3 / 2 * ε) < (n : ℝ) ∧
+      (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+        (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep (by
+    intro x n hx hk
+    exact hk.2)
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq1 hq2 => ?_⟩
+  obtain ⟨hcard, hint⟩ := hC x hx q hq1 hq2
+  refine ⟨hcard, ?_⟩
+  have hdec : ∀ m : ℕ,
+      @Finset.filter ℕ (keep x) (fun a => Classical.propDecidable (keep x a)) m.divisors =
+      m.divisors.filter (keep x) := by
+    intro m
+    exact Finset.filter_congr_decidable m.divisors (keep x) _
+  have hfilter : ∀ m : ℕ,
+      m.divisors.filter (fun n : ℕ =>
+        (x ^ (11 / 20 + ε)) ^
+        (1 / 2 + 3 * (2 * (1 / 16 - 1 / 10 ^ 5)) / 16 - 3 / 2 * ε) < (n : ℝ) ∧
+      (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+        (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)) =
+      m.divisors.filter (keep x) := by
+    intro m
+    refine Finset.filter_congr (fun n _ => ?_)
+    simp only [keep]
+  simpa only [hfilter, hdec] using hint
 
 /-- Assembly of the top sub-range Lemma 34 f-part input from the two band leaves using l34s_add
 to combine the sums over the disjoint divisor bands into the sum over divisors n of m with

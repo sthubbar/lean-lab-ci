@@ -5,6 +5,7 @@ the convolution cut, evaluation of the model sum and error absorption.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.Teravainen2016.Recut981_P06Theorem65
+import LeanLab.AlmostPrimeSums.Decomp1527b
 
 open Finset Filter
 open scoped Classical
@@ -1040,6 +1041,1013 @@ theorem leaf_985_switching_geometry (σ : ℝ) (hσlo : 3 < σ) (hσhi : σ < 4)
           exact (Finset.mem_filter.mp hn).2
         · intro n hn _
           exact hω n
+private lemma sum_divisors_primeFactors_eq_powerset_m3x9c {P : ℕ} (hP0 : P ≠ 0)
+    (hsq : Squarefree P) (F : Finset ℕ → ℝ) :
+    (∑ d ∈ P.divisors, F d.primeFactors) =
+      ∑ S ∈ P.primeFactors.powerset, F S := by
+  have hh := Nat.sum_divisors_filter_squarefree
+    (f := fun d => F d.primeFactors) hP0
+  rw [Nat.divisors_filter_squarefree_of_squarefree hsq, Nat.factors_eq] at hh
+  convert hh using 1
+  apply Finset.sum_congr rfl
+  intro S hS
+  congr 1
+  simp only [Finset.prod_val]
+  exact (Nat.primeFactors_prod fun p hp => Nat.prime_of_mem_primeFactors
+    ((Finset.mem_powerset.mp hS) hp)).symm
+
+private lemma sum_divisors_eq_powerset_prod_m3x9c {P : ℕ} (hP0 : P ≠ 0)
+    (hsq : Squarefree P) (g : ℕ → ℝ) :
+    (∑ d ∈ P.divisors, g d) =
+      ∑ S ∈ P.primeFactors.powerset, g (∏ p ∈ S, p) := by
+  have hh := Nat.sum_divisors_filter_squarefree (f := fun d => g d) hP0
+  rw [Nat.divisors_filter_squarefree_of_squarefree hsq, Nat.factors_eq] at hh
+  convert hh using 1
+  apply Finset.sum_congr rfl
+  intro S hS
+  congr 1
+  simp [Finset.prod_val]
+
+private lemma sum_powerset_superset_prod_m3x9c (Q S : Finset ℕ) (hSQ : S ⊆ Q)
+    (x : ℕ → ℝ) :
+    (∑ T ∈ Q.powerset.filter (fun T => S ⊆ T),
+      (∏ p ∈ T, x p) * (∏ p ∈ Q \ T, (1 - x p))) = ∏ p ∈ S, x p := by
+  let R := Q \ S
+  have hReindex : (∑ T ∈ Q.powerset.filter (fun T => S ⊆ T),
+      (∏ p ∈ T, x p) * (∏ p ∈ Q \ T, (1 - x p)))
+      = ∑ U ∈ R.powerset, (∏ p ∈ S ∪ U, x p) * (∏ p ∈ Q \ (S ∪ U), (1 - x p)) := by
+    symm
+    apply Finset.sum_bij (fun U _ => S ∪ U)
+    · intro U hU
+      have hUR : U ⊆ Q \ S := Finset.mem_powerset.mp hU
+      have hUQ : U ⊆ Q := hUR.trans (Finset.sdiff_subset)
+      refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, Finset.subset_union_left⟩
+      intro p hp
+      rcases Finset.mem_union.mp hp with hpS | hpU
+      · exact hSQ hpS
+      · exact hUQ hpU
+    · intro U1 hU1 U2 hU2 heq
+      have h1 : U1 ⊆ Q \ S := Finset.mem_powerset.mp hU1
+      have h2 : U2 ⊆ Q \ S := Finset.mem_powerset.mp hU2
+      apply Finset.Subset.antisymm
+      · intro p hp
+        have hp' : p ∈ S ∪ U2 := by
+          rw [← heq]; exact Finset.mem_union_right S hp
+        rcases Finset.mem_union.mp hp' with hpS | hpU
+        · exact absurd hpS (Finset.mem_sdiff.mp (h1 hp)).2
+        · exact hpU
+      · intro p hp
+        have hp' : p ∈ S ∪ U1 := by
+          rw [heq]; exact Finset.mem_union_right S hp
+        rcases Finset.mem_union.mp hp' with hpS | hpU
+        · exact absurd hpS (Finset.mem_sdiff.mp (h2 hp)).2
+        · exact hpU
+    · intro T hT
+      have hTmem := Finset.mem_filter.mp hT
+      have hTQ : T ⊆ Q := Finset.mem_powerset.mp hTmem.1
+      have hST : S ⊆ T := hTmem.2
+      refine ⟨T \ S, Finset.mem_powerset.mpr ?_, ?_⟩
+      · intro p hp
+        rw [Finset.mem_sdiff] at hp ⊢
+        exact ⟨hTQ hp.1, hp.2⟩
+      · ext p
+        simp only [Finset.mem_union, Finset.mem_sdiff]
+        constructor
+        · rintro (hpS | ⟨hpT, hpS⟩)
+          · exact hST hpS
+          · exact hpT
+        · intro hpT
+          by_cases hpS : p ∈ S
+          · exact Or.inl hpS
+          · exact Or.inr ⟨hpT, hpS⟩
+    · intro U _
+      rfl
+  rw [hReindex]
+  have hUnionEq : ∀ U ∈ R.powerset, Q \ (S ∪ U) = R \ U := by
+    intro U _
+    ext p
+    dsimp only [R]
+    simp only [Finset.mem_sdiff, Finset.mem_union]
+    tauto
+  have hTerm : ∀ U ∈ R.powerset,
+      (∏ p ∈ S ∪ U, x p) * (∏ p ∈ Q \ (S ∪ U), (1 - x p))
+      = (∏ p ∈ S, x p) * ((∏ p ∈ U, x p) * (∏ p ∈ R \ U, (1 - x p))) := by
+    intro U hU
+    have hUR : U ⊆ Q \ S := Finset.mem_powerset.mp hU
+    have hdisj : Disjoint S U := by
+      apply Finset.disjoint_left.mpr
+      intro p hpS hpU
+      exact (Finset.mem_sdiff.mp (hUR hpU)).2 hpS
+    rw [Finset.prod_union hdisj, hUnionEq U hU]
+    ring
+  rw [Finset.sum_congr rfl hTerm]
+  rw [← Finset.mul_sum]
+  have hsum : (∑ U ∈ R.powerset, (∏ p ∈ U, x p) * (∏ p ∈ R \ U, (1 - x p))) = 1 := by
+    rw [← Finset.prod_add x (fun p => 1 - x p) R]
+    apply Finset.prod_eq_one
+    intro p hp
+    ring
+  rw [hsum, mul_one]
+
+private lemma dummy_weight_sum_nonneg_m3x9c
+    (μ : ℕ → ℝ)
+    (hμ : ∀ n, (if n = 1 then (1 : ℝ) else 0) ≤ ∑ d ∈ n.divisors, μ d)
+    (Q : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime ∧ 3 ≤ p)
+    (ℓ : ℕ) (cin : ℝ) (hcin : 0 ≤ cin) :
+    0 ≤ ∑ d ∈ (∏ p ∈ Q, p).divisors, μ d * (cin * (
+      (∏ p ∈ Q, if p ∣ ℓ then (1 - 1 / ((p : ℝ) - 1))⁻¹ else 1) *
+        (∏ p ∈ d.primeFactors, 1 / ((p : ℝ) - 1)) -
+      ∏ p ∈ d.primeFactors, if p ∣ ℓ then 0 else 1 / ((p : ℝ) - 1))) := by
+  classical
+  let P := ∏ p ∈ Q, p
+  let b : ℕ → ℝ := fun p => 1 / ((p : ℝ) - 1)
+  let g : ℕ → ℝ := fun p => if p ∣ ℓ then 0 else b p
+  let w : ℝ := ∏ p ∈ Q, if p ∣ ℓ then (1 - b p)⁻¹ else 1
+  let F : Finset ℕ → ℝ := fun S => w * (∏ p ∈ S, b p) - ∏ p ∈ S, g p
+  let W : Finset ℕ → ℝ := fun T =>
+    w * (∏ p ∈ T, b p) * (∏ p ∈ Q \ T, (1 - b p)) -
+      (∏ p ∈ T, g p) * (∏ p ∈ Q \ T, (1 - g p))
+  have hP0 : P ≠ 0 := by
+    dsimp [P]
+    exact Finset.prod_ne_zero_iff.mpr fun p hp => (hQ p hp).1.ne_zero
+  have hsq : Squarefree P := by
+    dsimp [P]
+    apply Finset.squarefree_prod_of_pairwise_isCoprime
+    · intro p hp q hq hpq
+      exact Nat.coprime_iff_isRelPrime.mp
+        ((Nat.coprime_primes (hQ p hp).1 (hQ q hq).1).mpr hpq)
+    · intro p hp
+      exact (hQ p hp).1.squarefree
+  have hQpf : P.primeFactors = Q := by
+    dsimp [P]
+    exact Nat.primeFactors_prod fun p hp => (hQ p hp).1
+  have hb_pos : ∀ p ∈ Q, 0 < b p := by
+    intro p hp
+    dsimp [b]
+    have hp3 : (3 : ℝ) ≤ p := by exact_mod_cast (hQ p hp).2
+    have hden : (0 : ℝ) < (p : ℝ) - 1 := by linarith
+    exact one_div_pos.mpr hden
+  have hb_lt : ∀ p ∈ Q, b p < 1 := by
+    intro p hp
+    dsimp [b]
+    have hp3 : (3 : ℝ) ≤ p := by exact_mod_cast (hQ p hp).2
+    have hden : (0 : ℝ) < (p : ℝ) - 1 := by linarith
+    exact (div_lt_one hden).mpr (by linarith)
+  have h1b_pos : ∀ p ∈ Q, 0 < 1 - b p := fun p hp => sub_pos.mpr (hb_lt p hp)
+  have h1b_nonneg : ∀ p ∈ Q, 0 ≤ 1 - b p := fun p hp => (h1b_pos p hp).le
+  have h1b_ne : ∀ p ∈ Q, (1 - b p) ≠ 0 := fun p hp => (h1b_pos p hp).ne'
+  have hg_nonneg : ∀ p ∈ Q, 0 ≤ g p := by
+    intro p hp
+    dsimp [g]
+    by_cases h : p ∣ ℓ <;> simp [h, (hb_pos p hp).le]
+  have hg_le_one : ∀ p ∈ Q, g p ≤ 1 := by
+    intro p hp
+    dsimp [g]
+    by_cases h : p ∣ ℓ
+    · simp [h]
+    · simp only [h, ite_false]
+      exact (hb_lt p hp).le
+  have h1g_nonneg : ∀ p ∈ Q, 0 ≤ 1 - g p := fun p hp => sub_nonneg.mpr (hg_le_one p hp)
+  have hw_nonneg : 0 ≤ w := by
+    dsimp [w]
+    apply Finset.prod_nonneg
+    intro p hp
+    by_cases h : p ∣ ℓ
+    · simp only [h, ite_true]
+      exact inv_nonneg.mpr (h1b_nonneg p hp)
+    · simp only [h, ite_false]
+      norm_num
+  have hW_nonneg : ∀ T ∈ Q.powerset, 0 ≤ W T := by
+    intro T hT
+    have hTQ : T ⊆ Q := Finset.mem_powerset.mp hT
+    by_cases hhit : ∃ p ∈ T, p ∣ ℓ
+    · obtain ⟨p, hpT, hpℓ⟩ := hhit
+      have hgT0 : (∏ q ∈ T, g q) = 0 := by
+        apply Finset.prod_eq_zero hpT
+        simp [g, hpℓ]
+      have hsecond : (∏ q ∈ T, g q) * (∏ q ∈ Q \ T, (1 - g q)) = 0 := by
+        rw [hgT0, zero_mul]
+      have hfirst : 0 ≤ w * (∏ q ∈ T, b q) * (∏ q ∈ Q \ T, (1 - b q)) := by
+        apply mul_nonneg
+        · apply mul_nonneg hw_nonneg
+          exact Finset.prod_nonneg fun q hq => (hb_pos q (hTQ hq)).le
+        · exact Finset.prod_nonneg fun q hq => h1b_nonneg q (Finset.mem_sdiff.mp hq).1
+      dsimp only [W]
+      rw [hsecond, sub_zero]
+      exact hfirst
+    · have hno : ∀ q ∈ T, ¬ q ∣ ℓ := by
+        intro q hq hdvd
+        exact hhit ⟨q, hq, hdvd⟩
+      have hTg : (∏ q ∈ T, g q) = ∏ q ∈ T, b q := by
+        apply Finset.prod_congr rfl
+        intro q hq
+        dsimp [g]
+        rw [if_neg (hno q hq)]
+      let D := Q.filter (fun q => q ∣ ℓ)
+      let R := Q \ T
+      have hDsub : D ⊆ R := by
+        intro q hq
+        obtain ⟨hqQ, hqd⟩ := Finset.mem_filter.mp hq
+        refine Finset.mem_sdiff.mpr ⟨hqQ, ?_⟩
+        intro hqT
+        exact hhit ⟨q, hqT, hqd⟩
+      have hRfilter : R.filter (fun q => q ∣ ℓ) = D := by
+        ext q
+        simp only [R, D, Finset.mem_filter, Finset.mem_sdiff]
+        constructor
+        · rintro ⟨⟨hqQ, _⟩, hqd⟩; exact ⟨hqQ, hqd⟩
+        · rintro ⟨hqQ, hqd⟩
+          exact ⟨⟨hqQ, fun hqT => hhit ⟨q, hqT, hqd⟩⟩, hqd⟩
+      have hw_eq : w = ∏ q ∈ D, (1 - b q)⁻¹ := by
+        dsimp [w, D]
+        rw [Finset.prod_filter]
+      have hDne : (∏ q ∈ D, (1 - b q)) ≠ 0 :=
+        Finset.prod_ne_zero_iff.mpr fun q hq => h1b_ne q (Finset.mem_filter.mp hq).1
+      have hsplit := Finset.prod_sdiff hDsub (f := fun q => 1 - b q)
+      have hprodR : w * (∏ q ∈ R, (1 - b q)) = ∏ q ∈ R \ D, (1 - b q) := by
+        calc w * (∏ q ∈ R, (1 - b q))
+            = (∏ q ∈ D, (1 - b q)⁻¹) * ((∏ q ∈ R \ D, (1 - b q)) * (∏ q ∈ D, (1 - b q))) := by
+              rw [hw_eq, ← hsplit]
+          _ = (∏ q ∈ R \ D, (1 - b q)) * ((∏ q ∈ D, (1 - b q)⁻¹) * (∏ q ∈ D, (1 - b q))) := by
+              ring
+          _ = (∏ q ∈ R \ D, (1 - b q)) * 1 := by
+              rw [Finset.prod_inv_distrib]
+              rw [inv_mul_cancel₀ hDne]
+          _ = ∏ q ∈ R \ D, (1 - b q) := by ring
+      have hprodRg : (∏ q ∈ R, (1 - g q)) = ∏ q ∈ R \ D, (1 - b q) := by
+        rw [← Finset.prod_filter_mul_prod_filter_not R (fun q => q ∣ ℓ) (fun q => 1 - g q)]
+        have hDg : (∏ q ∈ R.filter (fun q => q ∣ ℓ), (1 - g q)) = 1 := by
+          rw [hRfilter]
+          apply Finset.prod_eq_one
+          intro q hq
+          have hqd : q ∣ ℓ := (Finset.mem_filter.mp hq).2
+          dsimp [g]
+          simp [hqd]
+        have hRDg : (∏ q ∈ R.filter (fun q => ¬ q ∣ ℓ), (1 - g q)) =
+            ∏ q ∈ R \ D, (1 - b q) := by
+          have hset : R.filter (fun q => ¬ q ∣ ℓ) = R \ D := by
+            ext q
+            constructor
+            · intro hq
+              obtain ⟨hqR, hqd⟩ := Finset.mem_filter.mp hq
+              exact Finset.mem_sdiff.mpr
+                ⟨hqR, fun hD => hqd (Finset.mem_filter.mp hD).2⟩
+            · intro hq
+              obtain ⟨hqR, hnotD⟩ := Finset.mem_sdiff.mp hq
+              apply Finset.mem_filter.mpr
+              refine ⟨hqR, fun hd => hnotD ?_⟩
+              exact Finset.mem_filter.mpr ⟨(Finset.mem_sdiff.mp hqR).1, hd⟩
+          rw [hset]
+          apply Finset.prod_congr rfl
+          intro q hq
+          have hqQ : q ∈ Q := (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp hq).1).1
+          have hqd : ¬ q ∣ ℓ := fun hd =>
+            (Finset.mem_sdiff.mp hq).2 (Finset.mem_filter.mpr ⟨hqQ, hd⟩)
+          dsimp [g]
+          rw [if_neg hqd]
+        rw [hDg, one_mul, hRDg]
+      dsimp only [W]
+      rw [hTg, hprodRg]
+      change 0 ≤ w * (∏ q ∈ T, b q) * (∏ q ∈ R, (1 - b q)) -
+        (∏ q ∈ T, b q) * (∏ q ∈ R \ D, (1 - b q))
+      have hassoc : w * (∏ q ∈ T, b q) * (∏ q ∈ R, (1 - b q)) =
+          (∏ q ∈ T, b q) * (w * (∏ q ∈ R, (1 - b q))) := by ring
+      rw [hassoc, hprodR]
+      norm_num
+  have hF_expand : ∀ S ∈ Q.powerset, F S =
+      ∑ T ∈ Q.powerset, (if S ⊆ T then W T else 0) := by
+    intro S hS
+    have hSQ : S ⊆ Q := Finset.mem_powerset.mp hS
+    have hsum1 : (∑ T ∈ Q.powerset, (if S ⊆ T then W T else 0)) =
+        ∑ T ∈ Q.powerset.filter (fun T => S ⊆ T), W T := by
+      rw [Finset.sum_filter]
+    rw [hsum1]
+    have hsplit : (∑ T ∈ Q.powerset.filter (fun T => S ⊆ T), W T)
+        = w * (∑ T ∈ Q.powerset.filter (fun T => S ⊆ T),
+            (∏ p ∈ T, b p) * (∏ p ∈ Q \ T, (1 - b p))) -
+          (∑ T ∈ Q.powerset.filter (fun T => S ⊆ T),
+            (∏ p ∈ T, g p) * (∏ p ∈ Q \ T, (1 - g p))) := by
+      calc
+        (∑ T ∈ Q.powerset.filter (fun T => S ⊆ T), W T)
+            = ∑ T ∈ Q.powerset.filter (fun T => S ⊆ T),
+              (w * ((∏ p ∈ T, b p) * (∏ p ∈ Q \ T, (1 - b p))) -
+                (∏ p ∈ T, g p) * (∏ p ∈ Q \ T, (1 - g p))) := by
+              apply Finset.sum_congr rfl
+              intro T hT
+              dsimp only [W]
+              ring
+        _ = (∑ T ∈ Q.powerset.filter (fun T => S ⊆ T),
+              w * ((∏ p ∈ T, b p) * (∏ p ∈ Q \ T, (1 - b p)))) -
+            (∑ T ∈ Q.powerset.filter (fun T => S ⊆ T),
+              (∏ p ∈ T, g p) * (∏ p ∈ Q \ T, (1 - g p))) := by
+              rw [Finset.sum_sub_distrib]
+        _ = w * (∑ T ∈ Q.powerset.filter (fun T => S ⊆ T),
+              (∏ p ∈ T, b p) * (∏ p ∈ Q \ T, (1 - b p))) -
+            (∑ T ∈ Q.powerset.filter (fun T => S ⊆ T),
+              (∏ p ∈ T, g p) * (∏ p ∈ Q \ T, (1 - g p))) := by
+              rw [Finset.mul_sum]
+    rw [hsplit, sum_powerset_superset_prod_m3x9c Q S hSQ b,
+      sum_powerset_superset_prod_m3x9c Q S hSQ g]
+  have hF_eq : ∀ d ∈ P.divisors,
+      μ d * (cin * ((∏ p ∈ Q, if p ∣ ℓ then (1 - b p)⁻¹ else 1) *
+          (∏ p ∈ d.primeFactors, b p) - ∏ p ∈ d.primeFactors, g p))
+      = μ (∏ p ∈ d.primeFactors, p) * (cin * F d.primeFactors) := by
+    intro d hd
+    have hdvd : d ∣ P := (Nat.mem_divisors.mp hd).1
+    have hdsq : Squarefree d := Squarefree.squarefree_of_dvd hdvd hsq
+    have hdprod : (∏ p ∈ d.primeFactors, p) = d := Nat.prod_primeFactors_of_squarefree hdsq
+    rw [hdprod]
+  have h1 := sum_divisors_primeFactors_eq_powerset_m3x9c hP0 hsq
+      (fun S => μ (∏ p ∈ S, p) * (cin * F S))
+  calc
+    (∑ d ∈ P.divisors, μ d * (cin * (
+      (∏ p ∈ Q, if p ∣ ℓ then (1 - 1 / ((p : ℝ) - 1))⁻¹ else 1) *
+        (∏ p ∈ d.primeFactors, 1 / ((p : ℝ) - 1)) -
+      ∏ p ∈ d.primeFactors, if p ∣ ℓ then 0 else 1 / ((p : ℝ) - 1))))
+      = ∑ d ∈ P.divisors,
+          μ (∏ p ∈ d.primeFactors, p) * (cin * F d.primeFactors) := by
+        apply Finset.sum_congr rfl
+        intro d hd
+        exact hF_eq d hd
+    _ = ∑ S ∈ P.primeFactors.powerset, μ (∏ p ∈ S, p) * (cin * F S) := h1
+    _ = ∑ S ∈ Q.powerset, μ (∏ p ∈ S, p) * (cin * F S) := by rw [hQpf]
+    _ = ∑ S ∈ Q.powerset, μ (∏ p ∈ S, p) *
+          (cin * ∑ T ∈ Q.powerset, (if S ⊆ T then W T else 0)) := by
+        apply Finset.sum_congr rfl
+        intro S hS
+        rw [hF_expand S hS]
+    _ = cin * ∑ T ∈ Q.powerset, W T *
+          (∑ S ∈ Q.powerset, if S ⊆ T then μ (∏ p ∈ S, p) else 0) := by
+        have hstep1 : (∑ S ∈ Q.powerset, μ (∏ p ∈ S, p) *
+            (cin * ∑ T ∈ Q.powerset, (if S ⊆ T then W T else 0)))
+            = ∑ S ∈ Q.powerset, ∑ T ∈ Q.powerset,
+              cin * ((if S ⊆ T then W T else 0) * μ (∏ p ∈ S, p)) := by
+          apply Finset.sum_congr rfl
+          intro S hS
+          rw [Finset.mul_sum]
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro T hT
+          ring
+        rw [hstep1, Finset.sum_comm]
+        simp_rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro T hT
+        apply Finset.sum_congr rfl
+        intro S hS
+        by_cases h : S ⊆ T <;> simp [h] <;> ring
+    _ ≥ 0 := by
+        apply mul_nonneg hcin
+        apply Finset.sum_nonneg
+        intro T hT
+        apply mul_nonneg (hW_nonneg T hT)
+        have hTQ : T ⊆ Q := Finset.mem_powerset.mp hT
+        have hPT0 : (∏ p ∈ T, p) ≠ 0 := by
+          exact Finset.prod_ne_zero_iff.mpr fun p hp => (hQ p (hTQ hp)).1.ne_zero
+        have hPTsq : Squarefree (∏ p ∈ T, p) := by
+          apply Finset.squarefree_prod_of_pairwise_isCoprime
+          · intro p hp q hq hpq
+            exact Nat.coprime_iff_isRelPrime.mp
+              ((Nat.coprime_primes (hQ p (hTQ hp)).1 (hQ q (hTQ hq)).1).mpr hpq)
+          · intro p hp
+            exact (hQ p (hTQ hp)).1.squarefree
+        have hPTpf : (∏ p ∈ T, p).primeFactors = T := by
+          exact Nat.primeFactors_prod fun p hp => (hQ p (hTQ hp)).1
+        have hdiv := sum_divisors_eq_powerset_prod_m3x9c hPT0 hPTsq μ
+        rw [hPTpf] at hdiv
+        have hfilter : Q.powerset.filter (fun S => S ⊆ T) = T.powerset := by
+          ext S
+          simp only [Finset.mem_filter, Finset.mem_powerset]
+          constructor
+          · exact fun h => h.2
+          · intro hST
+            exact ⟨hST.trans hTQ, hST⟩
+        have hsum_eq : (∑ S ∈ Q.powerset,
+            (if S ⊆ T then μ (∏ p ∈ S, p) else 0)) =
+            ∑ d ∈ (∏ p ∈ T, p).divisors, μ d := by
+          rw [hdiv, ← hfilter]
+          rw [Finset.sum_filter]
+        rw [hsum_eq]
+        have hle := hμ (∏ p ∈ T, p)
+        by_cases hone : (∏ p ∈ T, p) = 1
+        · rw [if_pos hone] at hle; linarith
+        · rw [if_neg hone] at hle; exact hle
+private lemma rosser_support_linArc_m3x9c
+    {K b : ℤ} {X : ℕ} {ρ : ℝ} (hρlo : 1 / 3 < ρ) (hρhi : ρ < 1 / 2)
+    (hX : 32 ≤ X) {d : ℕ}
+    (hdvd : d ∣ ∏ p ∈ switchingPrimes985 K X 1, p)
+    (hne : LeanLab.AlmostPrimeSums.Decomp1527b.rosserWeight ((X : ℝ) ^ ρ) true d ≠ 0) :
+    d ∈ linArcModuli K X ρ := by
+  let D : ℝ := (X : ℝ) ^ ρ
+  let z : ℝ := (X : ℝ) ^ ((1 : ℝ) / 5)
+  have hX1 : (1 : ℝ) < X := by exact_mod_cast (show 1 < X by omega)
+  have hD1 : 1 < D := by
+    dsimp [D]
+    calc (1 : ℝ) = (1 : ℝ) ^ ρ := (Real.one_rpow ρ).symm
+      _ < (X : ℝ) ^ ρ := Real.rpow_lt_rpow (by norm_num) hX1 (by linarith)
+  have hadm : Squarefree d ∧ ∀ m < (LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d).length,
+      (true = true ↔ m % 2 = 0) →
+      (((LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d).take m).prod : ℝ) *
+        ((LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d).getD m 0 : ℝ) ^ 3 < D := by
+    by_contra hh
+    apply hne
+    unfold LeanLab.AlmostPrimeSums.Decomp1527b.rosserWeight
+    rw [if_neg hh]
+  have hdD : (d : ℝ) < D := by
+    rcases LeanLab.AlmostPrimeSums.Decomp1527b.rosserWeight_support D hD1 true d hne with hlt | hprime
+    · exact hlt
+    · have hdec : LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d = [d] := by
+        dsimp [LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes]
+        have hpf : d.primeFactors = {d} := by
+          ext q
+          rw [Nat.mem_primeFactors]
+          constructor
+          · rintro ⟨hq, hqd, _⟩
+            exact Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hq hprime).mp hqd)
+          · intro hq
+            rw [Finset.mem_singleton.mp hq]
+            exact ⟨hprime, dvd_rfl, hprime.ne_zero⟩
+        rw [hpf]
+        simp
+      have hcond := hadm.2 0 (by rw [hdec]; simp) (by norm_num)
+      rw [hdec] at hcond
+      simp at hcond
+      have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hprime.one_le
+      have hle : (d : ℝ) ≤ (d : ℝ) ^ 3 := by
+        have hpow := pow_le_pow_right₀ hd1 (show 1 ≤ 3 by norm_num)
+        simpa using hpow
+      linarith
+  unfold linArcModuli
+  apply Finset.mem_filter.mpr
+  constructor
+  · apply Finset.mem_range.mpr
+    exact Nat.lt_succ_of_le (Nat.le_floor hdD.le)
+  · refine ⟨?_, ?_⟩
+    · unfold LinSupport
+      refine ⟨hdD.le, LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d, ?_, ?_, ?_, ?_⟩
+      · have hprod : (LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d).prod = d := by
+          calc (LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d).prod =
+              ∏ p ∈ d.primeFactors, p :=
+              (Finset.sort_perm_toList _ _).prod_eq.trans (by simp)
+            _ = d := Nat.prod_primeFactors_of_squarefree hadm.1
+        exact hprod
+      · dsimp [LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes]
+        simpa using (Finset.sortedGT_sort d.primeFactors).pairwise
+      · intro p hp
+        have hpmem : p ∈ d.primeFactors := by
+          simpa [LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes] using hp
+        have hpprime := Nat.prime_of_mem_primeFactors hpmem
+        have hpdvdP : p ∣ ∏ q ∈ switchingPrimes985 K X 1, q :=
+          (Nat.dvd_of_mem_primeFactors hpmem).trans hdvd
+        obtain ⟨q, hq, hpq⟩ := hpprime.prime.dvd_finsetProd_iff (id) |>.mp hpdvdP
+        have hqprime := (Finset.mem_filter.mp hq).2.1
+        have hpqq : p = q := (Nat.prime_dvd_prime_iff_eq hpprime hqprime).mp hpq
+        have hpSw : p ∈ switchingPrimes985 K X 1 := by rwa [hpqq]
+        have hpRange : p < ⌈z⌉₊ := Finset.mem_range.mp (Finset.mem_filter.mp hpSw).1
+        have hpzlt : (p : ℝ) < z := Nat.lt_ceil.mp hpRange
+        exact ⟨hpprime, le_of_lt hpzlt⟩
+      · intro k hk1 hklen
+        have hm : 2 * k - 2 < (LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d).length := by omega
+        have heven : (2 * k - 2) % 2 = 0 := by omega
+        have hcond := hadm.2 (2 * k - 2) hm (by simp [heven])
+        have hget : (LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d).getD (2 * k - 2) 0 =
+            (LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d).getD (2 * k - 2) 1 := by
+          have h1 := List.getD_eq_getElem (l := LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d)
+            (d := 0) hm
+          have h2 := List.getD_eq_getElem (l := LeanLab.AlmostPrimeSums.Decomp1527b.decPrimes d)
+            (d := 1) hm
+          rw [h1, h2]
+        rw [hget] at hcond
+        exact le_of_lt hcond
+    · have hdprod : (∏ p ∈ d.primeFactors, p) = d := Nat.prod_primeFactors_of_squarefree hadm.1
+      have hcop : IsCoprime (∏ p ∈ d.primeFactors, (p : ℤ)) K := by
+        apply IsCoprime.prod_left
+        intro p hp
+        have hpprime := Nat.prime_of_mem_primeFactors hp
+        have hpdvdP : p ∣ ∏ q ∈ switchingPrimes985 K X 1, q :=
+          (Nat.dvd_of_mem_primeFactors hp).trans hdvd
+        obtain ⟨q, hq, hpq⟩ := hpprime.prime.dvd_finsetProd_iff (id) |>.mp hpdvdP
+        have hqprime := (Finset.mem_filter.mp hq).2.1
+        have hpqq : p = q := (Nat.prime_dvd_prime_iff_eq hpprime hqprime).mp hpq
+        have hpSw : p ∈ switchingPrimes985 K X 1 := by rwa [hpqq]
+        have hcopK : Nat.Coprime p (K.natAbs * 1) := (Finset.mem_filter.mp hpSw).2.2.2
+        have hcopK' : Nat.Coprime p K.natAbs := by simpa using hcopK
+        rw [Int.isCoprime_iff_nat_coprime]
+        simpa using hcopK'
+      have hcast : (∏ p ∈ d.primeFactors, (p : ℤ)) = (d : ℤ) := by
+        rw [← Finset.prod_natCast (s := d.primeFactors) (f := fun p => p)]
+        rw [hdprod]
+      rwa [hcast] at hcop
+
+private lemma switchingPrimes_ell_iff_m3x9c (K : ℤ) (X ℓ p : ℕ) :
+    p ∈ switchingPrimes985 K X ℓ ↔
+      p ∈ switchingPrimes985 K X 1 ∧ ¬ p ∣ ℓ := by
+  classical
+  constructor
+  · intro hp
+    obtain ⟨hr, hpp, h2, hcop⟩ := Finset.mem_filter.mp hp
+    have hnotdvd : ¬ p ∣ K.natAbs * ℓ := hpp.coprime_iff_not_dvd.mp hcop
+    have hnotK : ¬ p ∣ K.natAbs := fun h => hnotdvd (dvd_mul_of_dvd_left h ℓ)
+    have hnotℓ : ¬ p ∣ ℓ := fun h => hnotdvd (dvd_mul_of_dvd_right h K.natAbs)
+    refine ⟨Finset.mem_filter.mpr ⟨hr, hpp, h2, ?_⟩, hnotℓ⟩
+    have hcopK : Nat.Coprime p K.natAbs := hpp.coprime_iff_not_dvd.mpr hnotK
+    simpa using hcopK
+  · rintro ⟨h1, hnotℓ⟩
+    obtain ⟨hr, hpp, h2, hcopK⟩ := Finset.mem_filter.mp h1
+    have hnotK : ¬ p ∣ K.natAbs := hpp.coprime_iff_not_dvd.mp (by simpa using hcopK)
+    have hnotdvd : ¬ p ∣ K.natAbs * ℓ := by
+      intro h
+      rcases hpp.dvd_mul.mp h with hK | hℓ
+      · exact hnotK hK
+      · exact hnotℓ hℓ
+    have hcop : Nat.Coprime p (K.natAbs * ℓ) := hpp.coprime_iff_not_dvd.mpr hnotdvd
+    exact Finset.mem_filter.mpr ⟨hr, hpp, h2, hcop⟩
+
+private lemma rep_dvd_one_contra_m3x9c {K b : ℤ} {ℓ n p q : ℕ}
+    (hp : p.Prime) (hℓ : p ∣ ℓ) (hq : K * (n : ℤ) + b = (ℓ : ℤ) * q + 1)
+    (hdiv : (p : ℤ) ∣ K * (n : ℤ) + b) : False := by
+  have hpℓZ : (p : ℤ) ∣ (ℓ : ℤ) := by exact_mod_cast hℓ
+  have hsub : (p : ℤ) ∣ K * (n : ℤ) + b - 1 := by
+    rw [hq]
+    have h1 : ((ℓ : ℤ) * (q : ℤ) + 1) - 1 = (ℓ : ℤ) * (q : ℤ) := by ring
+    rw [h1]
+    exact dvd_mul_of_dvd_left hpℓZ (q : ℤ)
+  have h1 : (p : ℤ) ∣ 1 := by
+    have hh := dvd_sub hdiv hsub
+    convert hh using 1
+    ring
+  have h1nat : p ∣ 1 := by
+    have h1' : (p : ℤ) ∣ ((1 : ℕ) : ℤ) := by simpa using h1
+    exact Int.natCast_dvd_natCast.mp h1'
+  exact hp.not_dvd_one h1nat
+
+private lemma switchingSifted_iff_P1_m3x9c {K b : ℤ} {X ℓ n : ℕ}
+    (hrep : n ∈ linArcPrimeIndices K b X ℓ 1) :
+    n ∈ switchingSifted985 K b X ℓ ↔
+      n ∈ linArcPrimeIndices K b X ℓ 1 ∧
+        ∀ p ∈ switchingPrimes985 K X 1, ¬ (p : ℤ) ∣ K * (n : ℤ) + b := by
+  unfold switchingSifted985
+  constructor
+  · intro hmemS
+    obtain ⟨hmem, hcond⟩ := Finset.mem_filter.mp hmemS
+    refine ⟨hmem, fun p hp1 => ?_⟩
+    by_cases hpℓ : p ∈ switchingPrimes985 K X ℓ
+    · exact hcond p hpℓ
+    · have hpprime : p.Prime := (Finset.mem_filter.mp hp1).2.1
+      have hdvdℓ : p ∣ ℓ := by
+        by_contra hnd
+        exact hpℓ ((switchingPrimes_ell_iff_m3x9c K X ℓ p).mpr ⟨hp1, hnd⟩)
+      obtain ⟨q, hqprime, hqeq⟩ := (Finset.mem_filter.mp hrep).2.1
+      intro hdiv
+      exact rep_dvd_one_contra_m3x9c hpprime hdvdℓ hqeq hdiv
+  · rintro ⟨hmem, hcondP1⟩
+    apply Finset.mem_filter.mpr
+    refine ⟨hmem, fun p hpℓ => ?_⟩
+    have hp1 : p ∈ switchingPrimes985 K X 1 :=
+      ((switchingPrimes_ell_iff_m3x9c K X ℓ p).mp hpℓ).1
+    exact hcondP1 p hp1
+
+private lemma not_dvd_of_not_coprime_m3x9c {K b : ℤ} {X ℓ d n : ℕ}
+    (hrep : n ∈ linArcPrimeIndices K b X ℓ 1) (hnot : ¬ Nat.Coprime ℓ d) :
+    ¬ (d : ℤ) ∣ K * (n : ℤ) + b := by
+  intro hdiv
+  obtain ⟨p, hpprime, hpℓ, hpd⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnot
+  have hpD : (p : ℤ) ∣ (d : ℤ) := by exact_mod_cast hpd
+  have hpM : (p : ℤ) ∣ K * (n : ℤ) + b := hpD.trans hdiv
+  obtain ⟨q, hqprime, hqeq⟩ := (Finset.mem_filter.mp hrep).2.1
+  exact rep_dvd_one_contra_m3x9c hpprime hpℓ hqeq hpM
+
+private lemma inv_totient_eq_prod_m3x9c {d : ℕ} (hdsq : Squarefree d) :
+    (1 : ℝ) / (d.totient : ℝ) = ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) - 1)) := by
+  have hdprod : (∏ p ∈ d.primeFactors, p) = d := Nat.prod_primeFactors_of_squarefree hdsq
+  have hd0 : d ≠ 0 := hdsq.ne_zero
+  have hprod0 : (∏ p ∈ d.primeFactors, p) ≠ 0 := by rw [hdprod]; exact hd0
+  have htotNat : d.totient = ∏ p ∈ d.primeFactors, (p - 1) := by
+    have h := Nat.totient_eq_div_primeFactors_mul d
+    rw [hdprod, Nat.div_self (Nat.pos_of_ne_zero hd0), one_mul] at h
+    exact h
+  have htotR : (d.totient : ℝ) = ∏ p ∈ d.primeFactors, ((p : ℝ) - 1) := by
+    rw [htotNat, Nat.cast_prod]
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hp1 : 1 ≤ p := (Nat.prime_of_mem_primeFactors hp).one_le
+    rw [Nat.cast_sub hp1]
+    simp
+  rw [htotR]
+  simp only [one_div, Finset.prod_inv_distrib]
+
+private lemma prod_g_eq_m3x9c {d ℓ : ℕ} (hdsq : Squarefree d) :
+    (∏ p ∈ d.primeFactors, (if p ∣ ℓ then (0 : ℝ) else 1 / ((p : ℝ) - 1)))
+      = if Nat.Coprime ℓ d then (1 : ℝ) / (d.totient : ℝ) else 0 := by
+  by_cases hcop : Nat.Coprime ℓ d
+  · rw [if_pos hcop]
+    have hno : ∀ p ∈ d.primeFactors, ¬ p ∣ ℓ := by
+      intro p hp hpℓ
+      have hpdvd : p ∣ d := Nat.dvd_of_mem_primeFactors hp
+      have hpg : p ∣ Nat.gcd ℓ d := Nat.dvd_gcd hpℓ hpdvd
+      have hgcd : Nat.gcd ℓ d = 1 := hcop
+      rw [hgcd] at hpg
+      exact (Nat.prime_of_mem_primeFactors hp).not_dvd_one hpg
+    have hprod : (∏ p ∈ d.primeFactors,
+        (if p ∣ ℓ then (0 : ℝ) else 1 / ((p : ℝ) - 1))) =
+        ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) - 1)) := by
+      apply Finset.prod_congr rfl
+      intro p hp
+      rw [if_neg (hno p hp)]
+    rw [hprod, ← inv_totient_eq_prod_m3x9c hdsq]
+  · rw [if_neg hcop]
+    obtain ⟨p, hpprime, hpℓ, hpd⟩ := Nat.Prime.not_coprime_iff_dvd.mp hcop
+    have hpdvd : p ∣ d := hpd
+    have hpmem : p ∈ d.primeFactors :=
+      Nat.mem_primeFactors.mpr ⟨hpprime, hpdvd, hdsq.ne_zero⟩
+    apply Finset.prod_eq_zero hpmem
+    rw [if_pos hpℓ]
+
+private lemma finite_sieve_sum_le_m3x9c
+    {Pprod : ℕ} (hsq : Squarefree Pprod)
+    (Pprime : Finset ℕ) (hPpf : Pprod.primeFactors = Pprime)
+    (hPprime : ∀ p ∈ Pprime, p.Prime)
+    (μ : ℕ → ℝ)
+    (hμ : ∀ n, (if n = 1 then (1 : ℝ) else 0) ≤ ∑ d ∈ n.divisors, μ d)
+    (L : Finset ℕ) (S : ℕ → Finset ℕ) (M : ℕ → ℕ)
+    (hMpos : ∀ ℓ ∈ L, ∀ n ∈ S ℓ, 0 < M n)
+    (ω : ℕ → ℝ) (hω : ∀ n, 0 ≤ ω n) :
+    (∑ ℓ ∈ L, ∑ n ∈ S ℓ, if (∀ p ∈ Pprime, ¬ p ∣ M n) then ω n else 0)
+      ≤ ∑ d ∈ Pprod.divisors, μ d *
+          (∑ ℓ ∈ L, ∑ n ∈ S ℓ, if d ∣ M n then ω n else 0) := by
+  have hPprod0 : Pprod ≠ 0 := hsq.ne_zero
+  have hpair : ∀ (ℓ : ℕ), ℓ ∈ L → ∀ n : ℕ, n ∈ S ℓ →
+      (if (∀ p ∈ Pprime, ¬ p ∣ M n) then ω n else 0)
+        ≤ ∑ d ∈ Pprod.divisors, μ d * (if d ∣ M n then ω n else 0) := by
+    intro ℓ hℓ n hn
+    let m := M n
+    have hm0 : 0 < m := hMpos ℓ hℓ n hn
+    let g := Nat.gcd Pprod m
+    have hgpos : 0 < g := Nat.gcd_pos_of_pos_right Pprod hm0
+    have hiff : (∀ p ∈ Pprime, ¬ p ∣ m) ↔ Nat.Coprime Pprod m := by
+      constructor
+      · intro hno
+        rw [Nat.coprime_iff_gcd_eq_one]
+        by_contra hne
+        obtain ⟨p, hpprime, hpdvdg⟩ := Nat.exists_prime_and_dvd hne
+        have hpP : p ∈ Pprime := by
+          rw [← hPpf]
+          exact Nat.mem_primeFactors.mpr
+            ⟨hpprime, hpdvdg.trans (Nat.gcd_dvd_left Pprod m), hPprod0⟩
+        exact hno p hpP (hpdvdg.trans (Nat.gcd_dvd_right Pprod m))
+      · intro hcop p hp hpm
+        have hpprime := hPprime p hp
+        have hpP : p ∣ Pprod := by
+          have hpPf : p ∈ Pprod.primeFactors := by rw [hPpf]; exact hp
+          exact Nat.dvd_of_mem_primeFactors hpPf
+        have hpg : p ∣ g := Nat.dvd_gcd hpP hpm
+        have hcop1 : Nat.gcd Pprod m = 1 := Nat.coprime_iff_gcd_eq_one.mp hcop
+        rw [show g = 1 from hcop1] at hpg
+        exact hpprime.not_dvd_one hpg
+    have hg_iff : (∀ p ∈ Pprime, ¬ p ∣ m) ↔ g = 1 :=
+      hiff.trans (by exact Nat.coprime_iff_gcd_eq_one)
+    have hfilter : Pprod.divisors.filter (fun d => d ∣ m) = g.divisors := by
+      ext d
+      rw [Finset.mem_filter, Nat.mem_divisors, Nat.mem_divisors]
+      constructor
+      · rintro ⟨⟨hdP, _⟩, hdm⟩
+        exact ⟨Nat.dvd_gcd hdP hdm, hgpos.ne'⟩
+      · rintro ⟨hdg, _⟩
+        exact ⟨⟨hdg.trans (Nat.gcd_dvd_left Pprod m), hPprod0⟩,
+          hdg.trans (Nat.gcd_dvd_right Pprod m)⟩
+    have hR : (∑ d ∈ Pprod.divisors, μ d * (if d ∣ m then ω n else 0))
+        = ω n * ∑ d ∈ g.divisors, μ d := by
+      have h1 : (∑ d ∈ Pprod.divisors, μ d * (if d ∣ m then ω n else 0))
+          = ∑ d ∈ Pprod.divisors.filter (fun d => d ∣ m), μ d * ω n := by
+        rw [Finset.sum_filter]
+        apply Finset.sum_congr rfl
+        intro d hd
+        by_cases hdm : d ∣ m <;> simp [hdm]
+      rw [h1, hfilter, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro d hd
+      ring
+    have hstep : (if (∀ p ∈ Pprime, ¬ p ∣ m) then ω n else 0)
+        ≤ ω n * (if g = 1 then (1 : ℝ) else 0) := by
+      by_cases hc : ∀ p ∈ Pprime, ¬ p ∣ m
+      · have hg1 : g = 1 := hg_iff.mp hc
+        rw [if_pos hc, if_pos hg1]
+        norm_num
+      · have hg1 : g ≠ 1 := fun h1 => hc (hg_iff.mpr h1)
+        rw [if_neg hc, if_neg hg1]
+        simp
+    calc (if (∀ p ∈ Pprime, ¬ p ∣ m) then ω n else 0)
+        ≤ ω n * (if g = 1 then (1 : ℝ) else 0) := hstep
+      _ ≤ ω n * (∑ d ∈ g.divisors, μ d) := by
+          apply mul_le_mul_of_nonneg_left _ (hω n)
+          have hle := hμ g
+          by_cases hg1 : g = 1
+          · rw [if_pos hg1] at hle
+            simpa [hg1] using hle
+          · rw [if_neg hg1] at hle
+            simpa [hg1] using hle
+      _ = ∑ d ∈ Pprod.divisors, μ d * (if d ∣ m then ω n else 0) := hR.symm
+  calc
+    (∑ ℓ ∈ L, ∑ n ∈ S ℓ, if (∀ p ∈ Pprime, ¬ p ∣ M n) then ω n else 0)
+      ≤ ∑ ℓ ∈ L, ∑ n ∈ S ℓ,
+          ∑ d ∈ Pprod.divisors, μ d * (if d ∣ M n then ω n else 0) :=
+        Finset.sum_le_sum fun ℓ hℓ => Finset.sum_le_sum fun n hn => hpair ℓ hℓ n hn
+    _ = ∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors,
+          ∑ n ∈ S ℓ, μ d * (if d ∣ M n then ω n else 0) := by
+        apply Finset.sum_congr rfl
+        intro ℓ hℓ
+        exact Finset.sum_comm
+    _ = ∑ d ∈ Pprod.divisors, ∑ ℓ ∈ L,
+          ∑ n ∈ S ℓ, μ d * (if d ∣ M n then ω n else 0) :=
+        Finset.sum_comm
+    _ = ∑ d ∈ Pprod.divisors, μ d *
+          (∑ ℓ ∈ L, ∑ n ∈ S ℓ, if d ∣ M n then ω n else 0) := by
+        apply Finset.sum_congr rfl
+        intro d hd
+        simp_rw [Finset.mul_sum]
+
+private lemma rem_eq_discLin_m3x9c
+    {K b : ℤ} {X : ℕ} {L : Finset ℕ}
+    (hL : L ⊆ linArcScales K b X 1)
+    (d : ℕ) (ω : ℕ → ℝ) :
+    (discLin K b X (fun n => (ω n : ℂ)) (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re
+      = (∑ ℓ ∈ L, if Nat.Coprime ℓ d then
+            (∑ n ∈ linArcPrimeIndices K b X ℓ 1,
+              if (d : ℤ) ∣ K * (n : ℤ) + b then ω n else 0)
+          else 0)
+        - (((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+            (1 / (d.totient : ℝ)) *
+            (∑ ℓ ∈ L, if Nat.Coprime ℓ d then
+              (∑ n ∈ win X, ω n / ((ℓ : ℝ) * Real.log ((K : ℝ) * n / ℓ))) else 0)) := by
+  classical
+  let u : ℕ → ℂ := fun n => (ω n : ℂ)
+  let g : ℕ → ℂ := fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0
+  let c0 : ℝ := (K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)
+  let big : Finset ℕ := (Icc 1 ⌊(X : ℝ) ^ ((9 : ℝ) / 10)⌋₊).filter
+      (fun ℓ : ℕ => Int.gcd (ℓ : ℤ) K = Int.gcd (b - 1) K ∧ Nat.Coprime ℓ d)
+  have hbr : ∀ ℓ : ℕ, (brLin K b X u ℓ d).re =
+      (∑ n ∈ linArcPrimeIndices K b X ℓ 1,
+          if (d : ℤ) ∣ K * (n : ℤ) + b then ω n else 0)
+        - c0 * (1 / (d.totient : ℝ)) *
+          (∑ n ∈ win X, ω n / ((ℓ : ℝ) * Real.log ((K : ℝ) * n / ℓ))) := by
+    intro ℓ
+    let Afilter := (win X).filter (fun n : ℕ =>
+      (∃ p : ℕ, p.Prime ∧ K * (n : ℤ) + b = (ℓ : ℤ) * p + 1) ∧
+        (d : ℤ) ∣ K * (n : ℤ) + b)
+    have hAeq : Afilter =
+        (linArcPrimeIndices K b X ℓ 1).filter
+          (fun n : ℕ => (d : ℤ) ∣ K * (n : ℤ) + b) := by
+      ext n
+      simp only [Afilter, linArcPrimeIndices, Finset.mem_filter]
+      constructor
+      · rintro ⟨hnw, hex, hd⟩
+        exact ⟨⟨hnw, hex, by simp⟩, hd⟩
+      · rintro ⟨⟨hnw, hex, _⟩, hd⟩
+        exact ⟨hnw, hex, hd⟩
+    have hAre : ((∑ n ∈ Afilter, u n)).re =
+        ∑ n ∈ linArcPrimeIndices K b X ℓ 1,
+          if (d : ℤ) ∣ K * (n : ℤ) + b then ω n else 0 := by
+      calc ((∑ n ∈ Afilter, u n)).re = ∑ n ∈ Afilter, ω n := by
+            rw [Complex.re_sum]
+            apply Finset.sum_congr rfl
+            intro n hn
+            simp [u]
+        _ = ∑ n ∈ linArcPrimeIndices K b X ℓ 1,
+              if (d : ℤ) ∣ K * (n : ℤ) + b then ω n else 0 := by
+            rw [hAeq, Finset.sum_filter]
+    have hBre : ((∑ n ∈ win X,
+        u n / (((ℓ : ℝ) * Real.log ((K : ℝ) * n / ℓ) : ℝ) : ℂ))).re =
+        ∑ n ∈ win X, ω n / ((ℓ : ℝ) * Real.log ((K : ℝ) * n / ℓ)) := by
+      rw [Complex.re_sum]
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [show u n = (ω n : ℂ) from rfl]
+      rw [← Complex.ofReal_div, Complex.ofReal_re]
+    unfold brLin
+    rw [Complex.sub_re, Complex.re_ofReal_mul]
+    have hAre' : ((∑ n ∈ (win X).filter (fun n : ℕ =>
+        (∃ p : ℕ, p.Prime ∧ K * (n : ℤ) + b = (ℓ : ℤ) * p + 1) ∧
+          (d : ℤ) ∣ K * (n : ℤ) + b), u n)).re =
+        ∑ n ∈ linArcPrimeIndices K b X ℓ 1,
+          if (d : ℤ) ∣ K * (n : ℤ) + b then ω n else 0 := by
+      exact hAre
+    have hBre' : ((∑ n ∈ win X,
+        u n / (((ℓ : ℝ) * Real.log ((K : ℝ) * n / ℓ) : ℝ) : ℂ))).re =
+        ∑ n ∈ win X, ω n / ((ℓ : ℝ) * Real.log ((K : ℝ) * n / ℓ)) := hBre
+    rw [hAre', hBre']
+    have hcoef : (((1 / (d.totient : ℝ)) *
+          ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ))) : ℝ)
+        = c0 * (1 / (d.totient : ℝ)) := by
+      dsimp [c0]; ring
+    rw [hcoef]
+  have hfilterL : big.filter (fun ℓ => ℓ ∈ L) = L.filter (fun ℓ => Nat.Coprime ℓ d) := by
+    ext ℓ
+    constructor
+    · intro h
+      obtain ⟨hbig, hℓL⟩ := Finset.mem_filter.mp h
+      have hcop := (Finset.mem_filter.mp hbig).2.2
+      exact Finset.mem_filter.mpr ⟨hℓL, hcop⟩
+    · intro h
+      obtain ⟨hℓL, hcop⟩ := Finset.mem_filter.mp h
+      have hmem : ℓ ∈ linArcScales K b X 1 := hL hℓL
+      unfold linArcScales at hmem
+      obtain ⟨hIcc, hgcd, _⟩ := Finset.mem_filter.mp hmem
+      exact Finset.mem_filter.mpr
+        ⟨Finset.mem_filter.mpr ⟨hIcc, hgcd, hcop⟩, hℓL⟩
+  have hdisc : (discLin K b X u g d) =
+      ∑ ℓ ∈ L.filter (fun ℓ => Nat.Coprime ℓ d), brLin K b X u ℓ d := by
+    unfold discLin
+    change (∑ ℓ ∈ big, g ℓ * brLin K b X u ℓ d) = _
+    calc (∑ ℓ ∈ big, g ℓ * brLin K b X u ℓ d)
+        = ∑ ℓ ∈ big, (if ℓ ∈ L then brLin K b X u ℓ d else 0) := by
+          apply Finset.sum_congr rfl
+          intro ℓ hℓ
+          dsimp [g]
+          by_cases h : ℓ ∈ L <;> simp [h]
+      _ = ∑ ℓ ∈ big.filter (fun ℓ => ℓ ∈ L), brLin K b X u ℓ d := by
+          rw [← Finset.sum_filter]
+      _ = ∑ ℓ ∈ L.filter (fun ℓ => Nat.Coprime ℓ d), brLin K b X u ℓ d := by
+          rw [hfilterL]
+  rw [hdisc]
+  rw [Complex.re_sum]
+  simp_rw [hbr]
+  rw [Finset.sum_sub_distrib]
+  congr 1
+  · rw [Finset.sum_filter]
+  · rw [Finset.sum_filter]
+    have hfac : (∑ ℓ ∈ L, if Nat.Coprime ℓ d then
+          c0 * (1 / (d.totient : ℝ)) *
+            (∑ n ∈ win X, ω n / ((ℓ : ℝ) * Real.log ((K : ℝ) * n / ℓ)))
+        else 0)
+        = c0 * (1 / (d.totient : ℝ)) *
+          (∑ ℓ ∈ L, if Nat.Coprime ℓ d then
+            (∑ n ∈ win X, ω n / ((ℓ : ℝ) * Real.log ((K : ℝ) * n / ℓ))) else 0) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro ℓ hℓ
+      by_cases h : Nat.Coprime ℓ d <;> simp [h]
+    rw [hfac]
+
+private lemma linear_density_primes_m3x9c :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ P : Finset ℕ, (∀ p ∈ P, p.Prime ∧ 3 ≤ p) →
+        ∀ w y : ℝ, 2 ≤ w → w ≤ y →
+          (∏ p ∈ P.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < y),
+            (1 - 1 / ((p : ℝ) - 1))⁻¹) ≤
+            Real.log y / Real.log w * (1 + B / Real.log w) := by
+  let C : ℝ := 22
+  have hC : 0 ≤ C := by dsimp only [C]; norm_num
+  let B := (Real.exp (2 * C) - 1) / 2
+  have hB : 0 ≤ B := div_nonneg
+    (sub_nonneg.mpr (Real.one_le_exp (by positivity))) (by norm_num)
+  refine ⟨B, hB, ?_⟩
+  intro P hP w y hw hwy
+  let S := P.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < y)
+  let u := max 2 (w - 1)
+  have hu : 2 ≤ u := le_max_left _ _
+  have huw : u ≤ w := max_le hw (by linarith)
+  have huy := huw.trans hwy
+  have hw2u : w ≤ 2 * u := by linarith [le_max_right (2 : ℝ) (w - 1)]
+  have hLu := Real.log_pos (show 1 < u by linarith)
+  have hLw := Real.log_pos (show 1 < w by linarith)
+  have hLy := Real.log_pos (show 1 < y by linarith)
+  have hLogTwo : (1 / 2 : ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have hLuTwo := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hu
+  have hLwHalf : (1 / 2 : ℝ) < Real.log w := hLogTwo.trans_le (Real.log_le_log (by norm_num) hw)
+  have hLn : Real.log w ≤ Real.log 2 + Real.log u := by
+    have h := Real.log_le_log (by linarith : 0 < w) hw2u
+    rwa [Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) (by linarith : u ≠ 0)] at h
+  have hLn2 : Real.log w ≤ 2 * Real.log u := by linarith
+  have huLog : 1 / Real.log u ≤ 2 / Real.log w := by
+    rw [div_le_div_iff₀ hLu hLw, one_mul]
+    exact hLn2
+  have hLL : Real.log (Real.log w) - Real.log (Real.log u) ≤ 1 / Real.log u := by
+    have hLnOne : Real.log w ≤ Real.log u + 1 := by
+      have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
+      linarith
+    calc
+      _ = Real.log (Real.log w / Real.log u) := (Real.log_div hLw.ne' hLu.ne').symm
+      _ ≤ Real.log w / Real.log u - 1 :=
+        Real.log_le_sub_one_of_pos (div_pos hLw hLu)
+      _ ≤ (Real.log u + 1) / Real.log u - 1 :=
+        sub_le_sub_right (div_le_div_of_nonneg_right hLnOne hLu.le) 1
+      _ = _ := by field_simp; ring
+  have hSPrime {p : ℕ} (hp : p ∈ S) : p.Prime ∧ 3 ≤ p :=
+    hP p (mem_filter.mp hp).1
+  have hSSub : S ⊆ ((Ioc ⌊u⌋₊ ⌊y⌋₊).filter Nat.Prime) := by
+    intro p hp
+    obtain ⟨hPrime, h3⟩ := hSPrime hp
+    obtain ⟨_, hpw, hpy⟩ := mem_filter.mp hp
+    have hp3 : (2 : ℝ) < p := by exact_mod_cast (show 2 < p by omega)
+    have hup : u < p := max_lt hp3 (by linarith)
+    exact mem_filter.mpr ⟨mem_Ioc.mpr ⟨(Nat.floor_lt (by linarith : 0 ≤ u)).mpr hup, Nat.le_floor hpy.le⟩,
+      hPrime⟩
+  have hPrimes : (∑ p ∈ S, (1 : ℝ) / p) ≤
+      (Real.log (Real.log y) - Real.log (Real.log w)) + 10 / Real.log w := by
+    have hAll := (le_abs_self _).trans
+      (LeanLab.AlmostPrimes.Decomp1528b.mertens2_block hu huy)
+    have hAll' : (∑ p ∈ (Ioc ⌊u⌋₊ ⌊y⌋₊).filter Nat.Prime, (1 : ℝ) / p) ≤
+        (Real.log (Real.log y) - Real.log (Real.log u)) + 4 / Real.log u := by
+      linarith only [hAll]
+    have hBounds := (sum_le_sum_of_subset_of_nonneg hSSub
+      (f := fun p : ℕ => (1 : ℝ) / p)
+      fun p _ _ => div_nonneg zero_le_one (Nat.cast_nonneg p)).trans hAll'
+    have hcor := mul_le_mul_of_nonneg_left huLog (show 0 ≤ 1 by norm_num)
+    have hcor2 := mul_le_mul_of_nonneg_left huLog (show 0 ≤ 1 + 4 by norm_num)
+    simp only [div_eq_mul_inv] at hcor hcor2 hLL hBounds ⊢
+    linarith only [hcor, hcor2, hLL, hBounds, hLu.le]
+  have hCeils : ⌈w⌉₊ ≤ ⌈y⌉₊ := Nat.ceil_mono hwy
+  have hSuffix : S ⊆ Ico ⌈w⌉₊ ⌈y⌉₊ := by
+    intro p hp
+    obtain ⟨_, hpw, hpy⟩ := mem_filter.mp hp
+    exact mem_Ico.mpr ⟨Nat.ceil_le.mpr hpw, Nat.lt_ceil.mpr hpy⟩
+  have hSumDiff : (∑ p ∈ S, ((1 : ℝ) / p - 1 / (p + 1))) ≤ 1 / w := by
+    have hSum := sum_le_sum_of_subset_of_nonneg hSuffix
+      (f := fun p : ℕ => (1 : ℝ) / p - 1 / (p + 1)) (fun p hp _ => by
+        have hpw := (Nat.le_ceil w).trans
+          (show (⌈w⌉₊ : ℝ) ≤ p by exact_mod_cast (mem_Ico.mp hp).1)
+        have hp0 : (0 : ℝ) < p := by linarith
+        exact sub_nonneg.mpr (one_div_le_one_div_of_le hp0 (by linarith)))
+    have hTel := sum_Ico_sub (fun p : ℕ => -(1 : ℝ) / p) hCeils
+    simp only [Nat.cast_add, Nat.cast_one, neg_div, neg_sub_neg] at hTel
+    calc
+      _ ≤ ∑ p ∈ Ico ⌈w⌉₊ ⌈y⌉₊, ((1 : ℝ) / p - 1 / (p + 1)) := hSum
+      _ = 1 / (⌈w⌉₊ : ℝ) - 1 / (⌈y⌉₊ : ℝ) := hTel
+      _ ≤ 1 / (⌈w⌉₊ : ℝ) := sub_le_self _ (by positivity)
+      _ ≤ 1 / w := one_div_le_one_div_of_le (by linarith) (Nat.le_ceil w)
+  let f (p : ℕ) := (1 - 1 / ((p : ℝ) - 1))⁻¹
+  have hPos {p : ℕ} (hp : p ∈ S) : 0 < f p := by
+    have hp3 : (3 : ℝ) ≤ p := by
+      have := (hSPrime hp).2
+      exact_mod_cast this
+    unfold f
+    rw [inv_pos, sub_pos, div_lt_one (by linarith)]
+    linarith
+  have hTerm {p : ℕ} (hp : p ∈ S) :
+      Real.log (f p) ≤ (1 : ℝ) / p + 12 * (1 / p - 1 / (p + 1)) := by
+    have hp3 : (3 : ℝ) ≤ p := by
+      have := (hSPrime hp).2
+      exact_mod_cast this
+    have hp0 : (0 : ℝ) < p := by linarith
+    have hp2 : (0 : ℝ) < (p : ℝ) - 2 := by linarith
+    have hp1 : (0 : ℝ) < (p : ℝ) - 1 := by linarith
+    calc
+      _ ≤ f p - 1 := Real.log_le_sub_one_of_pos (hPos hp)
+      _ = 1 / ((p : ℝ) - 2) := by
+        dsimp only [f]
+        have hDen : 1 - 1 / ((p : ℝ) - 1) = ((p : ℝ) - 2) / ((p : ℝ) - 1) := by
+          field_simp [hp1.ne']
+          ring
+        rw [hDen, inv_div]
+        field_simp [hp2.ne']
+        ring
+      _ = 1 / (p : ℝ) + 2 / ((p : ℝ) * ((p : ℝ) - 2)) := by
+        field_simp [hp0.ne', hp2.ne']
+        ring
+      _ ≤ 1 / (p : ℝ) + 12 / ((p : ℝ) * ((p : ℝ) + 1)) := by
+        apply add_le_add_right
+        rw [div_le_div_iff₀ (mul_pos hp0 hp2) (by positivity)]
+        nlinarith [mul_nonneg hp0.le (show 0 ≤ 10 * (p : ℝ) - 26 by linarith)]
+      _ = _ := by
+        field_simp [hp0.ne']
+        ring
+  have hwlog : Real.log w ≤ w := (Real.log_le_sub_one_of_pos (by linarith : 0 < w)).trans (by linarith)
+  have hCorr : 12 / w ≤ 12 / Real.log w := div_le_div_of_nonneg_left (by norm_num) hLw hwlog
+  have hTotal : (∑ p ∈ S, Real.log (f p)) ≤
+      (Real.log (Real.log y) - Real.log (Real.log w)) + C / Real.log w := by
+    calc
+      _ ≤ ∑ p ∈ S, ((1 : ℝ) / p + 12 * (1 / p - 1 / (p + 1))) :=
+        sum_le_sum fun p hp => hTerm hp
+      _ = (∑ p ∈ S, (1 : ℝ) / p) + 12 * ∑ p ∈ S, ((1 : ℝ) / p - 1 / (p + 1)) := by
+        rw [sum_add_distrib, mul_sum]
+      _ ≤ _ := by
+        have h := mul_le_mul_of_nonneg_left hSumDiff (by norm_num : (0 : ℝ) ≤ 12)
+        dsimp only [C]
+        simp only [div_eq_mul_inv] at hPrimes hCorr h ⊢
+        linarith only [hPrimes, hCorr, h]
+  have hExpProd : (∏ p ∈ S, f p) = Real.exp (∑ p ∈ S, Real.log (f p)) := by
+    rw [Real.exp_sum]
+    exact prod_congr rfl fun p hp => (Real.exp_log (hPos hp)).symm
+  have hRatio : Real.exp (Real.log (Real.log y) - Real.log (Real.log w)) =
+      Real.log y / Real.log w := by
+    rw [Real.exp_sub, Real.exp_log hLy, Real.exp_log hLw]
+  have hExpCorr : Real.exp (C / Real.log w) ≤ 1 + B / Real.log w := by
+    let t := 1 / (2 * Real.log w)
+    have ht₀ : 0 ≤ t := by dsimp only [t]; positivity
+    have ht₁ : t ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
+    have h := convexOn_exp.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (2 * C))
+      (sub_nonneg.mpr ht₁) ht₀ (show 1 - t + t = (1 : ℝ) by ring)
+    simp only [smul_eq_mul, mul_zero, zero_add, Real.exp_zero, mul_one] at h
+    have htC : t * (2 * C) = C / Real.log w := by dsimp only [t]; ring
+    rw [htC] at h
+    exact h.trans_eq (by dsimp only [t, B]; ring)
+  calc
+    (∏ p ∈ S, f p) = Real.exp (∑ p ∈ S, Real.log (f p)) := hExpProd
+    _ ≤ Real.exp ((Real.log (Real.log y) - Real.log (Real.log w)) + C / Real.log w) :=
+      Real.exp_le_exp.mpr hTotal
+    _ = Real.log y / Real.log w * Real.exp (C / Real.log w) := by
+      rw [Real.exp_add, hRatio]
+    _ ≤ _ := mul_le_mul_of_nonneg_left hExpCorr (div_nonneg hLy.le hLw.le)
+
 /-- LEAF: HARD. CONDITIONAL on the cited linear sieve.
 Teräväinen, pages 25 to 27, displays 6.6 and 6.8.
 John Friedlander and Henryk Iwaniec, Opera de cribro, AMS Colloquium Publications 57, 2010,
@@ -1055,7 +2063,719 @@ theorem leaf_985_linear_sieve (ρ τ : ℝ) (hρlo : 1 / 3 < ρ) (hρhi : ρ < 1
         (2 * Real.exp Real.eulerMascheroniConstant / (5 * ρ) + τ) *
           switchingModel985 K b X L ω +
         switchingError985 K b X ρ (fun n => (ω n : ℂ)) (fun ℓ => if ℓ ∈ L then 1 else 0) := by
-  sorry
+  classical
+  obtain ⟨Bden, hBden, hDen⟩ := linear_density_primes_m3x9c
+  obtain ⟨C, hC, hMainSum⟩ :=
+    LeanLab.AlmostPrimeSums.Decomp1527b.jr_mainSum_upper Bden hBden
+  have hρpos : 0 < ρ := by linarith
+  have hLogTop : Tendsto (fun X : ℕ => Real.log (X : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  obtain ⟨X1, hX1⟩ := eventually_atTop.mp
+    (hLogTop.eventually (eventually_ge_atTop
+      (max 1 (((C / τ) ^ (3 : ℕ)) / ρ))))
+  refine ⟨max 32 X1, ?_⟩
+  intro X hX K b hAmen hb0 hbK L hL ω hω
+  have hX32 : 32 ≤ X := le_trans (le_max_left _ _) hX
+  have hXbig : X1 ≤ X := le_trans (le_max_right _ _) hX
+  have hX1lt : (1 : ℕ) < X := by omega
+  have hXr1 : (1 : ℝ) < (X : ℝ) := by exact_mod_cast hX1lt
+  have hXrpos : (0 : ℝ) < (X : ℝ) := by exact_mod_cast (show 0 < X by omega)
+  have hXr : (1 : ℝ) ≤ (X : ℝ) := hXr1.le
+  have hlogX : 0 < Real.log (X : ℝ) := Real.log_pos hXr1
+  let z : ℝ := (X : ℝ) ^ ((1 : ℝ) / 5)
+  let D : ℝ := (X : ℝ) ^ ρ
+  have hz5eq : z ^ (5 : ℕ) = (X : ℝ) := by
+    dsimp [z]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hXrpos.le]
+    norm_num
+  have hz2 : 2 ≤ z := by
+    have hz0 : 0 ≤ z := Real.rpow_nonneg hXrpos.le _
+    by_contra hlt
+    have hzlt : z < 2 := lt_of_not_ge hlt
+    have hpowlt : z ^ (5 : ℕ) < (2 : ℝ) ^ (5 : ℕ) :=
+      pow_lt_pow_left₀ hzlt hz0 (by norm_num)
+    have h32 : (32 : ℝ) ≤ (X : ℝ) := by exact_mod_cast hX32
+    rw [hz5eq] at hpowlt
+    norm_num at hpowlt
+    linarith
+  have hzD : z ≤ D := by
+    dsimp [z, D]
+    exact Real.rpow_le_rpow_of_exponent_le hXr (by linarith)
+  have hDz5 : D ≤ z ^ (5 : ℕ) := by
+    rw [hz5eq]
+    dsimp [D]
+    calc (X : ℝ) ^ ρ ≤ (X : ℝ) ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le hXr (by linarith)
+      _ = (X : ℝ) := Real.rpow_one _
+  have hD1 : 1 < D := by
+    dsimp [D]
+    calc (1 : ℝ) = (1 : ℝ) ^ ρ := (Real.one_rpow ρ).symm
+      _ < (X : ℝ) ^ ρ := Real.rpow_lt_rpow (by norm_num) hXr1 hρpos
+  have hlogD : Real.log D = ρ * Real.log (X : ℝ) := by
+    dsimp [D]
+    rw [Real.log_rpow hXrpos]
+  have hlogz : Real.log z = (1 / 5 : ℝ) * Real.log (X : ℝ) := by
+    dsimp [z]
+    rw [Real.log_rpow hXrpos]
+  have hratio : Real.log D / Real.log z = 5 * ρ := by
+    rw [hlogD, hlogz]
+    field_simp [hlogX.ne']
+  have hFs : LeanLab.AlmostPrimeSums.Decomp1527a.Fsieve (Real.log D / Real.log z) =
+      2 * Real.exp Real.eulerMascheroniConstant / (5 * ρ) := by
+    rw [hratio, LeanLab.AlmostPrimeSums.Decomp1527a.Fsieve,
+      if_pos (by linarith : 5 * ρ ≤ 3)]
+  have hlog_ge : ((C / τ) ^ (3 : ℕ)) / ρ ≤ Real.log (X : ℝ) := by
+    have h := hX1 X hXbig
+    exact le_trans (le_max_right _ _) h
+  have hlogD_ge : (C / τ) ^ (3 : ℕ) ≤ Real.log D := by
+    rw [hlogD]
+    have h := mul_le_mul_of_nonneg_left hlog_ge hρpos.le
+    have hl : ρ * ((C / τ) ^ (3 : ℕ) / ρ) = (C / τ) ^ (3 : ℕ) := by
+      field_simp [hρpos.ne']
+    rw [hl] at h
+    exact h
+  have hCτpos : 0 < C / τ := div_pos hC hτ
+  have hbaseD : 0 < Real.log D := Real.log_pos hD1
+  have hAbsorb : C * Real.log D ^ (-(1 / 3 : ℝ)) ≤ τ := by
+    have hpow13 : C / τ ≤ (Real.log D) ^ ((1 : ℝ) / 3) := by
+      calc C / τ = ((C / τ) ^ (3 : ℕ)) ^ ((1 : ℝ) / 3) := by
+            rw [← Real.rpow_natCast (C / τ) 3, ← Real.rpow_mul hCτpos.le]
+            norm_num
+        _ ≤ (Real.log D) ^ ((1 : ℝ) / 3) :=
+            Real.rpow_le_rpow (pow_nonneg hCτpos.le 3) hlogD_ge (by norm_num)
+    have hC_le : C ≤ τ * (Real.log D) ^ ((1 : ℝ) / 3) := by
+      have h := (div_le_iff₀ hτ).mp hpow13
+      linarith [mul_comm ((Real.log D) ^ ((1 : ℝ) / 3)) τ]
+    have hpos13 : 0 < (Real.log D) ^ ((1 : ℝ) / 3) := Real.rpow_pos_of_pos hbaseD _
+    rw [Real.rpow_neg hbaseD.le]
+    calc C * ((Real.log D) ^ ((1 : ℝ) / 3))⁻¹
+        ≤ (τ * (Real.log D) ^ ((1 : ℝ) / 3)) * ((Real.log D) ^ ((1 : ℝ) / 3))⁻¹ :=
+          mul_le_mul_of_nonneg_right hC_le (inv_nonneg.mpr hpos13.le)
+      _ = τ := by field_simp [hpos13.ne']
+  let Pprime : Finset ℕ := switchingPrimes985 K X 1
+  let Pprod : ℕ := ∏ p ∈ Pprime, p
+  have hPprime : ∀ p ∈ Pprime, p.Prime := fun p hp => (Finset.mem_filter.mp hp).2.1
+  have hPprime_ge3 : ∀ p ∈ Pprime, p.Prime ∧ 3 ≤ p := by
+    intro p hp
+    obtain ⟨_, hpp, h2, _⟩ := Finset.mem_filter.mp hp
+    exact ⟨hpp, by omega⟩
+  have hPprod_sq : Squarefree Pprod := by
+    dsimp [Pprod]
+    apply Finset.squarefree_prod_of_pairwise_isCoprime
+    · intro p hp q hq hpq
+      exact Nat.coprime_iff_isRelPrime.mp
+        ((Nat.coprime_primes (hPprime p hp) (hPprime q hq)).mpr hpq)
+    · intro p hp
+      exact (hPprime p hp).squarefree
+  have hPprod_pf : Pprod.primeFactors = Pprime := by
+    dsimp [Pprod]
+    exact Nat.primeFactors_prod hPprime
+  let μ : ℕ → ℝ := fun d => LeanLab.AlmostPrimeSums.Decomp1527b.rosserWeight D true d
+  have hμ : ∀ n, (if n = 1 then (1 : ℝ) else 0) ≤ ∑ d ∈ n.divisors, μ d := by
+    intro n
+    exact LeanLab.AlmostPrimeSums.Decomp1527b.rosser_upper_isUpperMoebius D n
+  let nu : ArithmeticFunction ℝ := ⟨fun d => 1 / (d.totient : ℝ), by simp⟩
+  have hnu : ∀ d, nu d = 1 / (d.totient : ℝ) := fun d => rfl
+  have hnu_mult : nu.IsMultiplicative := by
+    refine ⟨by rw [hnu]; simp, fun {m n} hmn => ?_⟩
+    rw [hnu, hnu, hnu, Nat.totient_mul hmn]
+    push_cast
+    rw [one_div_mul_one_div]
+  let s : BoundingSieve := {
+    support := ∅
+    prodPrimes := Pprod
+    prodPrimes_squarefree := hPprod_sq
+    weights := fun _ => 0
+    weights_nonneg := fun _ => le_rfl
+    totalMass := 0
+    nu := nu
+    nu_mult := hnu_mult
+    nu_pos_of_prime := by
+      intro p hp hpd
+      have hpmem : p ∈ Pprime := by
+        rw [← hPprod_pf]
+        exact Nat.mem_primeFactors.mpr ⟨hp, hpd, hPprod_sq.ne_zero⟩
+      have hp3 := (hPprime_ge3 p hpmem).2
+      rw [hnu, Nat.totient_prime hp]
+      have hcast : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by
+        rw [Nat.cast_sub hp.one_le]; simp
+      rw [hcast]
+      have hp3r : (3 : ℝ) ≤ p := by exact_mod_cast hp3
+      exact one_div_pos.mpr (by linarith)
+    nu_lt_one_of_prime := by
+      intro p hp hpd
+      have hpmem : p ∈ Pprime := by
+        rw [← hPprod_pf]
+        exact Nat.mem_primeFactors.mpr ⟨hp, hpd, hPprod_sq.ne_zero⟩
+      have hp3 := (hPprime_ge3 p hpmem).2
+      rw [hnu, Nat.totient_prime hp]
+      have hcast : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by
+        rw [Nat.cast_sub hp.one_le]; simp
+      have hp3r : (3 : ℝ) ≤ p := by exact_mod_cast hp3
+      rw [hcast, div_lt_one (by linarith)]
+      linarith
+  }
+  have hnu_prime : ∀ p ∈ Pprime, s.nu p = 1 / ((p : ℝ) - 1) := by
+    intro p hp
+    dsimp [s]
+    rw [hnu, Nat.totient_prime (hPprime p hp)]
+    have hcast : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by
+      rw [Nat.cast_sub (hPprime p hp).one_le]; simp
+    rw [hcast]
+  have hLinDensity : LeanLab.AlmostPrimeSums.Decomp1527b.LinearDensity s Bden := by
+    intro w w' hw hww'
+    change (∏ p ∈ s.prodPrimes.primeFactors.filter
+      (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < w'), (1 - s.nu p)⁻¹) ≤
+      Real.log w' / Real.log w * (1 + Bden / Real.log w)
+    have hpf : s.prodPrimes.primeFactors = Pprime := by dsimp [s]; exact hPprod_pf
+    rw [hpf]
+    have hprod : (∏ p ∈ Pprime.filter
+        (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < w'), (1 - s.nu p)⁻¹)
+        = ∏ p ∈ Pprime.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < w'),
+            (1 - 1 / ((p : ℝ) - 1))⁻¹ := by
+      apply Finset.prod_congr rfl
+      intro p hp
+      rw [hnu_prime p (Finset.mem_filter.mp hp).1]
+    rw [hprod]
+    exact hDen Pprime hPprime_ge3 w w' hw hww'.le
+  have hPz : ∀ p ∈ s.prodPrimes.primeFactors, (p : ℝ) < z := by
+    intro p hp
+    have hpf : s.prodPrimes.primeFactors = Pprime := by dsimp [s]; exact hPprod_pf
+    rw [hpf] at hp
+    have hpRange : p < ⌈z⌉₊ := Finset.mem_range.mp (Finset.mem_filter.mp hp).1
+    exact Nat.lt_ceil.mp hpRange
+  let Vcommon : ℝ := ∏ p ∈ Pprime, (1 - 1 / ((p : ℝ) - 1))
+  have hmain_expanded : (∑ d ∈ Pprod.divisors, μ d * (1 / (d.totient : ℝ))) ≤
+      Vcommon * (2 * Real.exp Real.eulerMascheroniConstant / (5 * ρ) +
+        C * Real.log D ^ (-(1 / 3 : ℝ))) := by
+    have h := hMainSum s z D hz2 hzD hDz5 hPz hLinDensity
+    have hsum : s.mainSum μ = ∑ d ∈ Pprod.divisors, μ d * (1 / (d.totient : ℝ)) := by
+      dsimp [BoundingSieve.mainSum, s]
+      apply Finset.sum_congr rfl
+      intro d hd
+      dsimp [nu]
+    have hprod : (∏ p ∈ s.prodPrimes.primeFactors, (1 - s.nu p)) = Vcommon := by
+      dsimp [Vcommon]
+      have hpf : s.prodPrimes.primeFactors = Pprime := by dsimp [s]; exact hPprod_pf
+      rw [hpf]
+      apply Finset.prod_congr rfl
+      intro p hp
+      rw [hnu_prime p hp]
+    rw [hsum, hprod, hFs] at h
+    exact h
+  let inner : ℕ → ℝ := fun ℓ => ∑ n ∈ win X,
+    ω n / ((ℓ : ℝ) * Real.log ((K : ℝ) * n / ℓ))
+  let Vratio : ℕ → ℝ := fun ℓ => ∏ p ∈ Pprime,
+    if p ∣ ℓ then (1 - 1 / ((p : ℝ) - 1))⁻¹ else 1
+  let T : ℝ := ∑ ℓ ∈ L, Vratio ℓ * inner ℓ
+  have hlogpos_inner : ∀ ℓ ∈ L, ∀ n ∈ win X,
+      0 < Real.log ((K : ℝ) * n / ℓ) := by
+    intro ℓ hℓ n hn
+    have hℓmem : ℓ ∈ linArcScales K b X 1 := hL hℓ
+    unfold linArcScales at hℓmem
+    obtain ⟨hIcc, _, _⟩ := Finset.mem_filter.mp hℓmem
+    obtain ⟨hlen1, hlen2⟩ := Finset.mem_Icc.mp hIcc
+    have hnIco := Finset.mem_Ico.mp hn
+    have hnX : X ≤ n := hnIco.1
+    have hℓpos : 0 < (ℓ : ℝ) := by exact_mod_cast (show 0 < ℓ by omega)
+    have hK1 : (1 : ℤ) ≤ K := hAmen.1
+    have hKr1 : (1 : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK1
+    have hℓlefloor : ℓ ≤ ⌊(X : ℝ) ^ ((9 : ℝ) / 10)⌋₊ := hlen2
+    have hfloorle : (⌊(X : ℝ) ^ ((9 : ℝ) / 10)⌋₊ : ℝ) ≤
+        (X : ℝ) ^ ((9 : ℝ) / 10) := Nat.floor_le (Real.rpow_nonneg hXrpos.le _)
+    have hpowlt : (X : ℝ) ^ ((9 : ℝ) / 10) < (X : ℝ) := by
+      calc (X : ℝ) ^ ((9 : ℝ) / 10) < (X : ℝ) ^ (1 : ℝ) :=
+            Real.rpow_lt_rpow_of_exponent_lt hXr1 (by norm_num)
+        _ = (X : ℝ) := Real.rpow_one _
+    have hℓltX : (ℓ : ℝ) < (X : ℝ) := by
+      have hle : (ℓ : ℝ) ≤ (X : ℝ) ^ ((9 : ℝ) / 10) :=
+        le_trans (by exact_mod_cast hℓlefloor) hfloorle
+      exact lt_of_le_of_lt hle hpowlt
+    have hngeX : (X : ℝ) ≤ (n : ℝ) := by exact_mod_cast hnX
+    have hnum : (X : ℝ) ≤ (K : ℝ) * (n : ℝ) := by
+      calc (X : ℝ) ≤ (n : ℝ) := hngeX
+        _ = 1 * (n : ℝ) := (one_mul _).symm
+        _ ≤ (K : ℝ) * (n : ℝ) := mul_le_mul_of_nonneg_right hKr1 (Nat.cast_nonneg n)
+    have hgt1 : 1 < (K : ℝ) * (n : ℝ) / (ℓ : ℝ) := by
+      rw [one_lt_div hℓpos]
+      nlinarith [hnum, hℓltX]
+    exact Real.log_pos hgt1
+  have hinner_nonneg : ∀ ℓ ∈ L, 0 ≤ inner ℓ := by
+    intro ℓ hℓ
+    dsimp [inner]
+    apply Finset.sum_nonneg
+    intro n hn
+    apply div_nonneg (hω n)
+    apply mul_nonneg
+    · exact Nat.cast_nonneg ℓ
+    · exact (hlogpos_inner ℓ hℓ n hn).le
+  have hVratio_nonneg : ∀ ℓ ∈ L, 0 ≤ Vratio ℓ := by
+    intro ℓ hℓ
+    dsimp [Vratio]
+    apply Finset.prod_nonneg
+    intro p hp
+    have hp3 : (3 : ℝ) ≤ p := by exact_mod_cast (hPprime_ge3 p hp).2
+    by_cases h : p ∣ ℓ
+    · rw [if_pos h]
+      apply inv_nonneg.mpr
+      have hpm1 : 0 < (p : ℝ) - 1 := by linarith
+      have hpos : 0 < 1 - 1 / ((p : ℝ) - 1) := by
+        rw [sub_pos, div_lt_one hpm1]
+        linarith
+      exact hpos.le
+    · rw [if_neg h]
+      norm_num
+  have hVcommon_nonneg : 0 ≤ Vcommon := by
+    dsimp [Vcommon]
+    apply Finset.prod_nonneg
+    intro p hp
+    have hp3 : (3 : ℝ) ≤ p := by exact_mod_cast (hPprime_ge3 p hp).2
+    have hpm1 : 0 < (p : ℝ) - 1 := by linarith
+    have hle : 1 / ((p : ℝ) - 1) ≤ 1 := (div_le_one hpm1).mpr (by linarith)
+    linarith
+  have hT_nonneg : 0 ≤ T := by
+    dsimp [T]
+    apply Finset.sum_nonneg
+    intro ℓ hℓ
+    exact mul_nonneg (hVratio_nonneg ℓ hℓ) (hinner_nonneg ℓ hℓ)
+  have hc0_nonneg : 0 ≤ (K : ℝ) /
+      (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ) := by
+    have hKpos : 0 < K := zero_lt_one.trans_le hAmen.1
+    exact div_nonneg (by exact_mod_cast hKpos.le) (Nat.cast_nonneg _)
+  let Sfun : ℕ → Finset ℕ := fun ℓ => linArcPrimeIndices K b X ℓ 1
+  let M : ℕ → ℕ := fun n => (K * (n : ℤ) + b).toNat
+  have hwin_posM : ∀ n ∈ win X, 0 < M n ∧ ((M n : ℕ) : ℤ) = K * (n : ℤ) + b := by
+    intro n hn
+    obtain ⟨hnx, _⟩ := Finset.mem_Ico.mp hn
+    have hK1 : (1 : ℤ) ≤ K := hAmen.1
+    have hnX : (X : ℤ) ≤ (n : ℤ) := by exact_mod_cast hnx
+    have hnnonneg : (0 : ℤ) ≤ (n : ℤ) := by exact_mod_cast Nat.zero_le n
+    have hnposZ : 0 < (n : ℤ) := lt_of_lt_of_le
+      (by exact_mod_cast (show 0 < X by omega)) hnX
+    have hKn : (n : ℤ) ≤ K * (n : ℤ) := le_mul_of_one_le_left hnnonneg hK1
+    have hMposInt : 0 < K * (n : ℤ) + b := by linarith
+    have hcast : ((M n : ℕ) : ℤ) = K * (n : ℤ) + b := Int.toNat_of_nonneg hMposInt.le
+    have hMpos : 0 < M n := by
+      rw [Nat.pos_iff_ne_zero]
+      intro hz
+      have h' := hcast
+      rw [hz] at h'
+      norm_num at h'
+      linarith
+    exact ⟨hMpos, hcast⟩
+  have hdvd_iff_win : ∀ n ∈ win X, ∀ q : ℕ,
+      q ∣ M n ↔ (q : ℤ) ∣ K * (n : ℤ) + b := by
+    intro n hn q
+    obtain ⟨_, hcast⟩ := hwin_posM n hn
+    constructor
+    · intro hq
+      have hqZ : (q : ℤ) ∣ ((M n : ℕ) : ℤ) := by exact_mod_cast hq
+      rwa [hcast] at hqZ
+    · intro hqZ
+      have hqZ' : (q : ℤ) ∣ ((M n : ℕ) : ℤ) := by rwa [hcast]
+      exact Int.natCast_dvd_natCast.mp hqZ'
+  have hLHS_eq : (∑ ℓ ∈ L, ∑ n ∈ switchingSifted985 K b X ℓ, ω n)
+      = ∑ ℓ ∈ L, ∑ n ∈ Sfun ℓ,
+          if (∀ p ∈ Pprime, ¬ p ∣ M n) then ω n else 0 := by
+    apply Finset.sum_congr rfl
+    intro ℓ hℓ
+    have hfil : switchingSifted985 K b X ℓ =
+        (Sfun ℓ).filter (fun n : ℕ => ∀ p ∈ Pprime, ¬ (p : ℤ) ∣ K * (n : ℤ) + b) := by
+      ext n
+      dsimp [Sfun, switchingSifted985]
+      simp only [Finset.mem_filter]
+      constructor
+      · rintro ⟨hn, hc⟩
+        have h := (switchingSifted_iff_P1_m3x9c (K := K) (b := b) (X := X)
+          (ℓ := ℓ) (n := n) hn).mp (Finset.mem_filter.mpr ⟨hn, hc⟩)
+        exact ⟨hn, h.2⟩
+      · rintro ⟨hn, hc⟩
+        have h := (switchingSifted_iff_P1_m3x9c (K := K) (b := b) (X := X)
+          (ℓ := ℓ) (n := n) hn).mpr ⟨hn, hc⟩
+        exact ⟨hn, (Finset.mem_filter.mp h).2⟩
+    rw [hfil, Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro n hn
+    have hnwin : n ∈ win X := (Finset.mem_filter.mp hn).1
+    by_cases hc : ∀ p ∈ Pprime, ¬ p ∣ M n
+    · have hcInt : ∀ p ∈ Pprime, ¬ (p : ℤ) ∣ K * (n : ℤ) + b := by
+        intro p hp hd
+        exact hc p hp ((hdvd_iff_win n hnwin p).mpr hd)
+      rw [if_pos hcInt, if_pos hc]
+    · have hcInt : ¬ ∀ p ∈ Pprime, ¬ (p : ℤ) ∣ K * (n : ℤ) + b := by
+        intro hI
+        apply hc
+        intro p hp
+        exact fun hd => hI p hp ((hdvd_iff_win n hnwin p).mp hd)
+      rw [if_neg hcInt, if_neg hc]
+  have hRHS_rewrite : ∀ d ∈ Pprod.divisors,
+      (∑ ℓ ∈ L, ∑ n ∈ Sfun ℓ, if d ∣ M n then ω n else 0)
+        = ∑ ℓ ∈ L, ∑ n ∈ Sfun ℓ,
+            if (d : ℤ) ∣ K * (n : ℤ) + b then ω n else 0 := by
+    intro d hd
+    apply Finset.sum_congr rfl
+    intro ℓ hℓ
+    apply Finset.sum_congr rfl
+    intro n hn
+    have hnwin : n ∈ win X := (Finset.mem_filter.mp hn).1
+    have hdvd := hdvd_iff_win n hnwin d
+    by_cases h : d ∣ M n
+    · rw [if_pos h, if_pos (hdvd.mp h)]
+    · rw [if_neg h, if_neg (fun hI => h (hdvd.mpr hI))]
+  have hMposS : ∀ ℓ ∈ L, ∀ n ∈ Sfun ℓ, 0 < M n := by
+    intro ℓ hℓ n hn
+    exact (hwin_posM n (Finset.mem_filter.mp hn).1).1
+  have hSieve := finite_sieve_sum_le_m3x9c hPprod_sq Pprime hPprod_pf hPprime
+      μ hμ L Sfun M hMposS ω hω
+  have hSieveW : (∑ ℓ ∈ L, ∑ n ∈ switchingSifted985 K b X ℓ, ω n)
+      ≤ ∑ d ∈ Pprod.divisors, μ d *
+          (∑ ℓ ∈ L, ∑ n ∈ Sfun ℓ,
+            if (d : ℤ) ∣ K * (n : ℤ) + b then ω n else 0) := by
+    rw [← hLHS_eq] at hSieve
+    refine hSieve.trans (le_of_eq ?_)
+    apply Finset.sum_congr rfl
+    intro d hd
+    rw [hRHS_rewrite d hd]
+  let W : ℕ → ℝ := fun d => ∑ ℓ ∈ L, ∑ n ∈ Sfun ℓ,
+      if (d : ℤ) ∣ K * (n : ℤ) + b then ω n else 0
+  let Scop : ℕ → ℝ := fun d => ∑ ℓ ∈ L,
+    if Nat.Coprime ℓ d then inner ℓ else 0
+  have hW_disc : ∀ d ∈ Pprod.divisors, W d =
+      (discLin K b X (fun n => (ω n : ℂ)) (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re
+        + ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+            (1 / (d.totient : ℝ)) * Scop d := by
+    intro d hd
+    have hrem := rem_eq_discLin_m3x9c (K := K) (b := b) (X := X) (L := L) hL d ω
+    have hWcop : W d = ∑ ℓ ∈ L,
+        if Nat.Coprime ℓ d then
+          (∑ n ∈ Sfun ℓ, if (d : ℤ) ∣ K * (n : ℤ) + b then ω n else 0) else 0 := by
+      dsimp [W]
+      apply Finset.sum_congr rfl
+      intro ℓ hℓ
+      by_cases hcop : Nat.Coprime ℓ d
+      · rw [if_pos hcop]
+      · rw [if_neg hcop]
+        apply Finset.sum_eq_zero
+        intro n hn
+        have hnot := not_dvd_of_not_coprime_m3x9c (K := K) (b := b) (X := X)
+          (ℓ := ℓ) (d := d) (n := n) hn hcop
+        rw [if_neg hnot]
+    rw [hWcop]
+    dsimp [Scop]
+    rw [hrem]
+    ring
+  have hbd : ∀ d ∈ Pprod.divisors,
+      (∏ p ∈ d.primeFactors, (1 / ((p : ℝ) - 1))) = 1 / (d.totient : ℝ) := by
+    intro d hd
+    have hdsq := Squarefree.squarefree_of_dvd (Nat.mem_divisors.mp hd).1 hPprod_sq
+    exact (inv_totient_eq_prod_m3x9c hdsq).symm
+  have hgd : ∀ (ℓ : ℕ) (d : ℕ), d ∈ Pprod.divisors →
+      (∏ p ∈ d.primeFactors, (if p ∣ ℓ then (0 : ℝ) else 1 / ((p : ℝ) - 1)))
+        = if Nat.Coprime ℓ d then 1 / (d.totient : ℝ) else 0 := by
+    intro ℓ d hd
+    have hdsq := Squarefree.squarefree_of_dvd (Nat.mem_divisors.mp hd).1 hPprod_sq
+    exact prod_g_eq_m3x9c hdsq
+  have hperℓ : ∀ ℓ ∈ L,
+      0 ≤ ∑ d ∈ Pprod.divisors, μ d * (inner ℓ * (
+        Vratio ℓ * (∏ p ∈ d.primeFactors, (1 / ((p : ℝ) - 1)))
+          - ∏ p ∈ d.primeFactors,
+              (if p ∣ ℓ then (0 : ℝ) else 1 / ((p : ℝ) - 1)) )) := by
+    intro ℓ hℓ
+    have hdum := dummy_weight_sum_nonneg_m3x9c μ hμ Pprime hPprime_ge3 ℓ (inner ℓ)
+      (hinner_nonneg ℓ hℓ)
+    simpa [Vratio] using hdum
+  have hDnonneg :
+      0 ≤ ∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors, μ d * (inner ℓ * (
+        Vratio ℓ * (∏ p ∈ d.primeFactors, (1 / ((p : ℝ) - 1)))
+          - ∏ p ∈ d.primeFactors,
+              (if p ∣ ℓ then (0 : ℝ) else 1 / ((p : ℝ) - 1)) )) :=
+    Finset.sum_nonneg fun ℓ hℓ => hperℓ ℓ hℓ
+  have hdummy_expand :
+      (∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors, μ d * (inner ℓ * (
+        Vratio ℓ * (∏ p ∈ d.primeFactors, (1 / ((p : ℝ) - 1)))
+          - ∏ p ∈ d.primeFactors,
+              (if p ∣ ℓ then (0 : ℝ) else 1 / ((p : ℝ) - 1)) )))
+      = T * (∑ d ∈ Pprod.divisors, μ d * (1 / (d.totient : ℝ))) -
+        ∑ d ∈ Pprod.divisors, μ d * ((1 / (d.totient : ℝ)) * Scop d) := by
+    have hterm : ∀ ℓ ∈ L, ∀ d ∈ Pprod.divisors,
+        μ d * (inner ℓ * (Vratio ℓ * (∏ p ∈ d.primeFactors, (1 / ((p : ℝ) - 1)))
+          - ∏ p ∈ d.primeFactors,
+              (if p ∣ ℓ then (0 : ℝ) else 1 / ((p : ℝ) - 1))))
+        = μ d * (inner ℓ * (Vratio ℓ * (1 / (d.totient : ℝ))))
+          - μ d * (inner ℓ * (if Nat.Coprime ℓ d then (1 / (d.totient : ℝ)) else 0)) := by
+      intro ℓ hℓ d hd
+      rw [hbd d hd, hgd ℓ d hd]
+      ring
+    have hstep1 :
+        (∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors, μ d * (inner ℓ * (
+          Vratio ℓ * (∏ p ∈ d.primeFactors, (1 / ((p : ℝ) - 1)))
+            - ∏ p ∈ d.primeFactors,
+                (if p ∣ ℓ then (0 : ℝ) else 1 / ((p : ℝ) - 1)) )))
+        = ∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors,
+            (μ d * (inner ℓ * (Vratio ℓ * (1 / (d.totient : ℝ))))
+              - μ d * (inner ℓ * (if Nat.Coprime ℓ d then (1 / (d.totient : ℝ)) else 0))) := by
+      apply Finset.sum_congr rfl
+      intro ℓ hℓ
+      apply Finset.sum_congr rfl
+      intro d hd
+      exact hterm ℓ hℓ d hd
+    have hsplit :
+        (∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors,
+            (μ d * (inner ℓ * (Vratio ℓ * (1 / (d.totient : ℝ))))
+              - μ d * (inner ℓ * (if Nat.Coprime ℓ d then (1 / (d.totient : ℝ)) else 0))))
+        = (∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors,
+              μ d * (inner ℓ * (Vratio ℓ * (1 / (d.totient : ℝ)))))
+          - ∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors,
+              μ d * (inner ℓ * (if Nat.Coprime ℓ d then (1 / (d.totient : ℝ)) else 0)) := by
+      simp_rw [Finset.sum_sub_distrib]
+    have hA :
+        (∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors,
+            μ d * (inner ℓ * (Vratio ℓ * (1 / (d.totient : ℝ)))))
+        = T * (∑ d ∈ Pprod.divisors, μ d * (1 / (d.totient : ℝ))) := by
+      have hinner : ∀ ℓ ∈ L,
+          (∑ d ∈ Pprod.divisors,
+              μ d * (inner ℓ * (Vratio ℓ * (1 / (d.totient : ℝ)))))
+          = (Vratio ℓ * inner ℓ) *
+              (∑ d ∈ Pprod.divisors, μ d * (1 / (d.totient : ℝ))) := by
+        intro ℓ hℓ
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro d hd
+        ring
+      rw [Finset.sum_congr rfl hinner]
+      dsimp [T]
+      rw [Finset.sum_mul]
+    have hB :
+        (∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors,
+            μ d * (inner ℓ * (if Nat.Coprime ℓ d then (1 / (d.totient : ℝ)) else 0)))
+        = ∑ d ∈ Pprod.divisors, μ d * ((1 / (d.totient : ℝ)) * Scop d) := by
+      have hinner : ∀ ℓ ∈ L, ∀ d ∈ Pprod.divisors,
+          μ d * (inner ℓ * (if Nat.Coprime ℓ d then (1 / (d.totient : ℝ)) else 0))
+          = if Nat.Coprime ℓ d then
+              μ d * inner ℓ * (1 / (d.totient : ℝ)) else 0 := by
+        intro ℓ hℓ d hd
+        by_cases h : Nat.Coprime ℓ d
+        · rw [if_pos h, if_pos h]; ring
+        · rw [if_neg h, if_neg h]; ring
+      calc
+        (∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors,
+            μ d * (inner ℓ * (if Nat.Coprime ℓ d then (1 / (d.totient : ℝ)) else 0)))
+            = ∑ ℓ ∈ L, ∑ d ∈ Pprod.divisors,
+                if Nat.Coprime ℓ d then
+                  μ d * inner ℓ * (1 / (d.totient : ℝ)) else 0 := by
+              apply Finset.sum_congr rfl
+              intro ℓ hℓ
+              apply Finset.sum_congr rfl
+              intro d hd
+              exact hinner ℓ hℓ d hd
+        _ = ∑ d ∈ Pprod.divisors, ∑ ℓ ∈ L,
+                if Nat.Coprime ℓ d then
+                  μ d * inner ℓ * (1 / (d.totient : ℝ)) else 0 := Finset.sum_comm
+        _ = ∑ d ∈ Pprod.divisors, μ d * ((1 / (d.totient : ℝ)) * Scop d) := by
+              apply Finset.sum_congr rfl
+              intro d hd
+              have hfac :
+                  (∑ ℓ ∈ L, if Nat.Coprime ℓ d then
+                      μ d * inner ℓ * (1 / (d.totient : ℝ)) else 0)
+                  = μ d * (1 / (d.totient : ℝ)) *
+                      (∑ ℓ ∈ L, if Nat.Coprime ℓ d then inner ℓ else 0) := by
+                rw [Finset.mul_sum]
+                apply Finset.sum_congr rfl
+                intro ℓ hℓ
+                by_cases h : Nat.Coprime ℓ d
+                · rw [if_pos h, if_pos h]; ring
+                · rw [if_neg h, if_neg h]; ring
+              rw [hfac]
+              dsimp [Scop]
+              ring
+    rw [hstep1, hsplit, hA, hB]
+  have hdummy_le : (∑ d ∈ Pprod.divisors,
+        μ d * ((1 / (d.totient : ℝ)) * Scop d))
+      ≤ T * (∑ d ∈ Pprod.divisors, μ d * (1 / (d.totient : ℝ))) := by
+    have h := hDnonneg
+    rw [hdummy_expand] at h
+    linarith
+  have herror :
+      (∑ d ∈ Pprod.divisors,
+        μ d * (discLin K b X (fun n => (ω n : ℂ))
+          (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re)
+      ≤ switchingError985 K b X ρ (fun n => (ω n : ℂ))
+          (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) := by
+    have hsubset : Pprod.divisors.filter (fun d => μ d ≠ 0) ⊆ linArcModuli K X ρ := by
+      intro d hd
+      obtain ⟨hddiv, hne⟩ := Finset.mem_filter.mp hd
+      have hdvd : d ∣ Pprod := (Nat.mem_divisors.mp hddiv).1
+      exact rosser_support_linArc_m3x9c (K := K) (b := b) hρlo hρhi hX32 hdvd (by simpa [μ] using hne)
+    have hfilt : (∑ d ∈ Pprod.divisors,
+          μ d * (discLin K b X (fun n => (ω n : ℂ))
+            (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re)
+        = ∑ d ∈ Pprod.divisors.filter (fun d => μ d ≠ 0),
+            μ d * (discLin K b X (fun n => (ω n : ℂ))
+              (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re := by
+      rw [Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro d hd
+      by_cases h : μ d = 0 <;> simp [h]
+    rw [hfilt]
+    calc (∑ d ∈ Pprod.divisors.filter (fun d => μ d ≠ 0),
+          μ d * (discLin K b X (fun n => (ω n : ℂ))
+            (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re)
+        ≤ ∑ d ∈ Pprod.divisors.filter (fun d => μ d ≠ 0),
+            ‖discLin K b X (fun n => (ω n : ℂ))
+              (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d‖ := by
+          apply Finset.sum_le_sum
+          intro d hd
+          calc μ d * (discLin K b X (fun n => (ω n : ℂ))
+                (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re
+              ≤ |μ d * (discLin K b X (fun n => (ω n : ℂ))
+                (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re| := le_abs_self _
+            _ = |μ d| * |(discLin K b X (fun n => (ω n : ℂ))
+                (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re| := abs_mul _ _
+            _ ≤ 1 * ‖discLin K b X (fun n => (ω n : ℂ))
+                (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d‖ := by
+                apply mul_le_mul
+                · exact LeanLab.AlmostPrimeSums.Decomp1527b.abs_rosserWeight_le_one D true d
+                · exact Complex.abs_re_le_norm _
+                · exact abs_nonneg _
+                · norm_num
+            _ = ‖discLin K b X (fun n => (ω n : ℂ))
+                (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d‖ := one_mul _
+      _ ≤ ∑ d ∈ linArcModuli K X ρ,
+            ‖discLin K b X (fun n => (ω n : ℂ))
+              (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d‖ :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsubset (fun d _ _ => norm_nonneg _)
+      _ = switchingError985 K b X ρ (fun n => (ω n : ℂ))
+          (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) := rfl
+  have hV_ell : ∀ ℓ ∈ L,
+      (∏ p ∈ switchingPrimes985 K X ℓ, (1 - 1 / ((p : ℝ) - 1)))
+        = Vcommon * Vratio ℓ := by
+    intro ℓ hℓ
+    dsimp [Vcommon, Vratio]
+    have hfilter : switchingPrimes985 K X ℓ = Pprime.filter (fun p => ¬ p ∣ ℓ) := by
+      ext p
+      rw [switchingPrimes_ell_iff_m3x9c K X ℓ p]
+      dsimp [Pprime]
+      simp
+    rw [hfilter, Finset.prod_filter, ← Finset.prod_mul_distrib]
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hp3 : (3 : ℝ) ≤ p := by exact_mod_cast (hPprime_ge3 p hp).2
+    have hpm1 : 0 < (p : ℝ) - 1 := by linarith
+    have hpos : 0 < 1 - 1 / ((p : ℝ) - 1) := by
+      rw [sub_pos, div_lt_one hpm1]
+      linarith
+    have hfne : (1 - 1 / ((p : ℝ) - 1)) ≠ 0 := hpos.ne'
+    by_cases h : p ∣ ℓ
+    · simp only [h, if_true, not_true_eq_false, if_false]
+      exact (mul_inv_cancel₀ hfne).symm
+    · simp only [h, if_false, not_false_eq_true, if_true]
+      ring
+  have hswitchModel_eq : switchingModel985 K b X L ω =
+      ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+        Vcommon * T := by
+    calc switchingModel985 K b X L ω
+        = ∑ ℓ ∈ L, (Vcommon * Vratio ℓ) *
+            ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+            inner ℓ := by
+          dsimp [switchingModel985, inner]
+          apply Finset.sum_congr rfl
+          intro ℓ hℓ
+          rw [hV_ell ℓ hℓ]
+      _ = ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+            Vcommon * ∑ ℓ ∈ L, Vratio ℓ * inner ℓ := by
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro ℓ hℓ
+          ring
+      _ = ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+            Vcommon * T := rfl
+  have hMainTerm :
+      ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+        (T * (∑ d ∈ Pprod.divisors, μ d * (1 / (d.totient : ℝ))))
+      ≤ (2 * Real.exp Real.eulerMascheroniConstant / (5 * ρ) + τ) *
+          switchingModel985 K b X L ω := by
+    have hmul := mul_le_mul_of_nonneg_left hmain_expanded
+      (mul_nonneg hc0_nonneg hT_nonneg)
+    have hle_s : 2 * Real.exp Real.eulerMascheroniConstant / (5 * ρ) +
+          C * Real.log D ^ (-(1 / 3 : ℝ)) ≤
+        2 * Real.exp Real.eulerMascheroniConstant / (5 * ρ) + τ := by
+      linarith
+    have hfin := mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left hle_s hVcommon_nonneg)
+      (mul_nonneg hc0_nonneg hT_nonneg)
+    calc ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+          (T * (∑ d ∈ Pprod.divisors, μ d * (1 / (d.totient : ℝ))))
+        = ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) * T *
+            (∑ d ∈ Pprod.divisors, μ d * (1 / (d.totient : ℝ))) := by ring
+      _ ≤ ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) * T *
+            (Vcommon * (2 * Real.exp Real.eulerMascheroniConstant / (5 * ρ) +
+              C * Real.log D ^ (-(1 / 3 : ℝ)))) := by
+          simpa [mul_assoc] using hmul
+      _ ≤ ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) * T *
+            (Vcommon * (2 * Real.exp Real.eulerMascheroniConstant / (5 * ρ) + τ)) := by
+          simpa [mul_assoc] using hfin
+      _ = (2 * Real.exp Real.eulerMascheroniConstant / (5 * ρ) + τ) *
+            switchingModel985 K b X L ω := by
+          rw [hswitchModel_eq]
+          ring
+  have hStep1 : (∑ ℓ ∈ L, ∑ n ∈ switchingSifted985 K b X ℓ, ω n)
+      ≤ (∑ d ∈ Pprod.divisors,
+          μ d * (discLin K b X (fun n => (ω n : ℂ))
+            (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re)
+        + ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+          (∑ d ∈ Pprod.divisors,
+            μ d * ((1 / (d.totient : ℝ)) * Scop d)) := by
+    calc (∑ ℓ ∈ L, ∑ n ∈ switchingSifted985 K b X ℓ, ω n)
+        ≤ ∑ d ∈ Pprod.divisors, μ d * W d := hSieveW
+      _ = ∑ d ∈ Pprod.divisors,
+            μ d * ((discLin K b X (fun n => (ω n : ℂ))
+              (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re
+              + ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+                (1 / (d.totient : ℝ)) * Scop d) := by
+          apply Finset.sum_congr rfl
+          intro d hd
+          rw [hW_disc d hd]
+      _ = (∑ d ∈ Pprod.divisors,
+            μ d * (discLin K b X (fun n => (ω n : ℂ))
+              (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re)
+          + ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+            (∑ d ∈ Pprod.divisors,
+              μ d * ((1 / (d.totient : ℝ)) * Scop d)) := by
+          simp_rw [mul_add]
+          rw [Finset.sum_add_distrib]
+          congr 1
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro d hd
+          ring
+  have hdummy_c0 :
+      ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+        (∑ d ∈ Pprod.divisors, μ d * ((1 / (d.totient : ℝ)) * Scop d))
+      ≤ ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+        (T * (∑ d ∈ Pprod.divisors, μ d * (1 / (d.totient : ℝ)))) :=
+    mul_le_mul_of_nonneg_left hdummy_le hc0_nonneg
+  calc (∑ ℓ ∈ L, ∑ n ∈ switchingSifted985 K b X ℓ, ω n)
+      ≤ (∑ d ∈ Pprod.divisors,
+          μ d * (discLin K b X (fun n => (ω n : ℂ))
+            (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) d).re)
+        + ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+          (∑ d ∈ Pprod.divisors,
+            μ d * ((1 / (d.totient : ℝ)) * Scop d)) := hStep1
+    _ ≤ switchingError985 K b X ρ (fun n => (ω n : ℂ))
+            (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0)
+        + ((K : ℝ) / (Nat.totient (K.natAbs / Int.gcd (b - 1) K) : ℝ)) *
+          (T * (∑ d ∈ Pprod.divisors, μ d * (1 / (d.totient : ℝ)))) :=
+      add_le_add herror hdummy_c0
+    _ ≤ switchingError985 K b X ρ (fun n => (ω n : ℂ))
+            (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0)
+        + (2 * Real.exp Real.eulerMascheroniConstant / (5 * ρ) + τ) *
+          switchingModel985 K b X L ω := by
+          linarith only [hMainTerm]
+    _ = (2 * Real.exp Real.eulerMascheroniConstant / (5 * ρ) + τ) *
+          switchingModel985 K b X L ω +
+        switchingError985 K b X ρ (fun n => (ω n : ℂ))
+          (fun ℓ => if ℓ ∈ L then (1 : ℂ) else 0) := by ring
+
 
 
 private lemma amenable_delta_two_le_m3x9c {K b : ℤ} (hAmen : Amenable K b)

@@ -37,7 +37,11 @@ theorem negative_bottom_gaussian_upper_window_high_near_series_compare (δ : ℝ
       (3 / 2) * ‖∑' n : ℕ, (2 * (π : ℂ) * (δ : ℂ) * Complex.I) ^ n / (n.factorial : ℂ) *
           ((2 : ℂ) ^ ((((1 / 2 : ℂ) - Complex.I) + n) / 2 - 1) *
             Complex.Gamma ((((1 / 2 : ℂ) - Complex.I) + n) / 2))‖ := by
-  sorry
+  rw [← s2g8_series_eq δ (S := (1 / 2 : ℂ) + (t : ℝ) * Complex.I) (by simp),
+      ← s2g8_series_eq δ (S := (1 / 2 : ℂ) - Complex.I) (by simp)]
+  have h := GaussianMellinBound.small_delta δ (by linarith [abs_nonneg δ])
+    (by linarith : -(23 / 16 : ℝ) ≤ t) (by linarith : t ≤ -1)
+  simpa only [gaussianMellin, e] using h
 
 /-- Assembly of `negative_bottom_gaussian_upper_window_high_near`, exactly its statement: the series route for `|δ| ≤ 3/4` through the LEAF
 above, and the main term route for `|δ| > 3/4` through `s2g8_upper_window_high_large_delta`. -/

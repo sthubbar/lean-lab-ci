@@ -3,8 +3,9 @@ P0069, pages 24 to 41. Lower Section 4 region selection and reference density.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.LowerBuchstab860
-import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value_positive_small_low
+import LeanLab.BHP1997.SPLIT_leaf_initial_positive_nonprincipal
 import LeanLab.BHP1997.Task795ReferenceDensity
+import LeanLab.BHP1997.Recut949_SPLIT_P02_buchstab
 
 namespace LeanLab.BHP1997.LowerSupply795.Recut888
 
@@ -91,7 +92,7 @@ theorem leaf_mean_value_of_samples {ε : ℝ} (a : ℝ → ℕ → ℝ)
   refine ⟨2 * C, X, fun x hx q hq hqx χ σ hσ => ?_⟩
   change (∫ t in _.._, heightNorm a x σ χ t) ≤ _
   obtain ⟨S₁, S₂, hr₁, hr₂, hs₁, hs₂, hi⟩ :=
-    Decomp528a.leaf_section4Block_integral_le_two_wellspaced_sums (heightNorm a x σ χ)
+    Recut884_T131DiscardedSplit1208.integral_le_two_wellspaced_sums_t12910 (heightNorm a x σ χ)
       (Decomp312aSupplyAdd.integrand_continuous a x σ χ) (fun _ => norm_nonneg _) _ _
   calc
     _ ≤ _ + _ := hi
@@ -108,7 +109,7 @@ from below. Rounding and repeated prime factors require explicit errors. -/
 theorem leaf_prime_cell_reference_density (r : ℕ) {δ : ℝ} (hδ : 0 < δ)
     (rows : List ((Fin r → ℝ) × ℝ × Bool)) :
     ∃ v : ℝ, 0 ≤ v ∧ ReferenceDensity v (primeCellCount r δ rows) := by
-  sorry
+  exact P02Buchstab.Recut949.leaf_prime_cell_reference_density r hδ rows
 
 /-- LEAF: EASY. P0069 pages 33 and 41, the mass budget on I1.
 A bound on the normalized count for the trivial character bounds its

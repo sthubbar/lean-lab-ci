@@ -18,9 +18,10 @@ j = 0, 1, ...". This file proves the sum over D and leaves one leaf, Lemma 10 fo
 * Assembly `leaf_section4Block_mean_value_negative_large_upper_t_well_spaced_shell_split`: the parent
   statement verbatim, from the leaf at `A + 1`, with no sorry.
 
-The parent keeps its sorry, as this file imports it. AI wrote the Lean code. Goldbach is open.
+The parent imports this module to use the proved shell bound. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value_negative_large_upper_t
+import LeanLab.BHP1997.Section4BlockAux
+import LeanLab.BHP1997.SPLIT_Decomp488a_830
 
 namespace LeanLab.BHP1997.Decomp528a
 open Classical Filter DecompC165b Decomp312c
