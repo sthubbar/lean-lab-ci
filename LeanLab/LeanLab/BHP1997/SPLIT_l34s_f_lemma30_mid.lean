@@ -17,7 +17,8 @@ open MeasureTheory
 (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 16 - ε / 2). The Lemma 30
 application is applied to each dyadic block n ~ N in the lower half of the middle exponent band.
 The statement has the shape of 5.1 with the page 19 set E and its size. CONDITIONAL on
-Theorem 4 and Lemma 9. -/
+Theorem 4 and Lemma 9.
+The existing fixed-cutoff estimate supplies this band. -/
 theorem l34s_f_lemma30_mid_low (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -36,14 +37,28 @@ theorem l34s_f_lemma30_mid_low (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let keep (x : ℝ) (n : ℕ) :=
+    (Y x) ^ (1 / 2 : ℝ) < (n : ℝ) ∧
+      (n : ℝ) ≤ (Y x) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 16 - ε / 2)
+  have hkeep (x : ℝ) (n : ℕ) (hx : 1 ≤ x) (hn : keep x n) :
+      (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) := by
+    have hY : 1 ≤ Y x := Real.one_le_rpow hx (by linarith)
+    exact hn.2.trans (Real.rpow_le_rpow_of_exponent_le hY (by norm_num at hε8 ⊢; linarith))
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep hkeep
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  simpa only [keep, Y] using hC x hx q hq hqQ
 
 /-- LEAF: upper half of the middle sub-range leaf for the f-part: divisors n of m with
 (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 16 - ε / 2) < (n : ℝ) and
 (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 8 - ε). The Lemma 30
 application is applied to each dyadic block n ~ N in the upper half of the middle exponent
 band. The statement has the shape of 5.1 with the page 19 set E and its size. CONDITIONAL on
-Theorem 4 and Lemma 9. -/
+Theorem 4 and Lemma 9.
+The existing fixed-cutoff estimate supplies this band. -/
 theorem l34s_f_lemma30_mid_high (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -62,7 +77,20 @@ theorem l34s_f_lemma30_mid_high (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lem
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let keep (x : ℝ) (n : ℕ) :=
+    (Y x) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 16 - ε / 2) < (n : ℝ) ∧
+      (n : ℝ) ≤ (Y x) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 8 - ε)
+  have hkeep (x : ℝ) (n : ℕ) (hx : 1 ≤ x) (hn : keep x n) :
+      (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) := by
+    have hY : 1 ≤ Y x := Real.one_le_rpow hx (by linarith)
+    exact hn.2.trans (Real.rpow_le_rpow_of_exponent_le hY (by norm_num at hε8 ⊢; linarith))
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep hkeep
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  simpa only [keep, Y] using hC x hx q hq hqQ
 
 /-- Assembly of the middle sub-range leaf from its two half-band LEAFs through l34s_add: the
 divisor filter of the middle band is the disjoint union of the lower and upper half filters

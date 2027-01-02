@@ -12,7 +12,7 @@ give the analytic statement; that stays the cited LEAF here.
 No new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Lemma34Glue51
+import LeanLab.BHP1997.Lemma30CoefficientBounds51
 import LeanLab.BHP1997.SPLIT_leaf_l34s_lemma30_gen
 
 namespace LeanLab.BHP1997.DecompC165d
@@ -62,42 +62,6 @@ theorem l34s_gs30_reindex (m : ℕ) (F : ℕ → Prop) (G : ℕ → Prop) [Decid
     · rintro ⟨⟨⟨hkm, hm⟩, hnk⟩, ⟨hnm, _⟩, hF⟩
       exact ⟨⟨hkm, hm⟩, ⟨hnk, fun h => hm (by subst h; exact Nat.eq_zero_of_zero_dvd hkm)⟩, hF⟩
 
-
-theorem l34s_gs30_bound (a : ℕ → ℝ) {C B : ℝ}
-    (ha : ∀ n, |a n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) (k : ℕ) (F P : ℕ → Prop) [DecidablePred P] :
-    |∑ n ∈ k.divisors.filter F, a n * (if P n then (1 : ℝ) else 0)| ≤
-      |C| * ((k.divisors.card : ℕ) : ℝ) ^ (|B| + 1) := by
-  have hterm : ∀ n ∈ k.divisors.filter F, |a n * (if P n then (1 : ℝ) else 0)| ≤
-      |C| * ((k.divisors.card : ℕ) : ℝ) ^ |B| := by
-    intro n hn
-    have hnk : n ∣ k := (Nat.mem_divisors.mp (Finset.mem_filter.mp hn).1).1
-    have hk0 : k ≠ 0 := (Nat.mem_divisors.mp (Finset.mem_filter.mp hn).1).2
-    have hn0 : n ≠ 0 := fun h => hk0 (Nat.eq_zero_of_zero_dvd (h ▸ hnk))
-    have h1 : (1 : ℝ) ≤ ((n.divisors.card : ℕ) : ℝ) := by
-      have : 0 < n.divisors.card := Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hn0⟩
-      exact_mod_cast this
-    have h2 : ((n.divisors.card : ℕ) : ℝ) ≤ ((k.divisors.card : ℕ) : ℝ) := by
-      exact_mod_cast Finset.card_le_card (Nat.divisors_subset_of_dvd hk0 hnk)
-    have h3 : ((n.divisors.card : ℕ) : ℝ) ^ B ≤ ((k.divisors.card : ℕ) : ℝ) ^ |B| :=
-      (Real.rpow_le_rpow_of_exponent_le h1 (le_abs_self B)).trans
-        (Real.rpow_le_rpow (by linarith) h2 (abs_nonneg B))
-    have h4 : |a n| ≤ |C| * ((k.divisors.card : ℕ) : ℝ) ^ |B| :=
-      (ha n).trans ((mul_le_mul_of_nonneg_right (le_abs_self C)
-        (Real.rpow_nonneg (by linarith) B)).trans
-        (mul_le_mul_of_nonneg_left h3 (abs_nonneg C)))
-    rw [abs_mul]
-    split_ifs <;> simp [h4, abs_nonneg, mul_nonneg, Real.rpow_nonneg]
-  calc _ ≤ ∑ n ∈ k.divisors.filter F, |a n * (if P n then (1 : ℝ) else 0)| :=
-        Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ n ∈ k.divisors.filter F, |C| * ((k.divisors.card : ℕ) : ℝ) ^ |B| :=
-        Finset.sum_le_sum hterm
-    _ ≤ ∑ n ∈ k.divisors, |C| * ((k.divisors.card : ℕ) : ℝ) ^ |B| :=
-        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-          (fun _ _ _ => mul_nonneg (abs_nonneg C) (Real.rpow_nonneg (Nat.cast_nonneg _) _))
-    _ = |C| * ((k.divisors.card : ℕ) : ℝ) ^ (|B| + 1) := by
-        rw [Finset.sum_const, nsmul_eq_mul,
-          Real.rpow_add_one' (Nat.cast_nonneg _) (by positivity)]
-        ring
 
 theorem l34s_gs30_support {Y e w Z : ℝ} (hY : 0 < Y) (a : ℕ → ℝ) (k : ℕ)
     (hk : Y ^ (e + Z) < (k : ℝ)) :

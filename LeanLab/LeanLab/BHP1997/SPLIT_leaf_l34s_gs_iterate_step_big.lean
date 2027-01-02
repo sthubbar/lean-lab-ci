@@ -5,7 +5,7 @@ it equals the constant-threshold atom minus the quadruple-prime atoms split at t
 the four-prime product. The leaves carry the analytic estimates; the assembly joins them by the
 proved one-step identity below. No new definition and no existing statement changed.
 -/
-import LeanLab.BHP1997.SPLIT_leaf_l34s_gs_iterate
+import LeanLab.BHP1997.Lemma34Glue51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -78,11 +78,91 @@ theorem leaf_l34s_gs_iterate_step_big_quad_big (h4 : Thm4.Theorem4Paper) (h9 : M
             Real.log x ^ (-A') := by
   sorry
 
-/-- LEAF: Step three of one Buchstab level unfolded inside the big triple-prime atom. The
-quadruple-prime atom of the unfold with one more prime p4 below p3, the four-prime product
-now below the cutoff although the triple product is not, one Buchstab level down from the
-big regime, in which the iteration terminates after finitely many steps. CONDITIONAL on
-Theorem 4 and Lemma 9. HARD. -/
+/-- Page 50. At a three-prime crossing, the two-prime prefix is below the
+cutoff. The grouped divisor bound reaches beta minus half of epsilon. -/
+theorem l34s_gs_crossed_three_prime_support {Y ε β n p1 p2 p3 : ℝ}
+    (hY : 0 < Y) (hn : n ≤ Y ^ (β - 2 * ε)) (hp3 : 0 < p3)
+    (h32 : p3 < p2) (h21 : p2 < p1) (hpair : p1 * p2 < Y ^ ε) :
+    p1 * p2 * p3 < Y ^ (3 * ε / 2) ∧
+      n * (p1 * p2 * p3) < Y ^ (β - ε / 2) := by
+  have hp2 : 0 < p2 := hp3.trans h32
+  have hp1 : 0 < p1 := hp2.trans h21
+  have hsquare : p3 ^ 2 < Y ^ ε := by
+    rw [pow_two]
+    exact (mul_lt_mul (h32.trans h21) h32.le hp3 hp1.le).trans hpair
+  have hthird : p3 < Y ^ (ε / 2) := by
+    have h := Real.lt_sqrt_of_sq_lt hsquare
+    rwa [Real.sqrt_eq_rpow, ← Real.rpow_mul hY.le,
+      show ε * (1 / (2 : ℝ)) = ε / 2 by ring] at h
+  have hproduct : p1 * p2 * p3 < Y ^ (3 * ε / 2) := by
+    rw [show 3 * ε / 2 = ε + ε / 2 by ring, Real.rpow_add hY]
+    exact mul_lt_mul hpair hthird.le hp3 (Real.rpow_nonneg hY.le _)
+  refine ⟨hproduct, ?_⟩
+  calc
+    n * (p1 * p2 * p3) ≤ Y ^ (β - 2 * ε) * (p1 * p2 * p3) :=
+      mul_le_mul_of_nonneg_right hn (by positivity)
+    _ < Y ^ (β - 2 * ε) * Y ^ (3 * ε / 2) :=
+      mul_lt_mul_of_pos_left hproduct (Real.rpow_pos_of_pos hY _)
+    _ = Y ^ (β - ε / 2) := by
+      rw [← Real.rpow_add hY]
+      congr 1
+      ring
+
+/-- Page 50, the product cutoff in the proof of Lemma 34. After a third-prime
+crossing, the four-prime product is still below the square of the cutoff.
+The grouped divisor is therefore below the power with exponent beta. -/
+theorem l34s_gs_crossed_four_prime_support {Y ε β n p1 p2 p3 p4 : ℝ}
+    (hY : 0 < Y) (hn : n ≤ Y ^ (β - 2 * ε)) (hp4 : 1 ≤ p4)
+    (h43 : p4 < p3) (h32 : p3 < p2) (h21 : p2 < p1)
+    (hpair : p1 * p2 < Y ^ ε) (hcross : Y ^ ε ≤ p1 * p2 * p3) :
+    Y ^ ε ≤ p1 * p2 * p3 * p4 ∧ p1 * p2 * p3 * p4 < (Y ^ ε) ^ 2 ∧
+      n * (p1 * p2 * p3 * p4) < Y ^ β := by
+  have hp4pos : 0 < p4 := zero_lt_one.trans_le hp4
+  have hp3pos : 0 < p3 := hp4pos.trans h43
+  have hp2pos : 0 < p2 := hp3pos.trans h32
+  have hp1pos : 0 < p1 := hp2pos.trans h21
+  have hsmallPair : p3 * p4 < p1 * p2 :=
+    mul_lt_mul (h32.trans h21) (h43.trans h32).le hp4pos hp1pos.le
+  have hlower : Y ^ ε ≤ p1 * p2 * p3 * p4 :=
+    hcross.trans (le_mul_of_one_le_right (by positivity) hp4)
+  have hupper : p1 * p2 * p3 * p4 < (Y ^ ε) ^ 2 := by
+    rw [mul_assoc (p1 * p2) p3 p4, pow_two]
+    exact mul_lt_mul hpair (hsmallPair.trans hpair).le (mul_pos hp3pos hp4pos)
+      (Real.rpow_nonneg hY.le _)
+  refine ⟨hlower, hupper, ?_⟩
+  calc
+    n * (p1 * p2 * p3 * p4) ≤ Y ^ (β - 2 * ε) * (p1 * p2 * p3 * p4) :=
+      mul_le_mul_of_nonneg_right hn ((Real.rpow_pos_of_pos hY ε).le.trans hlower)
+    _ < Y ^ (β - 2 * ε) * (Y ^ ε) ^ 2 :=
+      mul_lt_mul_of_pos_left hupper (Real.rpow_pos_of_pos hY _)
+    _ = Y ^ β := by
+      rw [pow_two, ← Real.rpow_add hY, ← Real.rpow_add hY]
+      congr 1
+      ring
+
+/-- Page 50. The below-cutoff four-prime term after a crossing at the third
+prime is zero. The fourth prime is at least one. -/
+theorem l34s_gs_quad_small_zero (l : ℕ) (w Z : ℝ) :
+    (∑ p ∈ l.primeFactors.filter (fun p : ℕ => w ≤ (p : ℝ) ∧ (p : ℝ) < Z),
+      ∑ p2 ∈ (l / p).primeFactors.filter (fun p2 : ℕ =>
+        w ≤ (p2 : ℝ) ∧ (p2 : ℝ) < (p : ℝ) ∧ (p : ℝ) * (p2 : ℝ) < Z),
+      ∑ p3 ∈ (l / p / p2).primeFactors.filter (fun p3 : ℕ =>
+        w ≤ (p3 : ℝ) ∧ (p3 : ℝ) < (p2 : ℝ) ∧ Z ≤ (p : ℝ) * (p2 : ℝ) * (p3 : ℝ)),
+      ∑ p4 ∈ (l / p / p2 / p3).primeFactors.filter (fun p4 : ℕ =>
+        w ≤ (p4 : ℝ) ∧ (p4 : ℝ) < (p3 : ℝ) ∧
+          (p : ℝ) * (p2 : ℝ) * (p3 : ℝ) * (p4 : ℝ) < Z),
+      upperRough (l / p / p2 / p3 / p4) p4) = 0 := by
+  refine Finset.sum_eq_zero fun p _ =>
+    Finset.sum_eq_zero fun p2 _ => Finset.sum_eq_zero fun p3 hp3 =>
+      Finset.sum_eq_zero fun p4 hp4 => ?_
+  have hp4Prime := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp4).1
+  have hp4one : (1 : ℝ) ≤ p4 := by exact_mod_cast hp4Prime.one_le
+  have hprev := (Finset.mem_filter.mp hp3).2.2.2
+  have hnext := (Finset.mem_filter.mp hp4).2.2.2
+  exact (not_lt_of_ge (hprev.trans (le_mul_of_one_le_right (by positivity) hp4one)) hnext).elim
+
+/-- Page 50. The below-cutoff four-prime coefficient and its character energy
+are zero. CONDITIONAL on Theorem 4 and Lemma 9 in the sealed signature. -/
 theorem leaf_l34s_gs_iterate_step_big_quad_small (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -111,7 +191,9 @@ theorem leaf_l34s_gs_iterate_step_big_quad_small (h4 : Thm4.Theorem4Paper) (h9 :
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  refine ⟨fun _ _ _ => ∅, fun _ _ _ _ => ⟨0, fun _ _ _ _ _ => ?_⟩⟩
+  simp only [l34s_gs_quad_small_zero, mul_zero, Finset.sum_const_zero]
+  simp
 
 /-- One Buchstab step on the inner triple-prime atom of the big atom: the indicator at the
 smallest prime equals the constant-threshold indicator minus the quadruple-prime atoms split at

@@ -15,13 +15,17 @@ psi = psi(., w) - sum over p3 of psi(. / p3, p3). The atoms of that one unfolded
   finitely many steps.
 `leaf_l34s_gs_iterate_split` proves exactly the statement of `leaf_l34s_gs_iterate` from the three
 leaves by the proved identity `l34s_gs_iterate_identity`, `l34s_add` and `l34s_neg`.
-The constant-cutoff term uses the general Lemma 30 estimate. Two analytic leaves remain open.
+The constant-cutoff term uses the general Lemma 30 estimate.
+The large-product term uses the existing four-prime assembly.
+The continuing term uses the independent dyadic estimate through both identities.
 CONDITIONAL on Theorem 4 and Lemma 9.
 No new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.SPLIT_l34s_gs_lemma30
 import LeanLab.BHP1997.Lemma34Iteration980
+import LeanLab.BHP1997.SPLIT_leaf_l34s_gs_iterate_step_big
+import LeanLab.BHP1997.SPLIT_l34s_g_small_iterate
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -148,13 +152,9 @@ theorem leaf_l34s_gs_iterate_psi_w (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.
   dsimp only [F, Y, W, θ₂] at hregroup
   simpa only [← hregroup] using leaf_l34s_lemma30_gen h4 h9 hε hε8 b hcoeff hsupp
 
-/-- LEAF: page 50, the g_small iteration, one Buchstab level unfolded from
-`leaf_l34s_gs_iterate`. The triple-prime atom of the step with (x ^ (11 / 20 + eps)) ^ eps <=
-p1 p2 p3: with p1 p2 < Y ^ eps and w <= p3 < p2 the total product satisfies
-Y ^ eps <= p1 p2 p3 < Y ^ (3 eps), the big terminal case of the first iterated step, to which the
-Lemma 33 treatment of case 5.13 on page 48 and page 43 applies with the page 19 exceptional set
-and its size from page 3, as for the sibling big atom `leaf_l34s_gs_lemma33`. No further
-decomposition is needed in this range. CONDITIONAL on Theorem 4 and Lemma 9. HARD. -/
+/-- Page 50, the first three-prime crossing of the small-product threshold.
+CONDITIONAL on Theorem 4, Lemma 9, the fixed-cutoff three-prime estimate and
+the above-cutoff four-prime estimate. The below-cutoff branch vanishes. -/
 theorem leaf_l34s_gs_iterate_step_big (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -180,40 +180,7 @@ theorem leaf_l34s_gs_iterate_step_big (h4 : Thm4.Theorem4Paper) (h9 : MeanValue1
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
-
-/-- LEAF: page 50, the g_small iteration, one Buchstab level unfolded from
-`leaf_l34s_gs_iterate`. The triple-prime atom of the step with p1 p2 p3 < (x ^ (11 / 20 + eps)) ^ eps:
-the next iteration step in the fashion of case (ii) of Lemma 13 on page 29, one explicit Buchstab
-level below the target, with n p1 p2 p3 < Y ^ (1 / 2 + theta2 / 4 - eps), the regime in which the
-iteration terminates after O(L ^ (1 / 10)) steps, with the Lemma 33 and Lemma 30 treatments
-available once the product leaves the small range. CONDITIONAL on Theorem 4 and Lemma 9. HARD. -/
-theorem leaf_l34s_gs_iterate_step_small (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
-    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
-    ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
-      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
-        1 ≤ q → q ≤ sieveQ ε x →
-        ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
-        ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1),
-          ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-            ‖∑ m ∈ rightInterval ε x,
-                ((∑ n ∈ m.divisors.filter (fun n : ℕ =>
-                    (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
-                  a x n * ∑ p ∈ (m / n).primeFactors.filter (fun p : ℕ =>
-                      Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧ (p : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
-                    ∑ p2 ∈ (m / n / p).primeFactors.filter (fun p2 : ℕ =>
-                      Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p2 : ℝ) ∧ (p2 : ℝ) < (p : ℝ) ∧
-                        (p : ℝ) * (p2 : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
-                      ∑ p3 ∈ (m / n / p / p2).primeFactors.filter (fun p3 : ℕ =>
-                      Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p3 : ℝ) ∧ (p3 : ℝ) < (p2 : ℝ) ∧
-                        (p : ℝ) * (p2 : ℝ) * (p3 : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
-                      upperRough (m / n / p / p2 / p3 : ℕ) (p3 : ℝ) : ℝ) : ℂ) *
-                χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-              ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
-          C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
-            Real.log x ^ (-A') := by
-  sorry
+  exact leaf_l34s_gs_iterate_step_big_split h4 h9 hε hε8 a ha
 
 /-- One Buchstab step on the inner sifting indicator of `leaf_l34s_gs_iterate`, for a fixed
 `l = m / n`. Splits the middle-prime sum into the fully rough atom at threshold `w` and the two
@@ -311,6 +278,44 @@ theorem l34s_gs_iterate_identity (ε : ℝ) (a : ℝ → ℕ → ℝ) (x : ℝ) 
   rw [l34s_gsi_inner (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ)))
     ((x ^ (11 / 20 + ε)) ^ ε)]
   ring
+
+/-- Page 50, the continuing three-prime term. Recover it by reversing the
+second Buchstab identity. CONDITIONAL on Theorem 4, Lemma 9, the general
+Lemma 30 estimate, the dyadic small-prime estimates and the first two
+threshold-crossing estimates. -/
+theorem leaf_l34s_gs_iterate_step_small (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
+    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
+    ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
+      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
+        ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1),
+          ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ rightInterval ε x,
+                ((∑ n ∈ m.divisors.filter (fun n : ℕ =>
+                    (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
+                  a x n * ∑ p ∈ (m / n).primeFactors.filter (fun p : ℕ =>
+                      Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧ (p : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
+                    ∑ p2 ∈ (m / n / p).primeFactors.filter (fun p2 : ℕ =>
+                      Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p2 : ℝ) ∧ (p2 : ℝ) < (p : ℝ) ∧
+                        (p : ℝ) * (p2 : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
+                      ∑ p3 ∈ (m / n / p / p2).primeFactors.filter (fun p3 : ℕ =>
+                      Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p3 : ℝ) ∧ (p3 : ℝ) < (p2 : ℝ) ∧
+                        (p : ℝ) * (p2 : ℝ) * (p3 : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
+                      upperRough (m / n / p / p2 / p3 : ℕ) (p3 : ℝ) : ℝ) : ℂ) *
+                χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+              ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
+          C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
+            Real.log x ^ (-A') := by
+  have complement {u b s g : ℝ} (h : g = u + -(b + s)) : s = u + -(b + g) := by
+    linarith
+  exact l34s_add _ _ _
+    ⟨0, fun x _ m _ => complement (l34s_gs_iterate_identity ε a x m)⟩
+    (leaf_l34s_gs_iterate_psi_w h4 h9 hε hε8 a ha)
+    (l34s_neg _ (l34s_add _ _ _ ⟨0, fun _ _ _ _ => rfl⟩
+      (leaf_l34s_gs_iterate_step_big h4 h9 hε hε8 a ha)
+      (leaf_l34s_gs_iterate h4 h9 hε hε8 a ha)))
 
 /-- page 50, the g_small iteration. Exactly the statement of the leaf of
 SPLIT_l34s_g_small_iterate for the same name stem. PROVED from the three leaves above by the

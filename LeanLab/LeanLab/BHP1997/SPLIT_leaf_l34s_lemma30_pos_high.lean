@@ -5,7 +5,10 @@ and from the midpoint to Y. The assembly joins the two interval estimates by
 additivity of the interval integral at the midpoint.
 No new definition and no existing statement changed.
 -/
-import LeanLab.BHP1997.SPLIT_leaf_l34s_lemma30_pos
+import LeanLab.BHP1997.Lemma30CoefficientBounds51
+import LeanLab.BHP1997.Lemma30UpperHeight51
+import LeanLab.BHP1997.Lemma30G1988
+import LeanLab.PerelliPintz1992.DivisorBound
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -37,8 +40,9 @@ theorem leaf_l34s_lemma30_pos_high_first
           Real.log x ^ (-A') := by
   sorry
 
-/-- LEAF: Step 2 of the high height range estimate of Lemma 30, the upper half of the
-high range from the midpoint of the lower endpoint and Y to Y. -/
+/-- Pages 11 and 43 to 45, displays 3.3 and 5.1. The upper high-height
+interval admits the general continuous mean-square estimate.
+CONDITIONAL on Theorem 4 and Lemma 9 in the sealed signature. -/
 theorem leaf_l34s_lemma30_pos_high_second
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (b : ℝ → ℕ → ℝ) {B : ℝ}
@@ -61,7 +65,37 @@ theorem leaf_l34s_lemma30_pos_high_second
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A') := by
-  sorry
+  classical
+  obtain ⟨C, hC⟩ := hb
+  let c (x : ℝ) (m : ℕ) := ∑ n ∈ m.divisors,
+    b x n * upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ)))
+  have hcoeff (x : ℝ) (m : ℕ) :
+      |c x m| ≤ |C| * (m.divisors.card : ℝ) ^ (|B| + 1) := by
+    simpa [c, upperRough] using
+      l34s_gs30_bound (b x) (hC x) m (fun _ => True)
+        (fun n => ∀ p ∈ (m / n).primeFactors, Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ))
+  have hgrowth (η : ℝ) (hη : 0 < η) :
+      ∃ L : ℝ, 0 < L ∧ ∀ m : ℕ, (m.divisors.card : ℝ) ≤ L * (m : ℝ) ^ η := by
+    obtain ⟨L, hL, hbL⟩ := LeanLab.PerelliPintz1992.Section6.divisors_card_le_rpow η hη
+    refine ⟨L, hL, fun m => ?_⟩
+    rcases eq_or_ne m 0 with rfl | hm
+    · simpa using mul_nonneg hL.le (Real.rpow_nonneg (show (0 : ℝ) ≤ 0 by norm_num) η)
+    · exact hbL m hm
+  obtain ⟨D, _, hD⟩ := Lemma30.lemma30_divisor_coefficient_small hgrowth
+    (show 0 < |B| + 1 by positivity) (abs_nonneg C)
+  have hc (x : ℝ) (hx : 1 ≤ x) (m : ℕ) (hm : m ∈ rightInterval ε x) :
+      |c x m| ≤ D * (x ^ (11 / 20 + ε)) ^ (1 / 32 : ℝ) := by
+    let Y : ℝ := x ^ (11 / 20 + ε)
+    have hY : 1 ≤ Y := Real.one_le_rpow hx (by linarith)
+    have hmY : (m : ℝ) ≤ 2 * Y :=
+      (Nat.le_floor_iff (by positivity)).mp (Finset.mem_Ioc.mp hm).2
+    have hYpow : Y ≤ Y ^ (7 / 4 : ℝ) := by
+      simpa only [Real.rpow_one] using
+        Real.rpow_le_rpow_of_exponent_le hY (show (1 : ℝ) ≤ 7 / 4 by norm_num)
+    exact (hcoeff x m).trans (hD m hY (hmY.trans
+      (mul_le_mul_of_nonneg_left hYpow (by norm_num))))
+  obtain ⟨C0, hC0⟩ := l30_upper_half_display51 hε c hc A'
+  exact ⟨C0, fun x hx q hq1 hqQ => hC0 x hx q hq1 hqQ _⟩
 
 /-- Assembly of the high height range estimate of Lemma 30 from the two adjacent
 subinterval estimates and additivity of the interval integral. -/

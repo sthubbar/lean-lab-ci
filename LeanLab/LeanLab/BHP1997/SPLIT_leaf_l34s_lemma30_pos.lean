@@ -7,7 +7,7 @@ cardinality leaf, adds the two interval estimates, and uses additivity of the in
 integral at the split point.
 No new definition and no existing statement changed.
 -/
-import LeanLab.BHP1997.SPLIT_leaf_l34s_lemma30_gen
+import LeanLab.BHP1997.SPLIT_leaf_l34s_lemma30_pos_high
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -39,8 +39,8 @@ theorem leaf_l34s_lemma30_pos_low
           Real.log x ^ (-A') := by
   sorry
 
-/-- LEAF: Step 2 of the positive height estimate of Lemma 30, the high height range from
-Y / (q * sieveQ ε x) to Y, for an exceptional character family satisfying the cardinality bound. -/
+/-- Pages 43 to 45, the high half of the positive height interval.
+CONDITIONAL on Theorem 4, Lemma 9 and the first high height estimate. -/
 theorem leaf_l34s_lemma30_pos_high
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (b : ℝ → ℕ → ℝ) {B : ℝ}
@@ -63,7 +63,7 @@ theorem leaf_l34s_lemma30_pos_high
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
           Real.log x ^ (-A') := by
-  sorry
+  exact leaf_l34s_lemma30_pos_high_split h4 h9 hε hε8 b hb hsupp E hcard A hA A' hA'
 
 /-- Assembly of the positive height estimate of Lemma 30 from the low and high height
 range estimates, with the exceptional family supplied by the existing cardinality leaf. -/

@@ -24,7 +24,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Lemma34Glue51
 import LeanLab.BHP1997.SPLIT_l34s_gs_lemma30
-import LeanLab.BHP1997.SPLIT_leaf_l34s_gs_iterate
+import LeanLab.BHP1997.Prep1122Lemma34Leaves51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -81,37 +81,6 @@ theorem leaf_l34s_gs_lemma33 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
   sorry
-
-/-- CONDITIONAL on Theorem 4, Lemma 9, the general Lemma 30 estimate and
-the two remaining estimates at the third prime.
-P0069 page 50, proof of Lemma 34, the rest of the iteration: the terms n p1 p2 n2 with
-w <= p2 < p1 and p1 p2 < Y^eps "need only decompose again if p1 ... pj < Y^eps ... The process
-terminates after O(L^(1/10)) steps", in the same fashion as case ii of Lemma 13 on page 29, for
-5.1 on page 43 with the page 19 set E and its size from page 3. CONDITIONAL on the cited Theorem 4
-and Lemma 9. HARD. -/
-theorem leaf_l34s_gs_iterate (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
-    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
-    ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
-      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
-        1 ≤ q → q ≤ sieveQ ε x →
-        ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
-        ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1),
-          ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-            ‖∑ m ∈ rightInterval ε x,
-                ((∑ n ∈ m.divisors.filter (fun n : ℕ =>
-                    (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
-                  a x n * ∑ p ∈ (m / n).primeFactors.filter (fun p : ℕ =>
-                      Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧ (p : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
-                    ∑ p2 ∈ (m / n / p).primeFactors.filter (fun p2 : ℕ =>
-                      Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p2 : ℝ) ∧ (p2 : ℝ) < (p : ℝ) ∧
-                        (p : ℝ) * (p2 : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
-                      upperRough (m / n / p / p2 : ℕ) (p2 : ℝ) : ℝ) : ℂ) *
-                χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-              ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
-          C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
-            Real.log x ^ (-A') := by
-  exact leaf_l34s_gs_iterate_split h4 h9 hε hε8 a ha
 
 /-- P0069 page 50, the Buchstab step of the iteration for one `l = m / n`: for `w <= p1 < Z`,
 `psi(l/p1, p1) = psi(l/p1, w) - sum over w <= p2 < p1 of psi(l/p1/p2, p2)`, with the `p2` sum split
@@ -183,6 +152,41 @@ theorem l34s_gs_identity (ε : ℝ) (a : ℝ → ℕ → ℝ) (x : ℝ) (m : ℕ
   refine Finset.sum_congr rfl (fun n _ => ?_)
   rw [l34s_gs_inner (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) ((x ^ (11 / 20 + ε)) ^ ε)]
   ring
+
+/-- Page 50. Recover the continuing two-prime term from the independent dyadic
+one-prime estimate and the first Buchstab identity. CONDITIONAL on Theorem 4,
+Lemma 9, the general Lemma 30 estimate, the first-crossing estimate and the
+small-prime dyadic estimates. -/
+theorem leaf_l34s_gs_iterate (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
+    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
+    ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
+      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
+        ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1),
+          ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ rightInterval ε x,
+                ((∑ n ∈ m.divisors.filter (fun n : ℕ =>
+                    (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
+                  a x n * ∑ p ∈ (m / n).primeFactors.filter (fun p : ℕ =>
+                      Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p : ℝ) ∧ (p : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
+                    ∑ p2 ∈ (m / n / p).primeFactors.filter (fun p2 : ℕ =>
+                      Real.exp (Real.log x ^ (9 / 10 : ℝ)) ≤ (p2 : ℝ) ∧ (p2 : ℝ) < (p : ℝ) ∧
+                        (p : ℝ) * (p2 : ℝ) < (x ^ (11 / 20 + ε)) ^ ε),
+                      upperRough (m / n / p / p2 : ℕ) (p2 : ℝ) : ℝ) : ℂ) *
+                χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+              ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
+          C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
+            Real.log x ^ (-A') := by
+  have complement {u b s g : ℝ} (h : g = u + -(b + s)) : s = u + -(b + g) := by
+    linarith
+  exact l34s_add _ _ _
+    ⟨0, fun x _ m _ => complement (l34s_gs_identity ε a x m)⟩
+    (leaf_l34s_gs_lemma30 h4 h9 hε hε8 a ha)
+    (l34s_neg _ (l34s_add _ _ _ ⟨0, fun _ _ _ _ => rfl⟩
+      (leaf_l34s_gs_lemma33 h4 h9 hε hε8 a ha)
+      (l34L_g_small_iterate h4 h9 hε hε8 a ha)))
 
 /-- P0069 page 50, proof of Lemma 34, the part of g_m with w <= p1 < Y^eps. Exactly the statement
 of `l34s_g_small_iterate`. PROVED from the three LEAFs above by the Buchstab step

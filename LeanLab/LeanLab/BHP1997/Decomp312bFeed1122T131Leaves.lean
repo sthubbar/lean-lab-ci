@@ -13,6 +13,7 @@ AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Decomp312a
 import LeanLab.PNTPort.PsiChi.SiegelWalfisz
+import LeanLab.BHP1997.T131DiscardedSplit1208
 
 namespace LeanLab.BHP1997.Decomp312bFeed1122
 open Classical Complex DecompC165b Decomp312a Decomp312c Decomp132
@@ -981,12 +982,9 @@ private theorem t131_prime_log_count_window (A : ℝ) (hA : 0 < A) :
   rw [hsimp, hcast, ← Complex.ofReal_sub, Complex.norm_real] at h1
   exact h1
 
-/-- LEAF, ROUTE STEP AGY task131: P0069 pages 41 and 42, the discarded regions of the
-seven step Buchstab upper construction, Lemma 17 c, Lemma 28 and the page 42 density
-count, with display 4.1 of page 24 for the tapered kept family by Theorem 4 and Lemmas 10,
-12 to 17. Class HARD. It gives a nonnegative excess `D` with a linear divisor bound, I1
-density `v` below 0.0001, and 4.1 for the taper times the sifted family of
-`primeWeight + D`. Same statement as Route1127MajorantSplit.leaf_upper_discarded_excess. -/
+/-- Pages 41 and 42. The discarded upper regions have the required small density and divisor bound.
+The tapered sifted family satisfies display 4.1 on page 24.
+CONDITIONAL on Theorem 4, the kept construction and the discarded density bounds. -/
 theorem t131_leaf_upper_discarded_excess (h4 : Thm4.Theorem4Paper) (ε : ℝ) (hε : 0 < ε)
     (hε10 : ε ≤ 1 / 10) :
     ∃ (v : ℝ) (D : ℝ → ℕ → ℝ),
@@ -997,7 +995,7 @@ theorem t131_leaf_upper_discarded_excess (h4 : Thm4.Theorem4Paper) (ε : ℝ) (h
       MeanValue41 ε (fun x k =>
         (⟨3 / 8, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (9 / 8 : ℝ)) ((k : ℝ) / x) *
         section4SiftedFamily (fun x k => primeWeight k + D x k) x k) := by
-  sorry
+  exact T131DiscardedSplit1208.t131_leaf_upper_discarded_excess_of_leaves h4 ε hε hε10
 
 /-- The I1 density of the primes themselves, from the per-character Siegel-Walfisz estimate of
 `t131_theta_window`: the `log`-weight on `I1` is `log x` up to a relative error `y1 / x`, so

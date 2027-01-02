@@ -15,7 +15,8 @@ open MeasureTheory
 
 /-- LEAF: divisor band estimate for the low sub-range, first band: divisors n of m with
 (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 8 : ℝ), the smallest exponent band of the
-Lemma 30 application. This is one sub-range inequality of the low input. -/
+Lemma 30 application. This is one sub-range inequality of the low input.
+The existing fixed-cutoff estimate supplies this band. CONDITIONAL on the cited Theorem 4 and Lemma 9. -/
 theorem l34s_f_lemma30_low_dyadic_low (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -33,12 +34,24 @@ theorem l34s_f_lemma30_low_dyadic_low (h4 : Thm4.Theorem4Paper) (h9 : MeanValue1
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let keep (x : ℝ) (n : ℕ) := (n : ℝ) ≤ (Y x) ^ (1 / 8 : ℝ)
+  have hkeep (x : ℝ) (n : ℕ) (hx : 1 ≤ x) (hn : keep x n) :
+      (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) := by
+    have hY : 1 ≤ Y x := Real.one_le_rpow hx (by linarith)
+    exact hn.trans (Real.rpow_le_rpow_of_exponent_le hY (by norm_num at hε8 ⊢; linarith))
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep hkeep
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  simpa only [keep, Y] using hC x hx q hq hqQ
 
 /-- LEAF: divisor band estimate for the low sub-range, middle band: divisors n of m with
 (x ^ (11 / 20 + ε)) ^ (1 / 8 : ℝ) < (n : ℝ) and
 (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 4 : ℝ), the next dyadic exponent band of the
-Lemma 30 application. This is one sub-range inequality of the low input. -/
+Lemma 30 application. This is one sub-range inequality of the low input.
+The existing fixed-cutoff estimate supplies this band. CONDITIONAL on the cited Theorem 4 and Lemma 9. -/
 theorem l34s_f_lemma30_low_dyadic_mid (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -57,12 +70,26 @@ theorem l34s_f_lemma30_low_dyadic_mid (h4 : Thm4.Theorem4Paper) (h9 : MeanValue1
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let keep (x : ℝ) (n : ℕ) :=
+    (Y x) ^ (1 / 8 : ℝ) < (n : ℝ) ∧
+      (n : ℝ) ≤ (Y x) ^ (1 / 4 : ℝ)
+  have hkeep (x : ℝ) (n : ℕ) (hx : 1 ≤ x) (hn : keep x n) :
+      (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) := by
+    have hY : 1 ≤ Y x := Real.one_le_rpow hx (by linarith)
+    exact hn.2.trans (Real.rpow_le_rpow_of_exponent_le hY (by norm_num at hε8 ⊢; linarith))
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep hkeep
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  simpa only [keep, Y] using hC x hx q hq hqQ
 
 /-- LEAF: divisor band estimate for the low sub-range, top band: divisors n of m with
 (x ^ (11 / 20 + ε)) ^ (1 / 4 : ℝ) < (n : ℝ) and
 (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 : ℝ), the largest exponent band of the
-Lemma 30 application. This is one sub-range inequality of the low input. -/
+Lemma 30 application. This is one sub-range inequality of the low input.
+The existing fixed-cutoff estimate supplies this band. CONDITIONAL on the cited Theorem 4 and Lemma 9. -/
 theorem l34s_f_lemma30_low_dyadic_high (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -81,7 +108,20 @@ theorem l34s_f_lemma30_low_dyadic_high (h4 : Thm4.Theorem4Paper) (h9 : MeanValue
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let keep (x : ℝ) (n : ℕ) :=
+    (Y x) ^ (1 / 4 : ℝ) < (n : ℝ) ∧
+      (n : ℝ) ≤ (Y x) ^ (1 / 2 : ℝ)
+  have hkeep (x : ℝ) (n : ℕ) (hx : 1 ≤ x) (hn : keep x n) :
+      (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) := by
+    have hY : 1 ≤ Y x := Real.one_le_rpow hx (by linarith)
+    exact hn.2.trans (Real.rpow_le_rpow_of_exponent_le hY (by norm_num at hε8 ⊢; linarith))
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep hkeep
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  simpa only [keep, Y] using hC x hx q hq hqQ
 
 /-- Assembly of the low sub-range Lemma 34 f-part input from the three dyadic band leaves,
 using l34s_add twice to combine the sums over the disjoint divisor bands into the sum over

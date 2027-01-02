@@ -16,7 +16,8 @@ open MeasureTheory
 
 /-- LEAF: first sub-band of the lowest dyadic band: divisors n of m with
 (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 24 : ℝ). This is one sub-interval
-inequality of the lowest dyadic band estimate. -/
+inequality of the lowest dyadic band estimate.
+The existing fixed-cutoff estimate supplies this band. CONDITIONAL on the cited Theorem 4 and Lemma 9. -/
 theorem l34s_f_low_low_band_a (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -34,12 +35,24 @@ theorem l34s_f_low_low_band_a (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let keep (x : ℝ) (n : ℕ) := (n : ℝ) ≤ (Y x) ^ (1 / 24 : ℝ)
+  have hkeep (x : ℝ) (n : ℕ) (hx : 1 ≤ x) (hn : keep x n) :
+      (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) := by
+    have hY : 1 ≤ Y x := Real.one_le_rpow hx (by linarith)
+    exact hn.trans (Real.rpow_le_rpow_of_exponent_le hY (by norm_num at hε8 ⊢; linarith))
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep hkeep
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  simpa only [keep, Y] using hC x hx q hq hqQ
 
 /-- LEAF: middle sub-band of the lowest dyadic band: divisors n of m with
 (x ^ (11 / 20 + ε)) ^ (1 / 24 : ℝ) < (n : ℝ) and
 (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 16 : ℝ). This is one sub-interval
-inequality of the lowest dyadic band estimate. -/
+inequality of the lowest dyadic band estimate.
+The existing fixed-cutoff estimate supplies this band. CONDITIONAL on the cited Theorem 4 and Lemma 9. -/
 theorem l34s_f_low_low_band_b (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -58,12 +71,26 @@ theorem l34s_f_low_low_band_b (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let keep (x : ℝ) (n : ℕ) :=
+    (Y x) ^ (1 / 24 : ℝ) < (n : ℝ) ∧
+      (n : ℝ) ≤ (Y x) ^ (1 / 16 : ℝ)
+  have hkeep (x : ℝ) (n : ℕ) (hx : 1 ≤ x) (hn : keep x n) :
+      (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) := by
+    have hY : 1 ≤ Y x := Real.one_le_rpow hx (by linarith)
+    exact hn.2.trans (Real.rpow_le_rpow_of_exponent_le hY (by norm_num at hε8 ⊢; linarith))
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep hkeep
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  simpa only [keep, Y] using hC x hx q hq hqQ
 
 /-- LEAF: last sub-band of the lowest dyadic band: divisors n of m with
 (x ^ (11 / 20 + ε)) ^ (1 / 16 : ℝ) < (n : ℝ) and
 (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 8 : ℝ). This is one sub-interval
-inequality of the lowest dyadic band estimate. -/
+inequality of the lowest dyadic band estimate.
+The existing fixed-cutoff estimate supplies this band. CONDITIONAL on the cited Theorem 4 and Lemma 9. -/
 theorem l34s_f_low_low_band_c (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -82,7 +109,20 @@ theorem l34s_f_low_low_band_c (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let keep (x : ℝ) (n : ℕ) :=
+    (Y x) ^ (1 / 16 : ℝ) < (n : ℝ) ∧
+      (n : ℝ) ≤ (Y x) ^ (1 / 8 : ℝ)
+  have hkeep (x : ℝ) (n : ℕ) (hx : 1 ≤ x) (hn : keep x n) :
+      (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) := by
+    have hY : 1 ≤ Y x := Real.one_le_rpow hx (by linarith)
+    exact hn.2.trans (Real.rpow_le_rpow_of_exponent_le hY (by norm_num at hε8 ⊢; linarith))
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep hkeep
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  simpa only [keep, Y] using hC x hx q hq hqQ
 
 theorem l34s_f_lemma30_low_dyadic_low_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}

@@ -9,77 +9,18 @@ exponents, so the kept part is first cut into dyadic boxes, one for each triple 
 2^i1 <= p1 < 2^(i1+1), and so on, and the boxes are recombined by Cauchy Schwarz. There are at most
 (5 log x)^3 boxes, and the log power is absorbed because A in 5.1 is arbitrary.
 
-This file proves upK_kept_51, the exact statement of upD_kept_51, from one LEAF, upK_box_51,
-which is 5.1 for one dyadic box with a constant uniform in the box. The dyadic identity, the
-Cauchy Schwarz step, the box count and the assembly are PROVED. The name upK_kept_51 differs
-from upD_kept_51 so that the stacked branch, once its file name clash with main is repaired,
-can close its leaf by `upK_kept_51 h4 h9 hε hε8`.
+The kept-term estimate uses the one-box estimate upK_box_51. The existing
+partition into twelve prime groupings gives that estimate. The eight possible
+first groupings use the positive single-group height estimate. The window lemmas are
+shared with the grouping proof.
 
-New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.DecompC165dBase312
-import LeanLab.BHP1997.Thm4Statement
-import LeanLab.BHP1997.MeanValue132
+import LeanLab.BHP1997.Prep1122KeptGroupings
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 open MeasureTheory
-
-/-- A Dirichlet polynomial window integrand of 5.1 on page 43 is continuous in t when the
-frequencies are positive integers and T0 is positive. PROVED. -/
-theorem upK_window_continuous (s : Finset ℕ) (hs : ∀ m ∈ s, m ≠ 0) (d : ℕ → ℂ) {T0 : ℝ}
-    (hT : 0 < T0) :
-    Continuous (fun t : ℝ => ‖∑ m ∈ s, d m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-      (T0 ^ 2 + t ^ 2)) := by
-  refine Continuous.div ?_ (by fun_prop) (fun t => by positivity)
-  refine (continuous_norm.comp (continuous_finsetSum _ fun m hm => ?_)).pow 2
-  refine continuous_const.div ?_ (fun t => ?_)
-  · exact Continuous.const_cpow (by fun_prop) (Or.inl (by exact_mod_cast hs m hm))
-  · exact Complex.cpow_ne_zero_iff.mpr (Or.inl (by exact_mod_cast hs m hm))
-
-/-- Cauchy Schwarz over a finite family of pieces inside the 5.1 integral of page 43: the
-integral for a sum of |S| coefficient sequences is at most |S| times the sum of the integrals.
-This is the step that lets a log power number of dyadic boxes be absorbed, since A in 5.1 is
-arbitrary. PROVED. -/
-theorem upK_window_cs {ι : Type*} (S : Finset ι) (s : Finset ℕ) (hs : ∀ m ∈ s, m ≠ 0)
-    (c : ι → ℕ → ℂ) {T0 a b : ℝ} (hT : 0 < T0) (hab : a ≤ b) :
-    ∫ t in a..b, ‖∑ m ∈ s, (∑ i ∈ S, c i m) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-        (T0 ^ 2 + t ^ 2) ≤
-      (S.card : ℝ) * ∑ i ∈ S, ∫ t in a..b,
-        ‖∑ m ∈ s, c i m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T0 ^ 2 + t ^ 2) := by
-  have hpt : ∀ t : ℝ,
-      ‖∑ m ∈ s, (∑ i ∈ S, c i m) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-          (T0 ^ 2 + t ^ 2) ≤
-        (S.card : ℝ) * ∑ i ∈ S,
-          ‖∑ m ∈ s, c i m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T0 ^ 2 + t ^ 2) := by
-    intro t
-    have hD : 0 < T0 ^ 2 + t ^ 2 := by positivity
-    have hsw : ∑ m ∈ s, (∑ i ∈ S, c i m) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) =
-        ∑ i ∈ S, ∑ m ∈ s, c i m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I) := by
-      rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun m _ => Finset.sum_div _ _ _
-    rw [hsw, ← Finset.sum_div, ← mul_div_assoc]
-    refine div_le_div_of_nonneg_right ?_ hD.le
-    calc ‖∑ i ∈ S, ∑ m ∈ s, c i m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2
-        ≤ (∑ i ∈ S, ‖∑ m ∈ s, c i m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖) ^ 2 :=
-          pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2
-      _ ≤ _ := sq_sum_le_card_mul_sum_sq
-  have hint : ∀ i ∈ S, IntervalIntegrable (fun t : ℝ =>
-      ‖∑ m ∈ s, c i m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T0 ^ 2 + t ^ 2))
-        volume a b := fun i _ =>
-    (upK_window_continuous s hs (c i) hT).intervalIntegrable a b
-  have hL : IntervalIntegrable (fun t : ℝ =>
-      ‖∑ m ∈ s, (∑ i ∈ S, c i m) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-        (T0 ^ 2 + t ^ 2)) volume a b :=
-    (upK_window_continuous s hs (fun m => ∑ i ∈ S, c i m) hT).intervalIntegrable a b
-  calc _ ≤ ∫ t in a..b, (S.card : ℝ) * ∑ i ∈ S,
-          ‖∑ m ∈ s, c i m / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (T0 ^ 2 + t ^ 2) :=
-        intervalIntegral.integral_mono_on hab hL
-          ((continuous_const.mul (continuous_finsetSum _ fun i _ =>
-            upK_window_continuous s hs (c i) hT)).intervalIntegrable a b) (fun t _ => hpt t)
-    _ = _ := by
-        rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_finsetSum hint]
 
 /-- The number of dyadic ranges for a prime factor of m in J, m at most 2 x^(11/20 + eps), is at
 most five times log x once x is at least 3. PROVED. -/
@@ -153,12 +94,8 @@ theorem upK_kept_dyadic (ε Y : ℝ) {N m : ℕ} (hm : m ≤ N) :
     Nat.lt_succ_of_le (Nat.log_mono_right (h2.trans hm)),
     Nat.lt_succ_of_le (Nat.log_mono_right (h3.trans hm))⟩
 
-/-- LEAF: P0069 page 53 with Lemma 33 on page 48, display 5.1 on page 43, for one dyadic box of
-the kept part of k_m: p1, p2, p3 in the ranges [2^i1, 2^(i1+1)), and so on, kept when
-upperPrimeCovered holds. One set E for all boxes, constant uniform in the box. Paper: Lemma 33
-with M, N the grouped primes, 3.2 by Lemma 5, L the rest; the removal of the cross conditions
-psi(n4, p3), p3 < p2 < p1 and the pointwise region test is implicit. CONDITIONAL on the cited
-Theorem 4 and Lemma 9. HARD. -/
+/-- Pages 43, 48 and 53. The twelve possible prime groupings give the estimate for one box.
+CONDITIONAL on Theorem 4, Lemma 9 and the positive single-group height estimate. -/
 theorem upK_box_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
     ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
@@ -182,7 +119,7 @@ theorem upK_box_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
                 ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
             C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
               Real.log x ^ (-A') := by
-  sorry
+  exact upK_box_51_of_groups h4 h9 hε hε8
 
 /-- P0069 page 53 with Lemma 33 on page 48, display 5.1 on page 43 for the kept part of k_m: the
 exact statement of the leaf upD_kept_51 of the stacked branch. PROVED from the LEAF upK_box_51 by

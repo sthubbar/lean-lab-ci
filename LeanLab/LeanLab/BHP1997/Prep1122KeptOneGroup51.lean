@@ -16,7 +16,7 @@ PROVED from the new LEAF through the abstract union step upK_union_exc, which is
 New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122KeptGroupings
+import LeanLab.BHP1997.SPLIT_upK_split_one_group_51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -100,12 +100,8 @@ theorem upK_union_exc {ι : Type} [Fintype ι] (V : ι → Prop) [DecidablePred 
       Finset.mem_biUnion, not_exists, not_and] at hχ ⊢
     exact ⟨fun h' => hχ.1 g hg h', hχ.2⟩
 
-/-- LEAF: P0069 page 53 with Lemma 33 on page 48, display 5.1 on page 43: ONE application of
-Lemma 33 to ONE fixed first arrangement g of upperPrimeCovered, g not one of the impossible
-1, 3, 5, 7, on every dyadic box, with an exceptional set E that may depend on g. Paper: M and N
-the two prime groups of g, 3.2 for them by Lemma 5, L the rest times n4, Theorem 4 for the
-exceptional characters; removing the cross conditions is implicit. CONDITIONAL on Theorem 4 and
-Lemma 9. HARD. -/
+/-- Pages 43, 48 and 53. Add the negative and positive height estimates for one grouping.
+CONDITIONAL on Theorem 4, Lemma 9 and the positive single-group height estimate. -/
 theorem upK_one_group_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     (g : Fin 12) (hg1 : g ≠ 1) (hg3 : g ≠ 3) (hg5 : g ≠ 5) (hg7 : g ≠ 7)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -137,7 +133,7 @@ theorem upK_one_group_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
                 ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
             C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
               Real.log x ^ (-A') := by
-  sorry
+  exact upK_split_one_group_51_split h4 h9 g hg1 hg3 hg5 hg7 hε hε8
 
 /-- P0069 page 53 with Lemma 33 on page 48, display 5.1 on page 43: the exact statement of the
 LEAF upK_group8_51 of Prep1122KeptGroupings.lean. PROVED from the LEAF upK_one_group_51, one per

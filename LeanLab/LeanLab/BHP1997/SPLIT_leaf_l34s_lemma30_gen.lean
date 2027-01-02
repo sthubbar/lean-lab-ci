@@ -5,31 +5,15 @@ height range and the positive height range. The assembly joins the three excepti
 by union and uses additivity of the interval integral on the two adjacent ranges.
 No new definition and no existing statement changed.
 -/
-import LeanLab.BHP1997.Lemma34Glue51
+import LeanLab.BHP1997.SPLIT_leaf_l34s_lemma30_pos
+import LeanLab.BHP1997.Prep1122KeptWindow51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 open MeasureTheory
 
-/-- LEAF: Step 1 of the proof of Lemma 30, the page 3 exceptional character set size bound
-for the coefficient family b satisfying the divisor growth bound and the support cutoff. -/
-theorem leaf_l34s_lemma30_card
-    (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (b : ℝ → ℕ → ℝ) {B : ℝ}
-    (hb : ∃ C : ℝ, ∀ x n, |b x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
-    (hsupp : ∀ x : ℝ, 0 < x → ∀ n : ℕ,
-      (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - ε) < (n : ℝ) → b x n = 0) :
-    ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
-      ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
-        1 ≤ q → q ≤ sieveQ ε x →
-        ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by
-  refine ⟨fun _ _ _ => ∅, fun _ _ => ⟨0, ?_⟩⟩
-  intro x hx q hq1 hq2
-  simp
-
-/-- LEAF: Step 3 of the proof of Lemma 30, the first estimate of display 5.1 with its
-exceptional set, restricted to the positive height range from 0 to Y, including the
-page 3 cardinality bound for the same exceptional set. -/
+/-- Pages 43 to 45, display 5.1 on the positive height interval.
+CONDITIONAL on Theorem 4, Lemma 9 and the low and first high height estimates. -/
 theorem leaf_l34s_lemma30_pos
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (b : ℝ → ℕ → ℝ) {B : ℝ}
@@ -49,11 +33,11 @@ theorem leaf_l34s_lemma30_pos
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact leaf_l34s_lemma30_pos_split h4 h9 hε hε8 b hb hsupp
 
-/-- LEAF: Step 2 of the proof of Lemma 30, the first estimate of display 5.1 with its
-exceptional set, restricted to the negative height range from -Y to 0, including the
-page 3 cardinality bound for the same exceptional set. -/
+/-- Display 5.1 on pages 43 and 44. Character inversion reflects the
+positive-height estimate to the negative interval. CONDITIONAL on Theorem 4,
+Lemma 9 and the positive-height estimate. -/
 theorem leaf_l34s_lemma30_neg
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (b : ℝ → ℕ → ℝ) {B : ℝ}
@@ -73,106 +57,15 @@ theorem leaf_l34s_lemma30_neg
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  obtain ⟨Ep, hEp⟩ := leaf_l34s_lemma30_pos h4 h9 hε hε8 b hb hsupp
-  refine ⟨fun A x q => (Ep A x q).image star, fun A hA A' hA' => ?_⟩
-  obtain ⟨C, hC⟩ := hEp A hA A' hA'
-  refine ⟨C, fun x hx q hq1 hq2 => ?_⟩
-  obtain ⟨hcard', hint'⟩ := hC x hx q hq1 hq2
-  have hinj : Function.Injective
-      (star : DirichletCharacter ℂ q → DirichletCharacter ℂ q) := star_injective
+  obtain ⟨E, hE⟩ := leaf_l34s_lemma30_pos h4 h9 hε hε8 b hb hsupp
+  refine ⟨fun A x q => (E A x q).image Inv.inv, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  obtain ⟨hcard, hpos⟩ := hC x hx q hq hqQ
   refine ⟨?_, ?_⟩
-  · rw [Finset.card_image_of_injective _ hinj]
-    exact hcard'
-  · have hset : ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ (Ep A x q).image star).filter
-        (· ≠ 1) =
-        (((Finset.univ : Finset (DirichletCharacter ℂ q)) \ Ep A x q).filter (· ≠ 1)).image
-          star := by
-      ext χ
-      simp only [Finset.mem_filter, Finset.mem_sdiff, Finset.mem_univ, true_and,
-        Finset.mem_image]
-      constructor
-      · rintro ⟨hnotmem, hne⟩
-        refine ⟨star χ, ⟨?_, ?_⟩, star_star χ⟩
-        · rintro hmem
-          exact hnotmem ⟨star χ, hmem, star_star χ⟩
-        · rintro h1'
-          exact hne (by rw [← star_star χ, h1', star_one])
-      · rintro ⟨χ', ⟨hχ'notmem, hχ'ne⟩, hχ'⟩
-        refine ⟨?_, ?_⟩
-        · rintro hmem
-          obtain ⟨ψ, hψ, heq⟩ := hmem
-          have hψeq : ψ = χ' := hinj (heq.trans hχ'.symm)
-          exact hχ'notmem (hψeq ▸ hψ)
-        · rintro h1
-          apply hχ'ne
-          have e1 : χ' = star (star χ') := (star_star χ').symm
-          rw [e1, hχ', h1, star_one]
-    rw [hset, Finset.sum_image hinj.injOn]
-    have hpoint : ∀ χ' : DirichletCharacter ℂ q,
-        (∫ t in (-x ^ (11 / 20 + ε))..0,
-          ‖∑ m ∈ rightInterval ε x,
-              ((∑ n ∈ m.divisors, b x n *
-                upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) : ℝ) : ℂ) *
-            (star χ') (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) =
-        ∫ t in 0..(x ^ (11 / 20 + ε)),
-          ‖∑ m ∈ rightInterval ε x,
-              ((∑ n ∈ m.divisors, b x n *
-                upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) : ℝ) : ℂ) *
-            χ' (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) := by
-      intro χ'
-      have hcomp := intervalIntegral.integral_comp_neg (a := 0) (b := x ^ (11 / 20 + ε))
-        (f := fun u : ℝ =>
-          ‖∑ m ∈ rightInterval ε x,
-              ((∑ n ∈ m.divisors, b x n *
-                upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) : ℝ) : ℂ) *
-            (star χ') (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (u : ℂ) * I)‖ ^ 2 /
-            ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + u ^ 2))
-      rw [neg_zero] at hcomp
-      rw [← hcomp]
-      refine intervalIntegral.integral_congr (fun t _ => ?_)
-      have hcast : ((-t : ℝ) : ℂ) = -(t : ℂ) := by push_cast; ring
-      have hexp : (1 / 2 : ℂ) + ((-t : ℝ) : ℂ) * I = (1 / 2 : ℂ) - (t : ℂ) * I := by
-        rw [hcast]
-        ring
-      have hsq : ((-t : ℝ)) ^ 2 = t ^ 2 := by ring
-      have hconj : (∑ m ∈ rightInterval ε x,
-              ((∑ n ∈ m.divisors, b x n *
-                upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) : ℝ) : ℂ) *
-            (star χ') (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) - (t : ℂ) * I)) =
-          star (∑ m ∈ rightInterval ε x,
-              ((∑ n ∈ m.divisors, b x n *
-                upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) : ℝ) : ℂ) *
-            χ' (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) := by
-        rw [← starRingEnd_apply, map_sum (starRingEnd ℂ)]
-        refine Finset.sum_congr rfl (fun m hm => ?_)
-        have hmpos : 0 < m := by
-          have hmem := Finset.mem_Ioc.mp hm
-          omega
-        have harg : (m : ℂ).arg ≠ Real.pi := by
-          rw [Complex.natCast_arg]
-          exact ne_of_lt Real.pi_pos
-        have hcm : starRingEnd ℂ ((((∑ n ∈ m.divisors, b x n *
-                upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ)))) : ℝ)) : ℂ) =
-            (((∑ n ∈ m.divisors, b x n *
-                upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ)))) : ℝ) : ℂ) := by
-          rw [starRingEnd_apply, Complex.star_def, Complex.conj_ofReal]
-        have hcpow : starRingEnd ℂ ((m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)) =
-            (m : ℂ) ^ ((1 / 2 : ℂ) - (t : ℂ) * I) := by
-          have h := Complex.conj_cpow (m : ℂ) ((1 / 2 : ℂ) - (t : ℂ) * I) harg
-          rw [Complex.conj_natCast] at h
-          have hcc : starRingEnd ℂ ((1 / 2 : ℂ) - (t : ℂ) * I) = (1 / 2 : ℂ) + (t : ℂ) * I := by
-            have h3 : starRingEnd ℂ ((1 / 2 : ℂ)) = (1 / 2 : ℂ) := by
-              rw [map_div₀, map_one, map_ofNat]
-            rw [map_sub, map_mul, h3, Complex.conj_ofReal t, Complex.conj_I]
-            ring
-          rw [hcc] at h
-          exact h.symm
-        rw [map_div₀, map_mul, hcm, hcpow, starRingEnd_apply, MulChar.star_apply]
-      rw [hsq, hexp, hconj, Complex.star_def, Complex.norm_conj]
-    rw [Finset.sum_congr rfl (fun χ' _ => hpoint χ')]
-    exact hint'
+  · rwa [Finset.card_image_of_injective _ inv_injective]
+  · rw [nonprincipal_window_reflection51]
+    exact hpos
 
 /-- CONDITIONAL on Theorem 4, Lemma 9 and the positive-height estimate.
 The negative-height estimate follows by character conjugation. P0069 pages 43 and 44. -/

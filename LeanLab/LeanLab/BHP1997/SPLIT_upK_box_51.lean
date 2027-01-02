@@ -213,7 +213,8 @@ theorem upKS_union_exc {ι : Type} [Fintype ι] (V : ι → Prop) [DecidablePred
       Finset.mem_biUnion, not_exists, not_and] at hχ ⊢
     exact ⟨fun h' => hχ.1 g hg h', hχ.2⟩
 
-/-- LEAF: page 53 with Lemma 33 on page 48, display 5.1 page 43: ONE application of Lemma 33 to ONE fixed first arrangement g of the twelve, g not one of the impossible 1, 3, 5, 7, on every dyadic box of the kept part of k_m, with an exceptional set that may depend on g. One step of the kept part, split off so it can be attacked on its own. The removal of the cross conditions is implicit in this step, as is the pointwise region test. -/
+/-- Pages 43, 48 and 53. The one-group estimate follows by adding the two height ranges.
+CONDITIONAL on Theorem 4, Lemma 9 and the positive single-group height estimate. -/
 theorem upK_split_one_group_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     (g : Fin 12) (hg1 : g ≠ 1) (hg3 : g ≠ 3) (hg5 : g ≠ 5) (hg7 : g ≠ 7)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -245,7 +246,7 @@ theorem upK_split_one_group_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
                 ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
             C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
               Real.log x ^ (-A') := by
-  sorry
+  exact upK_split_one_group_51_split h4 h9 g hg1 hg3 hg5 hg7 hε hε8
 
 /-- The dyadic box kept estimate assembled from its pieces: the union of the eight feasible
 arrangement applications through the abstract union step, the vanishing of the four impossible

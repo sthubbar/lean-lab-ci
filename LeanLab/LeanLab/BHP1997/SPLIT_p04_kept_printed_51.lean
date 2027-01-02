@@ -44,7 +44,8 @@ theorem p04_kept_leaf_dyadic (ε Y : ℝ) {N m : ℕ} (hm : m ≤ N) :
                 then upperRough (m / p1 / p2 / p3 : ℕ) (p3 : ℝ) else 0) := by
   exact upK_kept_dyadic ε Y hm
 
-/-- LEAF: the one-box weighted moment estimate for the kept coefficient: with the exceptional set family and its cardinality bound, every fixed dyadic box of the three ordered prime factors satisfies the printed display 5.1 integral bound with the printed prefactor. This is the single estimate left to the analytic moment input. -/
+/-- Pages 43 and 53. Display 5.1 for one dyadic box of the kept term.
+CONDITIONAL on Theorem 4, Lemma 9 and the positive single-group height estimate. -/
 theorem p04_kept_leaf_box_estimate (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
     ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
@@ -69,7 +70,7 @@ theorem p04_kept_leaf_box_estimate (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
             C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
               Real.log x ^ (-A') := by
-  sorry
+  exact upK_box_51 h4 h9 hε hε8
 
 /-- The assembly of the kept printed estimate from the four new leaves: dyadic split, box count, Cauchy Schwarz, and the one-box moment bound. -/
 theorem p04_kept_printed_51_split (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9) {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) : ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q), ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x → ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧ ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1), ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)), ‖∑ m ∈ rightInterval ε x, (upperKept ε (x ^ (11 / 20 + ε)) m : ℂ) * χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤ C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) * Real.log x ^ (-A') := by

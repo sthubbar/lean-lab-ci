@@ -21,7 +21,7 @@ arrangements on one box.
 New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.Prep1122KeptBoxes
+import LeanLab.BHP1997.Prep1122KeptOneGroup51
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -158,11 +158,8 @@ theorem upK_group_vanish (ε Y : ℝ) (hY : 1 < Y) (i : ℕ × ℕ × ℕ) (g : 
   rcases hg with rfl | rfl | rfl | rfl <;> simp only [upperPairRegion] at hG <;>
     simp at hG <;> linarith [hG.1]
 
-/-- LEAF: P0069 page 53 with Lemma 33 on page 48, display 5.1 on page 43, for one dyadic box and
-one arrangement g of upperPrimeCovered other than the impossible g = 1, 3, 5, 7: the box terms
-whose FIRST arrangement in the Lemma 33 region is g. One E for all boxes and arrangements, constant
-uniform. Paper: Lemma 33 for g, M and N the two prime groups of g, 3.2 by Lemma 5, L the rest
-times n4; removing the cross conditions is implicit. CONDITIONAL on Theorem 4 and Lemma 9. HARD. -/
+/-- Pages 43, 48 and 53. The union of the separate exceptional sets serves all eight possible first groupings.
+CONDITIONAL on Theorem 4, Lemma 9 and the positive single-group height estimate. -/
 theorem upK_group8_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
     ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
@@ -193,7 +190,7 @@ theorem upK_group8_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
                 ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
             C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
               Real.log x ^ (-A') := by
-  sorry
+  exact upK_group8_51_split h4 h9 hε hε8
 
 /-- P0069 page 53 with Lemma 33 on page 48, display 5.1 on page 43, for one dyadic box of the
 kept part of k_m and one arrangement g of the twelve in upperPrimeCovered: the terms whose FIRST

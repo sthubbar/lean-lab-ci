@@ -1,62 +1,17 @@
 /-
-Split of the open leaf upK_split_one_group_51 of LeanLab.BHP1997.SPLIT_upK_box_51.
-The target statement is kept unchanged; the old declaration is neither imported nor used.
-
-One fixed arrangement g other than 1, 3, 5, 7 is bounded on the symmetric t interval.
-The interval is cut at zero into its negative half and its positive half.
-
-* Leaf 1 is the exceptional set size estimate together with the estimate on the negative half interval.
-* Leaf 2 is the exceptional set size estimate together with the estimate on the positive half interval.
-
-The assembly takes the union of the two exceptional families. The union keeps the size estimate
-because both families have the same size bound, and the sum over characters outside the union is at
-most the sum outside each half family, so the two half estimates add.
+Display 5.1 for one fixed prime grouping on pages 43, 48 and 53.
+Character inversion reflects the positive-height estimate to the negative
+half. The union of the two exceptional families serves the full interval.
 
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.SPLIT_upK_box_51
+import LeanLab.BHP1997.Prep1122KeptWindow51
+import LeanLab.BHP1997.Thm4Statement
+import LeanLab.BHP1997.MeanValue132
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
 open MeasureTheory
-
-/-- LEAF: first half of the single arrangement estimate. For one fixed arrangement g not equal to
-1, 3, 5 or 7, this gives an exceptional family with the same size estimate as the target, and the
-mean square integral estimate over the negative half interval from minus x to the power 11/20 plus
-epsilon up to zero. Non-vacuous: at q = 1 the sum over nonprincipal characters is empty, and at a
-box with no prime factors the coefficient is zero. -/
-theorem upK_split_one_group_51_neg (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
-    (g : Fin 12) (hg1 : g ≠ 1) (hg3 : g ≠ 3) (hg5 : g ≠ 5) (hg7 : g ≠ 7)
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
-    ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
-      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
-        1 ≤ q → q ≤ sieveQ ε x →
-        ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
-        ∀ i : ℕ × ℕ × ℕ,
-          ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1),
-            ∫ t in (-x ^ (11 / 20 + ε))..0,
-              ‖∑ m ∈ rightInterval ε x, (((∑ p1 ∈ m.primeFactors.filter
-            (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε),
-          ∑ p2 ∈ (m / p1 : ℕ).primeFactors.filter
-              (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < (p1 : ℝ)),
-            ∑ p3 ∈ (m / p1 / p2 : ℕ).primeFactors.filter
-                (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < (p2 : ℝ)),
-              if (Nat.log 2 p1, Nat.log 2 p2, Nat.log 2 p3) = i ∧
-                  (fun a b c : ℝ =>
-                    upperPairRegion ε (![a, b, a, c, b, c, a + b, c, a + c, b, b + c, a] g)
-                      (![b, a, c, a, c, b, c, a + b, b, a + c, a, b + c] g) ∧
-                    ∀ j < g, ¬ upperPairRegion ε
-                      (![a, b, a, c, b, c, a + b, c, a + c, b, b + c, a] j)
-                      (![b, a, c, a, c, b, c, a + b, b, a + c, a, b + c] j))
-                    (Real.log p1 / Real.log (x ^ (11 / 20 + ε)))
-                    (Real.log p2 / Real.log (x ^ (11 / 20 + ε)))
-                    (Real.log p3 / Real.log (x ^ (11 / 20 + ε)))
-                then upperRough (m / p1 / p2 / p3 : ℕ) (p3 : ℝ) else 0) : ℝ) : ℂ) *
-                  χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-                ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
-            C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
-              Real.log x ^ (-A')  := by
-  sorry
 
 /-- LEAF: second half of the single arrangement estimate. For one fixed arrangement g not equal
 to 1, 3, 5 or 7, this gives an exceptional family with the same size estimate as the target, and
@@ -94,6 +49,51 @@ theorem upK_split_one_group_51_pos (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.
             C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
               Real.log x ^ (-A')  := by
   sorry
+
+/-- Pages 43 and 44, display 5.1. Character inversion supplies the negative half of
+the estimate for a fixed prime grouping. CONDITIONAL on Theorem 4, Lemma 9 and the
+positive single-group height estimate. -/
+theorem upK_split_one_group_51_neg (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+    (g : Fin 12) (hg1 : g ≠ 1) (hg3 : g ≠ 3) (hg5 : g ≠ 5) (hg7 : g ≠ 7)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
+    ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
+      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
+        ∀ i : ℕ × ℕ × ℕ,
+          ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1),
+            ∫ t in (-x ^ (11 / 20 + ε))..0,
+              ‖∑ m ∈ rightInterval ε x, (((∑ p1 ∈ m.primeFactors.filter
+            (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε),
+          ∑ p2 ∈ (m / p1 : ℕ).primeFactors.filter
+              (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < (p1 : ℝ)),
+            ∑ p3 ∈ (m / p1 / p2 : ℕ).primeFactors.filter
+                (fun p : ℕ => (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (p : ℝ) ∧ (p : ℝ) < (p2 : ℝ)),
+              if (Nat.log 2 p1, Nat.log 2 p2, Nat.log 2 p3) = i ∧
+                  (fun a b c : ℝ =>
+                    upperPairRegion ε (![a, b, a, c, b, c, a + b, c, a + c, b, b + c, a] g)
+                      (![b, a, c, a, c, b, c, a + b, b, a + c, a, b + c] g) ∧
+                    ∀ j < g, ¬ upperPairRegion ε
+                      (![a, b, a, c, b, c, a + b, c, a + c, b, b + c, a] j)
+                      (![b, a, c, a, c, b, c, a + b, b, a + c, a, b + c] j))
+                    (Real.log p1 / Real.log (x ^ (11 / 20 + ε)))
+                    (Real.log p2 / Real.log (x ^ (11 / 20 + ε)))
+                    (Real.log p3 / Real.log (x ^ (11 / 20 + ε)))
+                then upperRough (m / p1 / p2 / p3 : ℕ) (p3 : ℝ) else 0) : ℝ) : ℂ) *
+                  χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+                ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
+            C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
+              Real.log x ^ (-A')  := by
+  obtain ⟨E, hE⟩ := upK_split_one_group_51_pos h4 h9 g hg1 hg3 hg5 hg7 hε hε8
+  refine ⟨fun A x q => (E A x q).image Inv.inv, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  obtain ⟨hcard, hpos⟩ := hC x hx q hq hqQ
+  refine ⟨?_, ?_⟩
+  · rwa [Finset.card_image_of_injective _ inv_injective]
+  · intro i
+    rw [nonprincipal_window_reflection51]
+    exact hpos i
 
 private theorem upK_merge_two_halves
     (q : ℕ) (E1 E2 : Finset (DirichletCharacter ℂ q))
