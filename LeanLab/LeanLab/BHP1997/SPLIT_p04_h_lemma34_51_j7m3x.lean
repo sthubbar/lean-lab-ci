@@ -10,8 +10,8 @@ statement and is proved from the three leaves without using the target theorem.
 New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.SPLIT_p04_h_printed_51
 import LeanLab.BHP1997.Lemma34Glue51
+import LeanLab.BHP1997.Lemma30Task988
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -22,7 +22,7 @@ m below the displayed cutoff of a x n times the sifting function on m / n at the
 logarithmic cutoff w = exp(log^(9/10) x) satisfies display 5.1: there is an
 exceptional family E with the cardinality bound and the weighted horizontal
 integral estimate outside E.  This is the first piece of the Buchstab
-decomposition and only needs the divisor growth bound for a. -/
+decomposition and only needs the divisor growth bound for a. CONDITIONAL on Theorem 4 and Lemma 9. -/
 theorem p04_h51_f_display_j7m3x (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {Ba : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ Ba) :
@@ -40,7 +40,10 @@ theorem p04_h51_f_display_j7m3x (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lem
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha
+    (fun x n => (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+      (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε))
+    (fun _ _ _ hn => hn)
 
 /-- LEAF: Step 2, the prime piece with (x ^ (11 / 20 + ε)) ^ ε <= p <
 (x ^ (11 / 20 + ε)) ^ upperC1 ε.  The displayed sum over n with the inner prime

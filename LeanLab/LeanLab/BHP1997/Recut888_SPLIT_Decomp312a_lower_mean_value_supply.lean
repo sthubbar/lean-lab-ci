@@ -5,6 +5,7 @@ AI wrote the Lean code. Goldbach is open.
 import LeanLab.BHP1997.LowerBuchstab860
 import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value_positive_small_low
 import LeanLab.BHP1997.Task795ReferenceDensity
+import LeanLab.BHP1997.P02PrimeCellTask915
 
 namespace LeanLab.BHP1997.LowerSupply795.Recut888
 
@@ -108,7 +109,11 @@ from below. Rounding and repeated prime factors require explicit errors. -/
 theorem leaf_prime_cell_reference_density (r : ℕ) {δ : ℝ} (hδ : 0 < δ)
     (rows : List ((Fin r → ℝ) × ℝ × Bool)) :
     ∃ v : ℝ, 0 ≤ v ∧ ReferenceDensity v (primeCellCount r δ rows) := by
-  sorry
+  have hcount : primeCellCount r δ rows = P02Buchstab.primeCellCount r δ rows := by
+    funext x k
+    rfl
+  rw [hcount]
+  exact P02Buchstab.Task915.leaf_prime_cell_reference_density_split r hδ rows
 
 /-- LEAF: EASY. P0069 pages 33 and 41, the mass budget on I1.
 A bound on the normalized count for the trivial character bounds its

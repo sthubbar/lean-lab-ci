@@ -2111,21 +2111,20 @@ private theorem support_card_le_v7m2q {Y : ℝ} (hY1 : 1 ≤ Y) {J D : Finset �
         mul_le_mul_of_nonneg_left hsum (by linarith)
     _ = 2 * Y * ((∑ d ∈ D, (1 : ℝ) / (d : ℝ)) * (1 + Real.log (2 * Y))) := by ring
 set_option maxHeartbeats 1600000 in
-private theorem g2_piece_general_v7m2q
-    (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+/-- P0069 pages 43 to 45 and 49. The Möbius remainder after the logarithmic sieve cutoff
+satisfies display 5.1 over all nonprincipal characters. The constant is uniform over masks
+on the divisors retained below the Lemma 34 cutoff. -/
+theorem l30s_G2_nonprincipal_mask
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
-    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
-    (P : ℕ → Prop) [DecidablePred P] :
-    ∃ E : ℕ → ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
-      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ j : ℕ, ∀ q : ℕ,
-        1 ≤ q → q ≤ sieveQ ε x →
-        ((E j A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
-        ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E j A x q).filter (· ≠ 1),
+    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
+    ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, 1 ≤ C ∧
+      ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
+      ∀ (keep : ℕ → Prop) [DecidablePred keep],
+        ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
           ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
             ‖∑ m ∈ rightInterval ε x,
-                ((∑ n ∈ (((m.divisors.filter (fun n : ℕ =>
-                    (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε))).filter
-                    (fun n : ℕ => Nat.log 2 n = j))).filter P,
+                ((∑ n ∈ (m.divisors.filter (fun n : ℕ =>
+                    (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε))).filter keep,
                   a x n * (upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) -
                   ∑ d ∈ (Thm2.primorialBelow (Real.exp (Real.log x ^ (9 / 10 : ℝ)))).divisors.filter
                       (fun d : ℕ => d ∣ m / n ∧ (d : ℝ) ≤ x ^ (ε / 2)),
@@ -2135,7 +2134,7 @@ private theorem g2_piece_general_v7m2q
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
   classical
-  refine ⟨fun _ _ _ _ => ∅, fun A hA A' hA' => ?_⟩
+  intro A' hA'
   obtain ⟨C0, hC0⟩ := ha
   let K : ℝ := max C0 1
   have hK1 : 1 ≤ K := le_max_right _ _
@@ -2175,7 +2174,8 @@ private theorem g2_piece_general_v7m2q
     dsimp [Cfin]
     have hpi : 0 ≤ Real.pi + 72 := by linarith [Real.pi_pos]
     exact mul_nonneg hCsb_nonneg hpi
-  refine ⟨max Cfin (Real.exp L0), fun x hx j q hq1 hqQ => ?_⟩
+  refine ⟨max Cfin (Real.exp L0), (Real.one_le_exp_iff.mpr (show 0 ≤ L0 by linarith)).trans (le_max_right _ _),
+    fun x hx q hq1 hqQ keep _ => ?_⟩
   have hx_exp : Real.exp L0 ≤ x := le_trans (le_max_right _ _) hx
   have hCfin_le : Cfin ≤ max Cfin (Real.exp L0) := le_max_left _ _
   have hx_pos : 0 < x := lt_of_lt_of_le (Real.exp_pos L0) hx_exp
@@ -2216,17 +2216,11 @@ private theorem g2_piece_general_v7m2q
   have hUpos : 0 < U := by
     dsimp [U]
     exact div_pos hYpos (mul_pos hqposR hQposR)
-  constructor
-  · have hqpow : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (Nat.cast_nonneg q) _
-    have hLpow : 0 ≤ L ^ (-2 * A) := Real.rpow_nonneg hLpos'.le _
-    simp only [Finset.card_empty, Nat.cast_zero]
-    exact mul_nonneg (mul_nonneg (le_trans hCfin_nonneg hCfin_le) hqpow) hLpow
   · let J : Finset ℕ := rightInterval ε x
     let cut : ℝ := (x ^ (11 / 20 + ε)) ^
       (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)
     let sel : ℕ → Finset ℕ := fun m =>
-      (((m.divisors.filter (fun n : ℕ => (n : ℝ) ≤ cut)).filter
-        (fun n : ℕ => Nat.log 2 n = j)).filter P)
+      (m.divisors.filter (fun n : ℕ => (n : ℝ) ≤ cut)).filter keep
     let w : ℕ → ℝ := fun m => ∑ n ∈ sel m,
       a x n * (upperRough (m / n) z - Decomp312a.truncatedMobiusWeight (m / n) z y)
     let b : ℕ → ℂ := fun m => (w m : ℂ)
@@ -2252,7 +2246,7 @@ private theorem g2_piece_general_v7m2q
         intro n hn
         dsimp [sel] at hn
         simp only [Finset.mem_filter] at hn
-        exact hn.1.1.1
+        exact hn.1.1
       have hΔ : ∀ n ∈ sel m,
           |upperRough (m / n) z - Decomp312a.truncatedMobiusWeight (m / n) z y|
             ≤ ((m / n).divisors.card : ℝ) := by
@@ -2276,7 +2270,7 @@ private theorem g2_piece_general_v7m2q
       apply Finset.sum_eq_zero
       intro n hn
       have hSsub : sel m ⊆ m.divisors := by
-        intro k hk; dsimp [sel] at hk; simp only [Finset.mem_filter] at hk; exact hk.1.1.1
+        intro k hk; dsimp [sel] at hk; simp only [Finset.mem_filter] at hk; exact hk.1.1
       have hndiv : n ∈ m.divisors := hSsub hn
       have hndvd : n ∣ m := (Nat.mem_divisors.mp hndiv).1
       have hnpos : 0 < n := Nat.pos_of_mem_divisors hndiv
@@ -2735,8 +2729,7 @@ private theorem g2_piece_general_v7m2q
         apply Finset.sum_congr rfl; intro m hm
         rw [hsum_w m]
       rw [hinner, hlogden t]
-    have hsum_eq_leaf : (∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \
-          (∅ : Finset (DirichletCharacter ℂ q))).filter (· ≠ 1),
+    have hsum_eq_leaf : (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
         ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
           ‖∑ m ∈ rightInterval ε x,
               (((∑ n ∈ sel m, a x n * (upperRough (m / n) z -
@@ -2749,7 +2742,6 @@ private theorem g2_piece_general_v7m2q
             ∫ t in (-Y)..Y,
               ‖∑ m ∈ J, b m * χ (m : ZMod q) /
                 (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 / (U ^ 2 + t ^ 2) := by
-      simp only [Finset.sdiff_empty]
       apply Finset.sum_congr rfl; intro χ hχ
       apply intervalIntegral.integral_congr; intro t ht
       exact hleaf_rewrite χ t
@@ -2770,8 +2762,7 @@ private theorem g2_piece_general_v7m2q
         intro t ht
         exact div_nonneg (sq_nonneg _) (by positivity)
     have hdecay := hL0_decay L hL_ge_L0
-    calc (∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \
-          (∅ : Finset (DirichletCharacter ℂ q))).filter (· ≠ 1),
+    calc (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (· ≠ 1),
         ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
           ‖∑ m ∈ rightInterval ε x,
               (((∑ n ∈ sel m, a x n * (upperRough (m / n) z -
@@ -2843,6 +2834,43 @@ private theorem g2_piece_general_v7m2q
             _ ≤ max Cfin (Real.exp L0) * (Y / U ^ 2) * L ^ (-A') := by
                 apply mul_le_mul_of_nonneg_right _ hLneg
                 exact mul_le_mul_of_nonneg_right hCfin_le (by positivity)
+
+set_option maxHeartbeats 1600000 in
+private theorem g2_piece_general_v7m2q
+    (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
+    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
+    (P : ℕ → Prop) [DecidablePred P] :
+    ∃ E : ℕ → ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
+      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ j : ℕ, ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ((E j A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
+        ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E j A x q).filter (· ≠ 1),
+          ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ rightInterval ε x,
+                ((∑ n ∈ (((m.divisors.filter (fun n : ℕ =>
+                    (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε))).filter
+                    (fun n : ℕ => Nat.log 2 n = j))).filter P,
+                  a x n * (upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) -
+                  ∑ d ∈ (Thm2.primorialBelow (Real.exp (Real.log x ^ (9 / 10 : ℝ)))).divisors.filter
+                      (fun d : ℕ => d ∣ m / n ∧ (d : ℝ) ≤ x ^ (ε / 2)),
+                    (ArithmeticFunction.moebius d : ℝ)) : ℝ) : ℂ) *
+                χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+              ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
+          C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
+            Real.log x ^ (-A') := by
+  classical
+  refine ⟨fun _ _ _ _ => ∅, fun A _ A' hA' => ?_⟩
+  obtain ⟨C, hC1, hC⟩ := l30s_G2_nonprincipal_mask hε hε8 a ha A' hA'
+  refine ⟨C, fun x hx j q hq1 hqQ => ?_⟩
+  constructor
+  · simp only [Finset.card_empty, Nat.cast_zero]
+    exact mul_nonneg (mul_nonneg (zero_le_one.trans hC1)
+      (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+      (Real.rpow_nonneg (Real.log_nonneg (hC1.trans hx)) _)
+  · simpa only [Finset.sdiff_empty, Finset.filter_filter, and_assoc] using
+      hC x hx q hq1 hqQ (fun n => Nat.log 2 n = j ∧ P n)
+
 /-- LEAF: the display 5.1 weighted integral estimate with the exceptional set cardinality bound for the even half of the one dyadic block G2 coefficient sum, meaning only the divisor terms with n even are kept. -/
 theorem l30s_G2_even_piece (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
