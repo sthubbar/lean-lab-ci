@@ -1,9 +1,257 @@
-import LeanLab.Zinoviev1997.State1546
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 import LeanLab.Zinoviev1997.Decomp394b
+import LeanLab.PNTPort.ZetaZeros.GammaBounds
+import LeanLab.PNTPort.DirichletZF.Growth
+import LeanLab.Routes.HadamardOrderOne
+import LeanLab.HelfgottMajor.ZeroCount1623
+
+namespace LeanLab.Zinoviev1997
+open Complex
+
+/-- The completed primitive Dirichlet L-function has an order one majorant.
+Karatsuba, Basic Analytic Number Theory, Chapter VIII, Theorem 2, pp. 116 to 117.
+This supplies the growth hypothesis for the canonical product on Zinoviev p. 337.
+AI wrote this Lean code. -/
+theorem completedLFunction_order_one {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ.IsPrimitive) (hne : χ ≠ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, ‖DirichletCharacter.completedLFunction χ z‖ ≤
+      C * Real.exp (C * ‖z‖ * Real.log (‖z‖ + 2)) := by
+  let M := Real.Gamma (1 / 2) + Real.Gamma (3 / 2)
+  have hM : 0 < M := add_pos (Real.Gamma_pos_of_pos (by norm_num)) (Real.Gamma_pos_of_pos (by norm_num))
+  have gamma_power_bound (n : ℕ) (z : ℂ) (hz : 1/2 ≤ z.re) (hn : z.re ≤ n+3/2) :
+      ‖Complex.Gamma z‖ ≤ (Real.Gamma (1/2)+Real.Gamma (3/2)) * (‖z‖+1)^n := by
+    have hM : 0 ≤ Real.Gamma (1/2)+Real.Gamma (3/2) := by
+      exact add_nonneg (Real.Gamma_pos_of_pos (by norm_num)).le
+        (Real.Gamma_pos_of_pos (by norm_num)).le
+    induction n generalizing z with
+    | zero => simpa using LeanLab.PNTPort.ZetaZeros.norm_Gamma_strip_le hz (by simpa using hn)
+    | succ n ih =>
+      by_cases hsmall : z.re ≤ 3/2
+      · have hb := LeanLab.PNTPort.ZetaZeros.norm_Gamma_strip_le hz hsmall
+        have hp : (1:ℝ) ≤ (‖z‖+1)^(n+1) := one_le_pow₀ (by linarith [norm_nonneg z])
+        exact hb.trans (by nlinarith)
+      · have hz1 : 1/2 ≤ (z-1).re := by simp; linarith
+        have hnn : (z-1).re ≤ (n:ℝ)+3/2 := by
+          simp only [sub_re, one_re]
+          push_cast at hn
+          linarith
+        have hb := ih (z-1) hz1 hnn
+        have hnorm : ‖z - 1‖ ≤ ‖z‖ := by
+          apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+          simp only [Complex.sq_norm, Complex.normSq_apply, sub_re, one_re, sub_im, one_im, sub_zero]
+          nlinarith
+        have he : Complex.Gamma z = (z-1)*Complex.Gamma (z-1) := by
+          have hz0 : z - 1 ≠ 0 := by
+            intro he
+            have := congrArg Complex.re he
+            simp at this
+            linarith
+          simpa only [sub_add_cancel] using Complex.Gamma_add_one (z - 1) hz0
+        rw [he, norm_mul]
+        calc ‖z-1‖ * ‖Complex.Gamma (z-1)‖ ≤ (‖z‖+1) *
+            ((Real.Gamma (1/2)+Real.Gamma (3/2)) * (‖z‖+1)^n) := by
+              gcongr
+              · linarith
+              · exact hb.trans (by gcongr)
+          _ = (Real.Gamma (1/2)+Real.Gamma (3/2)) * (‖z‖+1)^(n+1) := by ring
+
+  have gamma_exp_bound (z : ℂ) (hz : 1/2 ≤ z.re) :
+      ‖Complex.Gamma z‖ ≤ (Real.Gamma (1/2)+Real.Gamma (3/2)) *
+        Real.exp ((‖z‖+1) * Real.log (‖z‖+1)) := by
+    have hz0 : 0 ≤ z.re := by linarith
+    have hn : z.re ≤ (⌈z.re⌉₊:ℝ)+3/2 := by linarith [Nat.le_ceil z.re]
+    have hb := gamma_power_bound ⌈z.re⌉₊ z hz hn
+    have hc : (⌈z.re⌉₊:ℝ) ≤ ‖z‖+1 := by
+      have hceil := Nat.ceil_lt_add_one hz0
+      have := Complex.re_le_norm z
+      linarith
+    have hl : 0 ≤ Real.log (‖z‖+1) := Real.log_nonneg (by linarith [norm_nonneg z])
+    apply hb.trans
+    gcongr
+    rw [← Real.rpow_natCast, Real.rpow_def_of_pos (by positivity)]
+    apply Real.exp_le_exp.mpr
+    nlinarith
+  have hlogmul {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
+      x * Real.log x ≤ y * Real.log y :=
+    mul_le_mul hxy (Real.log_le_log (by linarith) hxy) (Real.log_nonneg hx) (by linarith)
+  have hgamma (w : ℂ) (hw : 1 / 4 ≤ w.re) :
+      ‖Gamma w‖ ≤ 4 * M * Real.exp ((‖w‖ + 2) * Real.log (‖w‖ + 2)) := by
+    have hw0 : w ≠ 0 := by
+      intro h
+      norm_num [h] at hw
+    have hstep := gamma_exp_bound (w + 1) (by simp; linarith)
+    rw [Gamma_add_one w hw0, norm_mul] at hstep
+    have hnorm : ‖w + 1‖ ≤ ‖w‖ + 1 := by simpa using norm_add_le w (1 : ℂ)
+    have hb : 1 / 4 ≤ ‖w‖ := hw.trans (re_le_norm w)
+    calc
+      ‖Gamma w‖ ≤ 4 * (‖w‖ * ‖Gamma w‖) := by
+        nlinarith only [mul_le_mul_of_nonneg_right hb (norm_nonneg (Gamma w))]
+      _ ≤ 4 * (M * Real.exp ((‖w + 1‖ + 1) * Real.log (‖w + 1‖ + 1))) := by gcongr
+      _ ≤ 4 * M * Real.exp ((‖w‖ + 2) * Real.log (‖w‖ + 2)) := by
+        have h := hlogmul (x := ‖w + 1‖ + 1) (y := ‖w‖ + 2)
+          (by linarith [norm_nonneg (w + 1)]) (by linarith)
+        simpa only [mul_assoc] using
+          mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr h) (show 0 ≤ 4 * M by positivity)
+  have hgammaR (z : ℂ) (hz : 1 / 2 ≤ z.re) :
+      ‖Gammaℝ z‖ ≤ 4 * M * Real.exp ((‖z‖ + 2) * Real.log (‖z‖ + 2)) := by
+    have hre : (z / 2).re = z.re / 2 := by simp
+    have hg := hgamma (z / 2) (by linarith)
+    have hnorm : ‖z / 2‖ ≤ ‖z‖ := by
+      rw [norm_div]
+      simp
+    have hp : ‖(Real.pi : ℂ) ^ (-z / 2)‖ ≤ 1 := by
+      rw [norm_cpow_eq_rpow_re_of_pos Real.pi_pos]
+      apply Real.rpow_le_one_of_one_le_of_nonpos (by linarith [Real.pi_gt_three])
+      simp
+      linarith
+    rw [Gammaℝ_def, norm_mul]
+    calc
+      _ ≤ 1 * ‖Gamma (z / 2)‖ := mul_le_mul_of_nonneg_right hp (norm_nonneg _)
+      _ ≤ _ := by
+        rw [one_mul]
+        apply hg.trans
+        exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+          (hlogmul (by linarith [norm_nonneg (z / 2)]) (by linarith))) (by positivity)
+  have hright (ψ : DirichletCharacter ℂ q) (hψ : ψ ≠ 1) (z : ℂ) (hz : 1 / 2 ≤ z.re) :
+      ‖DirichletCharacter.completedLFunction ψ z‖ ≤
+        8 * (q : ℝ) * M * Real.exp ((‖z‖ + 4) * Real.log (‖z‖ + 3)) := by
+    have hfac : ‖ψ.gammaFactor z‖ ≤ 4 * M * Real.exp ((‖z‖ + 3) * Real.log (‖z‖ + 3)) := by
+      rcases ψ.even_or_odd with he | ho
+      · rw [he.gammaFactor_def]
+        apply (hgammaR z hz).trans
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        apply Real.exp_le_exp.mpr
+        exact mul_le_mul (by linarith) (Real.log_le_log (by positivity) (by linarith))
+          (Real.log_nonneg (by linarith [norm_nonneg z])) (by positivity)
+      · rw [ho.gammaFactor_def]
+        have ha : ‖z + 1‖ ≤ ‖z‖ + 1 := by simpa using norm_add_le z (1 : ℂ)
+        apply (hgammaR (z + 1) (by simp; linarith)).trans
+        exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+          (hlogmul (by linarith [norm_nonneg (z + 1)]) (by linarith))) (by positivity)
+    have h0 : 0 < z.re := by linarith
+    have hfac0 : ψ.gammaFactor z ≠ 0 := by
+      rcases ψ.even_or_odd with he | ho
+      · rw [he.gammaFactor_def]
+        exact Gammaℝ_ne_zero_of_re_pos h0
+      · rw [ho.gammaFactor_def]
+        exact Gammaℝ_ne_zero_of_re_pos (by simp; linarith)
+    have hl := LeanLab.PNTPort.DirichletZF.norm_LFunction_le hψ h0
+    have hl' : ‖ψ.LFunction z‖ ≤ 2 * (q : ℝ) * ‖z‖ := by
+      apply hl.trans
+      rw [div_le_iff₀ h0]
+      have hf : (q : ℝ) * ‖z‖ ≤ (2 * z.re) * ((q : ℝ) * ‖z‖) := by
+        nth_rw 1 [← one_mul ((q : ℝ) * ‖z‖)]
+        gcongr
+        linarith
+      convert hf using 1
+      ring
+    have heq : DirichletCharacter.completedLFunction ψ z = ψ.LFunction z * ψ.gammaFactor z := by
+      rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor ψ z (Or.inl (by
+        intro h
+        simp [h] at h0)), div_mul_cancel₀ _ hfac0]
+    have hexp : ‖z‖ ≤ Real.exp (Real.log (‖z‖ + 3)) := by
+      rw [Real.exp_log (by positivity)]
+      linarith
+    rw [heq, norm_mul]
+    calc
+      _ ≤ (2 * (q : ℝ) * ‖z‖) *
+          (4 * M * Real.exp ((‖z‖ + 3) * Real.log (‖z‖ + 3))) := by gcongr
+      _ ≤ (2 * (q : ℝ) * Real.exp (Real.log (‖z‖ + 3))) *
+          (4 * M * Real.exp ((‖z‖ + 3) * Real.log (‖z‖ + 3))) := by gcongr
+      _ = _ := by rw [show (‖z‖ + 4) * Real.log (‖z‖ + 3) =
+          Real.log (‖z‖ + 3) + (‖z‖ + 3) * Real.log (‖z‖ + 3) by ring, Real.exp_add]; ring
+  let A₀ : ℝ := 8 * (q : ℝ) * M
+  let K : ℝ := max 1 ‖χ.rootNumber‖
+  have hK1 : 1 ≤ K := le_max_left _ _
+  have hK0 : 0 ≤ K := by linarith
+  have hKbound : ‖χ.rootNumber‖ ≤ K := le_max_right _ _
+  let A := A₀ * K
+  have hq0 : (0 : ℝ) < q := Nat.cast_pos.mpr (NeZero.pos q)
+  have hA₀ : 0 < A₀ := mul_pos (mul_pos (by norm_num) hq0) hM
+  have hA : 0 < A := mul_pos hA₀ (by linarith)
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.one_le (n := q)
+  let L := Real.log (q : ℝ)
+  have hL : 0 ≤ L := Real.log_nonneg hq1
+  have hfull (z : ℂ) : ‖DirichletCharacter.completedLFunction χ z‖ ≤
+      A * Real.exp ((‖z‖ + 1) * L + (‖z‖ + 5) * Real.log (‖z‖ + 4)) := by
+    by_cases hz : 1 / 2 ≤ z.re
+    · apply (hright χ hne z hz).trans
+      change A₀ * _ ≤ (A₀ * K) * _
+      have hA₀A : A₀ ≤ A₀ * K := le_mul_of_one_le_right hA₀.le hK1
+      gcongr
+      have hm : (‖z‖ + 4) * Real.log (‖z‖ + 3) ≤ (‖z‖ + 5) * Real.log (‖z‖ + 4) :=
+        mul_le_mul (by linarith) (Real.log_le_log (by positivity) (by linarith))
+          (Real.log_nonneg (by linarith [norm_nonneg z])) (by positivity)
+      exact hm.trans (le_add_of_nonneg_left (by positivity))
+    · have hRe : 1 / 2 ≤ (1 - z).re := by simp; linarith
+      have hinv : χ⁻¹ ≠ 1 := by simpa using hne
+      have hFE := hχ.completedLFunction_one_sub (1 - z)
+      rw [sub_sub_cancel] at hFE
+      rw [hFE, norm_mul, norm_mul]
+      rw [show ((q : ℕ) : ℂ) = ((q : ℝ) : ℂ) by norm_cast,
+        Complex.norm_cpow_eq_rpow_re_of_pos hq0, Real.rpow_def_of_pos hq0]
+      have hReBound : ((1 - z) - 1 / 2).re ≤ ‖z‖ + 1 := by
+        simp
+        linarith [neg_le_abs z.re, Complex.abs_re_le_norm z]
+      have hNormBound : ‖1 - z‖ ≤ ‖z‖ + 1 := by simpa [add_comm] using norm_sub_le (1 : ℂ) z
+      have hExp : Real.exp (L * ((1 - z) - 1 / 2).re) ≤ Real.exp ((‖z‖ + 1) * L) := by
+        apply Real.exp_le_exp.mpr
+        nlinarith only [mul_le_mul_of_nonneg_right hReBound hL]
+      have hRight := hright χ⁻¹ hinv (1 - z) hRe
+      have hFinal : ‖DirichletCharacter.completedLFunction χ⁻¹ (1 - z)‖ ≤
+          A₀ * Real.exp ((‖z‖ + 5) * Real.log (‖z‖ + 4)) := by
+        apply hRight.trans
+        change A₀ * _ ≤ A₀ * _
+        apply mul_le_mul_of_nonneg_left _ hA₀.le
+        apply Real.exp_le_exp.mpr
+        exact mul_le_mul (by linarith) (Real.log_le_log (by positivity) (by linarith))
+          (Real.log_nonneg (by linarith [norm_nonneg (1 - z)])) (by positivity)
+      calc
+        _ ≤ Real.exp ((‖z‖ + 1) * L) * K *
+            (A₀ * Real.exp ((‖z‖ + 5) * Real.log (‖z‖ + 4))) := by gcongr
+        _ = _ := by rw [Real.exp_add]; dsimp [A]; ring
+  let B := 12 + 2 * L
+  let D := 30 + L
+  let C := max B (A * Real.exp D)
+  have hBC : B ≤ C := le_max_left _ _
+  have hAC : A * Real.exp D ≤ C := le_max_right _ _
+  refine ⟨C, by dsimp [B] at hBC; linarith, fun z => ?_⟩
+  have hr := norm_nonneg z
+  have hlog : 1 / 2 ≤ Real.log (‖z‖ + 2) := by
+    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 2) (by linarith : 2 ≤ ‖z‖ + 2)
+    linarith [Real.log_two_gt_d9]
+  have hqTerm : (‖z‖ + 1) * L ≤ 2 * L * ‖z‖ * Real.log (‖z‖ + 2) + L := by
+    have h := mul_le_mul_of_nonneg_right hlog (mul_nonneg hL hr)
+    nlinarith
+  have hGammaTerm : (‖z‖ + 5) * Real.log (‖z‖ + 4) ≤ 12 * ‖z‖ * Real.log (‖z‖ + 2) + 30 := by
+    by_cases h : ‖z‖ ≤ 1
+    · have hl := Real.log_le_sub_one_of_pos (by positivity : 0 < ‖z‖ + 4)
+      have hp : 0 ≤ Real.log (‖z‖ + 4) := Real.log_nonneg (by linarith)
+      have hsmall : (‖z‖ + 5) * Real.log (‖z‖ + 4) ≤ 6 * 4 := by gcongr <;> linarith
+      have hb : 0 ≤ 12 * ‖z‖ * Real.log (‖z‖ + 2) := by positivity
+      linarith
+    · have hl : Real.log (‖z‖ + 4) ≤ 2 * Real.log (‖z‖ + 2) := by
+        calc
+          _ ≤ Real.log ((‖z‖ + 2) ^ 2) := Real.log_le_log (by positivity) (by nlinarith)
+          _ = _ := by rw [Real.log_pow]; norm_num
+      have hm : (‖z‖ + 5) * Real.log (‖z‖ + 4) ≤ (6 * ‖z‖) * (2 * Real.log (‖z‖ + 2)) := by
+        gcongr <;> linarith [Real.log_nonneg (show 1 ≤ ‖z‖ + 4 by linarith)]
+      linarith
+  calc
+    _ ≤ A * Real.exp ((‖z‖ + 1) * L + (‖z‖ + 5) * Real.log (‖z‖ + 4)) := hfull z
+    _ ≤ A * Real.exp (B * ‖z‖ * Real.log (‖z‖ + 2) + D) := by
+      apply mul_le_mul_of_nonneg_left _ hA.le
+      apply Real.exp_le_exp.mpr
+      dsimp [B, D]
+      nlinarith only [hqTerm, hGammaTerm]
+    _ = (A * Real.exp D) * Real.exp (B * ‖z‖ * Real.log (‖z‖ + 2)) := by rw [Real.exp_add]; ring
+    _ ≤ _ := by gcongr
+
+end LeanLab.Zinoviev1997
 
 open Mathlib Complex Real Filter Topology
+open scoped ComplexConjugate
 
 /-- The nontrivial zeros of `L(s, χ)`, those in the open strip `0 < Re s < 1`. -/
 def nontrivZeros {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) : Set ℂ :=
@@ -371,7 +619,223 @@ theorem J1130_canonical_zero_series {q : ℕ} [NeZero q] (hq : 3 ≤ q)
         (m ρ : ℝ) * (1 / ((2 : ℂ) + T*I - ρ)).re) =
         (logDeriv (DirichletCharacter.completedLFunction χ) ((2 : ℂ) + T*I)).re +
           1/2 * Real.log q := by
-  sorry
+  classical
+  have hne : χ ≠ 1 := by
+    intro h
+    have hc : χ.conductor = q := hχ
+    simp [h, DirichletCharacter.conductor_one] at hc
+    omega
+  have hinv : χ⁻¹ ≠ 1 := inv_ne_one.mpr hne
+  let F := DirichletCharacter.completedLFunction χ
+  let G := DirichletCharacter.completedLFunction χ⁻¹
+  have hF : Differentiable ℂ F := DirichletCharacter.differentiable_completedLFunction hne
+  have hG : Differentiable ℂ G := DirichletCharacter.differentiable_completedLFunction hinv
+  have hq0 : (0 : ℝ) < q := Nat.cast_pos.mpr (NeZero.pos q)
+  have hqc : ((q : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (NeZero.ne q)
+  have hcomp (ψ : DirichletCharacter ℂ q) {z : ℂ} (hz : 0 < z.re) :
+      DirichletCharacter.completedLFunction ψ z = ψ.LFunction z * ψ.gammaFactor z := by
+    have hz0 : z ≠ 0 := by intro h; simp [h] at hz
+    rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor ψ z (Or.inl hz0),
+      div_mul_cancel₀ _ (J1130_gammaFactor_ne_zero ψ hz)]
+  have hright (ψ : DirichletCharacter ℂ q) (hψ : ψ ≠ 1) {z : ℂ} (hz : 1 ≤ z.re) :
+      DirichletCharacter.completedLFunction ψ z ≠ 0 := by
+    rw [hcomp ψ (by linarith)]
+    exact mul_ne_zero (DirichletCharacter.LFunction_ne_zero_of_one_le_re ψ (Or.inl hψ) hz)
+      (J1130_gammaFactor_ne_zero ψ (by linarith))
+  have hroot : χ.rootNumber ≠ 0 := by
+    intro h
+    have hf := hχ.completedLFunction_one_sub (-1)
+    rw [h, mul_zero, zero_mul] at hf
+    exact hright χ hne (z := 1 - (-1)) (by norm_num) hf
+  let P : ℂ → ℂ := fun z => ((q : ℕ) : ℂ) ^ (z - 1/2) * χ.rootNumber
+  have hPne (z : ℂ) : P z ≠ 0 :=
+    mul_ne_zero (Complex.cpow_ne_zero_iff.mpr (Or.inl hqc)) hroot
+  have hP : Differentiable ℂ P := by
+    unfold P
+    fun_prop (disch := exact Or.inl hqc)
+  have hFE (z : ℂ) : F (1-z) = P z * G z := hχ.completedLFunction_one_sub z
+  have hleft {z : ℂ} (hz : z.re ≤ 0) : F z ≠ 0 := by
+    rw [show F z = F (1 - (1-z)) by rw [sub_sub_cancel], hFE]
+    exact mul_ne_zero (hPne _) (hright _ hinv (by simp; linarith))
+  have hzeros (z : ℂ) : F z = 0 ↔ z ∈ _root_.nontrivZeros χ := by
+    change F z = 0 ↔ χ.LFunction z = 0 ∧ 0 < z.re ∧ z.re < 1
+    constructor
+    · intro hz
+      have ha : 0 < z.re := lt_of_not_ge fun h => hleft h hz
+      have hb : z.re < 1 := lt_of_not_ge fun h => hright χ hne h hz
+      change DirichletCharacter.completedLFunction χ z = 0 at hz
+      rw [hcomp χ ha, mul_eq_zero] at hz
+      exact ⟨hz.resolve_right (J1130_gammaFactor_ne_zero χ ha), ha, hb⟩
+    · rintro ⟨hz, ha, _⟩
+      change DirichletCharacter.completedLFunction χ z = 0
+      rw [hcomp χ ha, hz, zero_mul]
+  have hGammaConj (z : ℂ) : χ⁻¹.gammaFactor z = conj (χ.gammaFactor (conj z)) := by
+    rw [← MulChar.star_eq_inv]
+    rcases χ.even_or_odd with he | ho
+    · have he' : (star χ).Even := by
+        unfold DirichletCharacter.Even at he ⊢
+        simp [MulChar.star_apply, he]
+      rw [he'.gammaFactor_def, he.gammaFactor_def, Gammaℝ_conj, conj_conj]
+    · have ho' : (star χ).Odd := by
+        unfold DirichletCharacter.Odd at ho ⊢
+        simp [MulChar.star_apply, ho]
+      rw [ho'.gammaFactor_def, ho.gammaFactor_def]
+      rw [← Gammaℝ_conj, map_add, map_one, conj_conj]
+  have hGfun : G = (fun z => conj (F (conj z))) := by
+    have hanG := hG.differentiableOn.analyticOnNhd isOpen_univ
+    have hanF : AnalyticOnNhd ℂ (fun z => conj (F (conj z))) Set.univ :=
+      DifferentiableOn.analyticOnNhd
+        (fun z _ => (differentiableAt_conj_conj_iff.mpr (hF (conj z))).differentiableWithinAt)
+        isOpen_univ
+    have hev : G =ᶠ[𝓝 (2 : ℂ)] (fun z => conj (F (conj z))) := by
+      have ho : IsOpen {z : ℂ | 1 < z.re} := isOpen_lt continuous_const Complex.continuous_re
+      filter_upwards [ho.mem_nhds (by norm_num : (1 : ℝ) < (2 : ℂ).re)] with z hz
+      have hz' : (1 : ℝ) < (conj z).re := by simpa
+      change DirichletCharacter.completedLFunction χ⁻¹ z =
+        conj (DirichletCharacter.completedLFunction χ (conj z))
+      rw [hcomp _ (by linarith), hcomp _ (by linarith [hz']), map_mul, hGammaConj]
+      have h := LeanLab.HelfgottMajor.ZeroCount1623.LFunction_inv_conj χ (s := conj z) (by
+        intro he
+        rw [he, one_re] at hz'
+        exact (lt_irrefl _ hz'))
+      simp only [conj_conj] at h
+      rw [h]
+    funext z
+    exact hanG.eqOn_of_preconnected_of_eventuallyEq hanF isPreconnected_univ
+      (Set.mem_univ (2 : ℂ)) hev (Set.mem_univ z)
+  have hF0 := hleft (z := 0) (by simp)
+  have hF1 := hright χ hne (z := 1) (by norm_num)
+  have hG1 := hright χ⁻¹ hinv (z := 1) (by norm_num)
+  have hGder : deriv G 1 = conj (deriv F 1) := by
+    rw [hGfun]
+    exact (show HasDerivAt (fun z => conj (F (conj z))) (conj (deriv F 1)) 1 by
+      simpa [Function.comp_def] using (hF 1).hasDerivAt.conj_conj).deriv
+  have hGlog : logDeriv G 1 = conj (logDeriv F 1) := by
+    have hv : G 1 = conj (F 1) := by simp only [hGfun, map_one]
+    rw [logDeriv_apply, logDeriv_apply, hGder, hv, map_div₀]
+  have hCpow : Differentiable ℂ (fun z : ℂ => ((q : ℕ) : ℂ) ^ z) := by
+    fun_prop (disch := exact Or.inl hqc)
+  have hpLog : logDeriv P 1 = (Real.log (q : ℝ) : ℂ) := by
+    unfold P
+    have hn : ((q : ℕ) : ℂ) ^ ((1 : ℂ) - 1/2) ≠ 0 :=
+      Complex.cpow_ne_zero_iff.mpr (Or.inl hqc)
+    rw [logDeriv_fun_mul (f := fun z : ℂ => ((q : ℕ) : ℂ) ^ (z-1/2))
+      (g := fun _ : ℂ => χ.rootNumber) 1 hn hroot (by fun_prop (disch := exact Or.inl hqc))
+      (differentiableAt_const _)]
+    rw [logDeriv_fun_comp (f := fun z : ℂ => ((q : ℕ) : ℂ) ^ z)
+      (g := fun z : ℂ => z-1/2) (hCpow _) (by fun_prop), Complex.logDeriv_const_cpow hqc]
+    rw [show deriv (fun z : ℂ => z-1/2) 1 = 1 by simp, mul_one]
+    simp only [logDeriv_const, Pi.zero_apply, add_zero]
+    rw [show ((q : ℕ) : ℂ) = ((q : ℝ) : ℂ) by norm_cast, ← Complex.ofReal_log hq0.le]
+  have hFEFun : (fun z => F (1-z)) = (fun z => P z * G z) := funext hFE
+  have hdiffLog := logDeriv_fun_comp (f := F) (g := fun z : ℂ => 1-z)
+    (x := (1 : ℂ)) (hF _) (by fun_prop)
+  rw [hFEFun, logDeriv_fun_mul 1 (hPne 1) hG1 (hP 1) (hG 1), hpLog, hGlog] at hdiffLog
+  have hld : (logDeriv F 1).re = -(logDeriv F 0).re - Real.log (q : ℝ) := by
+    rw [show deriv (fun z : ℂ => 1-z) 1 = -1 by simp] at hdiffLog
+    have he := congrArg Complex.re hdiffLog
+    simp only [Complex.add_re, Complex.ofReal_re, Complex.conj_re, sub_self,
+      mul_neg, mul_one, Complex.neg_re] at he
+    linarith only [he]
+  let Z := {ρ : ℂ // F ρ = 0}
+  let J := Σ ρ : Z, Fin (analyticOrderNatAt F (ρ : ℂ))
+  have hstrip (z : ℂ) (hz : F z = 0) : 0 < z.re ∧ z.re < 1 := ((hzeros z).mp hz).2
+  obtain ⟨B, hB⟩ := LeanLab.Routes.HadamardOrderOne.hadamard_logDeriv_order_one
+    F hF hF0 (LeanLab.Zinoviev1997.completedLFunction_order_one χ hχ hne)
+  have hB0 : logDeriv F 0 = B := by simpa using (hB 0 hF0).2
+  have hpair (w : ℂ) (hw : F w ≠ 0) :
+      HasSum (fun i : J => 1/(w-(i.1:ℂ))+1/(i.1:ℂ)) (logDeriv F w-B) := by
+    convert (hB w hw).1.hasSum using 1
+    rw [(hB w hw).2]
+    ring
+  have hp1 := Complex.hasSum_re (hpair 1 hF1)
+  simp only [Complex.add_re] at hp1
+  have hnn0 (i : J) : 0 ≤ (1/(i.1:ℂ)).re := by
+    rw [one_div, Complex.inv_re]
+    exact div_nonneg (hstrip i.1 i.1.2).1.le (Complex.normSq_nonneg _)
+  have hnn1 (i : J) : 0 ≤ (1/(1-(i.1:ℂ))).re := by
+    rw [one_div, Complex.inv_re]
+    apply div_nonneg _ (Complex.normSq_nonneg _)
+    simp only [Complex.sub_re, Complex.one_re]
+    linarith [(hstrip i.1 i.1.2).2]
+  have hb : Summable (fun i : J => (1/(i.1:ℂ)).re) :=
+    Summable.of_nonneg_of_le hnn0 (fun i => le_add_of_nonneg_left (hnn1 i)) hp1.summable
+  have ha : Summable (fun i : J => (1/(1-(i.1:ℂ))).re) :=
+    Summable.of_nonneg_of_le hnn1 (fun i => le_add_of_nonneg_right (hnn0 i)) hp1.summable
+  have hord (z : ℂ) : analyticOrderNatAt F (1-conj z) = analyticOrderNatAt F z := by
+    have hg : AnalyticAt ℂ (fun w : ℂ => 1-w) (conj z) := by fun_prop
+    have hg' : deriv (fun w : ℂ => 1-w) (conj z) ≠ 0 := by simp
+    have he : F ∘ (fun w : ℂ => 1-w) = P * G := funext hFE
+    unfold analyticOrderNatAt
+    rw [← analyticOrderAt_comp_of_deriv_ne_zero (f := F) hg hg', he,
+      analyticOrderAt_mul (hP.analyticAt (conj z)) (hG.analyticAt (conj z)),
+      (hP.analyticAt (conj z)).analyticOrderAt_eq_zero.mpr (hPne _), zero_add, hGfun,
+      LeanLab.HelfgottMajor.ZeroCount1623.order_conj (hF.analyticAt z)]
+  let r (ρ : Z) : Z := ⟨1-conj (ρ : ℂ), by
+    rw [hFE, hGfun]
+    simp only [conj_conj, ρ.2, map_zero, mul_zero]⟩
+  have hinvol : Function.Involutive r := fun ρ => by
+    apply Subtype.ext
+    change 1 - conj (1-conj (ρ : ℂ)) = (ρ : ℂ)
+    simp
+  let e0 : Z ≃ Z := {
+    toFun := r
+    invFun := r
+    left_inv := hinvol
+    right_inv := hinvol }
+  let e : J ≃ J := Equiv.sigmaCongr e0 (fun ρ => finCongr (hord ρ).symm)
+  have he (i : J) : ((e i).1:ℂ) = 1-conj (i.1:ℂ) := rfl
+  have hab : (∑' i : J, (1/(1-(i.1:ℂ))).re) = ∑' i : J, (1/(i.1:ℂ)).re := by
+    calc
+      _ = ∑' i : J, (1 / ((e i).1 : ℂ)).re := by
+        apply tsum_congr
+        intro i
+        have hmap : conj (1 / (1 - (i.1:ℂ))) = 1 / (1 - conj (i.1:ℂ)) := by simp
+        simpa only [he, conj_re] using congrArg Complex.re hmap
+      _ = _ := by simpa only [Function.comp_def] using e.tsum_eq (fun i : J => (1/(i.1:ℂ)).re)
+  have hcancel : B.re + ∑' i : J, (1/(i.1:ℂ)).re = -Real.log (q : ℝ)/2 := by
+    have h := hp1.tsum_eq
+    rw [ha.tsum_add hb, hab] at h
+    simp only [Complex.sub_re, hld, hB0] at h
+    linarith
+  let s : ℂ := (2 : ℂ) + T*I
+  have hs : F s ≠ 0 := hright χ hne (by simp [s])
+  have hps := Complex.hasSum_re (hpair s hs)
+  have hsub := hps.sub hb.hasSum
+  have hsum : HasSum (fun i : J => (1/(s-(i.1:ℂ))).re)
+      ((logDeriv F s).re + 1/2 * Real.log q) := by
+    convert hsub using 1
+    · funext i
+      simp
+    · simp only [Complex.sub_re]
+      linarith
+  let m (ρ : _root_.nontrivZeros χ) := analyticOrderNatAt F (ρ : ℂ)
+  have hn (z : ℂ) : analyticOrderAt F z ≠ ⊤ := by
+    have han := hF.differentiableOn.analyticOnNhd isOpen_univ
+    have h := (han.exists_analyticOrderAt_ne_top_iff_forall isConnected_univ).mp
+      ⟨⟨0, Set.mem_univ _⟩, by
+        change analyticOrderAt F 0 ≠ ⊤
+        rw [(hF.analyticAt 0).analyticOrderAt_eq_zero.mpr hF0]
+        simp⟩
+    exact h ⟨z, Set.mem_univ _⟩
+  have hm (ρ : _root_.nontrivZeros χ) : 0 < m ρ :=
+    ENat.toNat_pos ((hF.analyticAt ρ).analyticOrderAt_ne_zero.mpr ((hzeros ρ).mpr ρ.2)) (hn ρ)
+  let e1 : _root_.nontrivZeros χ ≃ Z := {
+    toFun := fun ρ => ⟨ρ, (hzeros ρ).mpr ρ.2⟩
+    invFun := fun ρ => ⟨ρ, (hzeros ρ).mp ρ.2⟩
+    left_inv := fun ρ => by apply Subtype.ext; rfl
+    right_inv := fun ρ => by apply Subtype.ext; rfl }
+  let eJ : (Σ ρ : _root_.nontrivZeros χ, Fin (m ρ)) ≃ J :=
+    Equiv.sigmaCongr e1 (fun ρ => Equiv.refl _)
+  have hsum' : HasSum (fun i : (Σ ρ : _root_.nontrivZeros χ, Fin (m ρ)) =>
+      (1/(s-(i.1:ℂ))).re) ((logDeriv F s).re + 1/2 * Real.log q) := by
+    exact (eJ.hasSum_iff).mpr hsum
+  have hGrouped : HasSum (fun ρ : _root_.nontrivZeros χ => (m ρ : ℝ) * (1/(s-ρ)).re)
+      ((logDeriv F s).re + 1/2 * Real.log q) :=
+    hsum'.sigma fun ρ => by
+      simpa [Finset.sum_const, nsmul_eq_mul] using
+        (hasSum_fintype (fun _ : Fin (m ρ) => (1/(s-ρ)).re))
+  exact ⟨m, hm, hGrouped.summable, hGrouped.tsum_eq⟩
 
 /-- LEAF. Display 1.4 Hadamard factorization for L-function. -/
 theorem hadamard_product_L_function_bound {q : ℕ} [NeZero q] (hq : 3 ≤ q)

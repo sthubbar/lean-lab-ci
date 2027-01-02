@@ -349,5 +349,49 @@ theorem psiMod_grh_high_of_s145_leaves (hG : LeanLab.DERZ1997.GRH) {q l : ℕ} (
   · exact s145g_mid_range hG hq hl hu h
   · exact s145g_high_range hq hu h
 
+/-- Two terms from the explicit progression budget in Ernvall-Hytonen and Palojarvi,
+Theorem 3, p. 3, already exceed the required error at a point in the middle range of
+Zinoviev p. 341. AI wrote this Lean code. -/
+theorem ehp_thm3_two_terms_exceed_s145g_at_cutoff :
+    (10 ^ 9 : ℝ) ^ (0.37 : ℝ) < 16384 ∧ (16384 : ℝ) ≤ Real.sqrt (10 ^ 9) ∧
+      0.85 * Real.sqrt (10 ^ 9) * Real.log (10 ^ 9) ^ 2 <
+        (0.184 * Real.log 16384 + 8.250) * Real.sqrt (10 ^ 9) * Real.log (10 ^ 9) +
+          (5.314 * Real.log 16384 + 124.318) * Real.sqrt (10 ^ 9) := by
+  have hcut : (10 ^ 9 : ℝ) ^ (0.37 : ℝ) ≤ 10 ^ (4 : ℕ) := by
+    calc
+      ((10 : ℝ) ^ (9 : ℕ)) ^ (0.37 : ℝ) = (10 : ℝ) ^ ((9 : ℝ) * 0.37) := by
+        rw [Real.rpow_mul (by norm_num)]
+        simpa only [Nat.cast_ofNat] using
+          congrArg (fun y : ℝ => y ^ (0.37 : ℝ)) (Real.rpow_natCast (10 : ℝ) 9).symm
+      _ ≤ (10 : ℝ) ^ (4 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+      _ = (10 : ℝ) ^ (4 : ℕ) := Real.rpow_natCast _ _
+  refine ⟨hcut.trans_lt (by norm_num), ?_, ?_⟩
+  · exact (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+  let L := Real.log (10 ^ 9 : ℝ)
+  let K := Real.log (16384 : ℝ)
+  let S := Real.sqrt (10 ^ 9 : ℝ)
+  have hL0 : 0 < L := Real.log_pos (by norm_num)
+  have hL : L ≤ 21 := by
+    dsimp [L]
+    rw [Real.log_pow, Real.log_ten_eq]
+    norm_num only [Nat.cast_ofNat]
+    linarith [Real.log_two_lt_d9, Real.log_five_lt_d9]
+  have hK : 9 ≤ K := by
+    dsimp [K]
+    rw [show (16384 : ℝ) = (2 : ℝ) ^ (14 : ℕ) by norm_num, Real.log_pow]
+    norm_num only [Nat.cast_ofNat]
+    linarith [Real.log_two_gt_d9]
+  have hK0 : 0 ≤ K := by linarith
+  have hS : 0 < S := Real.sqrt_pos.mpr (by norm_num)
+  have hsq : L ^ 2 ≤ 21 * L := by
+    nlinarith only [mul_le_mul_of_nonneg_right hL hL0.le]
+  have hKL := mul_le_mul_of_nonneg_right hK hL0.le
+  have hscalar : 0.85 * L ^ 2 < (0.184 * K + 8.250) * L + (5.314 * K + 124.318) := by
+    nlinarith only [hsq, hKL, hL, hK]
+  have hscaled := mul_lt_mul_of_pos_right hscalar hS
+  change 0.85 * S * L ^ 2 <
+      (0.184 * K + 8.250) * S * L + (5.314 * K + 124.318) * S
+  nlinarith only [hscaled]
+
 end LeanLab.Zinoviev1997.State1546
 
