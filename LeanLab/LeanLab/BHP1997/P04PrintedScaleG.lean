@@ -6,6 +6,7 @@ import LeanLab.BHP1997.UpperCoefficientCore
 import LeanLab.BHP1997.S64LowExcCharNonprincipal
 import LeanLab.BHP1997.MeanValue132
 import LeanLab.BHP1997.Decomp132
+import LeanLab.BHP1997.P04PrintedScaleGMoment
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -319,24 +320,6 @@ theorem p04_piece_from_printed_51
   · refine le_trans (hC2 x h2x q hq hqQ z hz1 hz2) ?_
     exact mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h2M (sq_nonneg _)) hY0) hLA
-
-/-- LEAF: P0069 pages 43 and 49. Lemma 34 applies with the coefficient supported at one.
-The weighted moment uses the printed prefactor. The exceptional set obeys the page 3 count.
-CONDITIONAL on the cited Theorem 4 and Lemma 9. -/
-theorem p04_g_printed_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
-    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
-    ∃ E : ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
-      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ,
-        1 ≤ q → q ≤ sieveQ ε x →
-        ((E A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
-        ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E A x q).filter (· ≠ 1),
-          ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
-            ‖∑ m ∈ rightInterval ε x, (upperG ε (x ^ (11 / 20 + ε)) m : ℂ) * χ (m : ZMod q) /
-                (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
-              ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
-          C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
-            Real.log x ^ (-A') := by
-  sorry
 
 /-- P0069 page 53. The unchanged g window statement follows from the printed moment and Lemma 29.
 CONDITIONAL on `p04_g_printed_51` and `p04_nonprincipal_perron_energy`. -/

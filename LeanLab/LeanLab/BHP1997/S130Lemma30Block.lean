@@ -18,13 +18,16 @@ LEAF `l30s_G1_block`, HARD: 5.1 with G1 in place of G, page 45, cases j = 0 and 
 display 3.3 and Lemma 9 after the dyadic split d ~ D, r ~ R = Y/(ND).
 LEAF `l30s_G2_block`, HARD: 5.1 with G2 in place of G, page 45 last paragraph, from 3.3 and
 the coefficient sum of 4.13, with |t_gamma(l)| bounded by the band count, PROVED here as
-`l30s_tgamma_band` from the lab's `Decomp312a.fundamental_sifted_truncation`, with
+`l30s_tgamma_band` from the finite squarefree truncation inequality, with
 `l30s_upperRough_sifted`.
 New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1122Lemma34Leaves51
 import LeanLab.BHP1997.Decomp312a
+import LeanLab.BHP1997.Sifted312
+import LeanLab.BHP1997.Decomp312c
+import LeanLab.BHP1997.P04Lemma30Remainder
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -217,16 +220,39 @@ theorem l30s_upperRough_sifted (l : ℕ) (hl : 1 ≤ l) (w : ℝ) :
     simp only [key, hne, false_or]
 
 /-- P0069 page 44, the bound |t_gamma(l)| <= the number of d | l, d | P(w), gamma <= d < w gamma,
-for t_gamma(l) = psi(l, w) minus the Moebius sum truncated at gamma, from Lemma 15 of
-Heath-Brown as proved in the lab, `Decomp312a.fundamental_sifted_truncation`. The input to the
-G2 LEAF. PROVED. -/
+for t_gamma(l) equal to psi(l, w) minus the Moebius sum truncated at gamma.
+Apply the finite squarefree truncation inequality from Lemma 15 of Heath-Brown to the
+common divisors of l and the primorial. -/
 theorem l30s_tgamma_band (l : ℕ) (hl : 1 ≤ l) (w γ : ℝ) (hγ : 1 ≤ γ) :
     |upperRough l w - ∑ d ∈ (Thm2.primorialBelow w).divisors.filter
         (fun d : ℕ => d ∣ l ∧ (d : ℝ) ≤ γ), (ArithmeticFunction.moebius d : ℝ)| ≤
       (((Thm2.primorialBelow w).divisors.filter
         (fun d : ℕ => d ∣ l ∧ γ ≤ (d : ℝ) ∧ (d : ℝ) < γ * w)).card : ℝ) := by
-  rw [l30s_upperRough_sifted l hl w]
-  exact Decomp312a.fundamental_sifted_truncation l w γ hγ
+  let P := Thm2.primorialBelow w
+  let N := Nat.gcd l P
+  have hP : Squarefree P := Decomp312c.primorial_squarefree w
+  have hN : Squarefree N := Squarefree.squarefree_of_dvd (Nat.gcd_dvd_right _ _) hP
+  have hdivisors : P.divisors.filter (fun d => d ∣ l) = N.divisors := by
+    ext d
+    simp only [Finset.mem_filter]
+    constructor
+    · rintro ⟨hdP, hdl⟩
+      exact Nat.mem_divisors.mpr ⟨Nat.dvd_gcd hdl (Nat.dvd_of_mem_divisors hdP), hN.ne_zero⟩
+    · intro hd
+      have hdN := Nat.dvd_of_mem_divisors hd
+      exact ⟨Nat.mem_divisors.mpr ⟨hdN.trans (Nat.gcd_dvd_right _ _), hP.ne_zero⟩,
+        hdN.trans (Nat.gcd_dvd_left _ _)⟩
+  have hsmall : P.divisors.filter (fun d : ℕ => d ∣ l ∧ (d : ℝ) ≤ γ) =
+      N.divisors.filter (fun d : ℕ => (d : ℝ) ≤ γ) := by
+    rw [← Finset.filter_filter, hdivisors]
+  have hband : P.divisors.filter (fun d : ℕ => d ∣ l ∧ γ ≤ (d : ℝ) ∧ (d : ℝ) < γ * w) =
+      N.divisors.filter (fun d : ℕ => γ ≤ (d : ℝ) ∧ (d : ℝ) < γ * w) := by
+    rw [← Finset.filter_filter, hdivisors]
+  change |upperRough l w - ∑ d ∈ P.divisors.filter (fun d : ℕ => d ∣ l ∧ (d : ℝ) ≤ γ),
+      (ArithmeticFunction.moebius d : ℝ)| ≤ _
+  rw [l30s_upperRough_sifted l hl w, sifted_weight_primorial, hsmall, hband]
+  exact Decomp312c.squarefree_mobius_truncation N hN hγ (fun p hp hpd =>
+    Decomp312c.prime_lt_of_dvd_primorial hp (hpd.trans (Nat.gcd_dvd_right _ _)))
 
 /-- LEAF: P0069 page 45, proof of Lemma 30, "In the case j = 0 ... from (3.3) and Lemma 9 ...
 we obtain (5.1) with G1 in place of G", for one dyadic block n ~ 2^j with N as in 5.5, the
@@ -261,7 +287,9 @@ straightforward consequence of (3.3) and the estimate for the sum of the moduli 
 coefficients of G2 implicit in (4.13)", for one dyadic block n ~ 2^j, the contribution G2 of
 nl = m with coefficient a_n t_gamma(l), t_gamma(l) = psi(l, w) minus the Moebius sum over
 d | l, d | P(w), d <= gamma = x^(eps/2), page 44; 5.1 on page 43 with the page 19 set E and
-its size from page 3. Uniform in j. CONDITIONAL on the cited Theorem 4 and Lemma 9. HARD. -/
+its size from page 3. Uniform in j. CONDITIONAL on the cited Theorem 4 and Lemma 9. HARD.
+The divisor-subset bound and the finite truncation theorem supply this estimate.
+-/
 theorem l30s_G2_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -283,7 +311,12 @@ theorem l30s_G2_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  clear h4 h9
+  exact l30s_G2_weighted_bound_of_band l30s_tgamma_band hε hε8 a ha
+    (fun x j m => (m.divisors.filter (fun n : ℕ =>
+      (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε))).filter
+      (fun n : ℕ => Nat.log 2 n = j))
+    (fun _ _ _ => (Finset.filter_subset _ _).trans (Finset.filter_subset _ _))
 
 /-- P0069 page 44, Lemma 30 for one dyadic block: the exact statement of the leaf
 `l34L_f_block` of Prep1122Lemma34Leaves51. PROVED from the LEAFs `l30s_G1_block` and

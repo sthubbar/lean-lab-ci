@@ -10,6 +10,7 @@ is changed. AI wrote the Lean code. Goldbach is open.
 import LeanLab.BHP1997.Lemma34Glue51
 import LeanLab.BHP1997.UpD52IntegralGlue
 import LeanLab.BHP1997.UpD52PrincipalReflection
+import LeanLab.BHP1997.S130Lemma30Block
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -94,7 +95,9 @@ theorem upD52_split_block_G1_neg (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
   rw [upD52_principal_integral_reflect]
   exact hC x hx N hxN hN q hq1 hqQ
 
-/-- LEAF: the second part of the coefficient split of Lemma 30, the residual contribution G2, on the positive t range, bounded by the window kernel -/
+/-- P0069 pages 43 to 45, the G2 remainder of Lemma 30 on the positive
+principal range of display 5.2. The finite Möbius estimate and the
+verified hybrid mean square supply the bound. -/
 theorem upD52_split_block_G2_pos (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -106,7 +109,22 @@ theorem upD52_split_block_G2_pos (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Le
               (1 : DirichletCharacter ℂ q) (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
             ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2)) ≤
         C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) * Real.log x ^ (-A) := by
-  sorry
+  clear h4 h9
+  intro A hA
+  let U (_ : ℝ) (N m : ℕ) := m.divisors.filter (fun n : ℕ => N ≤ n ∧ n < 2 * N)
+  obtain ⟨C, hC⟩ := l30s_G2_weighted_subinterval_of_band l30s_tgamma_band hε hε8 a ha U
+    (fun _ _ _ => Finset.filter_subset _ _) A hA
+  refine ⟨max C 1, fun x hx N _ _ q hq hqQ => ?_⟩
+  have hx1 : 1 ≤ x := (le_max_right _ _).trans hx
+  have hY : 0 ≤ x ^ (11 / 20 + ε) := Real.rpow_nonneg (by linarith) _
+  have hL : 0 ≤ Real.log x := Real.log_nonneg hx1
+  have hm := hC x ((le_max_left _ _).trans hx) N q hq hqQ
+    ({1} : Finset (DirichletCharacter ℂ q))
+    (Real.exp (Real.log x ^ (1 / 3 : ℝ))) (x ^ (11 / 20 + ε)) (by linarith [Real.exp_pos (Real.log x ^ (1 / 3 : ℝ))]) le_rfl
+  rw [Finset.sum_singleton] at hm
+  refine hm.trans ?_
+  gcongr
+  exact le_max_left C 1
 
 /-- CONDITIONAL on Theorem 4, Lemma 9 and upD52_split_block_G2_pos.
 The negative principal Mellin tail equals the positive tail by reflection.
