@@ -1,4 +1,5 @@
 import LeanLab.ChirreHagen2025.DecompJ818
+import LeanLab.ChirreHagen2025.SPLIT_head_sum_bound_aux_k9x2
 /-!
 Split of the finite head sum estimate `DecompJ818.head_sum_bound` into concrete range pieces.
 AI wrote this Lean code. Goldbach is open.
@@ -2872,8 +2873,7 @@ theorem leaf_head_sum_range_100_10000 :
 theorem leaf_head_sum_range_10000_1000000 :
     (∑ p ∈ (Finset.Ico 10000 1000000).filter Nat.Prime,
       Real.log (p : ℝ) / (Real.sqrt (p : ℝ) * ((p : ℝ) - 1))) ≤ (0.01792498 : ℝ) := by
-  norm_num
-  sorry
+  exact leaf2_range_bound_k9x2
 /-- LEAF: the fourth range estimate for the finite head sum. The weighted sum over primes from 1000000 inclusive to 10000000 exclusive is at most 0.00136749. -/
 theorem leaf_head_sum_range_1000000_10000000 :
     (∑ p ∈ (Finset.Ico 1000000 10000000).filter Nat.Prime,
