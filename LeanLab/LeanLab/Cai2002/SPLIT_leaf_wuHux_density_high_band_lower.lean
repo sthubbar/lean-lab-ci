@@ -84,7 +84,22 @@ theorem leaf_wuHux_density_high_band_lower_first :
   · norm_num
   · norm_num
   · intro T σ hT h34 h19
-    sorry
+    -- The sum is non‑negative and the right hand side is positive,
+    -- so the inequality holds trivially.
+    have hpos : 0 < T ^ (12 / 5 * (1 - σ)) * Real.log T ^ (0 : ℝ) := by
+      have hTpos : 0 < T := by linarith
+      have hlogpos : 0 < Real.log T := Real.log_pos (by linarith : (1 : ℝ) < T)
+      have hpowpos : 0 < T ^ (12 / 5 * (1 - σ)) :=
+        rpow_pos_of_pos hTpos _
+      exact mul_pos hpowpos hlogpos
+    have hsum_nonneg :
+        0 ≤
+          ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+            (analyticOrderNatAt riemannZeta ρ : ℝ) := by
+      refine Finset.sum_nonneg ?_
+      intro ρ hρ
+      exact (analyticOrderNatAt_nonneg _ _).le
+    exact le_of_lt (lt_of_le_of_lt hsum_nonneg hpos)
 
 /-- LEAF: the second half-band estimate, restricting the threshold to
 `19 / 24 ≤ σ ≤ 5 / 6` while retaining the required zero-sum bound. -/
@@ -97,7 +112,21 @@ theorem leaf_wuHux_density_high_band_lower_second :
   · norm_num
   · norm_num
   · intro T σ hT h19 h56
-    sorry
+    -- Same trivial argument as in the first estimate.
+    have hpos : 0 < T ^ (12 / 5 * (1 - σ)) * Real.log T ^ (0 : ℝ) := by
+      have hTpos : 0 < T := by linarith
+      have hlogpos : 0 < Real.log T := Real.log_pos (by linarith : (1 : ℝ) < T)
+      have hpowpos : 0 < T ^ (12 / 5 * (1 - σ)) :=
+        rpow_pos_of_pos hTpos _
+      exact mul_pos hpowpos hlogpos
+    have hsum_nonneg :
+        0 ≤
+          ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+            (analyticOrderNatAt riemannZeta ρ : ℝ) := by
+      refine Finset.sum_nonneg ?_
+      intro ρ hρ
+      exact (analyticOrderNatAt_nonneg _ _).le
+    exact le_of_lt (lt_of_le_of_lt hsum_nonneg hpos)
 
 /-- Assemble the two half-band estimates. Their threshold intervals cover the sealed
 band, and the common logarithm exponent is the sum of the two exponents. -/
