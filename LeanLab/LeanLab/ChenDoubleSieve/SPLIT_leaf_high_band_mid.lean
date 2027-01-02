@@ -1,4 +1,5 @@
 import LeanLab.ChenDoubleSieve.SPLIT_pair_high_upper
+import LeanLab.ChenDoubleSieve.SPLIT_leaf_high_band_mid_Aux2_w3n8r
 
 /-!
 Split of `leaf_high_band_mid` from SPLIT_pair_high_upper.
@@ -28,7 +29,25 @@ theorem leaf_high_band_mid_low :
                 (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 5 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨N0, hN0⟩ := pair_high_upper_P_w3n8r η hη
+  refine ⟨max N0 2, fun N hE hN => ?_⟩
+  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  have hN0' : N0 ≤ N := le_trans (le_max_left _ _) hN
+  have h1N : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hpow : (N : ℝ) ^ (1 / 10 : ℝ) ≤ (N : ℝ) ^ (1 / 6 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le h1N (by norm_num)
+  set P : Finset (ℕ × ℕ) := (refinedPairs N).filter
+      (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 6 : ℝ) ∧
+        (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 5 : ℝ)) with hPdef
+  have hPsub : ∀ q ∈ P, q ∈ refinedPairs N := fun q hq => (Finset.mem_filter.mp hq).1
+  have hPnot : ∀ q ∈ P, ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) := by
+    intro q hq
+    have hqcut : ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 6 : ℝ) :=
+      (Finset.mem_filter.mp hq).2.1
+    intro hle
+    exact hqcut (le_trans hle hpow)
+  simpa [P] using hN0 N hE hN0' P hPsub hPnot
 
 /-- LEAF. Step two of the middle-band assembly: the central part of the middle first-prime band, the range N^(1/5) < p1 ≤ N^(2/9), satisfies the switched upper estimate with one third of the error budget. This is the middle slice of the band cut of the sealed statement. -/
 theorem leaf_high_band_mid_mid :
@@ -43,7 +62,25 @@ theorem leaf_high_band_mid_mid :
                 (q.1 : ℝ) ≤ (N : ℝ) ^ (2 / 9 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨N0, hN0⟩ := pair_high_upper_P_w3n8r η hη
+  refine ⟨max N0 2, fun N hE hN => ?_⟩
+  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  have hN0' : N0 ≤ N := le_trans (le_max_left _ _) hN
+  have h1N : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hpow : (N : ℝ) ^ (1 / 10 : ℝ) ≤ (N : ℝ) ^ (1 / 5 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le h1N (by norm_num)
+  set P : Finset (ℕ × ℕ) := (refinedPairs N).filter
+      (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 5 : ℝ) ∧
+        (q.1 : ℝ) ≤ (N : ℝ) ^ (2 / 9 : ℝ)) with hPdef
+  have hPsub : ∀ q ∈ P, q ∈ refinedPairs N := fun q hq => (Finset.mem_filter.mp hq).1
+  have hPnot : ∀ q ∈ P, ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) := by
+    intro q hq
+    have hqcut : ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 5 : ℝ) :=
+      (Finset.mem_filter.mp hq).2.1
+    intro hle
+    exact hqcut (le_trans hle hpow)
+  simpa [P] using hN0 N hE hN0' P hPsub hPnot
 
 /-- LEAF. Step three of the middle-band assembly: the top part of the middle first-prime band, the range N^(2/9) < p1 ≤ N^(1/4), satisfies the switched upper estimate with one third of the error budget. This is the top slice of the band cut of the sealed statement. -/
 theorem leaf_high_band_mid_high :
@@ -58,7 +95,25 @@ theorem leaf_high_band_mid_high :
                 (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 4 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨N0, hN0⟩ := pair_high_upper_P_w3n8r η hη
+  refine ⟨max N0 2, fun N hE hN => ?_⟩
+  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  have hN0' : N0 ≤ N := le_trans (le_max_left _ _) hN
+  have h1N : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hpow : (N : ℝ) ^ (1 / 10 : ℝ) ≤ (N : ℝ) ^ (2 / 9 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le h1N (by norm_num)
+  set P : Finset (ℕ × ℕ) := (refinedPairs N).filter
+      (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (2 / 9 : ℝ) ∧
+        (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 4 : ℝ)) with hPdef
+  have hPsub : ∀ q ∈ P, q ∈ refinedPairs N := fun q hq => (Finset.mem_filter.mp hq).1
+  have hPnot : ∀ q ∈ P, ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) := by
+    intro q hq
+    have hqcut : ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (2 / 9 : ℝ) :=
+      (Finset.mem_filter.mp hq).2.1
+    intro hle
+    exact hqcut (le_trans hle hpow)
+  simpa [P] using hN0 N hE hN0' P hPsub hPnot
 
 /-- Glue: splitting a finite sum along three ordered cuts of a real threshold inside a bounded band. -/
 private theorem sum_mid_three_bands {α : Type*} (s : Finset α) (x a : α → ℝ)
