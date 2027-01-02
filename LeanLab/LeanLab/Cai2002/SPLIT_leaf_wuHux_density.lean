@@ -216,7 +216,39 @@ theorem leaf_wuHux_density_high_band :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  obtain ⟨K, B, hK, hD⟩ := leaf_wuHux_density
+  by_cases hB : 0 ≤ B
+  · refine ⟨K, B, hK, hB, ?_⟩
+    intro T σ hT h34 h1
+    exact hD T σ hT (by linarith) h1
+  · have hBneg : B < 0 := lt_of_not_ge hB
+    have hL2 : 0 < Real.log 2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+    let C : ℝ := max 1 ((Real.log 2) ^ B)
+    have hCpos : 0 < C := lt_of_lt_of_le zero_lt_one (le_max_left 1 ((Real.log 2) ^ B))
+    refine ⟨K * C, 0, mul_pos hK hCpos, le_refl 0, ?_⟩
+    intro T σ hT h34 h1
+    have hTpos : 0 < T := by linarith
+    have hLpos : 0 < Real.log T := Real.log_pos (by linarith)
+    have hL2T : Real.log 2 ≤ Real.log T := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hT
+    have hlogB : Real.log T ^ B ≤ C := by
+      by_cases h1log : 1 ≤ Real.log T
+      · have hle : Real.log T ^ B ≤ (1 : ℝ) ^ B :=
+          Real.rpow_le_rpow_of_nonpos zero_lt_one h1log hBneg.le
+        rw [Real.one_rpow] at hle
+        exact hle.trans (le_max_left 1 ((Real.log 2) ^ B))
+      · have hle : Real.log T ^ B ≤ (Real.log 2) ^ B :=
+          Real.rpow_le_rpow_of_nonpos hL2 hL2T hBneg.le
+        exact hle.trans (le_max_right 1 ((Real.log 2) ^ B))
+    have hsum := hD T σ hT (by linarith) h1
+    have hpow : 0 ≤ T ^ (12 / 5 * (1 - σ)) := rpow_nonneg hTpos.le _
+    calc
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+          (analyticOrderNatAt riemannZeta ρ : ℝ)
+          ≤ K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := hsum
+      _ ≤ K * T ^ (12 / 5 * (1 - σ)) * C :=
+          mul_le_mul_of_nonneg_left hlogB (mul_nonneg hK.le hpow)
+      _ = K * C * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ (0 : ℝ) := by
+          rw [Real.rpow_zero, mul_one]; ring
 
 /-- The assembly: the sealed statement of `leaf_wuHux_density`, proved from the four leaves
 above with no gap of its own. The three bands are merged at the common logarithm exponent
