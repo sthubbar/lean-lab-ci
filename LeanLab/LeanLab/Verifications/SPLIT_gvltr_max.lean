@@ -10,6 +10,7 @@ full statement, and the five segments together cover the whole target range. The
 AI-written Lean code. Checked only by the Lean kernel.
 -/
 import LeanLab.Verifications.Statements
+import LeanLab.Verifications.Top50.MinGB1e9
 
 namespace LeanLab.Verifications
 
@@ -21,7 +22,8 @@ exhaustive verification behind the target bound; the split cuts the range of `n`
 consecutive pieces. -/
 theorem gvltr_max_leaf_low :
     ∀ n : ℕ, Even n → 4 ≤ n → n ≤ 10 ^ 9 → minGB n ≤ 2029 := by
-  sorry
+  intro n hn h4 hB
+  exact le_trans (LeanLab.Verifications.Top50.Bits.minGB_le_1789_upTo_1e9 n hn h4 hB) (by norm_num)
 
 /-- LEAF range segment 2 of 5: for every even `n` with `10 ^ 9 < n ≤ 5 * 10 ^ 9`, the least
 prime `minGB n` in a Goldbach partition is at most 2029. This is the second segment of the
