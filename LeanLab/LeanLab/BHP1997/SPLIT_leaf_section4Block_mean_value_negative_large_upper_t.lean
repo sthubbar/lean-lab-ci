@@ -12,14 +12,14 @@ a sum of absolute values of the polynomial over a well spaced set of heights in 
 sense of page 11, with all heights in one dyadic shell `[T/2, T]`, `T0 < T < T1`, as in
 3.37. The proof of 3.9 on page 12 opens with "by a simple dyadic argument". The passage
 from such shell sums to the integral 4.1 that Lemma 11 consumes is left implicit.
-This split proves that passage and leaves only the shell bound open:
+This split proves that passage using the shell bound from the dyadic pieces.
 
 * Glue `leaf_section4Block_mean_value_negative_large_upper_t_discretize`, PROVED: for a continuous nonnegative function, the integral
   over an interval is at most twice its sum over some finite one separated set of
   points of that interval.
 * Glue `leaf_section4Block_mean_value_negative_large_upper_t_dyadic`, PROVED: a sum over a finite set of points of `[1, H]` is at
   most `logb 2 H + 2` times a uniform bound for its sums over dyadic shells.
-* LEAF `leaf_section4Block_mean_value_negative_large_upper_t_well_spaced_shell`, Class HARD, the one open leaf: the bound 3.9 for this block over every
+* `leaf_section4Block_mean_value_negative_large_upper_t_well_spaced_shell`: the bound 3.9 for this block over every
   one separated set of heights of the range lying in one dyadic shell, from Lemma 10
   under its region hypothesis after the decomposition of page 27.
 * Glue: continuity in the height and the logarithm count, PROVED.
@@ -27,10 +27,9 @@ This split proves that passage and leaves only the shell bound open:
   the glue, with no sorry. The shell leaf is used at `A + 1`, the extra logarithm pays
   for the number of shells, and the constant becomes `8 |C|`.
 
-The parent keeps its own sorry, as this file imports it; folder convention, see
-STATEMENTS.md near line 3151. AI wrote the Lean code. Goldbach is open.
+The integral assembly uses the proved shell bound. AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value_negative_large
+import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value_negative_large_upper_t_well_spaced_shell
 
 namespace LeanLab.BHP1997.Decomp528a
 open Classical Filter DecompC165b Decomp312c
@@ -239,7 +238,7 @@ separated set `S` of heights in the parent range and in `[T/2, T]`, the sum over
 the block polynomial norms at `1/2 - i t` is `O (x^(1/2) (log x)^(-A))`, with the
 parent threshold, region, coefficient and modulus hypotheses. Smaller than the
 parent: no integral and one shell only. Not vacuous: met by the zero family.
-Class: HARD -/
+CONDITIONAL on Theorem 4 in the sealed statement. -/
 theorem leaf_section4Block_mean_value_negative_large_upper_t_well_spaced_shell
     (h4 : Thm4.Theorem4Paper) (B : ℝ) (hB : 0 ≤ B) :
     ∃ η : ℝ, 0 < η ∧ ∀ ε : ℝ, 0 < ε → ε < η →
@@ -257,7 +256,7 @@ theorem leaf_section4Block_mean_value_negative_large_upper_t_well_spaced_shell
                 (section4Block ε m n a b x k : ℂ) * χ (k : ZMod q) /
                   (k : ℂ) ^ Thm4.half (-t)‖) ≤
             C * x ^ (1 / 2 : ℝ) * Real.log x ^ (-A) := by
-  sorry
+  exact leaf_section4Block_mean_value_negative_large_upper_t_well_spaced_shell_split h4 B hB
 
 /-- Glue, PROVED. The integrand is continuous in the height: every index is a positive
 integer, so `(k : ℂ) ^ Thm4.half (-t)` is a nonvanishing continuous function of `t`,
