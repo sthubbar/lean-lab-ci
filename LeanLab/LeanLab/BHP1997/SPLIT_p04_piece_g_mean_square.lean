@@ -2084,6 +2084,8 @@ private theorem p04_piece_of_51
     exact mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h2M (sq_nonneg _)) hY0) hLA
 
+/-- P0069 page 53. Apply Lemma 29 to the g moment in display 5.1.
+CONDITIONAL on `p04_g_printed_51`. -/
 theorem p04_piece_g_mean_square_split
     (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) :
@@ -2100,13 +2102,6 @@ theorem p04_piece_g_mean_square_split
                 ((upperG ε (x ^ (11 / 20 + ε)) m : ℝ) : ℂ) * χ (m : ZMod q)‖ ^ 2 ≤
               C * ((q : ℝ) * sieveQ ε x) ^ 2 * x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
   exact p04_piece_of_51 (fun x m => upperG ε (x ^ (11 / 20 + ε)) m) (B := 0) hε
-    (p04_piece_g_divisor_bound ε)
-    (p04_piece_g_lemma34_51 h4 h9 hε hε8
-      (fun _ n => if n = 1 then (1 : ℝ) else 0)
-      (fun x m => upperG ε (x ^ (11 / 20 + ε)) m) (B := 0)
-      ⟨1, fun x n => by
-        rw [Real.rpow_zero, mul_one]
-        split_ifs <;> simp⟩
-      (fun x hx k hk => p04_piece_g_convolution hε8 x hx k hk))
+    (p04_piece_g_divisor_bound ε) (p04_g_printed_51_k983 h4 h9 hε hε8)
 
 end LeanLab.BHP1997.DecompC165d

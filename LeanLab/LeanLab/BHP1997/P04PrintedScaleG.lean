@@ -6,6 +6,7 @@ import LeanLab.BHP1997.UpperCoefficientCore
 import LeanLab.BHP1997.S64LowExcCharNonprincipal
 import LeanLab.BHP1997.MeanValue132
 import LeanLab.BHP1997.Decomp132
+import LeanLab.BHP1997.P04PrintedScaleGMoment
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -336,7 +337,7 @@ theorem p04_g_printed_51 (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact p04_g_printed_51_k983 h4 h9 hε hε8
 
 /-- P0069 page 53. The unchanged g window statement follows from the printed moment and Lemma 29.
 CONDITIONAL on `p04_g_printed_51` and `p04_nonprincipal_perron_energy`. -/
