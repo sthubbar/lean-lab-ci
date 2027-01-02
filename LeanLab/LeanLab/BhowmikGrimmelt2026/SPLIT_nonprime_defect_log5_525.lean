@@ -21,6 +21,7 @@ spare.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BhowmikGrimmelt2026.SPLIT_minor_bare_multi525
+import LeanLab.BhowmikGrimmelt2026.DefectPrimeCounterexample902
 
 namespace LeanLab.BhowmikGrimmelt2026
 
@@ -49,6 +50,31 @@ theorem defect_higher_power_coefficient_525 {ϕ : ℝ → ℝ} {M : ℝ} (hM : 0
             Sphi ϕ N α * ee (-(N * α))‖ ^ 2 ≤
       M ^ 4 * (X : ℝ) ^ (3 / 2 : ℝ) * Real.log X ^ 5 := by
   sorry
+
+/-! ## FALSE evidence -/
+
+/-- FALSE: `defect_higher_power_coefficient_525` is refuted by the existing
+counterexample `not_defect_higher_power_coefficient_525_943` from
+`DefectPrimeCounterexample902.lean`. That theorem negates the identical universal
+statement but written with `smoothedSumForDefect902` and `CircleOrth.ee`, both
+definitionally equal to `Sphi` and `ee` since each reduces to
+`Complex.exp (2 * Real.pi * Complex.I * x)`. The counterexample uses `X = 2^164`,
+`N = 2^157`, `ϑ = 0`, `M = 1` and a smoothing `ϕ` that selects two prime ranges,
+one beyond the cutoff `N`, which the paper's support hypothesis on page 25 would
+exclude. The minor arc integral is bounded below by a term of order `X^2` while
+the right hand side grows like `X^(3/2) (log X)^5`. -/
+lemma defect_higher_power_coefficient_525_false_t13861 :
+    ¬ (∀ {ϕ : ℝ → ℝ} {M : ℝ}, 0 ≤ M →
+        (∀ x, |ϕ x| ≤ M) → ∀ {X : ℕ}, 2 ≤ X → ∀ ϑ : ℝ,
+        ∀ {N : ℕ}, N ∈ Finset.Icc 1 X →
+        ‖∫ α in (0 : ℝ)..1,
+          if MajorArc X ((X : ℝ) ^ ϑ) α then 0 else
+            (Sphi ϕ N α -
+              (∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime),
+                ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n))) *
+            Sphi ϕ N α * ee (-(N * α))‖ ^ 2 ≤
+          M ^ 4 * (X : ℝ) ^ (3 / 2 : ℝ) * Real.log X ^ 5) :=
+  not_defect_higher_power_coefficient_525_943
 
 /-- LEAF: the per coefficient estimate for the prime part of the defect. Writing
 `S` for the full smoothed sum and `P` for its prime restricted part, the
