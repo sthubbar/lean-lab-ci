@@ -34,7 +34,40 @@ theorem leaf_dyadic_to_all_h4t9 :
       ∀ θ : ℝ, 0 < θ → θ < 1 → ∀ C : ℝ, 0 ≤ C →
         (∀ j : ℕ, f (2 ^ j) ≤ C * ((2 ^ j : ℝ) ^ θ)) →
           ∀ X : ℕ, 1 ≤ X → f X ≤ (C * (2 : ℝ) ^ θ) * (X : ℝ) ^ θ := by
-  sorry
+  intro f hmono θ hθ hθ1 C hC hdy X hX
+  let k := Nat.clog 2 X
+  have hX2 : X ≤ 2 ^ k := Nat.le_pow_clog (by norm_num) X
+  have h2k_le : 2 ^ k ≤ 2 * X := by
+    by_cases hx1 : X = 1
+    · subst X
+      simp [k]
+    · have h2 : 2 ≤ X := by omega
+      have hkpos : 0 < k := Nat.clog_pos (by norm_num) h2
+      have hpred : 2 ^ (Nat.clog 2 X).pred < X :=
+        Nat.pow_pred_clog_lt_self (by norm_num) h2
+      have hk : Nat.clog 2 X = (Nat.clog 2 X).pred + 1 :=
+        (Nat.succ_pred_eq_of_pos hkpos).symm
+      have hkpow : 2 ^ k = 2 * 2 ^ (Nat.clog 2 X).pred := by
+        have h := congrArg (fun t : ℕ => 2 ^ t)
+          (show k = (Nat.clog 2 X).pred + 1 from hk)
+        rw [h, pow_succ]
+        ring
+      rw [hkpow]
+      exact Nat.mul_le_mul_left 2 hpred.le
+  have h2kR : ((2 : ℝ) ^ k) ≤ 2 * (X : ℝ) := by
+    have hcast : ((2 : ℝ) ^ k) = ((2 ^ k : ℕ) : ℝ) := by norm_num [Nat.cast_pow]
+    rw [hcast]
+    exact_mod_cast h2k_le
+  have hrpow_le : ((2 : ℝ) ^ k) ^ θ ≤ (2 : ℝ) ^ θ * (X : ℝ) ^ θ := by
+    calc ((2 : ℝ) ^ k) ^ θ ≤ (2 * (X : ℝ)) ^ θ :=
+          Real.rpow_le_rpow (by positivity) h2kR hθ.le
+      _ = (2 : ℝ) ^ θ * (X : ℝ) ^ θ :=
+          Real.mul_rpow (by norm_num) (Nat.cast_nonneg X)
+  calc f X ≤ f (2 ^ k) := hmono X (2 ^ k) hX2
+    _ ≤ C * ((2 : ℝ) ^ k) ^ θ := hdy k
+    _ ≤ C * ((2 : ℝ) ^ θ * (X : ℝ) ^ θ) :=
+        mul_le_mul_of_nonneg_left hrpow_le hC
+    _ = (C * (2 : ℝ) ^ θ) * (X : ℝ) ^ θ := by ring
 
 /-- The Hardy-Littlewood GRH bound, assembled from the dyadic bound and the rounding
 estimate with no sorry. -/
