@@ -11,6 +11,7 @@ No paper error is claimed. AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.LowThetaModelTail
 import LeanLab.KumchevLiu2007.SPLIT_P13_termB
+import LeanLab.KumchevLiu2007.TermDLowThetaUpstream
 
 namespace LeanLab.KumchevLiu2007.Task768e
 
@@ -4750,11 +4751,11 @@ theorem outer_model_term_of_sqrt_length (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
   exact prime_pair_integral_le (sub_nonneg.mpr hYX) hY1 Set.inter_subset_left
     (S2star Y H P) (S2star_memLp_top _ _ _) hD.le (henergy H hH hwidth) hP n
 
-/-- LEAF: P0088 page 7 display 26, the fourth term of display 28 over M0, low theta2 slice. Class HARD.
-CITED. Hypothesis A1.2 for the primes, Siegel Walfisz in short intervals.
-Same body as BlockSplit628.block_inner_prime_correction on the low slice
-blocks; that existing leaf is closed only through the refuted
-prime_short_interval_character, so this piece is open. -/
+/-- P0088 page 7 display 26, the fourth term of display 28 over M0, low theta2 slice.
+No sorry of its own, design item Q3, 2027-01-01. CONDITIONAL ON the cited leaves
+psc_leaf_huxley_short and psc_leaf_siegel_walfisz_short, hypothesis A1.2 for the
+primes, through TermDLowThetaUpstream.lean. Same body as
+BlockSplit628.block_inner_prime_correction on the low slice blocks. -/
 theorem leaf_termD_low_theta :
     ∀ B : ℝ, 0 < B → ∀ ε : ℝ, 0 < ε → ε ≤ 5 / 6 → ∀ η : ℝ, 0 < η →
       ∃ C X0 : ℝ, 0 < C ∧ ∀ X H : ℝ,
@@ -4767,8 +4768,8 @@ theorem leaf_termD_low_theta :
           ‖(primeSum X (windowY X ε) α -
               S1star X (windowY X ε) H (Real.log X ^ B) α) *
             S2star (windowY X ε) H (Real.log X ^ B) α‖) ≤
-          C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) := by
-  sorry
+          C * Real.sqrt (windowY X ε) * (Real.log X ^ B) ^ (-(1 / 4 : ℝ)) :=
+  TermDUpstream.termD_low_theta
 
 /-- The Fourier factor has norm one. -/
 private theorem fourier_shift_memLp_top (k : ℤ) (c : ℝ) :

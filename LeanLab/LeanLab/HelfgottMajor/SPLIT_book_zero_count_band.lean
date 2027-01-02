@@ -111,12 +111,25 @@ here. -/
 theorem book_count_band_count_le (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) {T : ℝ}
     (hT : 1 ≤ T) (hband : (q : ℝ) * T ≤ 2 * Real.pi * Real.exp 1) :
     bookCount χ T ≤ 2.389 := by
-  refine book_count_band_count_le_of_top_count χ hχ hT hband ?_
-  -- The remaining input is the fixed-height band data: every primitive Dirichlet
-  -- L-function with `(q : ℝ) ≤ 2πe` has `bookCount χ (2πe) ≤ 2.389`. This is a verified
-  -- numerical zero count below height `2πe ≤ 17.09` (for `q = 1`: zeta has exactly one
-  -- zero below `17.09`, at height `14.1347`). Mathlib has no zero counting for Dirichlet
-  -- L-functions; see the BLOCKED line in PROGRESS.md.
+  have hq17 : q ≤ 17 := by
+    have h : q ≤ 17 := modulus_le_seventeen_t12956 hT hband
+    exact h
+  have hq_ne_2mod4 : q % 4 ≠ 2 := by
+    intro h
+    apply not_isPrimitive_of_mod_four_eq_two_t12956 χ h hχ
+  have hT_top : T ≤ 2 * Real.pi * Real.exp 1 := by
+    have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
+    have h1 : T ≤ (q : ℝ) * T := by nlinarith
+    linarith [hband]
+  -- The conductor is bounded by `17` and the height by `2πe / q ≤ 2πe < 17.08`, so the zeros
+  -- counted are those of one primitive `L`-function of conductor `q ≤ 17` below a fixed height.
+  -- Bounding their multiplicity requires a certified zero count for Dirichlet `L`-functions
+  -- below height `2πe`. No such result is available: Mathlib has no zero counting for
+  -- Dirichlet `L`-functions, and the lab's BMOR / band-count leaves
+  -- (`bennett_two_sided_zero_count`, `book_count_band_very_low_mult_le`,
+  -- `book_count_band_above_one_mult_le`) all carry open sorries. For `q = 1`,
+  -- `zeta_first_strip_zero_global` covers only height `≤ 14.2`, leaving `(14.2, 2πe]`
+  -- unproven. This is the missing analytic input.
   sorry
 
 /-- LEAF. Band sign of the main term: on `q * T ≤ 2πe` the argument of the logarithm is at

@@ -25,11 +25,17 @@ The third parent leaf, `leaf_principal_prime_count_level_exceeding_one`, is
 false as cut and is refuted on main by
 `principal_prime_count_level_exceeding_one_fails`; it is not split here.
 
+Re-cut q12 2027-01-01: the two HARD leaves `psc_leaf_siegel_walfisz_short` and
+`psc_leaf_huxley_short` are now proved, statements unchanged, from the one
+cited leaf `psc_leaf_pps1985`, Perelli, Pintz and Salerno 1985, the encoding
+`PPS1985Printed` of Halupczok2012/ShortSWPPS1985.lean. File sorry count 2 to 1.
+
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.KumchevLiu2007.Decomp556a
 import LeanLab.KumchevLiu2007.Kernel634Base
 import Mathlib.NumberTheory.Chebyshev
+import LeanLab.Halupczok2012.ShortSWPPS1985
 
 namespace LeanLab.KumchevLiu2007.Task556a
 
@@ -232,23 +238,6 @@ theorem psc_reciprocal_swap_bound (S : Finset ℕ) (X Y : ℝ) (hX : 0 < X)
     _ ≤ (2 * Y) * (2 * Y / X) := mul_le_mul_of_nonneg_right hc (by positivity)
     _ = 4 * Y ^ 2 / X := by ring
 
-/-- LEAF: P0088 page 15, Section 4 first paragraph, the short interval form of
-the Siegel Walfisz theorem, von Mangoldt weighted, for hypothesis A1.2 of page 5
-with a nonprincipal character of modulus at most `log X ^ B`.
-Class HARD. -/
-theorem psc_leaf_siegel_walfisz_short (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
-    (hε1 : ε ≤ 11 / 36) :
-    ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X : ℝ, X0 ≤ X →
-      ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
-      ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → ∀ u v : ℝ,
-        X - windowY X ε ≤ u → u ≤ v → v ≤ X →
-        ‖∑ m ∈ (primeWindow X (windowY X ε)).filter
-            (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
-            ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * χ m‖ ≤
-          C * windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) := by
-  -- HONEST REOPEN lrefresh 20261231: the earlier proof is removed, it rested on prime_short_interval_character, refuted in SPLIT_prime_short_interval_character.lean.
-  sorry
-
 /-- Elementary: for `δ > 0`, any constant times any power of `log X` is eventually
 below `X ^ δ`. Local copy so the Huxley leaf can use the window size facts. -/
 theorem psc_eventually_logpow_le_t12538 (δ A c : ℝ) (hδ : 0 < δ) :
@@ -425,11 +414,218 @@ theorem psc_huxley_small_subinterval_t12538 (B ε : ℝ) (hB : 0 < B) (hε : 0 <
     _ ≤ 2 * M := by linarith
     _ = _ := by dsimp only [M, L]; ring
 
+/-! ### Re-cut q12 2027-01-01: both HARD leaves from the one cited PPS1985 theorem
+
+The two HARD leaves of this file, `psc_leaf_siegel_walfisz_short` and
+`psc_leaf_huxley_short`, are proved below from the single cited leaf
+`psc_leaf_pps1985`, the Perelli, Pintz and Salerno 1985 theorem in the
+lab's encoding `PPS1985Printed` of Halupczok2012/ShortSWPPS1985.lean, which the
+Halupczok2012 route already takes as its named input. The proofs are the
+Recut914 and Recut928 assemblies of main, moved here so that the sealed leaves
+themselves lose their sorry. P0088 page 15 only needs moduli up to `log X ^ B`
+and the window exponent `7/12 + ε/2 > 7/12`, inside the printed PPS range. -/
+
+section PPS1985Route
+
+open LeanLab.Halupczok2012 LeanLab.Halupczok2012.ShortSiegelWalfisz Finset
+
+/-- LEAF: HARD. CITED. A. Perelli, J. Pintz and S. Salerno, Bombieri's theorem
+in short intervals. II. Inventiones Mathematicae 79, 1985, pages 1 to 9.
+Theorem on page 2 with display 1.1 on page 1, in the lab's encoding
+`PPS1985Printed`. https://doi.org/10.1007/BF01388653 -/
+theorem psc_leaf_pps1985 : PPS1985Printed := by
+  sorry
+
+/-- Elementary, from Recut914.shifted_window_interval. P0088 pages 5 and 15.
+Translate both endpoints by the same small amount to keep every integer of the
+half open subinterval and its length. -/
+theorem psc_pps_shifted_window (X Y u v : ℝ) (hX : 6 ≤ X) (hY : 4 * Y ≤ X)
+    (hu : X - Y ≤ u) (huv : u ≤ v) (hv : v ≤ X) :
+    ∃ z : ℝ, X / 2 < z ∧ z ≤ X ∧
+      (primeWindow X Y).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v) =
+        kRange z (v - u) := by
+  have hu0 : 0 ≤ u := by linarith
+  have hv0 : 0 ≤ v := hu0.trans huv
+  let δ := min (u + 1 - (⌈u⌉₊ : ℝ)) (v + 1 - (⌈v⌉₊ : ℝ)) / 2
+  have hδ0 : 0 < δ := by
+    exact half_pos (lt_min (sub_pos.mpr (Nat.ceil_lt_add_one hu0))
+      (sub_pos.mpr (Nat.ceil_lt_add_one hv0)))
+  have hδu : δ < u + 1 - (⌈u⌉₊ : ℝ) := by
+    dsimp only [δ] at hδ0 ⊢
+    linarith [min_le_left (u + 1 - (⌈u⌉₊ : ℝ)) (v + 1 - (⌈v⌉₊ : ℝ))]
+  have hδv : δ < v + 1 - (⌈v⌉₊ : ℝ) := by
+    dsimp only [δ] at hδ0 ⊢
+    linarith [min_le_right (u + 1 - (⌈u⌉₊ : ℝ)) (v + 1 - (⌈v⌉₊ : ℝ))]
+  have hδ1 : δ ≤ 1 := by linarith [Nat.le_ceil u]
+  refine ⟨u - δ, by linarith, by linarith, ?_⟩
+  have hcut (t : ℝ) (ht : δ < t + 1 - (⌈t⌉₊ : ℝ)) (m : ℕ) :
+      t - δ < (m : ℝ) ↔ t ≤ (m : ℝ) := by
+    constructor
+    · intro hm
+      by_contra! hmt
+      have hceil := Nat.lt_ceil.mpr hmt
+      have hsucc : ((m + 1 : ℕ) : ℝ) ≤ (⌈t⌉₊ : ℝ) := by
+        exact_mod_cast (Nat.succ_le_of_lt hceil)
+      push_cast at hsucc
+      linarith
+    · intro hm
+      linarith
+  have hright (m : ℕ) : (m : ℝ) ≤ v - δ ↔ (m : ℝ) < v := by
+    simpa only [not_lt, not_le] using not_congr (hcut v hδv m)
+  have hend : u - δ + (v - u) = v - δ := by ring
+  rw [Task556d.primeWindow_eq_Ico]
+  ext m
+  simp only [mem_filter, mem_Ico, Nat.ceil_le, Nat.lt_ceil, kRange, hend, mem_Icc,
+    zero_le, true_and, hcut u hδu m, hright m]
+  constructor
+  · rintro ⟨_, hmu, hmv⟩
+    have hmz := (hright m).mpr hmv
+    exact ⟨by exact_mod_cast hmz.trans (Nat.le_ceil (v - δ)), hmu, hmv⟩
+  · rintro ⟨_, hmu, hmv⟩
+    exact ⟨⟨hu.trans hmu, hmv.trans_le hv⟩, hmu, hmv⟩
+
+/-- Elementary, from Recut914.character_norm_le_of_progressions. P0088 page 15,
+from the progression errors of PPS1985 page 1 display 1.1 to a nonprincipal
+character: the norm costs at most one copy of the bound per residue class. -/
+theorem psc_pps_character_norm {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
+    {z h E : ℝ} (hz : 0 ≤ z) (hh : 0 ≤ h) (hE : 0 ≤ E)
+    (hAP : ∀ a : ℤ, Int.gcd a q = 1 → ppsTerm z h q a ≤ E) :
+    ‖∑ n ∈ kRange z h, ((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ) * χ n‖ ≤
+      (q : ℝ) * E := by
+  rw [Split398aMajorLeaves.kRange_eq_floor_Ioc hz hh]
+  have hid := character_interval_eq_sum_pps_errors χ (z := z) hh
+  rw [Split398aMajor.deltaChi, ite_eq_right hχ, zero_mul, sub_zero] at hid
+  rw [hid]
+  refine (norm_sum_le ..).trans ?_
+  calc
+    _ ≤ ∑ _ : ZMod q, E := by
+      apply sum_le_sum
+      intro a _
+      by_cases ha : IsUnit a
+      · have hacop : a.val.Coprime q :=
+          (ZMod.isUnit_iff_coprime a.val q).mp (by simpa using ha)
+        have hgc : Int.gcd (a.val : ℤ) q = 1 := by exact hacop
+        rw [norm_mul, Complex.norm_real]
+        exact (mul_le_of_le_one_left (abs_nonneg _) (χ.norm_le_one a)).trans (hAP _ hgc)
+      · rw [MulChar.map_nonunit χ ha, zero_mul, norm_zero]
+        exact hE
+    _ = (q : ℝ) * E := by rw [sum_const, nsmul_eq_mul, card_univ, ZMod.card]
+
+/-- From Recut928.pps1985_mod_one. PPS1985 page 2 theorem restricted to
+modulus one. CONDITIONAL on `psc_leaf_pps1985`. -/
+theorem psc_pps_mod_one {θ A : ℝ} (hθ : 7 / 12 < θ) (hθ1 : θ < 1) (hA : 0 < A) :
+    ∃ C > (0 : ℝ), ∀ᶠ X : ℝ in Filter.atTop, ∀ z : ℝ, X / 2 < z → z ≤ X →
+      ∀ h : ℝ, 0 ≤ h → h ≤ X ^ θ →
+        ppsTerm z h 1 0 ≤ C * X ^ θ * Real.log X ^ (-A) := by
+  obtain ⟨C, hC, hbound⟩ := pps1985_one_progression psc_leaf_pps1985 hθ hθ1.le hA
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [Filter.eventually_ge_atTop (1 : ℝ), hbound] with X hX hP z hz hzX h hh hhX
+  have hmod : (↑(1 : ℕ) : ℝ) ≤ X ^ (1 / 40 : ℝ) := by
+    simpa using Real.one_le_rpow hX (by norm_num : (0 : ℝ) ≤ 1 / 40)
+  exact hP 1 le_rfl hmod 0 (by decide) z hz hzX h hh hhX
+
+/-- Elementary, from Recut928.window_sum_eq_mod_one_progression. P0088 page 5
+hypothesis A1.2: the half open window sum of von Mangoldt weights is a modulus
+one progression sum on an interval of the same length. -/
+theorem psc_pps_window_sum_mod_one {X Y u v : ℝ}
+    (hX : 6 ≤ X) (hY : 4 * Y ≤ X)
+    (hu : X - Y ≤ u) (huv : u ≤ v) (hv : v ≤ X) :
+    ∃ z : ℝ, X / 2 < z ∧ z ≤ X ∧
+      (∑ n ∈ (primeWindow X Y).filter (fun n : ℕ => u ≤ (n : ℝ) ∧ (n : ℝ) < v),
+        (ArithmeticFunction.vonMangoldt n : ℝ)) = psiAP (z + (v - u)) 1 0 - psiAP z 1 0 := by
+  obtain ⟨z, hz, hzX, hset⟩ := psc_pps_shifted_window X Y u v hX hY hu huv hv
+  refine ⟨z, hz, hzX, ?_⟩
+  have hz0 : 0 ≤ z := by linarith
+  have hh := sub_nonneg.mpr huv
+  rw [hset, Split398aMajorLeaves.kRange_eq_floor_Ioc hz0 hh,
+    Resplit398c.psiAP_add_sub (z := z) hh 1 0]
+  simp only [Nat.cast_one, Int.modEq_one, Finset.filter_true]
+
+/-- Elementary, from Recut928.window_count_error_le_one: the integer count of a
+half open subinterval differs from its real length by at most one. -/
+theorem psc_pps_count_error {X Y u v : ℝ}
+    (hstart : 0 ≤ X - Y) (hu : X - Y ≤ u) (huv : u ≤ v) (hv : v ≤ X) :
+    |(((primeWindow X Y).filter
+        (fun n : ℕ => u ≤ (n : ℝ) ∧ (n : ℝ) < v)).card : ℝ) - (v - u)| ≤ 1 := by
+  have hinterval :
+      (primeWindow X Y).filter (fun n : ℕ => u ≤ (n : ℝ) ∧ (n : ℝ) < v) =
+        Ico ⌈u⌉₊ ⌈v⌉₊ := by
+    rw [Task556d.primeWindow_eq_Ico]
+    ext n
+    simp only [mem_filter, mem_Ico, Nat.ceil_le, Nat.lt_ceil]
+    exact ⟨And.right, fun h => ⟨⟨hu.trans h.1, h.2.trans_le hv⟩, h⟩⟩
+  rw [hinterval, Nat.card_Ico, Nat.cast_sub (Nat.ceil_mono huv)]
+  apply abs_le.mpr
+  have hu0 := hstart.trans hu
+  constructor
+  · linarith [Nat.ceil_lt_add_one hu0, Nat.le_ceil v]
+  · linarith [Nat.ceil_lt_add_one (hu0.trans huv), Nat.le_ceil u]
+
+/-- LEAF: P0088 page 15, Section 4 first paragraph, the short interval form of
+the Siegel Walfisz theorem, von Mangoldt weighted, for hypothesis A1.2 of page 5
+with a nonprincipal character of modulus at most `log X ^ B`.
+Class HARD. CONDITIONAL on `psc_leaf_pps1985` only, re-cut q12 2027-01-01:
+PPS at the window exponent and saving `6 B`, one log power `B` spent on the
+residue classes. -/
+theorem psc_leaf_siegel_walfisz_short (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
+    (hε1 : ε ≤ 11 / 36) :
+    ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X : ℝ, X0 ≤ X →
+      ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.log X ^ B →
+      ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → ∀ u v : ℝ,
+        X - windowY X ε ≤ u → u ≤ v → v ≤ X →
+        ‖∑ m ∈ (primeWindow X (windowY X ε)).filter
+            (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
+            ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * χ m‖ ≤
+          C * windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) := by
+  let θ : ℝ := 7 / 12 + ε / 2
+  have hθ : 7 / 12 < θ := by dsimp [θ]; linarith
+  have hθ1 : θ ≤ 1 := by dsimp [θ]; linarith
+  obtain ⟨C, hC, hPPS⟩ := pps1985_one_progression psc_leaf_pps1985 hθ hθ1
+    (by positivity : 0 < 6 * B)
+  obtain ⟨T, hT⟩ := Filter.eventually_atTop.mp hPPS
+  obtain ⟨Q, hQ⟩ := Filter.eventually_atTop.mp
+    (psc_eventually_logpow_le_t12538 (1 / 40) B 1 (by norm_num))
+  obtain ⟨W, hW, hwindow⟩ := psc_window_facts_t12538 B ε hB hε hε1
+  refine ⟨C, max W (max T Q), hC, (by norm_num : (2 : ℝ) ≤ 6).trans
+    (hW.trans (le_max_left _ _)), ?_⟩
+  intro X hX q hq hqB χ hχ u v hu huv hv
+  obtain ⟨hXW, hXTQ⟩ := max_le_iff.mp hX
+  obtain ⟨hXT, hXQ⟩ := max_le_iff.mp hXTQ
+  obtain ⟨hY, hY4, hL, -, -⟩ := hwindow X hXW
+  have hX6 := hW.trans hXW
+  have hLp : 0 < Real.log X := zero_lt_one.trans_le hL
+  have hqX : (q : ℝ) ≤ X ^ (1 / 40 : ℝ) := hqB.trans (by simpa using hQ X hXQ)
+  have hlen : v - u ≤ X ^ θ := by
+    change v - u ≤ windowY X ε
+    linarith
+  obtain ⟨z, hz, hzX, hinterval⟩ :=
+    psc_pps_shifted_window X (windowY X ε) u v hX6 hY4 hu huv hv
+  let : NeZero q := ⟨by omega⟩
+  have hAP (a : ℤ) (ha : Int.gcd a q = 1) :
+      ppsTerm z (v - u) q a ≤ C * windowY X ε * Real.log X ^ (-(6 * B)) :=
+    hT X hXT q hq hqX a ha z hz hzX (v - u) (sub_nonneg.mpr huv) hlen
+  have hE : 0 ≤ C * windowY X ε * Real.log X ^ (-(6 * B)) :=
+    mul_nonneg (mul_nonneg hC.le (zero_le_one.trans hY)) (Real.rpow_nonneg hLp.le _)
+  have hnorm := psc_pps_character_norm χ hχ (by linarith : 0 ≤ z)
+    (sub_nonneg.mpr huv) hE hAP
+  have hlog : (Real.log X ^ B) ^ (-5 : ℤ) = Real.log X ^ (-(5 * B)) := by
+    rw [← Real.rpow_mul_intCast hLp.le, show B * ((-5 : ℤ) : ℝ) = -(5 * B) by norm_num; ring]
+  rw [hinterval]
+  calc
+    _ ≤ (q : ℝ) * (C * windowY X ε * Real.log X ^ (-(6 * B))) := hnorm
+    _ ≤ Real.log X ^ B * (C * windowY X ε * Real.log X ^ (-(6 * B))) :=
+      mul_le_mul_of_nonneg_right hqB hE
+    _ = C * windowY X ε * (Real.log X ^ B * Real.log X ^ (-(6 * B))) := by ring
+    _ = _ := by rw [hlog, ← Real.rpow_add hLp, show B + -(6 * B) = -(5 * B) by ring]
+
+end PPS1985Route
+
 /-- LEAF: P0088 page 15, Section 4 first paragraph, Huxley's theorem on primes
 in short intervals, von Mangoldt weighted: on every subinterval of the window
 `I1` of length `X ^ (7/12 + ε/2)` the von Mangoldt sum equals the number of
 integers up to a saving of any power of `log X`.
-Class HARD. -/
+Class HARD. CONDITIONAL on `psc_leaf_pps1985` only, re-cut q12 2027-01-01. -/
 theorem psc_leaf_huxley_short (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
     (hε1 : ε ≤ 11 / 36) :
     ∃ C X0 : ℝ, 0 < C ∧ 2 ≤ X0 ∧ ∀ X : ℝ, X0 ≤ X →
@@ -438,24 +634,59 @@ theorem psc_leaf_huxley_short (B ε : ℝ) (hB : 0 < B) (hε : 0 < ε)
             (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v),
             ((ArithmeticFunction.vonMangoldt m : ℝ) - 1)| ≤
           C * windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) := by
-  obtain ⟨Xw, hXw, hF⟩ := psc_window_facts_t12538 B ε hB hε hε1
-  obtain ⟨Xs, hXs, hsmall⟩ := psc_huxley_small_subinterval_t12538 B ε hB hε hε1
-  refine ⟨2, max Xw Xs, by norm_num,
-    (show (2 : ℝ) ≤ 6 from by norm_num).trans (hXw.trans (le_max_left _ _)), ?_⟩
+  -- Re-cut q12 2027-01-01, the Recut928 assembly: PPS1985 at modulus one with
+  -- translated endpoints, one unit for integer count against real length.
+  -- CONDITIONAL on `psc_leaf_pps1985` only.
+  let θ : ℝ := 7 / 12 + ε / 2
+  have hθ : 7 / 12 < θ := by dsimp [θ]; linarith
+  have hθ1 : θ < 1 := by dsimp [θ]; linarith
+  obtain ⟨C, hC, hPPS⟩ := psc_pps_mod_one hθ hθ1 (by positivity : 0 < 5 * B)
+  obtain ⟨T, hT⟩ := Filter.eventually_atTop.mp hPPS
+  obtain ⟨W, hW, hwindow⟩ := psc_window_facts_t12538 B ε hB hε hε1
+  refine ⟨C + 1, max W T, by positivity, by linarith [le_max_left W T], ?_⟩
   intro X hX u v hu huv hv
-  have hXw' : Xw ≤ X := (le_max_left _ _).trans hX
-  have hXs' : Xs ≤ X := (le_max_right _ _).trans hX
-  obtain ⟨hY1, hY4, hL, -, -⟩ := hF X hXw'
-  by_cases hw : v - u ≤ windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) / Real.log X
-  · exact hsmall X hXs' u v hu huv hv hw
-  · have hstart : 0 < X - windowY X ε := by linarith
-    have hid := psc_centered_sum_eq_psi_difference_t12538 hstart hu huv hv
-    dsimp only at hid
-    rw [hid]
-    -- Remaining: Huxley short interval cancellation for Chebyshev psi on
-    -- intervals of length at least the target scale. Mathlib 4.35 supplies
-    -- only long interval Chebyshev bounds and the weak PNT psi x / x -> 1.
-    sorry
+  obtain ⟨hXW, hXT⟩ := max_le_iff.mp hX
+  obtain ⟨_, hY4, hL, _, hsave⟩ := hwindow X hXW
+  have hX6 := hW.trans hXW
+  have hstart : 0 ≤ X - windowY X ε := by linarith
+  have hh : v - u ≤ X ^ θ := by
+    change v - u ≤ windowY X ε
+    linarith
+  obtain ⟨z, hz, hzX, hsum⟩ := psc_pps_window_sum_mod_one hX6 hY4 hu huv hv
+  have hlog : (Real.log X ^ B) ^ (-5 : ℤ) = Real.log X ^ (-(5 * B)) := by
+    rw [← Real.rpow_mul_intCast (zero_le_one.trans hL),
+      show B * ((-5 : ℤ) : ℝ) = -(5 * B) by norm_num; ring]
+  have hmain := hT X hXT z hz hzX (v - u) (sub_nonneg.mpr huv) hh
+  have hprog : |LeanLab.Halupczok2012.psiAP (z + (v - u)) 1 0 -
+      LeanLab.Halupczok2012.psiAP z 1 0 - (v - u)| ≤
+      C * windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) := by
+    rw [show windowY X ε = X ^ θ from rfl, hlog]
+    simpa only [LeanLab.Halupczok2012.ppsTerm, Nat.totient_one, Nat.cast_one, div_one]
+      using hmain
+  have hM : 1 ≤ windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) := calc
+    1 ≤ 6 * Real.sqrt X := by linarith [Real.one_le_sqrt.mpr (show 1 ≤ X by linarith)]
+    _ ≤ 6 * Real.sqrt X * Real.log X ^ (2 : ℕ) :=
+      le_mul_of_one_le_right (by positivity) (one_le_pow₀ hL)
+    _ ≤ _ := hsave
+  let S := (primeWindow X (windowY X ε)).filter (fun m : ℕ => u ≤ (m : ℝ) ∧ (m : ℝ) < v)
+  have hcard : |v - u - (S.card : ℝ)| ≤ 1 := by
+    rw [abs_sub_comm]
+    exact psc_pps_count_error hstart hu huv hv
+  change |∑ m ∈ S, ((ArithmeticFunction.vonMangoldt m : ℝ) - 1)| ≤ _
+  rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_one]
+  change |(∑ m ∈ S, (ArithmeticFunction.vonMangoldt m : ℝ)) - (S.card : ℝ)| ≤ _
+  change (∑ m ∈ S, (ArithmeticFunction.vonMangoldt m : ℝ)) = _ at hsum
+  rw [hsum]
+  calc
+    _ = |(LeanLab.Halupczok2012.psiAP (z + (v - u)) 1 0 -
+          LeanLab.Halupczok2012.psiAP z 1 0 - (v - u)) + (v - u - (S.card : ℝ))| := by
+      congr 1
+      ring
+    _ ≤ C * windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) + 1 :=
+      (abs_add_le ..).trans (add_le_add hprog hcard)
+    _ ≤ C * windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) +
+        windowY X ε * (Real.log X ^ B) ^ (-5 : ℤ) := add_le_add_right hM _
+    _ = _ := by ring
 
 /-! ### Elementary helpers for the three MEDIUM leaves, AI written -/
 

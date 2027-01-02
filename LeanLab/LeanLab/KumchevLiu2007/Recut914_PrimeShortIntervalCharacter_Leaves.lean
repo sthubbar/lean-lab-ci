@@ -17,9 +17,11 @@ open scoped Classical
 /-- LEAF: HARD. CITED. A. Perelli, J. Pintz and S. Salerno,
 Bombieri's theorem in short intervals. II. Inventiones Mathematicae 79,
 1985, pages 1 to 9. Theorem on page 2 with display 1.1 on page 1.
-https://doi.org/10.1007/BF01388653 -/
-theorem pps1985 : PPS1985Printed := by
-  sorry
+https://doi.org/10.1007/BF01388653
+Re-cut q12 2027-01-01: the one cited copy now lives in
+PrimeShortIntervalCharacter_Leaves as `Task556a.psc_leaf_pps1985`. -/
+theorem pps1985 : PPS1985Printed :=
+  LeanLab.KumchevLiu2007.Task556a.psc_leaf_pps1985
 
 /-- LEAF: EASY. P0088 pages 5 and 15, interval conventions.
 Translate both endpoints by the same small amount to retain every integer
