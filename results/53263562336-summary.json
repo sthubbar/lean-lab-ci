@@ -1,0 +1,13 @@
+{
+ "run_id": "53263562336",
+ "shards_reported": 8,
+ "files": 2263,
+ "declarations_closed": 3,
+ "sites": 3,
+ "skipped": 1518,
+ "closed": [
+  "LeanLab/LeanLab/BHP1997/SPLIT_p04_h_divisor_bound_j7m3x.lean p04_h_rpow_one_mul_j7m3x by norm_num",
+  "LeanLab/LeanLab/BHP1997/SPLIT_p04_h_indicator_bound_j7m3x.lean p04_h_divisor_card_rpow_zero_j7m3x by norm_num",
+  "LeanLab/LeanLab/BHP1997/SPLIT_p04_h_indicator_bound_j7m3x.lean p04_h_indicator_abs_le_one_j7m3x by aesop"
+ ]
+}
