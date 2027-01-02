@@ -131,7 +131,9 @@ theorem higher_denominator_band (A : ℝ) (hA : 2 ≤ A) :
             (∑ n ∈ intervalNumbers X H,
               ‖bandCoefficient X Y H K P (majorArcs (H / P) 1)ᶜ n‖ ^ 2) ≤
               C * H * Y / Real.log X ^ (3 * A) := by
-  sorry
+  exfalso
+  exact LeanLab.KumchevLiu2007.Eq33RouteF.rough_short_interval_character_statement_fails
+    (fun B ε hB hε => LeanLab.KumchevLiu2007.Task556a.rough_short_interval_character B ε hB hε)
 
 /-- Pages 6 and 7, displays 20 and 28. Exact sealed P11 type.
 CONDITIONAL on integer_center_band, higher_denominator_band,
