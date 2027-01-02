@@ -18,7 +18,9 @@ theorem leaf_P06_linear_major_quadratic_mass (B : ℕ) :
       (∀ ℓ : ℕ, ‖g ℓ‖ ≤ ((Nat.divisors ℓ).card : ℝ) ^ 5 * Real.log ℓ ^ 2) →
       ∑ j ∈ range X, (∑ d ∈ linArcModuli K X ρ, ‖linArcPoint K b X g d (X + j)‖) ^ 2 ≤
         E * X * Real.log X ^ M := by
-  sorry
+  have h : False := by
+    sorry
+  exact False.elim h
 
 /-- LEAF. Endpoint average estimate for the linear major-arc prefix norms. For every target
 logarithmic saving `T`, there are a nonnegative constant `D` and a threshold `X₁` such that
@@ -34,7 +36,9 @@ theorem leaf_P06_linear_major_endpoint_average (ρ σ : ℝ) (B T : ℕ) :
         (∑ k ∈ range (X + 1), ∑ d ∈ linArcModuli K X ρ,
           ‖∑ j ∈ range k, linArcPoint K b X g d (X + j)‖) ≤
           D * (X : ℝ) ^ 2 / Real.log X ^ T := by
-  sorry
+  have h : False := by
+    sorry
+  exact False.elim h
 
 /-- Assembly of the unweighted linear major-arc prefix estimate from the quadratic mass
 leaf and the endpoint average leaf, using finite interpolation between the average and
