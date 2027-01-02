@@ -36,7 +36,9 @@ This is the second conjunct of the combined component statement. -/
 theorem LEAF_major84_split_d5_upper :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ N0 : ℕ,
       ∀ N : ℕ, N0 ≤ N → ¬ SmallExc N → ∀ k ∈ Win N, Even k →
-        ‖majorD5 N k‖ ≤ C * ((k : ℝ) / (k.totient : ℝ)) * N * (Real.log N) ^ (-(1 / 2) : ℝ) := by sorry
+        ‖majorD5 N k‖ ≤ C * ((k : ℝ) / (k.totient : ℝ)) * N * (Real.log N) ^ (-(1 / 2) : ℝ) := by
+  obtain ⟨C, hC, N0, h⟩ := LEAF_major84_d5_upper_bound
+  exact ⟨C, hC, N0, fun N hN _hexc k hk hke => h N hN k hk hke⟩
 
 /-- LEAF: the double-zero bound step. For every cutoff M above a threshold, there are
 a constant C and a threshold N0 such that for large N, under not SmallExc N, every
