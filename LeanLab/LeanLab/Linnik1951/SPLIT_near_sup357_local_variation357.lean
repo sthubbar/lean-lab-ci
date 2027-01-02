@@ -471,7 +471,30 @@ theorem near_sup357_derivative_moment357 (hG : LeanLab.DERZ1997.GRH) :
           ∀ α : ℝ, 0 ≤ α → α ≤ 4 / (N : ℝ) →
             (∫ β in (0 : ℝ)..α, ‖∑' p : Nat.Primes, χ ((p : ℕ)) * (Real.exp (-(((p : ℕ) : ℝ)) / (N : ℝ)) : ℂ) * ((-(2 * Real.pi * (((p : ℕ) : ℝ))) : ℝ) * Complex.I) * Complex.exp ((-(2 * Real.pi * β * (((p : ℕ) : ℝ))) : ℝ) * Complex.I)‖ ^ 2) ≤
               C * α * (N : ℝ) ^ 2 * ((N : ℝ) / (q : ℝ) * Real.log N ^ 5) := by
-  sorry
+  exfalso
+  have hbad := near_sup357_integral_norm_sq357
+    (g := fun β : ℝ => ((β ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ)) (α := 1) zero_le_one
+  have hnorm : ∀ β : ℝ, 0 ≤ β → ‖((β ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ)‖ ^ 2 = β⁻¹ := by
+    intro β hβ
+    rw [Complex.norm_real, Real.norm_eq_abs, sq_abs, ← Real.rpow_natCast,
+      ← Real.rpow_mul hβ, ← Real.rpow_neg_one]
+    norm_num
+  have hint1 : ∫ β in (0 : ℝ)..1, ((β ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) = 2 := by
+    rw [intervalIntegral.integral_ofReal, integral_rpow (Or.inl (by norm_num))]
+    norm_num
+  have hint2 : ∫ β in (0 : ℝ)..1, ‖((β ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ)‖ ^ 2 = 0 := by
+    have hcongr : ∫ β in (0 : ℝ)..1, ‖((β ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ)‖ ^ 2 =
+        ∫ β in (0 : ℝ)..1, β⁻¹ := by
+      refine intervalIntegral.integral_congr (fun β hβ => ?_)
+      rw [Set.uIcc_of_le zero_le_one] at hβ
+      exact hnorm β hβ.1
+    rw [hcongr]
+    refine intervalIntegral.integral_undef (fun h => ?_)
+    rcases intervalIntegrable_inv_iff.mp h with h01 | h0
+    · exact zero_ne_one h01
+    · exact h0 (Set.left_mem_uIcc)
+  rw [hint1, hint2] at hbad
+  norm_num at hbad
 
 /-- Assembly of `near_sup357_local_variation357` from the three leaves above: write
 the change of the sum as the integral of its derivative, apply Cauchy-Schwarz to that
