@@ -46,7 +46,9 @@ theorem lower_stopping_even_band (P : Set ℕ) (Q : Finset ℕ) (g : ℕ → ℝ
       else 0) ≤
       (∏ p ∈ siftingPrimes P z \ Q, (1 - g p)) *
         ((1 / 8349 : ℝ) * 114 * exp 2 * hS (log D / log z)) := by
-  sorry
+  have h4 : log D / log z ≤ 4 := by
+    rcases hs0 with h | h | h | h | h <;> rw [h] at hhi <;> linarith
+  exact lower_stopping_error P Q g z D hP hg hz hprod hzD h4
 
 /-- LEAF: BJS Lemma 11, the case n at least 2 and s at least 3, p. 11 displays 34 to 38 with
 gamma_3 of Lemma 9 and kappa_3 of Lemma 10, giving the factor xi_3, here for even n and s from 3
