@@ -1,0 +1,194 @@
+{
+ "run_id": "53224010775",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "258372e018d4cf04c66ff0002ce223fe89eef34f",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "LanguascoPintzZaccagnini2007",
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/DecompF10192.lean",
+   "declaration": "leaf_main_inequality",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 85,
+   "old": "    (\u03c7.conductor : \u211d) * (|s.im| + 3) < (N : \u211d) ^ (1 / 2 : \u211d) := by sorry",
+   "new": "    (\u03c7.conductor : \u211d) * (|s.im| + 3) < (N : \u211d) ^ (1 / 2 : \u211d) := by\n      have hz := leaf_z_lt_half q hq \u03c7 h\u03c7 \u03b3 l \u03b7 \u03b8 hl h\u03b7 h\u03b8 s hs N M hNY hNd hNM hM2 hMZ\n      have hrad : 1 \u2264 (\u220f p \u2208 q.primeFactors, p : \u2115) := by\n        refine Nat.pos_of_ne_zero (Finset.prod_ne_zero_iff.mpr ?_)\n        intro p hp\n        exact (Nat.prime_of_mem_primeFactors hp).ne_zero\n      have hN2 : 2 \u2264 N := by\n        have hpow : 1 \u2264 (\u220f p \u2208 q.primeFactors, p : \u2115) ^ 100 := Nat.one_le_pow _ _ hrad\n        omega\n      have hcpos : 0 < \u03c7.conductor := Nat.pos_of_dvd_of_pos \u03c7.conductor_dvd_level (by omega : 0 < q)\n      have hApos : 0 < (\u03c7.conductor : \u211d) * (|s.im| + 3) := by\n        have hc0 : (0 : \u211d) < (\u03c7.conductor : \u211d) := by exact_mod_cast hcpos\n        have habs := abs_nonneg s.im\n        positivity\n      have hNpos : (0 : \u211d) < (N : \u211d) := by exact_mod_cast (by omega : 0 < N)\n      have hN1 : (1 : \u211d) < (N : \u211d) := by exact_mod_cast (by omega : 1 < N)\n      have hlogN : 0 < Real.log (N : \u211d) := Real.log_pos hN1\n      rw [iwZexp1129, div_lt_iff\u2080 hlogN] at hz\n      have hlog : Real.log ((\u03c7.conductor : \u211d) * (|s.im| + 3)) <\n          Real.log ((N : \u211d) ^ (1 / 2 : \u211d)) := by\n        rw [Real.log_rpow hNpos]\n        linarith\n      exact (Real.log_lt_log_iff hApos (Real.rpow_pos_of_pos hNpos _)).mp hlog",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/BhowmikGrimmelt2026/SPLIT_mv_no_siegel150.lean",
+   "result": "0 sites closed",
+   "seconds": 379
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottArcs/Statements.lean",
+   "result": "0 sites closed",
+   "seconds": 1761
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/SPLIT_split_prime_spread_pair_correlation_k9v4.lean",
+   "result": "0 sites closed",
+   "seconds": 1071
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler.lean",
+   "result": "0 sites closed",
+   "seconds": 669
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/SPLIT_leaf_wu_R2_case1_general_coprime_removal.lean",
+   "result": "0 sites closed",
+   "seconds": 1654
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF9945.lean",
+   "result": "0 sites closed",
+   "seconds": 644
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_schur_kernel_comparison561.lean",
+   "result": "0 sites closed",
+   "seconds": 229
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_residue_log_derivative_bound.lean",
+   "result": "0 sites closed",
+   "seconds": 751
+  },
+  {
+   "file": "LeanLab/LeanLab/LanguascoPintzZaccagnini2007/DecompF10192.lean",
+   "result": "1 sites closed",
+   "seconds": 1075
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/S130UpD52Wellspaced.lean",
+   "result": "0 sites closed",
+   "seconds": 368
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/PrimitivePsiShortLeaf870.lean",
+   "result": "0 sites closed",
+   "seconds": 130
+  },
+  {
+   "file": "LeanLab/LeanLab/task7988/EndpointRealZeroLeaves.lean",
+   "result": "0 sites closed",
+   "seconds": 474
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_mean_square_low_z_principal.lean",
+   "result": "0 sites closed",
+   "seconds": 778
+  }
+ ],
+ "summary": {
+  "requests": 43,
+  "http429": 3,
+  "http_other": 0,
+  "empty": 9,
+  "tried": 25,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 13,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 0,
+  "seconds": 9998
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 8,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 17,
+   "errors": 8,
+   "http429": 2,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 4,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 959.197639465332,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 6,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 11,
+   "errors": 8,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 7,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 8,
+   "errors": 2,
+   "http429": 1,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 73125
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
