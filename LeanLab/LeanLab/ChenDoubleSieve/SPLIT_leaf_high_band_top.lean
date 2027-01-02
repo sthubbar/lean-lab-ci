@@ -30,7 +30,24 @@ theorem leaf_high_band_top_fourth_third :
                 (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 3 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨N0, hN0⟩ := pair_high_upper_P_z9x4r2 η hη
+  refine ⟨max N0 2, fun N hE hN => ?_⟩
+  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  have hN0' : N0 ≤ N := le_trans (le_max_left _ _) hN
+  have h1N : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hpow : (N : ℝ) ^ (1 / 10 : ℝ) ≤ (N : ℝ) ^ (1 / 4 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le h1N (by norm_num)
+  set P : Finset (ℕ × ℕ) := (refinedPairs N).filter
+      (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 4 : ℝ) ∧
+        (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 3 : ℝ)) with hPdef
+  have hPsub : ∀ q ∈ P, q ∈ refinedPairs N := fun q hq => (Finset.mem_filter.mp hq).1
+  have hPnot : ∀ q ∈ P, ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) := by
+    intro q hq
+    have hq4 : ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 4 : ℝ) := (Finset.mem_filter.mp hq).2.1
+    intro hle
+    exact hq4 (le_trans hle hpow)
+  simpa [P] using hN0 N hE hN0' P hPsub hPnot
 
 /-- LEAF. Step two of the top-band assembly: the middle slice of the top
 first-prime band, the range N^(1/3) < p1 ≤ N^(1/2), satisfies the switched
@@ -48,7 +65,24 @@ theorem leaf_high_band_top_third_half :
                 (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 2 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨N0, hN0⟩ := pair_high_upper_P_z9x4r2 η hη
+  refine ⟨max N0 2, fun N hE hN => ?_⟩
+  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  have hN0' : N0 ≤ N := le_trans (le_max_left _ _) hN
+  have h1N : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hpow : (N : ℝ) ^ (1 / 10 : ℝ) ≤ (N : ℝ) ^ (1 / 3 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le h1N (by norm_num)
+  set P : Finset (ℕ × ℕ) := (refinedPairs N).filter
+      (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 3 : ℝ) ∧
+        (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 2 : ℝ)) with hPdef
+  have hPsub : ∀ q ∈ P, q ∈ refinedPairs N := fun q hq => (Finset.mem_filter.mp hq).1
+  have hPnot : ∀ q ∈ P, ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) := by
+    intro q hq
+    have hq3 : ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 3 : ℝ) := (Finset.mem_filter.mp hq).2.1
+    intro hle
+    exact hq3 (le_trans hle hpow)
+  simpa [P] using hN0 N hE hN0' P hPsub hPnot
 
 /-- LEAF. Step three of the top-band assembly: the top slice of the top
 first-prime band, the range p1 > N^(1/2), satisfies the switched finite
@@ -64,7 +98,23 @@ theorem leaf_high_band_top_above_half :
               (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 2 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨N0, hN0⟩ := pair_high_upper_P_z9x4r2 η hη
+  refine ⟨max N0 2, fun N hE hN => ?_⟩
+  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  have hN0' : N0 ≤ N := le_trans (le_max_left _ _) hN
+  have h1N : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hpow : (N : ℝ) ^ (1 / 10 : ℝ) ≤ (N : ℝ) ^ (1 / 2 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le h1N (by norm_num)
+  set P : Finset (ℕ × ℕ) := (refinedPairs N).filter
+      (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 2 : ℝ)) with hPdef
+  have hPsub : ∀ q ∈ P, q ∈ refinedPairs N := fun q hq => (Finset.mem_filter.mp hq).1
+  have hPnot : ∀ q ∈ P, ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) := by
+    intro q hq
+    have hq2 : ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 2 : ℝ) := (Finset.mem_filter.mp hq).2
+    intro hle
+    exact hq2 (le_trans hle hpow)
+  simpa [P] using hN0 N hE hN0' P hPsub hPnot
 
 /-- Glue: splitting a finite sum along three ordered cuts of a real threshold. -/
 private theorem sum_top_three_bands {α : Type*} (s : Finset α) (x a : α → ℝ) (A B C : ℝ)
