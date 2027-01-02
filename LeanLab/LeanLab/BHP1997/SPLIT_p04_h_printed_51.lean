@@ -27,7 +27,29 @@ theorem p04_h_upper_convolution_j7m3x {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (x :
         (if n.Prime ∧ (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (n : ℝ) ∧
             (n : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε then (1 : ℝ) else 0) *
           upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) := by
-  sorry
+  have hk0 : k ≠ 0 := by
+    unfold rightInterval at hk
+    have := (Finset.mem_Ioc.mp hk).1
+    omega
+  have hY1 : (1 : ℝ) ≤ x ^ (11 / 20 + ε) := by linarith
+  have hc : upperC4 ε ≤ 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε := by
+    unfold upperC4
+    norm_num at hε8 ⊢
+    linarith
+  have hpow : (x ^ (11 / 20 + ε)) ^ upperC4 ε ≤
+      (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) :=
+    Real.rpow_le_rpow_of_exponent_le hY1 hc
+  simp only [ite_mul, one_mul, zero_mul]
+  rw [← Finset.sum_filter]
+  unfold upperH
+  refine Finset.sum_congr ?_ (fun _ _ => rfl)
+  ext p
+  simp only [Finset.mem_filter, Nat.mem_divisors, Nat.mem_primeFactors]
+  constructor
+  · rintro ⟨⟨hpp, hpk, hk0'⟩, hlo, hhi⟩
+    exact ⟨⟨⟨hpk, hk0'⟩, le_trans hhi.le hpow⟩, hpp, hlo, hhi⟩
+  · rintro ⟨⟨⟨hpk, hk0'⟩, _⟩, hpp, hlo, hhi⟩
+    exact ⟨⟨hpp, hpk, hk0'⟩, hlo, hhi⟩
 
 /-- LEAF: the prime indicator coefficient of the convolution identity takes values
 zero or one, so its absolute value is at most one and it satisfies the divisor
@@ -36,7 +58,10 @@ theorem p04_h_indicator_bound_j7m3x {ε : ℝ} (x : ℝ) (n : ℕ) :
     |(if n.Prime ∧ (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (n : ℝ) ∧
         (n : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε then (1 : ℝ) else 0)| ≤
       (1 : ℝ) * ((n.divisors.card : ℕ) : ℝ) ^ (0 : ℝ) := by
-  sorry
+  rw [Real.rpow_zero, mul_one]
+  split_ifs
+  · norm_num
+  · norm_num
 
 /-- LEAF: the h coefficient is a sum over filtered prime factors each bounded by one,
 so its absolute value is bounded by the divisor count with exponent one and
@@ -44,7 +69,8 @@ constant one. -/
 theorem p04_h_divisor_bound_j7m3x (ε : ℝ) (x : ℝ) (m : ℕ) :
     |upperH ε (x ^ (11 / 20 + ε)) m| ≤
       (1 : ℝ) * ((m.divisors.card : ℕ) : ℝ) ^ (1 : ℝ) := by
-  sorry
+  rw [Real.rpow_one, one_mul]
+  exact p04_h_divisor_bound_one ε x m
 
 /-- LEAF: the display 5.1 estimate for a coefficient given as a displayed
 convolution sum with divisor bounded factors, producing the exceptional family
