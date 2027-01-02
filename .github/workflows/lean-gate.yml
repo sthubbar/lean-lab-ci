@@ -264,7 +264,7 @@ jobs:
           path: ${{ runner.temp }}/built.tar.zst
           compression-level: 0
           if-no-files-found: ignore
-          retention-days: 3
+          retention-days: 7  # was 3, lrefresh 20270102: four group jobs lost their runner on 01-01, a second bad night would have left those groups with no compiled copy
       - name: Keep the group result
         if: always()
         uses: actions/upload-artifact@v4

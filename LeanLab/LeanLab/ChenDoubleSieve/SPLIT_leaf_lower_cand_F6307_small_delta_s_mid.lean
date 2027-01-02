@@ -20,12 +20,59 @@ open Real Set MeasureTheory
 namespace LeanLab.ChenDoubleSieve.DecompF6307
 open Wu04Functional
 
+private theorem phi_nonneg_z4m9 (δ : ℝ) (N i : ℕ) (V : Fin i → ℝ) (Δ s : ℝ) :
+    0 ≤ Wu04.Phi δ N i V Δ s := by
+  unfold Wu04.Phi
+  exact Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
+
+private theorem li_nonneg_z4m9 {N : ℕ} (hN : 2 ≤ N) : 0 ≤ Wu04.li (N : ℝ) := by
+  unfold Wu04.li
+  apply intervalIntegral.integral_nonneg (by exact_mod_cast hN)
+  intro t ht
+  have ht2 : (2 : ℝ) ≤ t := ht.1
+  exact inv_nonneg.mpr (Real.log_nonneg (by linarith))
+
+private theorem theta_nonneg_small_z4m9 {δ : ℝ} (hδ0 : 0 < δ) (hδ : δ < 1 / 2)
+    {k : ℕ} {N i : ℕ} {V : Fin i → ℝ} {Δ : ℝ}
+    (hU : Wu04.UkData δ k N i V Δ) (hN : 2 ≤ N) :
+    0 ≤ Wu04.Theta δ N i V Δ := by
+  have hli := li_nonneg_z4m9 hN
+  unfold Wu04.Theta
+  refine mul_nonneg (mul_nonneg (by norm_num) hli) ?_
+  apply Finset.sum_nonneg
+  intro t ht
+  have hd : 0 < Wu04.modulus t := by
+    unfold Wu04.modulus
+    exact Finset.prod_pos fun j _ => (Wu41.T_prime ht j).pos
+  have hphi : (0 : ℝ) < Nat.totient (Wu04.modulus t) := by
+    exact_mod_cast Nat.totient_pos.mpr hd
+  have hlog : 0 < Real.log (Wu04.Q δ N / Wu04.modulus t) := by
+    by_cases hi : i = 0
+    · subst hi
+      have hm : Wu04.modulus t = 1 := by simp [Wu04.modulus]
+      have hNr : (1 : ℝ) < N := by exact_mod_cast (show 1 < N by omega)
+      have hQ : 1 < Wu04.Q δ N := by
+        unfold Wu04.Q
+        exact Real.one_lt_rpow hNr (by linarith)
+      rw [hm]
+      simp only [Nat.cast_one, div_one]
+      exact Real.log_pos hQ
+    · obtain ⟨n, hn⟩ : ∃ n, i = n + 1 := Nat.exists_eq_succ_of_ne_zero hi
+      subst hn
+      have hW : 1 < Wu04.W δ k N := by
+        unfold Wu04.W
+        exact Real.one_lt_rpow (by exact_mod_cast (show 1 < N by omega)) (pow_pos hδ0 _)
+      have hge : Wu04.W δ k N ≤ Wu04.Q δ N / Wu04.modulus t :=
+        Wu04.residual_level_ge_W (by omega) hU ht
+      exact Real.log_pos (hW.trans_le hge)
+  exact div_nonneg (CN_pos _).le (mul_pos hphi hlog).le
+
 /-- LEAF: nonnegativity of the tuple sum `Phi` on the middle subinterval of `s`.
 This is the positivity step for `Wu04.Phi δ N i V Δ s`: each summand is a cast of
 a counting function, hence nonnegative. -/
 theorem leaf_F6307sm_phi_nonneg (δ : ℝ) (s : ℝ) (N i : ℕ) (V : Fin i → ℝ) (Δ : ℝ) :
     0 ≤ Wu04.Phi δ N i V Δ s := by
-  sorry
+  exact phi_nonneg_z4m9 δ N i V Δ s
 
 /-- LEAF: nonnegativity of the weighted normalizer `Theta` for an admissible tuple
 with `2 ≤ N` and `0 < δ < 1 / 2`. Each summand of `Theta δ N i V Δ` has a positive
@@ -35,7 +82,7 @@ theorem leaf_F6307sm_theta_nonneg {δ : ℝ} (hδ0 : 0 < δ) (hδ : δ < 1 / 2)
     {k : ℕ} (hk : 1 ≤ k) {N i : ℕ} {V : Fin i → ℝ} {Δ : ℝ}
     (hU : Wu04.UkData δ k N i V Δ) (hN : 2 ≤ N) :
     0 ≤ Wu04.Theta δ N i V Δ := by
-  sorry
+  exact theta_nonneg_small_z4m9 hδ0 hδ hU hN
 
 /-- LEAF: the lower sieve estimate on the subinterval `[2, 3]` of `s` with the
 error strictly smaller than the main term. This is the analytic step of the

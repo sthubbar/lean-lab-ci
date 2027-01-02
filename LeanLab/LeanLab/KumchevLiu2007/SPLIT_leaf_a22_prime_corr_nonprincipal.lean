@@ -1,4 +1,5 @@
 import LeanLab.KumchevLiu2007.SPLIT_leaf_a22_prime_corr
+import LeanLab.KumchevLiu2007.SPLIT_prime_primitive_energy_closed
 
 namespace LeanLab.KumchevLiu2007.F2981.S3RoughCorr
 
@@ -230,7 +231,149 @@ theorem leaf_a22_prime_corr_nonprincipal_diagonal :
   intro X H hX hlo hhi q hq hqP χ _hχ δ hδ hδu u hu1 hu2
   exact hbound X H hX hlo hhi q hq hqP χ δ hδ hδu u hu1 hu2
 
-/-- LEAF: Bound the strictly off-diagonal correlation contribution to the fixed-increment
+/-- The off-diagonal correlation sum is bounded above by the full additive square energy
+because the diagonal contribution is nonnegative. -/
+private theorem offdiag_le_additiveSquareEnergy_t402 (Y u : ℝ) (hY : 0 ≤ Y) (c : ℕ → ℂ) :
+    (∑ m ∈ squareWindow Y,
+      ∑ n ∈ (squareWindow Y).filter (fun n : ℕ => n ≠ m),
+        (c m * (starRingEnd ℂ) (c n)).re *
+        (∫ t in Y / 4..Y,
+          (if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) *
+          (if t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0))) ≤
+    LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy Y u c := by
+  have hab : Y / 4 ≤ Y := by linarith
+  have hsplit := square_energy_diag_offdiag_kl (squareWindow Y) c u (Y / 4) Y
+  have hdiag : 0 ≤ ∑ m ∈ squareWindow Y, ‖c m‖ ^ 2 *
+      (∫ t in Y / 4..Y,
+        if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) := by
+    apply Finset.sum_nonneg
+    intro m _
+    apply mul_nonneg (sq_nonneg _)
+    apply intervalIntegral.integral_nonneg hab
+    intro t _
+    by_cases h : t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u <;> simp [h]
+  unfold LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy
+  linarith
+
+/-- A fixed-length window of length u contains at most u / sqrt Y + 1 squares from squareWindow Y. -/
+private theorem card_additiveSquares_le_t402 {Y u t : ℝ} (hY : 0 < Y) (hu : 0 ≤ u) :
+    (((squareWindow Y).filter
+      (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u)).card : ℝ) ≤
+      u / Real.sqrt Y + 1 := by
+  let S := (squareWindow Y).filter
+    (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u)
+  change (S.card : ℝ) ≤ _
+  by_cases hS : S.Nonempty
+  · let a := S.min' hS
+    let b := S.max' hS
+    have ha := S.min'_mem hS
+    have hb := S.max'_mem hS
+    have hab : a ≤ b := S.min'_le _ hb
+    have hsub : S ⊆ Finset.Icc a b := fun m hm =>
+      Finset.mem_Icc.mpr ⟨S.min'_le _ hm, S.le_max' _ hm⟩
+    have hcard := Finset.card_le_card hsub
+    rw [Nat.card_Icc] at hcard
+    have hcast : (S.card : ℝ) ≤ (↑(b + 1 - a : ℕ) : ℝ) := by exact_mod_cast hcard
+    rw [Nat.cast_sub (by omega : a ≤ b + 1), Nat.cast_add, Nat.cast_one] at hcast
+    have ha' := Finset.mem_filter.mp ha
+    have hb' := Finset.mem_filter.mp hb
+    have haY : Real.sqrt Y / 2 ≤ (a : ℝ) := (Finset.mem_filter.mp ha'.1).2.1
+    have hbY : Real.sqrt Y / 2 ≤ (b : ℝ) := (Finset.mem_filter.mp hb'.1).2.1
+    have hab' : (a : ℝ) ≤ b := by exact_mod_cast hab
+    have hgap : (b : ℝ) - a ≤ u / Real.sqrt Y := by
+      rw [le_div_iff₀ (Real.sqrt_pos.mpr hY)]
+      calc
+        ((b : ℝ) - a) * Real.sqrt Y ≤ ((b : ℝ) - a) * ((b : ℝ) + a) :=
+          mul_le_mul_of_nonneg_left (by linarith) (sub_nonneg.mpr hab')
+        _ = (b : ℝ) ^ 2 - (a : ℝ) ^ 2 := by ring
+        _ ≤ u := by linarith [ha'.2.1, hb'.2.2]
+    linarith
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hS, Finset.card_empty, Nat.cast_zero]
+    positivity
+
+/-- Short fixed-length increments u at most Y^(3/5) are bounded by elementary square counting. -/
+private theorem additiveSquareEnergy_short_le_t402 {Y u W P : ℝ} {c : ℕ → ℂ}
+    (hY : 1 ≤ Y) (hu0 : 0 ≤ u) (hshort : u ≤ Y ^ (3 / 5 : ℝ))
+    (hW : Y ^ (5 / 8 : ℝ) ≤ W) (hP : 0 < P)
+    (hlog : P ^ 4 ≤ Y ^ (1 / 20 : ℝ)) (hc : ∀ m ∈ squareWindow Y, ‖c m‖ ≤ 1) :
+    LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy Y u c ≤
+      4 * W ^ 2 * P ^ (-4 : ℤ) := by
+  have hY0 : 0 < Y := by linarith
+  let A := Y ^ (1 / 10 : ℝ)
+  have hA : 1 ≤ A := Real.one_le_rpow hY (by norm_num)
+  have hwidth : u / Real.sqrt Y ≤ A := by
+    refine (div_le_div_of_nonneg_right hshort (Real.sqrt_nonneg _)).trans_eq ?_
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_sub hY0]
+    norm_num [A]
+  have hint : IntervalIntegrable (fun t : ℝ => ‖∑ m ∈ (squareWindow Y).filter
+      (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u), c m‖ ^ 2)
+      volume (Y / 4) Y := by
+    have hmeas : Measurable (fun t : ℝ => ‖∑ m ∈ (squareWindow Y).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u), c m‖ ^ 2) := by
+      simp_rw [Finset.sum_filter]
+      refine (Measurable.norm (Finset.measurable_sum _ fun m _ => ?_)).pow_const 2
+      refine Measurable.ite ?_ measurable_const measurable_const
+      exact (measurableSet_lt measurable_id measurable_const).inter
+        (measurableSet_le measurable_const (measurable_id.add measurable_const))
+    refine (intervalIntegrable_const (c := (∑ m ∈ squareWindow Y, ‖c m‖) ^ 2)).mono_fun'
+      hmeas.aestronglyMeasurable (Filter.Eventually.of_forall fun t => ?_)
+    dsimp only
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    apply pow_le_pow_left₀ (norm_nonneg _)
+    exact (norm_sum_le _ _).trans (Finset.sum_le_sum_of_subset_of_nonneg
+      (Finset.filter_subset _ _) (fun _ _ _ => norm_nonneg _))
+  have hpoint (t : ℝ) (_ht : t ∈ Set.Icc (Y / 4) Y) :
+      ‖∑ m ∈ (squareWindow Y).filter
+        (fun m : ℕ => t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u), c m‖ ^ 2 ≤
+          (2 * A) ^ 2 := by
+    apply pow_le_pow_left₀ (norm_nonneg _)
+    refine (norm_sum_le_of_le _ fun m hm => hc m (Finset.mem_filter.mp hm).1).trans ?_
+    rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+    have hcard := card_additiveSquares_le_t402 (t := t) hY0 hu0
+    linarith
+  have hIntegral := intervalIntegral.integral_mono_on (by linarith : Y / 4 ≤ Y)
+    hint intervalIntegrable_const hpoint
+  change LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy Y u c ≤ _ at hIntegral
+  rw [intervalIntegral.integral_const, smul_eq_mul] at hIntegral
+  calc
+    _ ≤ (Y - Y / 4) * (2 * A) ^ 2 := hIntegral
+    _ ≤ Y * (2 * A) ^ 2 := mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+    _ = 4 * Y ^ (6 / 5 : ℝ) := by
+      have hpow : A ^ 2 = Y ^ (1 / 5 : ℝ) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hY0.le]
+        norm_num [A]
+      calc
+        _ = 4 * (Y * A ^ 2) := by ring
+        _ = 4 * (Y ^ (1 : ℝ) * Y ^ (1 / 5 : ℝ)) := by rw [hpow, Real.rpow_one]
+        _ = _ := by
+          rw [← Real.rpow_add hY0]
+          norm_num
+    _ ≤ 4 * W ^ 2 * P ^ (-4 : ℤ) := by
+      rw [zpow_neg, zpow_ofNat, ← div_eq_mul_inv, le_div_iff₀ (pow_pos hP 4)]
+      have hsq : (Y ^ (5 / 8 : ℝ)) ^ 2 ≤ W ^ 2 :=
+        pow_le_pow_left₀ (Real.rpow_nonneg hY0.le _) hW 2
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hY0.le] at hsq
+      norm_num at hsq
+      calc
+        _ = 4 * (Y ^ (6 / 5 : ℝ) * P ^ 4) := by ring
+        _ ≤ 4 * (Y ^ (6 / 5 : ℝ) * Y ^ (1 / 20 : ℝ)) := by gcongr
+        _ = 4 * Y ^ (5 / 4 : ℝ) := by
+          rw [← Real.rpow_add hY0]
+          norm_num
+        _ ≤ _ := mul_le_mul_of_nonneg_left hsq (by norm_num : (0 : ℝ) ≤ 4)
+
+/-- Only coefficients inside squareWindow Y affect additiveSquareEnergy. -/
+private theorem additiveSquareEnergy_congr_t402 {Y u : ℝ} {a b : ℕ → ℂ}
+    (h : ∀ m ∈ squareWindow Y, a m = b m) :
+    LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy Y u a =
+      LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy Y u b := by
+  unfold LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy
+  congr 1
+  ext t
+  rw [Finset.sum_congr rfl (fun m hm => h m (Finset.mem_filter.mp hm).1)]
+
+/-- CONDITIONAL on leaf_block_square_vonMangoldt_primitive_energy (cited Liu and Zhan Lemma 5.1).
+Bound the strictly off-diagonal correlation contribution to the fixed-increment
 additive square energy of the prime character sum for a nonprincipal character, uniformly
 over increments between delta times the window and three times that quantity. -/
 theorem leaf_a22_prime_corr_nonprincipal_offdiagonal :
@@ -250,7 +393,138 @@ theorem leaf_a22_prime_corr_nonprincipal_offdiagonal :
                   (if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) *
                   (if t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0)))
             ≤ C * ((q : ℝ) * (H / Real.log X ^ B)) ^ 2 * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  intro B hB ε hε hε'
+  obtain ⟨C1, X1, hC1, hprime⟩ :=
+    LeanLab.KumchevLiu2007.BlockSplit628.S6Closed.prime_primitive_energy_closed B ε hB hε hε'
+  obtain ⟨X2, hX2⟩ := Filter.eventually_atTop.mp
+    (LeanLab.KumchevLiu2007.BlockSplit628.blockSquareWidth_eventually B ε hB hε)
+  refine ⟨max 4 C1, max (max X1 X2) 256, lt_of_lt_of_le (by norm_num) (le_max_left _ _), ?_⟩
+  intro X H hX hHl hHu q hq hqP χ hχ δ hδ hδu u hu1 hu2
+  have hX1 : X1 ≤ X := (le_max_left _ _).trans ((le_max_left _ _).trans hX)
+  have hX2' : X2 ≤ X := (le_max_right _ _).trans ((le_max_left _ _).trans hX)
+  have hX256 : (256 : ℝ) ≤ X := (le_max_right _ _).trans hX
+  obtain ⟨hX3, hP4, hWidth⟩ := hX2 X hX2'
+  obtain ⟨hWlo, hWhi⟩ := hWidth H hHl hHu q hq hqP
+  set Y := windowY X ε with hYdef
+  set P := Real.log X ^ B with hPdef
+  set W := (q : ℝ) * (H / P) with hWdef
+  let c : ℕ → ℂ := fun m => if m.Prime then χ m else 0
+  have hX1' : (1 : ℝ) ≤ X := by linarith
+  have hX0 : (0 : ℝ) < X := by linarith
+  have hP0 : 0 < P := Real.rpow_pos_of_pos (Real.log_pos (by linarith)) _
+  have hY1 : 1 ≤ Y := Real.one_le_rpow hX1' (by positivity)
+  have hY0 : 0 < Y := by linarith
+  have hu0 : 0 ≤ u := (mul_nonneg hδ.le hY0.le).trans hu1
+  have hδW : δ * Y ≤ W := (le_div_iff₀ hY0).mp hδu
+  have huW : u ≤ 3 * W := hu2.trans (mul_le_mul_of_nonneg_left hδW (by norm_num))
+  have hoff : (∑ m ∈ squareWindow Y,
+      ∑ n ∈ (squareWindow Y).filter (fun n : ℕ => n ≠ m),
+        (c m * (starRingEnd ℂ) (c n)).re *
+        (∫ t in Y / 4..Y,
+          (if t < (m : ℝ) ^ 2 ∧ (m : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0) *
+          (if t < (n : ℝ) ^ 2 ∧ (n : ℝ) ^ 2 ≤ t + u then (1 : ℝ) else 0))) ≤
+      LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy Y u c :=
+    offdiag_le_additiveSquareEnergy_t402 Y u hY0.le c
+  have hK : 0 ≤ W ^ 2 * P ^ (-4 : ℤ) :=
+    mul_nonneg (sq_nonneg _) (zpow_nonneg hP0.le _)
+  by_cases hshort : u ≤ Y ^ (3 / 5 : ℝ)
+  · have hc1 : ∀ m ∈ squareWindow Y, ‖c m‖ ≤ 1 := by
+      intro m _
+      dsimp only [c]
+      split_ifs
+      · exact DirichletCharacter.norm_le_one χ (m : ZMod q)
+      · simp
+    have hE := additiveSquareEnergy_short_le_t402 hY1 hu0 hshort hWlo hP0 hP4 hc1
+    calc
+      _ ≤ LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy Y u c := hoff
+      _ ≤ 4 * W ^ 2 * P ^ (-4 : ℤ) := hE
+      _ = 4 * (W ^ 2 * P ^ (-4 : ℤ)) := by ring
+      _ ≤ max 4 C1 * (W ^ 2 * P ^ (-4 : ℤ)) :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _) hK
+      _ = max 4 C1 * W ^ 2 * P ^ (-4 : ℤ) := by ring
+  · have hulo : Y ^ (3 / 5 : ℝ) ≤ u := (lt_of_not_ge hshort).le
+    have hY16 : (16 : ℝ) ≤ Y := by
+      have h1 : X ^ (1 / 2 : ℝ) ≤ Y :=
+        Real.rpow_le_rpow_of_exponent_le hX1' (by linarith)
+      have h2 : (16 : ℝ) ≤ X ^ (1 / 2 : ℝ) := by
+        rw [← Real.sqrt_eq_rpow]
+        rw [show (16 : ℝ) = Real.sqrt (16 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
+        exact Real.sqrt_le_sqrt (by nlinarith)
+      linarith
+    have hYgt1 : (1 : ℝ) < Y := by linarith
+    have hP1 : (1 : ℝ) ≤ P := by
+      have hlog1 : (1 : ℝ) ≤ Real.log X :=
+        (Real.le_log_iff_exp_le hX0).mpr
+          ((Real.exp_one_lt_d9.le.trans (by norm_num)).trans hX256)
+      exact Real.one_le_rpow hlog1 hB.le
+    have hP_le_P4 : P ≤ P ^ (4 : ℕ) := by
+      have : P ^ (1 : ℕ) ≤ P ^ (4 : ℕ) := pow_le_pow_right₀ hP1 (by norm_num)
+      simpa using this
+    have h2_le_Y14 : (2 : ℝ) ≤ Y ^ (1 / 4 : ℝ) := by
+      have hr4 : (Y ^ (1 / 4 : ℝ)) ^ (4 : ℕ) = Y := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hY0.le]
+        norm_num
+      by_contra h
+      push Not at h
+      have hlt : (Y ^ (1 / 4 : ℝ)) ^ (4 : ℕ) < (2 : ℝ) ^ (4 : ℕ) :=
+        pow_lt_pow_left₀ h (Real.rpow_nonneg hY0.le _) (by norm_num)
+      rw [hr4] at hlt
+      norm_num at hlt
+      linarith
+    have hP_lt_half_sqrt : P < Real.sqrt Y / 2 := by
+      rw [lt_div_iff₀ (by norm_num : (0 : ℝ) < 2)]
+      calc
+        P * 2 ≤ P ^ (4 : ℕ) * 2 := by linarith
+        _ ≤ Y ^ (1 / 20 : ℝ) * 2 := by linarith
+        _ ≤ Y ^ (1 / 20 : ℝ) * Y ^ (1 / 4 : ℝ) :=
+          mul_le_mul_of_nonneg_left h2_le_Y14 (Real.rpow_nonneg hY0.le _)
+        _ = Y ^ (3 / 10 : ℝ) := by
+          rw [← Real.rpow_add hY0]
+          norm_num
+        _ < Y ^ (1 / 2 : ℝ) := Real.rpow_lt_rpow_of_exponent_lt hYgt1 (by norm_num)
+        _ = Real.sqrt Y := (Real.sqrt_eq_rpow Y).symm
+    have : NeZero q := ⟨by omega⟩
+    let w := LeanLab.KumchevLiu2007.BlockSplit628.blockSquarePrimeWeight X B ε
+    let f : ℕ → ℂ := fun m => ((1 / Real.log (m : ℝ) : ℝ) : ℂ)
+    have hcoeff : ∀ m ∈ squareWindow Y,
+        c m = LeanLab.KumchevLiu2007.BlockSplit628.squareCharacterCoefficient
+          χ.primitiveCharacter w f m := by
+      intro m hm
+      have hz0 : Task506b.z0 X B ε ≤ (m : ℝ) :=
+        LeanLab.KumchevLiu2007.BlockSplit628.S5WeightRemoval.sp_z0_le B ε hB hε X hX256 m hm
+      have hm_lo : Real.sqrt Y / 2 ≤ (m : ℝ) := (Finset.mem_filter.mp hm).2.1
+      have hsupp : w m ≠ 0 → m.Coprime q := by
+        intro hw
+        have hmp : m.Prime := by
+          unfold w LeanLab.KumchevLiu2007.BlockSplit628.blockSquarePrimeWeight at hw
+          by_contra hnp
+          simp [hnp] at hw
+        have hqm : q < m := by
+          exact_mod_cast hqP.trans_lt (hP_lt_half_sqrt.trans_le hm_lo)
+        exact (Nat.Prime.coprime_iff_not_dvd hmp).mpr fun hdvd =>
+          not_le_of_gt hqm (Nat.le_of_dvd (by omega) hdvd)
+      rw [← LeanLab.KumchevLiu2007.BlockSplit628.squareCharacterCoefficient_primitive
+        χ w f m hsupp]
+      unfold LeanLab.KumchevLiu2007.BlockSplit628.squareCharacterCoefficient
+        w LeanLab.KumchevLiu2007.BlockSplit628.blockSquarePrimeWeight
+      simp only [c, ite_eq_right hχ, sub_zero, hz0, and_true]
+      split_ifs <;> simp
+    have hd : 1 ≤ χ.conductor := Nat.one_le_iff_ne_zero.mpr χ.conductor_ne_zero
+    have hdP : (χ.conductor : ℝ) ≤ P :=
+      (by exact_mod_cast Nat.le_of_dvd (show 0 < q by omega) χ.conductor_dvd_level :
+        (χ.conductor : ℝ) ≤ q).trans hqP
+    have hE := hprime X hX1 W hWlo hWhi χ.conductor hd hdP χ.primitiveCharacter
+      χ.primitiveCharacter_isPrimitive u hulo huW
+    calc
+      _ ≤ LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy Y u c := hoff
+      _ = LeanLab.KumchevLiu2007.BlockSplit628.additiveSquareEnergy Y u
+            (LeanLab.KumchevLiu2007.BlockSplit628.squareCharacterCoefficient
+              χ.primitiveCharacter w f) := additiveSquareEnergy_congr_t402 hcoeff
+      _ ≤ C1 * W ^ 2 * P ^ (-4 : ℤ) := hE
+      _ = C1 * (W ^ 2 * P ^ (-4 : ℤ)) := by ring
+      _ ≤ max 4 C1 * (W ^ 2 * P ^ (-4 : ℤ)) :=
+        mul_le_mul_of_nonneg_right (le_max_right _ _) hK
+      _ = max 4 C1 * W ^ 2 * P ^ (-4 : ℤ) := by ring
 
 /-- Assembly of the nonprincipal prime correction from its diagonal and off-diagonal
 fixed-increment estimates through the relative-window transfer. -/
@@ -336,3 +610,4 @@ end LeanLab.KumchevLiu2007.F2981.S3RoughCorr
 
 #print axioms LeanLab.KumchevLiu2007.F2981.S3RoughCorr.a22_prime_diagonal_bound
 #print axioms LeanLab.KumchevLiu2007.F2981.S3RoughCorr.leaf_a22_prime_corr_nonprincipal_diagonal
+#print axioms LeanLab.KumchevLiu2007.F2981.S3RoughCorr.leaf_a22_prime_corr_nonprincipal_offdiagonal
