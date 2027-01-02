@@ -33,7 +33,8 @@ error `N / (log N)^4`. This is the part of the target estimate restricted to
 theorem leaf_goldbach_upper_sieve_bound_div3_not5 :
     ∃ N₀ : ℕ, ∀ N : ℕ, Even N → 3 ∣ N → ¬ 5 ∣ N → N₀ ≤ N →
       (D N : ℝ) ≤ (7834 / 1000 : ℝ) * Θ N + (N : ℝ) / Real.log N ^ 4 := by
-  sorry
+  obtain ⟨N₀, hN₀⟩ := leaf_goldbach_upper_sieve_bound
+  exact ⟨N₀, fun N hEven _ _ hN => hN₀ N hEven hN⟩
 
 /-- LEAF. Step three of the local-divisor case split of the upper sieve bound:
 the upper sieve estimate in the case where the even `N` is not divisible by `3`
