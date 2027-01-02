@@ -42,7 +42,19 @@ theorem reference_square_energy_high_eta_empty (B ε η : ℝ)
     ∀ᶠ X : ℝ in atTop,
       windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) <
         windowY X ε ^ (2 / 3 + η) * (Real.log X ^ B) ^ (-4 : ℤ) := by
-  sorry
+  filter_upwards [eventually_gt_atTop (1 : ℝ)] with X hX
+  have ha : 0 < (7 : ℝ) / 12 + ε / 2 := by positivity
+  have hY : windowY X ε = X ^ ((7 : ℝ) / 12 + ε / 2) := rfl
+  have hY1 : 1 < windowY X ε := by
+    rw [hY]
+    exact Real.one_lt_rpow hX ha
+  have hExp : (1 : ℝ) < 2 / 3 + η := by linarith
+  have hYlt : windowY X ε < windowY X ε ^ (2 / 3 + η) := by
+    simpa using Real.rpow_lt_rpow_of_exponent_lt hY1 hExp
+  have hP0 : 0 < Real.log X ^ B :=
+    Real.rpow_pos_of_pos (Real.log_pos hX) B
+  have hP : 0 < (Real.log X ^ B) ^ (-4 : ℤ) := zpow_pos hP0 (-4)
+  exact mul_lt_mul_of_pos_right hYlt hP
 
 theorem reference_square_energy_split (B ε η : ℝ) (hB : 0 < B) (hε : 0 < ε) (hε56 : ε ≤ 5 / 6) (hη : 0 < η) : ∃ D : ℝ, 0 < D ∧ ∀ᶠ X : ℝ in atTop, ∀ H : ℝ, windowY X ε ^ (2 / 3 + η) * (Real.log X ^ B) ^ (-4 : ℤ) ≤ H → H ≤ windowY X ε * (Real.log X ^ B) ^ (-4 : ℤ) → (∫ α in Set.Ioc (0 : ℝ) 1 ∩ majorArcs H (Real.log X ^ B), ‖roughSum (windowY X ε) (Real.log X ^ B) α - S2star (windowY X ε) H (Real.log X ^ B) α‖ ^ 2) ≤ D * (Real.log X ^ B) ^ (-(1 / 2 : ℝ)) := by
   by_cases hη13 : η ≤ 1 / 3
