@@ -1449,7 +1449,35 @@ theorem leaf_wuHux_density :
       ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
           (analyticOrderNatAt riemannZeta ρ : ℝ) ≤
         K * T ^ (12 / 5 * (1 - σ)) * Real.log T ^ B := by
-  sorry
+  obtain ⟨C, d, hCpos, hdpos, hD⟩ :=
+    LeanLab.Perelli1996.Decomp582a.leaf_zero_density_all_moduli
+  refine ⟨C, d, hCpos, ?_⟩
+  intro T σ hT hσ hσ1
+  let Z : DirichletCharacter ℂ 1 → Finset ℂ :=
+    fun _ => (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re)
+  have hZ : ∀ χ ρ, ρ ∈ Z χ → DirichletCharacter.LFunction χ ρ = 0 ∧
+      σ ≤ ρ.re ∧ ρ.re < 1 ∧ |ρ.im| ≤ T := by
+    intro χ ρ hρ
+    obtain ⟨hρmem, hρσ⟩ := Finset.mem_filter.mp hρ
+    obtain ⟨hz, _, h1, him⟩ :=
+      (Set.Finite.mem_toFinset (wuHux_zeros_finite T)).mp hρmem
+    refine ⟨?_, hρσ, h1, him⟩
+    simpa only [DirichletCharacter.LFunction_modOne_eq] using hz
+  have hb := hD 1 T σ hT hσ hσ1 Z hZ
+  have huniv : (Finset.univ : Finset (DirichletCharacter ℂ 1)) = {1} := by
+    ext χ
+    simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
+    exact Subsingleton.elim χ 1
+  have hsum : (∑ χ : DirichletCharacter ℂ 1,
+      ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) =
+      ∑ ρ ∈ (wuHux_zeros_finite T).toFinset.filter (fun ρ => σ ≤ ρ.re),
+        (analyticOrderNatAt riemannZeta ρ : ℝ) := by
+    rw [show (Finset.univ : Finset (DirichletCharacter ℂ 1)) = {1} from huniv,
+      Finset.sum_singleton]
+    simp [Z, DirichletCharacter.LFunction_modOne_eq]
+  rw [hsum] at hb
+  have hexp : 12 * (1 - σ) / 5 = 12 / 5 * (1 - σ) := by ring
+  simpa [hexp] using hb
 
 /-- LEAF: the Vinogradov Korobov zero free region, I. M. Vinogradov 1958 and N. M. Korobov 1958,
 in the explicit form of K. Ford, Proc. London Math. Soc. 85 (2002), 565 to 633: every nontrivial
