@@ -1,5 +1,6 @@
 import LeanLab.LanguascoPerelli1996.FiniteEnergy108
 import LeanLab.LanguascoPerelli1996.Band108
+import LeanLab.DERZ1997.Decomp1529a
 
 /-!
 The character zero sum specialization of P0071 page 354 display 11.
@@ -87,5 +88,43 @@ theorem correlation_identity {X : ℝ} (hX : 0 < X) (T : ℝ)
   obtain ⟨hi, heq⟩ := FiniteEnergy108.finite_energy_identity s c γ
   simp only [hsum] at hi heq
   exact ⟨hi, heq.trans hpair⟩
+
+/-- P0071 page 349, Montgomery's pair correlation for positive ordinates
+of the zeta zeros, counted with multiplicity. -/
+noncomputable def montgomeryF (X T : ℝ) : ℂ :=
+  ∑ᶠ (ρ ∈ LeanLab.DERZ1997.Decomp1529a.zetaZerosPos T)
+    (σ ∈ LeanLab.DERZ1997.Decomp1529a.zetaZerosPos T),
+    ((LeanLab.DERZ1997.Decomp1529a.zetaMult ρ * LeanLab.DERZ1997.Decomp1529a.zetaMult σ : ℕ) : ℂ) *
+      Complex.exp (Complex.I * ((ρ.im - σ.im : ℝ) : ℂ) * (Real.log X : ℂ)) *
+      (w (ρ.im - σ.im) : ℂ)
+
+/-- CITED. P0071 page 349 display 1. Montgomery's asymptotic on the range
+from X to X to the power A for each fixed A greater than one.
+CONDITIONAL ON RH. -/
+def MontgomeryAsymptotic : Prop :=
+  RiemannHypothesis → ∀ A : ℝ, 1 < A → ∀ η : ℝ, 0 < η →
+    ∃ X0 : ℝ, 2 ≤ X0 ∧ ∀ X : ℝ, X0 ≤ X → ∀ T : ℝ, X ≤ T → T ≤ X ^ A →
+      ‖montgomeryF X T - ((T * Real.log T / (2 * Real.pi) : ℝ) : ℂ)‖ ≤
+        η * (T * Real.log T / (2 * Real.pi))
+
+/-- P0071 page 349 display 1, the conjecture called MC. Under RH the
+asymptotic holds on the range from X to the power epsilon through X. -/
+def MontgomeryConjecture : Prop :=
+  RiemannHypothesis → ∀ ε : ℝ, 0 < ε → ∀ η : ℝ, 0 < η →
+    ∃ X0 : ℝ, 2 ≤ X0 ∧ ∀ X : ℝ, X0 ≤ X → ∀ T : ℝ, X ^ ε ≤ T → T ≤ X →
+      ‖montgomeryF X T - ((T * Real.log T / (2 * Real.pi) : ℝ) : ℂ)‖ ≤
+        η * (T * Real.log T / (2 * Real.pi))
+
+example : montgomeryF 16 0 = 0 := by
+  have hempty : LeanLab.DERZ1997.Decomp1529a.zetaZerosPos 0 = ∅ := by
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    intro ρ hρ
+    exact (not_lt_of_ge hρ.2.2.2.2) hρ.2.2.2.1
+  simp [montgomeryF, hempty]
+
+
+#print axioms montgomeryF
+#print axioms MontgomeryAsymptotic
+#print axioms MontgomeryConjecture
 
 end LeanLab.LanguascoPerelli1996.Correlation108

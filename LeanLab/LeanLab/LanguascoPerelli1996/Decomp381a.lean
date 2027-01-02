@@ -1,6 +1,7 @@
 import LeanLab.LanguascoPerelli1996.Statements
 import LeanLab.LanguascoPerelli1996.Partial381
 import LeanLab.LanguascoPerelli1996.Point381
+import LeanLab.LanguascoPerelli1996.Decomp422a
 
 /-!
 P0071 pages 358 and 359, displays 20, 21 and 24.
@@ -11,12 +12,6 @@ AI wrote the Lean code. Binary Goldbach is open.
 namespace LeanLab.LanguascoPerelli1996.Decomp381a
 open scoped ContDiff
 open Real MeasureTheory intervalIntegral
-
-/-- Page 358 display 21. The remainder polynomial stopped at Y. -/
-noncomputable def partialR (X Y η : ℝ) (q a : ℕ) : ℂ :=
-  ∑ n ∈ Finset.Icc ⌈X / 4⌉₊ ⌊Y⌋₊,
-    ((ArithmeticFunction.vonMangoldt n : ℂ) * e ((n : ℝ) * ((a : ℝ) / q)) -
-      (muPhi q : ℂ)) * e ((n : ℝ) * η)
 
 /-- Page 358 display 21 at its full endpoint. The stopped polynomial is R. -/
 theorem partialR_full (X η : ℝ) (q a : ℕ) : partialR X (2 * X) η q a = R X η q a := by
@@ -118,7 +113,8 @@ theorem remainder_derivative_of_partial_mass :
 21 and the proof of 24 via 23 and displays 15 through 19.
 GMCxi bounds the mean square for every stopped polynomial in 21.
 This is the uniform endpoint assertion needed by the paper's reduction
-before 22, not a claim that the maximum occurs literally at Y equal to 2X. -/
+before 22. CONDITIONAL ON estimate 3, the sharp explicit formula,
+the sharp window comparison and the high interior zero estimate. -/
 theorem partial_remainder_mean_square :
     ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 2 → ∀ ξ : ℝ → ℕ → ℝ, GMCxi θ ξ →
       ∀ ε : ℝ, 0 < ε → ∃ B X0 : ℝ, 0 ≤ B ∧ ∀ X : ℝ, X0 ≤ X → 1 ≤ X →
@@ -126,13 +122,7 @@ theorem partial_remainder_mean_square :
           ∀ Y : ℝ, X / 4 ≤ Y → Y ≤ 2 * X →
             (∫ t in (-(ξ X q))..(ξ X q), ‖partialR X Y t q a‖ ^ 2) ≤
               B * ξ X q * X ^ (1 + ε) := by
-  intro θ hθ hθ2 ξ hG ε hε
-  obtain ⟨C, X0, hC⟩ := hG.2.2 ε hε
-  refine ⟨max C 0, max X0 1, le_max_right _ _, ?_⟩
-  intro X hX hX1 q _ hq a ha Y hY hY2
-  have hξ : 0 < ξ X q := (hG.2.1 X q).1
-  have hpair := hC X ((le_max_left _ _).trans hX) q hq a ha
-  sorry
+  exact Decomp422a.partial_remainder_mean_square_decomposed
 
 /-- Pages 358 and 359, Theorem 4 assembled with the actual integrals.
 Exactly the existing Theorem4. CONDITIONAL ON partial_remainder_mean_square alone. -/

@@ -160,3 +160,15 @@ end LeanLab.LanguascoPerelli1996.Partial381
 
 #print axioms LeanLab.LanguascoPerelli1996.Partial381.polynomial_hasDerivAt
 #print axioms LeanLab.LanguascoPerelli1996.Partial381.polynomial_derivative_mass
+
+namespace LeanLab.LanguascoPerelli1996.Decomp381a
+
+/-- Page 358 display 21. The remainder polynomial stopped at Y. -/
+noncomputable def partialR (X Y η : ℝ) (q a : ℕ) : ℂ :=
+  ∑ n ∈ Finset.Icc ⌈X / 4⌉₊ ⌊Y⌋₊,
+    ((ArithmeticFunction.vonMangoldt n : ℂ) * e ((n : ℝ) * ((a : ℝ) / q)) -
+      (muPhi q : ℂ)) * e ((n : ℝ) * η)
+
+end LeanLab.LanguascoPerelli1996.Decomp381a
+
+#print axioms LeanLab.LanguascoPerelli1996.Decomp381a.partialR

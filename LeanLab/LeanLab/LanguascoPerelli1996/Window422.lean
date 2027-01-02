@@ -1,4 +1,4 @@
-import LeanLab.LanguascoPerelli1996.Decomp381a
+import LeanLab.LanguascoPerelli1996.Partial381
 import LeanLab.PNTPort.Gallagher.Basic
 
 /-!

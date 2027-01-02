@@ -2,6 +2,7 @@ import LeanLab.LanguascoPerelli1996.Primitive422
 import LeanLab.LanguascoPerelli1996.Thm3I2
 import LeanLab.LanguascoPerelli1996.Lemma2Full318
 import LeanLab.LanguascoPerelli1996.Lemma1Full108
+import LeanLab.DERZ1997.Decomp1529b
 
 /-!
 P0071 pages 355 through 359, displays 14 through 24.
@@ -1208,6 +1209,77 @@ theorem reciprocal_band_mass {ι : Type*} (s : Finset ι) (c : ι → ℂ) (γ :
   rw [hn]
   linarith
 
+/-- P0071 page 355 before display 14, the sharp error scale up to height
+sqrt x. CONDITIONAL ON GRH and the existing DERZ character formula. -/
+theorem sharp_character_explicit_formula_sqrt_height :
+    GRH → ∃ C : ℝ, 0 ≤ C ∧ ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
+      ∀ x T : ℝ, 2 ≤ x → 2 ≤ T → T ≤ Real.sqrt x →
+        ‖(∑ n ∈ Finset.Icc 1 ⌊x⌋₊,
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q)) -
+          (if χ = 1 then (x : ℂ) else 0) +
+          ∑ᶠ ρ ∈ ntZeros χ T,
+            (mult χ ρ : ℂ) * Complex.exp (ρ * (Real.log x : ℂ)) / ρ‖ ≤
+          C * (1 + x / T) * Real.log ((q : ℝ) * x * T) ^ 2 := by
+  intro hG
+  obtain ⟨C, hC⟩ := LeanLab.DERZ1997.Decomp1529b.explicit_formula_chi_GRH hG
+  refine ⟨2 * max 0 C, by positivity, ?_⟩
+  intro q inst χ x T hx hT hTx
+  have hx0 : 0 < x := by linarith
+  have hT0 : 0 < T := by linarith
+  have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
+  have hTx' : T ≤ x := hTx.trans (Real.sqrt_le_self_iff.mpr (Or.inr (by linarith)))
+  have hfin : (LeanLab.DERZ1997.Decomp1529a.LZeros χ T).Finite := Zeros108.ntZeros_finite χ T
+  have hh := hC q χ x T hx hT hTx' hfin
+  have hpsi : LeanLab.DERZ1997.Decomp1529b.psiChi χ x =
+      ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod q) := by
+    unfold LeanLab.DERZ1997.Decomp1529b.psiChi
+    apply Finset.sum_congr
+    · ext n
+      simp only [Finset.mem_Ioc, Finset.mem_Icc]
+      omega
+    · intro n _
+      ring
+  have hpower (ρ : ℂ) : (x : ℂ) ^ ρ = Complex.exp (ρ * (Real.log x : ℂ)) := by
+    rw [Complex.cpow_def_of_ne_zero (by exact_mod_cast hx0.ne'), ← Complex.ofReal_log hx0.le, mul_comm]
+  have hsum :
+      (∑ ρ ∈ hfin.toFinset, (LeanLab.DERZ1997.Decomp1529a.LMult χ ρ : ℂ) * (x : ℂ) ^ ρ / ρ) =
+        ∑ᶠ ρ ∈ ntZeros χ T, (mult χ ρ : ℂ) * Complex.exp (ρ * (Real.log x : ℂ)) / ρ := by
+    rw [finsum_mem_eq_finite_toFinset_sum _ (Zeros108.ntZeros_finite χ T)]
+    have hset : hfin.toFinset = (Zeros108.ntZeros_finite χ T).toFinset := by
+      ext ρ
+      simp only [Set.Finite.mem_toFinset, ntZeros, LeanLab.DERZ1997.Decomp1529a.LZeros]
+    rw [hset]
+    simp only [hpower, mult, LeanLab.DERZ1997.Decomp1529a.LMult]
+  rw [hpsi, hsum] at hh
+  let M := Real.log ((q : ℝ) * x)
+  let L := Real.log ((q : ℝ) * x * T)
+  have hqx : 2 ≤ (q : ℝ) * x := by nlinarith
+  have hqxT : 4 ≤ (q : ℝ) * x * T := by nlinarith
+  have hM0 : 0 ≤ M := Real.log_nonneg (by linarith)
+  have hML : M ≤ L := Real.log_le_log (by positivity)
+    (le_mul_of_one_le_right (by positivity) (by linarith))
+  have hL1 : 1 ≤ L := by
+    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 4) hqxT
+    rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow] at h
+    push_cast at h
+    linarith [Real.log_two_gt_d9]
+  have hLsq : 1 ≤ L ^ 2 := by nlinarith
+  have hM2 := pow_le_pow_left₀ hM0 hML 2
+  have hroot : Real.sqrt x ≤ x / T := by
+    apply (le_div_iff₀ hT0).2
+    calc
+      _ ≤ Real.sqrt x * Real.sqrt x := mul_le_mul_of_nonneg_left hTx (Real.sqrt_nonneg _)
+      _ = x := Real.mul_self_sqrt hx0.le
+  have hterm₁ : x * M ^ 2 / T ≤ x / T * L ^ 2 := by
+    rw [show x * M ^ 2 / T = (x / T) * M ^ 2 by ring]
+    exact mul_le_mul_of_nonneg_left hM2 (by positivity)
+  have hterm₂ : Real.sqrt x ≤ x / T * L ^ 2 :=
+    hroot.trans (le_mul_of_one_le_right (by positivity) hLsq)
+  have hbudget : x * M ^ 2 / T + Real.sqrt x + M ^ 2 ≤ 2 * (1 + x / T) * L ^ 2 := by
+    nlinarith
+  exact hh.trans ((mul_le_mul_of_nonneg_right (le_max_right 0 C) (by positivity)).trans
+    ((mul_le_mul_of_nonneg_left hbudget (by positivity)).trans_eq (by ring)))
+
 /-- LEAF. CITED. P0071 page 355 before display 14, the sharp character
 explicit formula from Davenport, reference 2. The logarithmic error also
 covers imprimitive characters and the half weight at integer endpoints.
@@ -1381,6 +1453,474 @@ theorem interior_high_zero_mass :
               A * X ^ (2 + δ) * correlationBracket X W (X ^ 2) q a := by
   sorry
 
+/-- P0071 page 356 display 15. The correlation bracket on a positive
+height interval is nonnegative. -/
+theorem correlationBracket_nonneg {X W K : ℝ} (hW : 0 ≤ W) (hWK : W ≤ K)
+    (q : ℕ) [NeZero q] (a : ℕ) : 0 ≤ correlationBracket X W K q a := by
+  unfold correlationBracket
+  apply add_nonneg (by positivity)
+  apply intervalIntegral.integral_nonneg hWK
+  intro u hu
+  exact mul_nonneg (inv_nonneg.mpr (pow_nonneg (hW.trans hu.1) 3)) (by positivity)
+
+/-- P0071 page 354 display 11 and page 357 display 19. Scaling the center
+by a ratio between the reciprocal of R and R costs at most R squared. -/
+theorem correlation_change_center_le_sq {X y R : ℝ} (hX : 0 < X) (hy : 0 < y)
+    (hR : 0 < R) (hlo : R⁻¹ ≤ y / X) (hhi : y / X ≤ R)
+    (T : ℝ) (q : ℕ) [NeZero q] (a : ℕ) :
+    ‖F y T q a‖ ≤ R ^ 2 * ‖F X T q a‖ := by
+  have hloglo := Real.log_le_log (inv_pos.mpr hR) hlo
+  rw [Real.log_inv] at hloglo
+  have hlog := abs_le.mpr ⟨hloglo, Real.log_le_log (div_pos hy hX) hhi⟩
+  have hexp : Real.exp (2 * |Real.log (y / X)|) ≤ R ^ 2 := by
+    rw [show R ^ 2 = Real.exp (2 * Real.log R) by
+      rw [two_mul, Real.exp_add, Real.exp_log hR, pow_two]]
+    exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hlog (by norm_num))
+  exact (correlation_change_center hX hy T q a).trans
+    (mul_le_mul_of_nonneg_right hexp (norm_nonneg _))
+
+/-- P0071 page 357 displays 17 and 18. A pointwise bound on the primitive
+over the rounded support bounds either endpoint mass by a constant times L. -/
+private theorem endpoint_mass_le_of_primitive_bound {X Y W K B : ℝ} (hX : 16 ≤ X)
+    (hY : X / 4 ≤ Y) (hY' : Y ≤ 2 * X)
+    (q : ℕ) [NeZero q] (a L : ℕ) (hL : 0 < L)
+    (r : Fin 3) (hr : r = 0 ∨ r = 2)
+    (hP : ∀ t ∈ Set.Icc (lowerEndpoint X) (⌊Y⌋₊ : ℝ), ‖zeroPrimitive t W K q a‖ ≤ B) :
+    zeroMass X Y q a L r W K ≤ 8 * (L : ℝ) * B ^ 2 := by
+  classical
+  let A := ⌈X / 4⌉₊
+  let N := ⌊Y⌋₊
+  let S := (cells X Y L r).filter (fun m => A - 1 ≤ m)
+  let g : ℝ → ℝ := fun t => ‖zeroWindow X Y q a L W K t‖ ^ 2
+  have hA : 1 ≤ A := by
+    apply Nat.succ_le_of_lt
+    exact Nat.ceil_pos.mpr (by linarith)
+  have hAc : ((A - 1 : ℕ) : ℝ) = lowerEndpoint X := by
+    rw [Nat.cast_sub hA, Nat.cast_one]
+    rfl
+  have hAB := (rounded_support_bounds hX hY hY').2.1
+  have hclip (t : ℝ) : clippedEndpoint X Y t ∈ Set.Icc (lowerEndpoint X) (N : ℝ) :=
+    ⟨le_max_left _ _, max_le hAB (min_le_left _ _)⟩
+  have hg : Continuous g := (continuous_zeroWindow (by linarith) Y q a L W K).norm.pow 2
+  have hpoint (t : ℝ) : g t ≤ 4 * B ^ 2 := by
+    have h := (norm_sub_le _ _).trans (add_le_add (hP _ (hclip t)) (hP _ (hclip (t - L))))
+    change ‖zeroWindow X Y q a L W K t‖ ≤ B + B at h
+    dsimp [g]
+    calc
+      _ ≤ (B + B) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h 2
+      _ = _ := by ring
+  have hcell (m : ℕ) : (∫ t in (m : ℝ)..(m + 1 : ℝ), g t) ≤ 4 * B ^ 2 := by
+    calc
+      _ ≤ ∫ _t in (m : ℝ)..(m + 1 : ℝ), 4 * B ^ 2 :=
+        integral_mono_on (by linarith) (hg.intervalIntegrable _ _)
+          (continuous_const.intervalIntegrable _ _) (fun t _ => hpoint t)
+      _ = _ := by rw [intervalIntegral.integral_const]; simp
+  have hsum : zeroMass X Y q a L r W K = ∑ m ∈ S, ∫ t in (m : ℝ)..(m + 1 : ℝ), g t := by
+    unfold zeroMass
+    symm
+    apply Finset.sum_subset (Finset.filter_subset _ _)
+    intro m hm hnot
+    have hlt : m + 1 ≤ A - 1 := by
+      have h : ¬ A - 1 ≤ m := fun h => hnot (Finset.mem_filter.mpr ⟨hm, h⟩)
+      omega
+    have hmA : (m : ℝ) + 1 ≤ lowerEndpoint X := by
+      rw [← hAc]
+      exact_mod_cast hlt
+    calc
+      (∫ t in (m : ℝ)..(m + 1 : ℝ), g t) = ∫ _t in (m : ℝ)..(m + 1 : ℝ), (0 : ℝ) := by
+        apply intervalIntegral.integral_congr
+        intro t ht
+        have ht' := (Set.uIcc_of_le (by linarith : (m : ℝ) ≤ (m : ℝ) + 1)) ▸ ht
+        have hcl (v : ℝ) (hv : v ≤ lowerEndpoint X) :
+            clippedEndpoint X Y v = lowerEndpoint X :=
+          max_eq_left ((min_le_right _ _).trans hv)
+        have htA : t ≤ lowerEndpoint X := ht'.2.trans hmA
+        simp [g, zeroWindow, hcl t htA, hcl (t - L) ((sub_le_self _ (Nat.cast_nonneg _)).trans htA)]
+      _ = 0 := intervalIntegral.integral_zero
+  have hcard : S.card ≤ L + 1 := by
+    rcases hr with h | h
+    · have hsub : S ⊆ Finset.Ico (A - 1) (A + L) := by
+        intro m hm
+        obtain ⟨hm, hlow⟩ := Finset.mem_filter.mp hm
+        have hhi := (Finset.mem_filter.mp hm).2
+        rw [h, ite_eq_left rfl] at hhi
+        exact Finset.mem_Ico.mpr ⟨hlow, hhi.2⟩
+      have hsize := Finset.card_le_card hsub
+      rw [Nat.card_Ico] at hsize
+      omega
+    · have hsub : S ⊆ Finset.Ico (N + 1) (N + 1 + L) := by
+        intro m hm
+        obtain ⟨hm, _⟩ := Finset.mem_filter.mp hm
+        obtain ⟨hhi, hlow⟩ := Finset.mem_filter.mp hm
+        simp only [h, show (2 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 1 by decide, ite_false] at hlow
+        exact Finset.mem_Ico.mpr ⟨hlow, Finset.mem_range.mp hhi⟩
+      have hsize := Finset.card_le_card hsub
+      rw [Nat.card_Ico] at hsize
+      omega
+  rw [hsum]
+  calc
+    _ ≤ ∑ _m ∈ S, 4 * B ^ 2 := Finset.sum_le_sum (fun m _ => hcell m)
+    _ = (S.card : ℝ) * (4 * B ^ 2) := by simp [nsmul_eq_mul]
+    _ ≤ (2 * (L : ℝ)) * (4 * B ^ 2) := by
+      have hcard' : S.card ≤ 2 * L := by omega
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard') (by positivity)
+    _ = _ := by ring
+
+open scoped ContDiff
+
+/-- P0071 page 357 display 19. Sobolev control of a finite band with reciprocal zero weights.
+The derivative uses the unweighted sum and the reciprocal sum. -/
+private theorem finite_reciprocal_point_le {ι : Type*} (s : Finset ι) (c : ι → ℂ) (γ : ι → ℝ)
+    {W K M : ℝ} (hW : 1 ≤ W) (hWK : W < K) (hM : 0 ≤ M)
+    (hγ : ∀ i ∈ s, W < |γ i| ∧ |γ i| ≤ K)
+    (hMass : ∀ u : ℝ, W ≤ u → u ≤ K →
+      Interpolation318.mass s (fun i => if |γ i| ≤ u then c i else 0) γ ≤ M) :
+    ‖∑ i ∈ s, c i / ((1 / 2 : ℂ) + Complex.I * (γ i : ℂ))‖ ^ 2 ≤
+      500 * Real.exp 2 * M / W := by
+  classical
+  let ρ : ι → ℂ := fun i => (1 / 2 : ℂ) + Complex.I * (γ i : ℂ)
+  let d : ι → ℂ := fun i => c i / ρ i
+  let f : ℝ → ℂ := fun v => ∑ i ∈ s, d i * Complex.exp (Complex.I * γ i * v)
+  let g : ℝ → ℂ := fun v => ∑ i ∈ s, c i * Complex.exp (Complex.I * γ i * v)
+  have hρ (i : ι) : ρ i ≠ 0 := by
+    intro he
+    have hh := congrArg Complex.re he
+    norm_num [ρ, Complex.mul_re] at hh
+  have hf : ContDiff ℝ ∞ f := by
+    have hcast : ContDiff ℝ ∞ (fun v : ℝ => (v : ℂ)) := Complex.ofRealCLM.contDiff
+    dsimp only [f]
+    fun_prop
+  have hWpos : 0 < W := by linarith
+  have hWW : W ≤ W ^ 2 := by nlinarith
+  have hw₁ : 1 ≤ W ^ 2 := hW.trans hWW
+  have hD := reciprocal_band_mass s c γ hW hWK hM hγ hMass
+  have hG : Interpolation318.mass s c γ ≤ M := by
+    have hh := hMass K hWK.le le_rfl
+    rwa [Partial318.mass_congr s _ c γ (fun i hi => ite_eq_left (hγ i hi).2)] at hh
+  have he (v : ℝ) :
+      (∑ i ∈ s, ((γ i : ℂ) * d i) * Complex.exp (Complex.I * γ i * v)) =
+        -Complex.I * (g v - (1 / 2 : ℂ) * f v) := by
+    simp only [f, g, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro i hi
+    have hdi : ρ i * d i = c i := by
+      dsimp only [d]
+      field_simp [hρ i]
+    conv_rhs => rw [← hdi]
+    dsimp only [ρ]
+    linear_combination ((γ i : ℂ) * d i * Complex.exp (Complex.I * γ i * v)) * Complex.I_sq
+  have hpoint (v : ℝ) :
+      ‖∑ i ∈ s, ((γ i : ℂ) * d i) * Complex.exp (Complex.I * γ i * v)‖ ^ 2 ≤
+        2 * ‖g v‖ ^ 2 + ‖f v‖ ^ 2 / 2 := by
+    rw [he, norm_mul, norm_neg, Complex.norm_I, one_mul]
+    have hb := norm_sub_le (g v) ((1 / 2 : ℂ) * f v)
+    rw [norm_mul, show ‖(1 / 2 : ℂ)‖ = (1 / 2 : ℝ) by norm_num [norm_div]] at hb
+    nlinarith [pow_le_pow_left₀ (norm_nonneg _) hb 2,
+      sq_nonneg (‖g v‖ - ‖f v‖ / 2)]
+  let E := Real.exp 2
+  let m := E * M
+  have hm : 0 ≤ m := mul_nonneg (Real.exp_pos _).le hM
+  have hweight (e : ι → ℂ) :=
+    (FiniteEnergy108.finite_energy_identity s e γ).1
+  have hderiv := Decomp318a.local_derivative_mass_le s d γ
+  have hderiv_mass : Interpolation318.mass s (fun i => (γ i : ℂ) * d i) γ ≤
+      2 * Interpolation318.mass s c γ + (1 / 2) * Interpolation318.mass s d γ := by
+    unfold Interpolation318.mass
+    rw [← MeasureTheory.integral_const_mul, ← MeasureTheory.integral_const_mul,
+      ← MeasureTheory.integral_add ((hweight c).const_mul 2) ((hweight d).const_mul (1 / 2))]
+    apply MeasureTheory.integral_mono (hweight _) (((hweight c).const_mul 2).add ((hweight d).const_mul (1 / 2)))
+    intro v
+    calc
+      _ ≤ (2 * ‖g v‖ ^ 2 + ‖f v‖ ^ 2 / 2) * Real.exp (-2 * |v|) :=
+        mul_le_mul_of_nonneg_right (hpoint v) (Real.exp_pos _).le
+      _ = 2 * (‖g v‖ ^ 2 * Real.exp (-2 * |v|)) +
+          (1 / 2) * (‖f v‖ ^ 2 * Real.exp (-2 * |v|)) := by ring
+  have hmass := Mass108.local_mass_le_weighted ((hf.continuous.norm).pow 2)
+    (fun _ => sq_nonneg _) (hweight d)
+  let A := ∫ v in (-1 : ℝ)..1, ‖f v‖ ^ 2
+  let B := ∫ v in (-1 : ℝ)..1, ‖deriv f v‖ ^ 2
+  have hA0 : 0 ≤ A := integral_nonneg_of_forall (by norm_num) (fun _ => sq_nonneg _)
+  have hB0 : 0 ≤ B := integral_nonneg_of_forall (by norm_num) (fun _ => sq_nonneg _)
+  have hA : A ≤ 105 * m / W ^ 2 := by
+    calc
+      _ ≤ E * Interpolation318.mass s d γ := hmass
+      _ ≤ E * (105 * M / W ^ 2) := mul_le_mul_of_nonneg_left hD (Real.exp_pos _).le
+      _ = _ := by dsimp [m]; ring
+  have hDb : Interpolation318.mass s d γ ≤ 105 * M :=
+    hD.trans (div_le_self (by positivity) hw₁)
+  have hB : B ≤ 55 * m := by
+    calc
+      _ ≤ E * Interpolation318.mass s (fun i => (γ i : ℂ) * d i) γ := hderiv
+      _ ≤ E * (55 * M) := by
+        apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
+        linarith
+      _ = _ := by dsimp [m]; ring
+  have hAs : A ≤ 105 * m / W := hA.trans
+    (div_le_div_of_nonneg_left (by positivity) hWpos hWW)
+  have hS : Real.sqrt (A * B) ≤ 80 * m / W := by
+    apply (Real.sqrt_le_left (by positivity)).2
+    calc
+      _ ≤ (105 * m / W ^ 2) * (55 * m) := mul_le_mul hA hB hB0 (by positivity)
+      _ ≤ _ := by
+        rw [show 80 * m / W = 80 * (m / W) by ring,
+          show (105 * m / W ^ 2) * (55 * m) = (105 * 55) * (m / W) ^ 2 by
+            rw [div_pow]; ring]
+        nlinarith [sq_nonneg (m / W)]
+  have hh := Point381.point_control hf (ξ := 1) (η := 0) (by norm_num) (by norm_num)
+  have hval : f 0 = ∑ i ∈ s, d i := by simp [f]
+  rw [hval, div_one] at hh
+  change ‖∑ i ∈ s, d i‖ ^ 2 ≤ 2 * (A + Real.sqrt (A * B)) at hh
+  change ‖∑ i ∈ s, d i‖ ^ 2 ≤ 500 * E * M / W
+  have hmW : 0 ≤ m / W := div_nonneg hm hWpos.le
+  rw [mul_div_assoc] at hS hAs
+  rw [show 500 * E * M / W = 500 * (m / W) by dsimp [m]; ring]
+  linarith only [hh, hAs, hS, hmW]
+
+/-- P0071 page 357 display 19. The actual primitive in a band whose height at most doubles
+is bounded pointwise by the linear correlation envelope. CONDITIONAL ON GRH. -/
+private theorem zeroPrimitive_single_band {y U T c : ℝ} (hG : GRH) (hy : 0 < y)
+    (hU : 1 ≤ U) (hUT : U < T) (hTU : T ≤ 2 * U) (hc : 0 ≤ c)
+    (q : ℕ) [NeZero q] (a : ℕ)
+    (hF : ∀ v : ℝ, U ≤ v → v ≤ T → ‖F y v q a‖ ≤ c * v) :
+    ‖zeroPrimitive y U T q a‖ ≤ Real.sqrt (3000 * Real.exp 2 * c * y) := by
+  classical
+  let s : Finset (Σ _χ : DirichletCharacter ℂ q, ℂ) := Finset.univ.sigma fun χ =>
+    ((Zeros108.ntZeros_finite χ T).sdiff (t := {ρ : ℂ | |ρ.im| ≤ U})).toFinset
+  let z : (Σ _χ : DirichletCharacter ℂ q, ℂ) → ℂ := fun i =>
+    i.1 (a : ZMod q) * tau i.1⁻¹ * (mult i.1 i.2 : ℂ) *
+      Complex.exp (Complex.I * (i.2.im : ℂ) * (Real.log y : ℂ))
+  let γ : (Σ _χ : DirichletCharacter ℂ q, ℂ) → ℝ := fun i => i.2.im
+  have hs (i : (Σ _χ : DirichletCharacter ℂ q, ℂ)) (hi : i ∈ s) :
+      i.2 ∈ ntZeros i.1 T ∧ ¬ |i.2.im| ≤ U := by
+    simpa only [s, Finset.mem_sigma, Finset.mem_univ, true_and, Set.Finite.mem_toFinset,
+      Set.mem_sdiff, Set.mem_ofPred_eq] using hi
+  have hγ (i : (Σ _χ : DirichletCharacter ℂ q, ℂ)) (hi : i ∈ s) :
+      U < |γ i| ∧ |γ i| ≤ T :=
+    ⟨lt_of_not_ge (hs i hi).2, (hs i hi).1.2.2.2⟩
+  have hp (u : ℝ) (_hUu : U ≤ u) (huT : u ≤ T) (v : ℝ) :
+      zSum (y * Real.exp v) U u q a =
+        ∑ i ∈ s, (if |γ i| ≤ u then z i else 0) * Complex.exp (Complex.I * γ i * v) := by
+    rw [Band108.zSum_eq_sum]
+    simp only [s, z, γ, Finset.sum_sigma]
+    apply Finset.sum_congr rfl
+    intro χ _
+    have he : ((Zeros108.ntZeros_finite χ u).sdiff (t := {ρ : ℂ | |ρ.im| ≤ U})).toFinset =
+        (((Zeros108.ntZeros_finite χ T).sdiff (t := {ρ : ℂ | |ρ.im| ≤ U})).toFinset).filter
+          (fun ρ : ℂ => |ρ.im| ≤ u) := by
+      ext ρ
+      simp only [Set.Finite.mem_toFinset, Finset.mem_filter, Set.mem_sdiff,
+        Set.mem_ofPred_eq, ntZeros]
+      constructor
+      · rintro ⟨⟨h0, h1, h2, hu⟩, hnot⟩
+        exact ⟨⟨⟨h0, h1, h2, hu.trans huT⟩, hnot⟩, hu⟩
+      · rintro ⟨⟨⟨h0, h1, h2, _⟩, hnot⟩, hu⟩
+        exact ⟨⟨h0, h1, h2, hu⟩, hnot⟩
+    rw [he, Finset.sum_filter, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro ρ _
+    split_ifs
+    · rw [Real.log_mul hy.ne' (Real.exp_pos v).ne', Real.log_exp,
+        Complex.ofReal_add, mul_add, Complex.exp_add]
+      ring
+    · simp
+  have hM (u : ℝ) (hUu : U ≤ u) (huT : u ≤ T) :
+      Interpolation318.mass s (fun i => if |γ i| ≤ u then z i else 0) γ ≤ 6 * c * U := by
+    unfold Interpolation318.mass
+    simp_rw [← hp u hUu huT, Mass108.zSum_band_eq_sub _ _ _ hUu]
+    have hi (t : ℝ) := (Correlation108.correlation_identity hy t q a).1
+    calc
+      _ ≤ ∫ v : ℝ, 2 * (‖zSum (y * Real.exp v) (-1) u q a‖ ^ 2 * Real.exp (-2 * |v|) +
+          ‖zSum (y * Real.exp v) (-1) U q a‖ ^ 2 * Real.exp (-2 * |v|)) := by
+        apply integral_mono_of_nonneg (ae_of_all _ fun v => by positivity)
+          (((hi u).add (hi U)).const_mul 2)
+        apply ae_of_all
+        intro v
+        have hb := norm_sub_le (zSum (y * Real.exp v) (-1) u q a) (zSum (y * Real.exp v) (-1) U q a)
+        have hh : ‖zSum (y * Real.exp v) (-1) u q a - zSum (y * Real.exp v) (-1) U q a‖ ^ 2 ≤
+            2 * (‖zSum (y * Real.exp v) (-1) u q a‖ ^ 2 + ‖zSum (y * Real.exp v) (-1) U q a‖ ^ 2) := by
+          nlinarith [pow_le_pow_left₀ (norm_nonneg _) hb 2,
+            sq_nonneg (‖zSum (y * Real.exp v) (-1) u q a‖ - ‖zSum (y * Real.exp v) (-1) U q a‖)]
+        calc
+          _ ≤ (2 * (‖zSum (y * Real.exp v) (-1) u q a‖ ^ 2 +
+              ‖zSum (y * Real.exp v) (-1) U q a‖ ^ 2)) * Real.exp (-2 * |v|) :=
+            mul_le_mul_of_nonneg_right hh (Real.exp_pos _).le
+          _ = _ := by
+            simp only [Pi.add_apply]
+            ring
+      _ = 2 * (‖F y u q a‖ + ‖F y U q a‖) := by
+        rw [MeasureTheory.integral_const_mul, MeasureTheory.integral_add (hi u) (hi U)]
+        rw [Mass108.full_weighted_mass hy, Mass108.full_weighted_mass hy]
+      _ ≤ _ := by nlinarith [hF u hUu huT, hF U le_rfl (hUu.trans huT),
+          mul_le_mul_of_nonneg_left (huT.trans hTU) hc]
+  have hP : zeroPrimitive y U T q a =
+      (Real.sqrt y : ℂ) * ∑ i ∈ s, z i / ((1 / 2 : ℂ) + Complex.I * (γ i : ℂ)) := by
+    unfold zeroPrimitive
+    simp_rw [finsum_mem_eq_finite_toFinset_sum _
+      ((Zeros108.ntZeros_finite _ T).sdiff (t := {ρ : ℂ | |ρ.im| ≤ U}))]
+    rw [Finset.mul_sum]
+    simp only [s, Finset.sum_sigma]
+    apply Finset.sum_congr rfl
+    intro χ hχ
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro ρ hρ
+    have hρT := ((Set.Finite.mem_toFinset _).mp hρ).1
+    have hre := hG q χ ρ hρT.1 hρT.2.1 hρT.2.2.1
+    have hρeq : ρ = (1 / 2 : ℂ) + Complex.I * (ρ.im : ℂ) := by
+      apply Complex.ext <;> simp [hre]
+    have hroot : (Real.sqrt y : ℂ) = Complex.exp ((1 / 2 : ℂ) * (Real.log y : ℂ)) := by
+      rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hy, Complex.ofReal_exp]
+      push_cast
+      ring
+    change _ = (Real.sqrt y : ℂ) *
+      (χ (a : ZMod q) * tau χ⁻¹ * (mult χ ρ : ℂ) *
+        Complex.exp (Complex.I * (ρ.im : ℂ) * (Real.log y : ℂ)) /
+        ((1 / 2 : ℂ) + Complex.I * (ρ.im : ℂ)))
+    rw [show Complex.exp (ρ * (Real.log y : ℂ)) =
+      Complex.exp ((1 / 2 : ℂ) * (Real.log y : ℂ)) *
+      Complex.exp (Complex.I * (ρ.im : ℂ) * (Real.log y : ℂ)) by
+        rw [← Complex.exp_add]
+        congr 1
+        nth_rw 1 [hρeq]
+        ring]
+    rw [← hroot, ← hρeq]
+    ring
+  have hh := finite_reciprocal_point_le s z γ hU hUT
+    (show 0 ≤ 6 * c * U by positivity) hγ hM
+  have hUb : 0 < U := by linarith
+  have hfix : 500 * Real.exp 2 * (6 * c * U) / U = 3000 * Real.exp 2 * c := by
+    field_simp [hUb.ne']; ring
+  rw [hfix] at hh
+  -- The local mass combines both endpoint correlations, each bounded by the envelope.
+  rw [hP, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
+  apply (Real.le_sqrt (by positivity) (by positivity)).2
+  rw [mul_pow, Real.sq_sqrt hy.le]
+  calc
+    _ ≤ y * (3000 * Real.exp 2 * c) := mul_le_mul_of_nonneg_left hh hy.le
+    _ = _ := by ring
+
+/-- P0071 page 357 display 19. Add the pointwise bounds over bands of doubling height.
+CONDITIONAL ON GRH. -/
+private theorem zeroPrimitive_dyadic {y c : ℝ} (hG : GRH) (hy : 0 < y) (hc : 0 ≤ c)
+    (q : ℕ) [NeZero q] (a : ℕ) (n : ℕ) :
+    ∀ W K : ℝ, 1 ≤ W → W ≤ K → K ≤ (2 : ℝ) ^ n * W →
+      (∀ v : ℝ, W ≤ v → v ≤ K → ‖F y v q a‖ ≤ c * v) →
+      ‖zeroPrimitive y W K q a‖ ≤ (n : ℝ) * Real.sqrt (3000 * Real.exp 2 * c * y) := by
+  induction n with
+  | zero =>
+    intro W K hW hWK hK hF
+    have h : K = W := le_antisymm (by simpa using hK) hWK
+    subst K
+    simp [zeroPrimitive_same]
+  | succ n ih =>
+    intro W K hW hWK hK hF
+    by_cases hsmall : K ≤ 2 * W
+    · rcases eq_or_lt_of_le hWK with h | h
+      · subst K
+        simp only [zeroPrimitive_same, norm_zero]
+        positivity
+      · calc
+          _ ≤ Real.sqrt (3000 * Real.exp 2 * c * y) :=
+            zeroPrimitive_single_band hG hy hW h hsmall hc q a hF
+          _ ≤ _ := le_mul_of_one_le_left (Real.sqrt_nonneg _) (by exact_mod_cast Nat.succ_pos n)
+    · have hm : 2 * W ≤ K := (lt_of_not_ge hsmall).le
+      have hWm : W ≤ 2 * W := by linarith
+      have hs : zeroPrimitive y W K q a =
+          zeroPrimitive y W (2 * W) q a + zeroPrimitive y (2 * W) K q a := by
+        have h₁ := zeroPrimitive_split y W K hWK q a
+        have h₂ := zeroPrimitive_split y W (2 * W) hWm q a
+        have h₃ := zeroPrimitive_split y (2 * W) K hm q a
+        linear_combination -h₁ + h₂ + h₃
+      have hK' : K ≤ (2 : ℝ) ^ n * (2 * W) := by simpa only [pow_succ, mul_assoc] using hK
+      rw [hs]
+      calc
+        _ ≤ ‖zeroPrimitive y W (2 * W) q a‖ + ‖zeroPrimitive y (2 * W) K q a‖ := norm_add_le _ _
+        _ ≤ Real.sqrt (3000 * Real.exp 2 * c * y) +
+            (n : ℝ) * Real.sqrt (3000 * Real.exp 2 * c * y) :=
+          add_le_add
+            (zeroPrimitive_single_band hG hy hW (by linarith) le_rfl hc q a
+              (fun v hv hvm => hF v hv (hvm.trans hm)))
+            (ih (2 * W) K (by linarith) hm hK' (fun v hmv hv => hF v (hWm.trans hmv) hv))
+        _ = _ := by push_cast; ring
+
+/-- P0071 page 357 displays 17 through 19. A linear envelope at the base
+center bounds both endpoint masses by a constant times its slope, the
+window length and X to one plus delta. CONDITIONAL ON GRH. -/
+theorem endpoint_zero_mass_of_center :
+    GRH → ∀ δ : ℝ, 0 < δ → ∃ A X0 : ℝ, 0 ≤ A ∧ 16 ≤ X0 ∧
+      ∀ X : ℝ, X0 ≤ X → ∀ (q : ℕ) [NeZero q] (a : ℕ), Nat.Coprime a q →
+        ∀ Y : ℝ, X / 4 ≤ Y → Y ≤ 2 * X → ∀ L : ℕ, 0 < L →
+          ∀ r : Fin 3, r = 0 ∨ r = 2 → ∀ W c : ℝ, 1 ≤ W → W ≤ X ^ 2 → 0 ≤ c →
+            (∀ u : ℝ, W ≤ u → u ≤ X ^ 2 → ‖F X u q a‖ ≤ c * u) →
+              zeroMass X Y q a L r W (X ^ 2) ≤ A * (L * X ^ (1 + δ) * c) := by
+  intro hG δ hδ
+  obtain ⟨Xl, hLog⟩ := Filter.eventually_atTop.1 (eventually_log_sq_le_rpow hδ)
+  let D : ℝ := 2 / Real.log 2 + 1
+  let C : ℝ := 384000 * Real.exp 2
+  have hD : 0 ≤ D := by dsimp [D]; positivity
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  refine ⟨8 * D ^ 2 * C, max 16 Xl, by positivity, le_max_left _ _, ?_⟩
+  intro X hX q inst a ha Y hY hY' L hL r hr W c hW hWK hc hF
+  have h16 : 16 ≤ X := (le_max_left _ _).trans hX
+  have hXl : Xl ≤ X := (le_max_right _ _).trans hX
+  have hX0 : 0 < X := by linarith
+  have hW0 : 0 < W := by linarith
+  have hlog1 : 1 ≤ Real.log X := by
+    have hh := Real.log_le_log (Real.exp_pos 1)
+      (Real.exp_one_lt_three.le.trans (show 3 ≤ X by linarith))
+    simpa only [Real.log_exp] using hh
+  let n : ℕ := ⌈2 * Real.log X / Real.log 2⌉₊
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hn₀ : 0 ≤ 2 * Real.log X / Real.log 2 := div_nonneg (by linarith) hlog2.le
+  have hn : (n : ℝ) ≤ D * Real.log X := by
+    have h := (Nat.ceil_lt_add_one hn₀).le
+    dsimp [D]
+    dsimp [n]
+    calc
+      _ ≤ 2 * Real.log X / Real.log 2 + 1 := h
+      _ ≤ (2 / Real.log 2 + 1) * Real.log X := by
+        rw [add_mul, one_mul, div_mul_eq_mul_div]; linarith
+  have hnK : X ^ 2 ≤ (2 : ℝ) ^ n * W := by
+    have hh := (div_le_iff₀ hlog2).1 (Nat.le_ceil (2 * Real.log X / Real.log 2))
+    have hK : X ^ 2 ≤ (2 : ℝ) ^ n := by
+      apply (Real.log_le_log_iff (sq_pos_of_pos hX0) (by positivity)).1
+      rw [Real.log_pow, Real.log_pow]
+      simpa only [Nat.cast_ofNat] using hh
+    exact hK.trans (le_mul_of_one_le_right (by positivity) hW)
+  have hPn (y : ℝ) (hy : y ∈ Set.Icc (lowerEndpoint X) (⌊Y⌋₊ : ℝ)) :
+      ‖zeroPrimitive y W (X ^ 2) q a‖ ≤ (n : ℝ) * Real.sqrt (C * c * X) := by
+    have hb := rounded_support_bounds h16 hY hY'
+    have hylo : X / 8 ≤ y := hb.1.trans hy.1
+    have hyhi : y ≤ 2 * X := hy.2.trans hb.2.2
+    have hy0 : 0 < y := by linarith
+    have he (u : ℝ) (hu : W ≤ u) (hu' : u ≤ X ^ 2) : ‖F y u q a‖ ≤ 64 * c * u := by
+      have hlo : (8 : ℝ)⁻¹ ≤ y / X := (le_div_iff₀ hX0).2 (by linarith)
+      have hhi : y / X ≤ 8 := (div_le_iff₀ hX0).2 (by linarith)
+      have h := correlation_change_center_le_sq hX0 hy0 (by norm_num : (0 : ℝ) < 8) hlo hhi u q a
+      norm_num at h
+      refine h.trans ?_
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (hF u hu hu') (by norm_num)
+    have hp := zeroPrimitive_dyadic hG hy0 (show 0 ≤ 64 * c by positivity)
+      q a n W (X ^ 2) hW hWK hnK he
+    refine hp.trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ?_) (Nat.cast_nonneg _))
+    calc
+      _ ≤ (3000 * Real.exp 2 * (64 * c)) * (2 * X) := mul_le_mul_of_nonneg_left hyhi (by positivity)
+      _ = _ := by dsimp [C]; ring
+  have hmass := endpoint_mass_le_of_primitive_bound h16 hY hY' q a L hL r hr hPn
+  rw [mul_pow, Real.sq_sqrt (by positivity)] at hmass
+  have hnsq : (n : ℝ) ^ 2 ≤ D ^ 2 * X ^ δ := by
+    calc
+      _ ≤ (D * Real.log X) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _) hn 2
+      _ ≤ _ := by rw [mul_pow]; exact mul_le_mul_of_nonneg_left (hLog X hXl) (sq_nonneg _)
+  calc
+    _ ≤ 8 * (L : ℝ) * ((n : ℝ) ^ 2 * (C * c * X)) := hmass
+    _ ≤ 8 * (L : ℝ) * (D ^ 2 * X ^ δ * (C * c * X)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hnsq (by positivity)) (by positivity)
+    _ = (8 * D ^ 2 * C) * (L * X ^ (1 + δ) * c) := by
+      rw [Real.rpow_add hX0, Real.rpow_one]
+      ring
+
 /-- LEAF. P0071 page 357 displays 17 through 19, high endpoint bands.
 The first term is the moving endpoint contribution from display 17.
 The second term retains the fixed endpoint integral from displays 18 and 19.
@@ -1397,7 +1937,21 @@ theorem endpoint_high_zero_mass :
                   L * X ^ (1 + δ) *
                     (c + (∫ u in W..(X ^ 2),
                       u ^ (-(3 : ℝ) / 2) * (c * u) ^ (1 / 2 : ℝ)) ^ 2)) := by
-  sorry
+  intro hG δ hδ
+  obtain ⟨A, X0, hA, hX0, h⟩ := endpoint_zero_mass_of_center hG δ hδ
+  refine ⟨A, X0, hA, hX0, ?_⟩
+  intro X hX q inst a ha Y hY hY' L hL r hr W c hW hWK hc hF
+  have hX0' : 0 ≤ X := by linarith [hX0.trans hX]
+  refine (h X hX q a ha Y hY hY' L hL r hr W c hW hWK hc hF).trans ?_
+  apply mul_le_mul_of_nonneg_left _ hA
+  have hbr := correlationBracket_nonneg (show 0 ≤ W by linarith) hWK q a (X := X)
+  have hmain : 0 ≤ X ^ (2 + δ) * correlationBracket X W (X ^ 2) q a :=
+    mul_nonneg (Real.rpow_nonneg hX0' _) hbr
+  have hterm := mul_le_mul_of_nonneg_left
+    (le_add_of_nonneg_right (a := c) (sq_nonneg (∫ u in W..(X ^ 2),
+      u ^ (-(3 : ℝ) / 2) * (c * u) ^ (1 / 2 : ℝ))))
+    (show 0 ≤ (L : ℝ) * X ^ (1 + δ) by positivity)
+  linarith
 
 /-- Derived elementary assembly of displays 15, 16 and 19.
 All inputs here are real scalar inequalities. The proof uses no cited leaf. -/
@@ -1643,6 +2197,187 @@ theorem trailing_window_bound_decomposed :
               ξ X q ≤ 1 / (2 * (L : ℝ)) →
                 Window422.trailingMass X Y q a L ≤ B * L * X ^ (1 + ε) := by
   simpa only [regionMass_trailing] using (endpoint_window_bound 2 (Or.inr rfl))
+
+
+#print axioms correlationBracket_nonneg
+#print axioms correlation_change_center_le_sq
+#print axioms endpoint_mass_le_of_primitive_bound
+#print axioms finite_reciprocal_point_le
+#print axioms zeroPrimitive_single_band
+#print axioms zeroPrimitive_dyadic
+#print axioms endpoint_zero_mass_of_center
+
+
+/-- P0071 page 356 display 15, a consequence of the lab's rounded cells.
+The last interior cell is present at X and Y equal to sixteen with L
+equal to two. Continuous primitives can have a fixed contribution on
+that cell with arbitrarily small squared mass on the moving support. -/
+theorem interior_last_cell_support_mass_counterexample (C : ℝ) (hC : 0 ≤ C) :
+    (16 : ℕ) ∈ cells 16 16 2 (1 : Fin 3) ∧
+      ∃ f : ℝ → ℝ, Continuous f ∧
+        C * (∫ t in lowerEndpoint 16..(16 : ℝ), f t ^ 2) <
+          ∫ t in (16 : ℝ)..17, (f (clippedEndpoint 16 16 t) - f (clippedEndpoint 16 16 (t - 2))) ^ 2 := by
+  have hA : lowerEndpoint 16 = 3 := by norm_num [lowerEndpoint]
+  have hN : (⌊(16 : ℝ)⌋₊ : ℝ) = 16 := by norm_num
+  refine ⟨by norm_num [cells], ?_⟩
+  let D := max 2 (C + 1)
+  have hD : 2 ≤ D := le_max_left _ _
+  have hCD : C < D := lt_of_lt_of_le (by linarith) (le_max_right _ _)
+  let ε := 1 / D
+  have hε : 0 < ε := by
+    dsimp [ε]
+    positivity
+  have hε1 : ε ≤ 1 := (div_le_one (by linarith : 0 < D)).2 (by linarith)
+  have hCε : C * ε < 1 := by
+    rw [show C * ε = C / D by simp [ε, div_eq_mul_inv]]
+    exact (div_lt_one (by linarith : 0 < D)).2 hCD
+  let f (t : ℝ) := max 0 (1 - |t - 16| / ε)
+  have hf : Continuous f := by
+    dsimp [f]
+    fun_prop
+  have hf16 : f 16 = 1 := by simp [f]
+  have hfzero (t : ℝ) (ht : t ≤ 16 - ε) : f t = 0 := by
+    have h : 1 ≤ |t - 16| / ε := (le_div_iff₀ hε).2 (by
+      have ha := neg_le_abs (t - 16)
+      linarith)
+    exact max_eq_left (by linarith)
+  have hfsq (t : ℝ) : f t ^ 2 ≤ 1 := by
+    have hf0 : 0 ≤ f t := le_max_left _ _
+    have hf1 : f t ≤ 1 := max_le (by norm_num) (sub_le_self _ (by positivity))
+    simpa only [one_pow] using pow_le_pow_left₀ hf0 hf1 2
+  have hmass : (∫ t in (3 : ℝ)..16, f t ^ 2) ≤ ε := by
+    have hleft : (∫ t in (3 : ℝ)..(16 - ε), f t ^ 2) = 0 := by
+      calc
+        _ = ∫ _t in (3 : ℝ)..(16 - ε), (0 : ℝ) := by
+          apply intervalIntegral.integral_congr
+          intro t ht
+          rw [Set.uIcc_of_le (by linarith : (3 : ℝ) ≤ 16 - ε)] at ht
+          simp [hfzero t ht.2]
+        _ = _ := intervalIntegral.integral_zero
+    have hright : (∫ t in (16 - ε)..(16 : ℝ), f t ^ 2) ≤ ε := by
+      calc
+        _ ≤ ∫ _t in (16 - ε)..(16 : ℝ), (1 : ℝ) :=
+          intervalIntegral.integral_mono_on (by linarith) ((hf.pow 2).intervalIntegrable _ _)
+            (continuous_const.intervalIntegrable _ _) (fun t _ => hfsq t)
+        _ = _ := by rw [intervalIntegral.integral_const]; simp [sub_sub_cancel]
+    have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := volume) (f := fun t => f t ^ 2)
+      ((hf.pow 2).intervalIntegrable (3 : ℝ) (16 - ε)) ((hf.pow 2).intervalIntegrable (16 - ε) 16)
+    rw [hleft, zero_add] at hadd
+    rw [← hadd]
+    exact hright
+  have hcell : (∫ t in (16 : ℝ)..17,
+      (f (clippedEndpoint 16 16 t) - f (clippedEndpoint 16 16 (t - 2))) ^ 2) = 1 := by
+    calc
+      _ = ∫ _t in (16 : ℝ)..17, (1 : ℝ) := by
+        apply intervalIntegral.integral_congr
+        intro t ht
+        rw [Set.uIcc_of_le (by norm_num : (16 : ℝ) ≤ 17)] at ht
+        have hleft : (3 : ℝ) ≤ t - 2 := by linarith [ht.1]
+        have hright : t - 2 ≤ 16 - ε := by linarith [ht.2]
+        simp only [clippedEndpoint, hA, hN,
+          min_eq_left ht.1, max_eq_right (by norm_num : (3 : ℝ) ≤ 16),
+          min_eq_right (by linarith : t - 2 ≤ 16), max_eq_right hleft, hf16, hfzero _ hright,
+          sub_zero, one_pow]
+      _ = _ := by norm_num [intervalIntegral.integral_const]
+  refine ⟨f, hf, ?_⟩
+  rw [hA, hcell]
+  exact (mul_le_mul_of_nonneg_left hmass hC).trans_lt hCε
+
+/-- P0071 pages 355 and 358 displays 14 and 23, a limit of the termwise
+character bound. For L equal to one and delta equal to one eighth, the
+extra modulus factor from Cauchy Schwarz exceeds the error budget. -/
+theorem sharp_window_q_loss_not_absorbable (A X0 : ℝ) :
+    ∃ (X : ℝ) (q : ℕ), X0 ≤ X ∧ 16 ≤ X ∧ 0 < q ∧
+      (q : ℝ) ≤ X ^ (1 / 2 : ℝ) ∧ A * X ^ (5 / 4 : ℝ) < (q : ℝ) * X := by
+  let n : ℕ := ⌈max 2 (max X0 (A + 1))⌉₊
+  let t : ℝ := n
+  have ht : max 2 (max X0 (A + 1)) ≤ t := Nat.le_ceil _
+  have ht2 : 2 ≤ t := (le_max_left _ _).trans ht
+  have ht0 : 0 < t := by linarith
+  have hXt : X0 ≤ t := (le_max_left _ _).trans ((le_max_right _ _).trans ht)
+  have hAt : A < t := by
+    have h := (le_max_right X0 (A + 1)).trans ((le_max_right 2 _).trans ht)
+    linarith
+  have htt : t ≤ t ^ 4 := by
+    simpa only [pow_one] using pow_le_pow_right₀ (by linarith : 1 ≤ t) (by norm_num : 1 ≤ 4)
+  have ht4 : (2 : ℝ) ^ 4 ≤ t ^ 4 := pow_le_pow_left₀ (by norm_num) ht2 _
+  have hn : 0 < n := Nat.cast_pos.mp (show (0 : ℝ) < n from ht0)
+  refine ⟨t ^ 4, n ^ 2, hXt.trans htt, by linarith, pow_pos hn 2, ?_, ?_⟩
+  · rw [Nat.cast_pow]
+    change t ^ 2 ≤ (t ^ 4) ^ (1 / 2 : ℝ)
+    rw [← Real.rpow_natCast t 4, ← Real.rpow_mul ht0.le]
+    norm_num [Real.rpow_two]
+  · rw [Nat.cast_pow]
+    change A * (t ^ (4 : ℕ)) ^ (5 / 4 : ℝ) < t ^ (2 : ℕ) * t ^ (4 : ℕ)
+    rw [← Real.rpow_natCast t 4, ← Real.rpow_mul ht0.le]
+    have he : ((4 : ℕ) : ℝ) * (5 / 4 : ℝ) = (5 : ℕ) := by norm_num
+    rw [he]
+    simp only [Real.rpow_natCast]
+    calc
+      _ < t * t ^ (5 : ℕ) := mul_lt_mul_of_pos_right hAt (pow_pos ht0 _)
+      _ = _ := (pow_succ' t 5).symm.trans (pow_add t 2 4)
+
+/-- Davenport's weaker formula includes a square root error. For the
+range of the sharp formula on P0071 page 355, this term exceeds
+the desired logarithmic scale along a sequence. -/
+theorem sharp_formula_sqrt_error_not_absorbable (C X0 : ℝ) (hC : 0 ≤ C) :
+    ∃ x : ℝ, X0 ≤ x ∧ 16 ≤ x ∧ ∀ q : ℝ, 1 ≤ q → q ≤ 2 * x →
+      C * (1 + x / x) * Real.log (q * x * x) ^ 2 < Real.sqrt x := by
+  obtain ⟨T, hT⟩ := Filter.eventually_atTop.1
+    (eventually_log_sq_le_rpow (by norm_num : (0 : ℝ) < 1))
+  let t := max 16 (max X0 (max T (512 * C + 1)))
+  have ht : 16 ≤ t := le_max_left _ _
+  have ht0 : 0 < t := by linarith
+  have hx0 : X0 ≤ t := (le_max_left _ _).trans (le_max_right _ _)
+  have htT : T ≤ t := (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
+  have hCt : 512 * C < t := by
+    have h := (le_max_right T (512 * C + 1)).trans
+      ((le_max_right X0 (max T (512 * C + 1))).trans (le_max_right 16 _))
+    linarith
+  have hlog : Real.log t ^ 2 ≤ t := by
+    simpa only [Real.rpow_one] using hT t htT
+  have htt : t ≤ t ^ 4 := by
+    simpa only [pow_one] using pow_le_pow_right₀ (by linarith : 1 ≤ t) (by norm_num : 1 ≤ 4)
+  let x := t ^ 4
+  have hx : 16 ≤ x := ht.trans htt
+  have hxpos : 0 < x := by linarith
+  refine ⟨x, hx0.trans htt, hx, ?_⟩
+  intro q hq hqx
+  have hqxx : q * x * x ≤ x ^ 4 := by
+    have hq2 : q ≤ x ^ 2 := hqx.trans (by nlinarith)
+    calc
+      _ ≤ x ^ 2 * x * x :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hq2 hxpos.le) hxpos.le
+      _ = _ := by ring
+  have hqx1 : 1 ≤ q * x * x := by
+    have hx1 : 1 ≤ x := by linarith
+    exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hq hx1) hx1
+  have hlogq := Real.log_le_log (by linarith : 0 < q * x * x) hqxx
+  rw [Real.log_pow] at hlogq
+  norm_num only [Nat.cast_ofNat] at hlogq
+  have hlogq2 := pow_le_pow_left₀ (Real.log_nonneg hqx1) hlogq 2
+  have hsqrt : Real.sqrt x = t ^ 2 := by
+    dsimp [x]
+    rw [show t ^ 4 = (t ^ 2) ^ 2 by ring, Real.sqrt_sq (sq_nonneg t)]
+  rw [div_self hxpos.ne', hsqrt]
+  calc
+    _ ≤ C * 2 * (4 * Real.log x) ^ 2 := by
+      rw [show (1 + 1 : ℝ) = 2 by norm_num]
+      exact mul_le_mul_of_nonneg_left hlogq2 (by positivity)
+    _ = (512 * C) * Real.log t ^ 2 := by
+      dsimp [x]
+      rw [Real.log_pow]
+      push_cast
+      ring
+    _ ≤ (512 * C) * t := mul_le_mul_of_nonneg_left hlog (by positivity)
+    _ < _ := by simpa only [pow_two] using mul_lt_mul_of_pos_right hCt ht0
+
+
+#print axioms interior_last_cell_support_mass_counterexample
+#print axioms sharp_window_q_loss_not_absorbable
+#print axioms sharp_formula_sqrt_error_not_absorbable
+
+#print axioms sharp_character_explicit_formula_sqrt_height
 
 end LeanLab.LanguascoPerelli1996.Decomp545a
 

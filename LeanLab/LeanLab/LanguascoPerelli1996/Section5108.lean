@@ -72,4 +72,46 @@ theorem laplaceParameter_ne_zero {N : ℝ} (hN : 0 < N) (η : ℝ) :
   simp [laplaceParameter] at hr
   exact hN.ne' hr
 
+/-- P0071 page 359, the coefficient identity for the damped counting
+function used in display 26. Each pair with total m has damping exp of
+minus m over N. -/
+theorem damped_lambda_convolution (N : ℝ) (m : ℕ) :
+    (∑ p ∈ Finset.HasAntidiagonal.antidiagonal m,
+        (vonMangoldt p.1 * Real.exp (-(p.1 : ℝ) / N)) * (vonMangoldt p.2 * Real.exp (-(p.2 : ℝ) / N))) =
+      Real.exp (-(m : ℝ) / N) * ∑ p ∈ Finset.HasAntidiagonal.antidiagonal m, vonMangoldt p.1 * vonMangoldt p.2 := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro p hp
+  have htotal : (p.1 : ℝ) + p.2 = (m : ℝ) := by
+    exact_mod_cast Finset.HasAntidiagonal.mem_antidiagonal.mp hp
+  have he : Real.exp (-(p.1 : ℝ) / N) * Real.exp (-(p.2 : ℝ) / N) =
+      Real.exp (-(m : ℝ) / N) := by
+    rw [← Real.exp_add, ← htotal]
+    congr 1
+    ring
+  calc
+    _ = (Real.exp (-(p.1 : ℝ) / N) * Real.exp (-(p.2 : ℝ) / N)) * (vonMangoldt p.1 * vonMangoldt p.2) := by ring
+    _ = _ := by rw [he]
+
+/-- CITED. P0071 page 360 display 26 and reference 10 pages 275 and 276.
+The damped Goldbach coefficient has the stated short interval mean square
+error after a correction bounded by N times H to the minus one eighth
+times the square root of log N times log H. CONDITIONAL ON GRH. -/
+def Estimate26 : Prop :=
+  GRH → ∃ C D N0 : ℝ, 0 ≤ C ∧ 0 ≤ D ∧ 2 ≤ N0 ∧
+    ∀ N H : ℝ, N0 ≤ N → 2 ≤ H → H ≤ N →
+      ∃ correction : ℕ → ℝ,
+        (∀ m ∈ Decomp597a.evenInterval N H,
+          |correction m| ≤ D * N * H ^ (-(1 / 8 : ℝ)) * Real.sqrt (Real.log N * Real.log H)) ∧
+        (∑ m ∈ Decomp597a.evenInterval N H,
+          let damping := Real.exp (-(m : ℝ) / N)
+          let repr := ∑ p ∈ Finset.HasAntidiagonal.antidiagonal m, vonMangoldt p.1 * vonMangoldt p.2
+          let series := ∑' q : ℕ, (muPhi q : ℂ) ^ 2 * Decomp597a.ramanujan q m
+          ‖((damping * repr : ℝ) : ℂ) - (((m : ℝ) * damping : ℝ) : ℂ) * series +
+            (correction m : ℂ)‖ ^ 2) ≤ C * Real.sqrt H * N ^ 2 * Real.log N ^ 3
+
+
+#print axioms damped_lambda_convolution
+#print axioms Estimate26
+
 end LeanLab.LanguascoPerelli1996.Section5108
