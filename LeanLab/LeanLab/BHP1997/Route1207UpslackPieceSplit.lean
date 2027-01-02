@@ -35,6 +35,7 @@ import LeanLab.BHP1997.Prep1121LowExcLemma29
 import LeanLab.BHP1997.Prep1122Lemma34Split51
 import LeanLab.BHP1997.Prep1122KeptBoxes
 import LeanLab.BHP1997.P04KeptDivisor967
+import LeanLab.BHP1997.P04HConvolution
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -248,40 +249,6 @@ theorem route1207_g_convolution {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (x : ℝ)
     have := Real.one_le_rpow (by linarith : (1 : ℝ) ≤ x ^ (11 / 20 + ε))
       (route1207_exp_nonneg hε8)
     simpa using this
-
-/-- P0069 page 53: h_m is the Lemma 34 coefficient with `a_n` the indicator of the primes
-`Y^c1 <= n < Y^c4`; such `n` are below the cutoff `Y^(1/2 + theta2/4 - 2 eps)` of Lemma 34. PROVED. -/
-theorem route1207_h_convolution {ε : ℝ} (hε8 : ε ≤ 1 / 10 ^ 8) (x : ℝ)
-    (hx : 2 ≤ x ^ (11 / 20 + ε)) (k : ℕ) (hk : k ∈ rightInterval ε x) :
-    upperH ε (x ^ (11 / 20 + ε)) k =
-      ∑ n ∈ k.divisors.filter (fun n : ℕ =>
-          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)),
-        (if n.Prime ∧ (x ^ (11 / 20 + ε)) ^ upperC1 ε ≤ (n : ℝ) ∧
-            (n : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC4 ε then (1 : ℝ) else 0) *
-          upperRough (k / n) ((x ^ (11 / 20 + ε)) ^ upperC1 ε) := by
-  have hk0 : k ≠ 0 := by
-    unfold rightInterval at hk
-    have := (Finset.mem_Ioc.mp hk).1
-    omega
-  have hY1 : (1 : ℝ) ≤ x ^ (11 / 20 + ε) := by linarith
-  have hc : upperC4 ε ≤ 1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε := by
-    unfold upperC4
-    norm_num at hε8 ⊢
-    linarith
-  have hpow : (x ^ (11 / 20 + ε)) ^ upperC4 ε ≤
-      (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) :=
-    Real.rpow_le_rpow_of_exponent_le hY1 hc
-  simp only [ite_mul, one_mul, zero_mul]
-  rw [← Finset.sum_filter]
-  unfold upperH
-  refine Finset.sum_congr ?_ (fun _ _ => rfl)
-  ext p
-  simp only [Finset.mem_filter, Nat.mem_divisors, Nat.mem_primeFactors]
-  constructor
-  · rintro ⟨⟨hpp, hpk, hk0'⟩, hlo, hhi⟩
-    exact ⟨⟨⟨hpk, hk0'⟩, le_trans hhi.le hpow⟩, hpp, hlo, hhi⟩
-  · rintro ⟨⟨⟨hpk, hk0'⟩, _⟩, hpp, hlo, hhi⟩
-    exact ⟨⟨hpp, hpk, hk0'⟩, hlo, hhi⟩
 
 /-- P0069 page 53 with Lemma 34 on page 49: j_m is the Lemma 34 coefficient
 `sum_{n l = m} a_n psi(l, Y^c1)` for `a_n` the number of ways to write `n = p1 p2` with

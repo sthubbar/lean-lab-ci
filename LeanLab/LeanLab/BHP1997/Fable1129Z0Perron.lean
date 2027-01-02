@@ -15,7 +15,7 @@ sum is the Perron integral at height `Y` plus `O(Y^ε)`.
 
 No new definition. AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
-import LeanLab.BHP1997.DQSub519Split
+import LeanLab.BHP1997.DQLowerExceptional520Split
 import LeanLab.BHP1997.DQLeaf518SplitFeed1122Lemma29
 import LeanLab.BHP1997.S130PerronWindow
 import LeanLab.BHP1997.DQLeaf518PerronWindowS129
