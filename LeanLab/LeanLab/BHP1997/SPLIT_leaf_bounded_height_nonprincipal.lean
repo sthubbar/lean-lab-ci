@@ -55,7 +55,79 @@ theorem leaf_nonprincipal_per_character_packing {q : ℕ}
     (S : Finset (ℝ × DirichletCharacter ℂ q)) (χ : DirichletCharacter ℂ q)
     (hs : Thm4.WellSpaced S) (hh : ∀ p ∈ S, |p.1| ≤ 1) :
     ((S.filter fun p => p.2 = χ).card : ℝ) ≤ 3 := by
-  sorry
+  classical
+  let T : Finset (ℝ × DirichletCharacter ℂ q) := S.filter fun p => p.2 = χ
+  let T1 : Finset (ℝ × DirichletCharacter ℂ q) := T.filter fun p => p.1 ≤ -(1 : ℝ) / 3
+  let T2 : Finset (ℝ × DirichletCharacter ℂ q) :=
+    T.filter fun p => -(1 : ℝ) / 3 < p.1 ∧ p.1 ≤ (1 : ℝ) / 3
+  let T3 : Finset (ℝ × DirichletCharacter ℂ q) := T.filter fun p => (1 : ℝ) / 3 < p.1
+  have hsingle : ∀ U : Finset (ℝ × DirichletCharacter ℂ q), U ⊆ T →
+      (∀ p ∈ U, ∀ r ∈ U, |p.1 - r.1| < 1) → U.card ≤ 1 := by
+    intro U hUT hdiam
+    apply Finset.card_le_one.mpr
+    intro p hp r hr
+    by_contra hne
+    have hpT : p ∈ T := hUT hp
+    have hrT : r ∈ T := hUT hr
+    have hpS : p ∈ S := (Finset.mem_filter.mp hpT).1
+    have hrS : r ∈ S := (Finset.mem_filter.mp hrT).1
+    have hχp : p.2 = χ := (Finset.mem_filter.mp hpT).2
+    have hχr : r.2 = χ := (Finset.mem_filter.mp hrT).2
+    have hge : 1 ≤ |p.1 - r.1| := hs p hpS r hrS hne (by rw [hχp, hχr])
+    exact (not_lt_of_ge hge) (hdiam p hp r hr)
+  have hT1 : T1.card ≤ 1 := by
+    apply hsingle T1 (Finset.filter_subset _ _)
+    intro p hp r hr
+    have hpT : p ∈ T := (Finset.mem_filter.mp hp).1
+    have hrT : r ∈ T := (Finset.mem_filter.mp hr).1
+    have hp1 : p.1 ≤ -(1 : ℝ) / 3 := (Finset.mem_filter.mp hp).2
+    have hr1 : r.1 ≤ -(1 : ℝ) / 3 := (Finset.mem_filter.mp hr).2
+    have hpS : p ∈ S := (Finset.mem_filter.mp hpT).1
+    have hrS : r ∈ S := (Finset.mem_filter.mp hrT).1
+    have hp0 : -(1 : ℝ) ≤ p.1 := (abs_le.mp (hh p hpS)).1
+    have hr0 : -(1 : ℝ) ≤ r.1 := (abs_le.mp (hh r hrS)).1
+    rw [abs_lt]
+    constructor <;> linarith
+  have hT2 : T2.card ≤ 1 := by
+    apply hsingle T2 (Finset.filter_subset _ _)
+    intro p hp r hr
+    have hp2 := (Finset.mem_filter.mp hp).2
+    have hr2 := (Finset.mem_filter.mp hr).2
+    rw [abs_lt]
+    constructor <;> linarith [hp2.1, hp2.2, hr2.1, hr2.2]
+  have hT3 : T3.card ≤ 1 := by
+    apply hsingle T3 (Finset.filter_subset _ _)
+    intro p hp r hr
+    have hpT : p ∈ T := (Finset.mem_filter.mp hp).1
+    have hrT : r ∈ T := (Finset.mem_filter.mp hr).1
+    have hp3 : (1 : ℝ) / 3 < p.1 := (Finset.mem_filter.mp hp).2
+    have hr3 : (1 : ℝ) / 3 < r.1 := (Finset.mem_filter.mp hr).2
+    have hpS : p ∈ S := (Finset.mem_filter.mp hpT).1
+    have hrS : r ∈ S := (Finset.mem_filter.mp hrT).1
+    have hp0 : p.1 ≤ 1 := (abs_le.mp (hh p hpS)).2
+    have hr0 : r.1 ≤ 1 := (abs_le.mp (hh r hrS)).2
+    rw [abs_lt]
+    constructor <;> linarith
+  have hcover : T ⊆ T1 ∪ T2 ∪ T3 := by
+    intro p hp
+    by_cases h1 : p.1 ≤ -(1 : ℝ) / 3
+    · rw [Finset.mem_union, Finset.mem_union]
+      exact Or.inl (Or.inl (Finset.mem_filter.mpr ⟨hp, h1⟩))
+    · by_cases h2 : p.1 ≤ (1 : ℝ) / 3
+      · rw [Finset.mem_union, Finset.mem_union]
+        exact Or.inl (Or.inr (Finset.mem_filter.mpr ⟨hp, ⟨lt_of_not_ge h1, h2⟩⟩))
+      · rw [Finset.mem_union, Finset.mem_union]
+        exact Or.inr (Finset.mem_filter.mpr ⟨hp, lt_of_not_ge h2⟩)
+  have hcard : T.card ≤ T1.card + T2.card + T3.card := by
+    calc T.card ≤ (T1 ∪ T2 ∪ T3).card := Finset.card_le_card hcover
+      _ ≤ (T1 ∪ T2).card + T3.card := Finset.card_union_le _ _
+      _ ≤ T1.card + T2.card + T3.card := by
+        have h := Finset.card_union_le T1 T2
+        omega
+  have hcardR : (T.card : ℝ) ≤ 3 := by
+    have hnat : T.card ≤ 3 := by omega
+    exact_mod_cast hnat
+  simpa [T] using hcardR
 
 /-- Assembly of the nonprincipal-character branch from its leaves. The set is
 divided into three height pieces of diameter less than one; on each piece the

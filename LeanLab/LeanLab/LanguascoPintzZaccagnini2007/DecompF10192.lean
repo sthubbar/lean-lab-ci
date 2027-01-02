@@ -82,7 +82,29 @@ theorem leaf_main_inequality (q : ℕ) (hq : 3 ≤ q) (χ : DirichletCharacter �
     (s : ℂ) (hs : s ∈ Metric.ball (((1 + 5 * θ : ℝ) : ℂ) + (γ : ℂ) * Complex.I) η)
     (N M : ℕ) (hNY : ⌈iwY1122 l⌉₊ ≤ N) (hNd : (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 < N)
     (hNM : N < M) (hM2 : M ≤ 2 * N) (hMZ : M ≤ ⌊iwZ1122 l⌋₊ + 1) :
-    (χ.conductor : ℝ) * (|s.im| + 3) < (N : ℝ) ^ (1 / 2 : ℝ) := by sorry
+    (χ.conductor : ℝ) * (|s.im| + 3) < (N : ℝ) ^ (1 / 2 : ℝ) := by
+      have hz := leaf_z_lt_half q hq χ hχ γ l η θ hl hη hθ s hs N M hNY hNd hNM hM2 hMZ
+      have hrad : 1 ≤ (∏ p ∈ q.primeFactors, p : ℕ) := by
+        refine Nat.pos_of_ne_zero (Finset.prod_ne_zero_iff.mpr ?_)
+        intro p hp
+        exact (Nat.prime_of_mem_primeFactors hp).ne_zero
+      have hN2 : 2 ≤ N := by
+        have hpow : 1 ≤ (∏ p ∈ q.primeFactors, p : ℕ) ^ 100 := Nat.one_le_pow _ _ hrad
+        omega
+      have hcpos : 0 < χ.conductor := Nat.pos_of_dvd_of_pos χ.conductor_dvd_level (by omega : 0 < q)
+      have hApos : 0 < (χ.conductor : ℝ) * (|s.im| + 3) := by
+        have hc0 : (0 : ℝ) < (χ.conductor : ℝ) := by exact_mod_cast hcpos
+        have habs := abs_nonneg s.im
+        positivity
+      have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
+      have hN1 : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 1 < N)
+      have hlogN : 0 < Real.log (N : ℝ) := Real.log_pos hN1
+      rw [iwZexp1129, div_lt_iff₀ hlogN] at hz
+      have hlog : Real.log ((χ.conductor : ℝ) * (|s.im| + 3)) <
+          Real.log ((N : ℝ) ^ (1 / 2 : ℝ)) := by
+        rw [Real.log_rpow hNpos]
+        linarith
+      exact (Real.log_lt_log_iff hApos (Real.rpow_pos_of_pos hNpos _)).mp hlog
 
 /-- LEAF 8: The definition of `iwZexp1129` and the inequality from LEAF 7 imply `z < 1/2`. -/
 theorem leaf_zexp_from_inequality (c : ℕ) (hc : 1 ≤ c) (t : ℝ) (N : ℕ) (hN : 2 ≤ N)

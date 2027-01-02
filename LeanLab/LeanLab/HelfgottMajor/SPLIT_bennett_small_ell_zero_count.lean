@@ -109,6 +109,8 @@ theorem bennett_lemma_6_1_c (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitiv
           (χ (-1)).re / 4)| ≤
       Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi)) /
         Real.log (2 + Real.log ((q : ℝ) * (T + 2) / (2 * Real.pi))) := by
+  have h_q_pos : (0 : ℝ) < q := by
+    exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
   sorry
 
 /-- Split of `bennett_small_ell_zero_count`, same statement, from the Lemma 6.1 (c) leaf and the

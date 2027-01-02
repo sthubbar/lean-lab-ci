@@ -466,13 +466,117 @@ theorem paramQuads_bound_of_sqrt_bound
     _ = 64 * C * (n : ℝ) / (4 * Real.log (X : ℝ)) ^ 3 := by ring
     _ ≤ 64 * C * (n : ℝ) / Real.log (n : ℝ) ^ 3 := by gcongr
 
+private theorem paramQuads_card_le_Sol_t395 (X : ℕ) :
+    ((paramQuads X).card : ℝ) ≤
+      ((((((range (X + 1)).filter Nat.Prime) ×ˢ ((range (X + 1)).filter Nat.Prime) ×ˢ
+        ((range (X + 1)).filter Nat.Prime) ×ˢ ((range (X + 1)).filter Nat.Prime)).filter
+        (fun t => t.1 ^ 2 + t.2.1 ^ 2 = t.2.2.1 ^ 2 + t.2.2.2 ^ 2 ∧
+          (t.2.2.1, t.2.2.2) ≠ (t.1, t.2.1) ∧ (t.2.2.1, t.2.2.2) ≠ (t.2.1, t.1)))).card : ℝ) := by
+  have h1 : (paramQuads X).card ≤ (oddCollisions X).card := by
+    rw [paramQuads_card_eq]
+    exact Finset.card_filter_le _ _
+  have h2 : (oddCollisions X).card ≤
+      (((((range (X + 1)).filter Nat.Prime) ×ˢ ((range (X + 1)).filter Nat.Prime) ×ˢ
+        ((range (X + 1)).filter Nat.Prime) ×ˢ ((range (X + 1)).filter Nat.Prime)).filter
+        (fun t => t.1 ^ 2 + t.2.1 ^ 2 = t.2.2.1 ^ 2 + t.2.2.2 ^ 2 ∧
+          (t.2.2.1, t.2.2.2) ≠ (t.1, t.2.1) ∧ (t.2.2.1, t.2.2.2) ≠ (t.2.1, t.1)))).card := by
+    apply Finset.card_le_card
+    intro q hq
+    simp only [oddCollisions, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hq ⊢
+    obtain ⟨⟨h1, h2, h3, h4⟩, hp1, -, hp2, -, hp3, -, hp4, -, heq, hnt1, hnt2⟩ := hq
+    exact ⟨⟨⟨h1, hp1⟩, ⟨h2, hp2⟩, ⟨h3, hp3⟩, ⟨h4, hp4⟩⟩, heq, hnt1, hnt2⟩
+  exact_mod_cast h1.trans h2
+
 /-- LEAF: Rieger pages 95 and 96, displays 18 to 20. Class HARD. The parameterized count
 is `O(n / log³ n)` at `X = √n`: a sieve upper bound for the four linear forms in `g, h`
 for fixed `u, v`, then the average of the singular factors over `u, v`. -/
 theorem paramQuads_bound :
     ∃ K : ℝ, 0 ≤ K ∧ ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n →
       ((paramQuads (Nat.sqrt n)).card : ℝ) ≤ K * (n : ℝ) / Real.log n ^ 3 := by
-  sorry
+  obtain ⟨x0, hx0⟩ := Filter.eventually_atTop.mp
+    ((Real.isLittleO_pow_log_id_atTop (n := 64)).bound (by norm_num : (0 : ℝ) < 1 / 4))
+  have hCT : 0 ≤ PSQ_t13709.CT_t13709 := by
+    unfold PSQ_t13709.CT_t13709 PSQ_t13709.CQ_t13709; positivity
+  refine ⟨6 * 162 * Real.exp (PSQ_t13709.cK_t13709 4) * PSQ_t13709.CT_t13709 * 2 * 128 ^ 4 + 156,
+    by positivity, max 16 ⌈x0⌉₊, ?_⟩
+  intro n hn
+  have hn16 : 16 ≤ n := le_trans (le_max_left _ _) hn
+  have hnx : x0 ≤ (n : ℝ) :=
+    le_trans (Nat.le_ceil x0) (by exact_mod_cast le_trans (le_max_right _ _) hn)
+  have h := hx0 n hnx
+  simp only [Real.norm_eq_abs, id] at h
+  rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ)),
+    abs_of_nonneg (by positivity : (0 : ℝ) ≤ Real.log n ^ 64)] at h
+  have hL64 : Real.log n ^ 64 ≤ n / 4 := by linarith
+  have hX4 : 4 ≤ Nat.sqrt n := Nat.le_sqrt.mpr (by omega)
+  have hW1 : 1 ≤ Nat.sqrt^[6] (Nat.sqrt n) := PSQ_t13709.iter_pos_v7k2 6 _ (by omega)
+  obtain ⟨hW64, hXW⟩ := PSQ_t13709.iter_sqrt_v7k2 6 (Nat.sqrt n)
+  have e64 : (2 : ℕ) ^ 6 = 64 := by norm_num
+  rw [e64] at hW64 hXW
+  have hcoll := paramQuads_card_le_Sol_t395 (Nat.sqrt n)
+  have hsol : ((((((range ((Nat.sqrt n) + 1)).filter Nat.Prime) ×ˢ ((range ((Nat.sqrt n) + 1)).filter Nat.Prime) ×ˢ ((range ((Nat.sqrt n) + 1)).filter Nat.Prime) ×ˢ ((range ((Nat.sqrt n) + 1)).filter Nat.Prime)).filter (fun t => t.1 ^ 2 + t.2.1 ^ 2 = t.2.2.1 ^ 2 + t.2.2.2 ^ 2 ∧ (t.2.2.1, t.2.2.2) ≠ (t.1, t.2.1) ∧ (t.2.2.1, t.2.2.2) ≠ (t.2.1, t.1)))).card : ℝ) ≤ 2 * ((((range ((Nat.sqrt n) + 1) ×ˢ range ((Nat.sqrt n) + 1) ×ˢ range ((Nat.sqrt n) + 1) ×ˢ range ((Nat.sqrt n) + 1))).filter (fun t => 1 ≤ t.1 ∧ t.1 < t.2.2.2 ∧ 1 ≤ t.2.1 ∧ 1 ≤ t.2.2.1 ∧ t.2.1 ≠ t.2.2.1 ∧ t.2.2.1 * t.2.2.2 + t.1 * t.2.1 ≤ (Nat.sqrt n) ∧ t.2.1 * t.2.2.2 + t.1 * t.2.2.1 ≤ (Nat.sqrt n) ∧ (t.2.2.1 * t.2.2.2 + t.1 * t.2.1).Prime ∧ (t.2.2.1 * t.2.2.2 - t.1 * t.2.1).Prime ∧ (t.2.1 * t.2.2.2 + t.1 * t.2.2.1).Prime ∧ (t.2.1 * t.2.2.2 - t.1 * t.2.2.1).Prime))).card := by
+    exact_mod_cast PSQ_t13709.card_Sol_le_v7k2 (Nat.sqrt n)
+  have hT := PSQ_t13709.T4_card_le_v7k2 (fun s => LeanLab.PNTSieve.SelbergSieve.selberg_bound_simple s)
+    (Nat.sqrt n) (Nat.sqrt^[6] (Nat.sqrt n)) hW1
+  generalize Nat.sqrt^[6] (Nat.sqrt n) = W at hW1 hW64 hXW hT
+  have hXn : Nat.sqrt n * Nat.sqrt n ≤ n := Nat.sqrt_le n
+  have hnX : n < (Nat.sqrt n + 1) * (Nat.sqrt n + 1) := Nat.lt_succ_sqrt n
+  have hNX : Nat.sqrt (Nat.sqrt n) * Nat.sqrt (Nat.sqrt n) ≤ Nat.sqrt n := Nat.sqrt_le _
+  have hNn : Nat.sqrt (Nat.sqrt n) ≤ n := le_trans (Nat.sqrt_le_self _) (Nat.sqrt_le_self n)
+  generalize Nat.sqrt (Nat.sqrt n) = N at hT hNX hNn
+  generalize Nat.sqrt n = X at hX4 hW64 hXW hsol hT hXn hnX hNX hcoll ⊢
+  have hnW : n < (W + 1) ^ 128 := by
+    calc n < (X + 1) * (X + 1) := hnX
+      _ ≤ (W + 1) ^ 64 * (W + 1) ^ 64 := Nat.mul_le_mul hXW hXW
+      _ = (W + 1) ^ 128 := by ring
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hL1 : 1 ≤ Real.log n := by
+    rw [Real.le_log_iff_exp_le hn0]
+    have := Real.exp_one_lt_d9
+    have : (16 : ℝ) ≤ n := by exact_mod_cast hn16
+    linarith
+  have hL0 : 0 < Real.log n := by linarith
+  have hlogN : Real.log N ≤ Real.log n := PSQ_t13709.log_nat_mono_v7k2 N n hNn
+  have hlogN0 : 0 ≤ Real.log N := Real.log_natCast_nonneg N
+  have hH : Real.log n / 128 ≤ PSQ_t13709.Hs_t13709 W := by
+    have h2 : Real.log n < 128 * Real.log ((W : ℝ) + 1) := by
+      have hc : (n : ℝ) < ((W : ℝ) + 1) ^ 128 := by exact_mod_cast hnW
+      have := Real.log_lt_log hn0 hc
+      rw [Real.log_pow] at this
+      push_cast at this
+      exact this
+    linarith [PSQ_t13709.Hs_ge_log_v7k2 W]
+  have hX2 : (X : ℝ) ^ 2 ≤ n := by
+    have : X ^ 2 ≤ n := by rw [pow_two]; exact hXn
+    exact_mod_cast this
+  have hn4 : (n : ℝ) ≤ 4 * (X : ℝ) ^ 2 := by
+    have : n ≤ 4 * X ^ 2 := by
+      have h1 : (X + 1) * (X + 1) = X * X + 2 * X + 1 := by ring
+      have h2 := Nat.le_mul_self X
+      rw [pow_two]
+      omega
+    exact_mod_cast this
+  have hN2 : (N : ℝ) ^ 2 ≤ X := by
+    have : N ^ 2 ≤ X := by rw [pow_two]; exact hNX
+    exact_mod_cast this
+  have hW64r : (W : ℝ) ^ 64 ≤ X := by exact_mod_cast hW64
+  have hw1 : (1 : ℝ) ≤ W := by exact_mod_cast hW1
+  have hE : PSQ_t13709.Es_t13709 W ≤ 13 * (W : ℝ) ^ 24 := by
+    unfold PSQ_t13709.Es_t13709
+    have h1 : (W : ℝ) ≤ (W : ℝ) ^ 24 := le_self_pow₀ hw1 (by norm_num)
+    have h2 : (1 : ℝ) ≤ (W : ℝ) ^ 24 := one_le_pow₀ hw1
+    have h3 : ((W : ℝ) ^ 8) ^ 3 = (W : ℝ) ^ 24 := by ring
+    rw [h3]; linarith
+  have hx1 : (1 : ℝ) ≤ X := by exact_mod_cast (by omega : 1 ≤ X)
+  have hL32 : Real.log n ^ 32 ≤ X := by
+    have : (Real.log n ^ 32) ^ 2 ≤ (X : ℝ) ^ 2 := by
+      have e : (Real.log n ^ 32) ^ 2 = Real.log n ^ 64 := by ring
+      rw [e]; linarith
+    exact (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num)).mp this
+  exact PSQ_t13709.real_final_v7k2 _ _ _ X N W (PSQ_t13709.Hs_t13709 W) (PSQ_t13709.Es_t13709 W)
+    (Real.log N) (Real.log n) n (Real.exp (PSQ_t13709.cK_t13709 4)) PSQ_t13709.CT_t13709
+    hcoll hsol hT hL1 hlogN hlogN0 hH hX2 (Nat.cast_nonneg N) hN2 (Nat.cast_nonneg W)
+    hW64r hE hL32 hx1 (Real.exp_pos _) hCT
 
 /-- The exact statement of `Decomp577d.rieger_nontrivial_collision_bound`, from the three
 leaves of this file. -/
