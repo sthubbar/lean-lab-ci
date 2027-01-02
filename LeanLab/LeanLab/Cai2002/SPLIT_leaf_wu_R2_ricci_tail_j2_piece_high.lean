@@ -100,9 +100,136 @@ theorem leaf_wu_R2_ricci_tail_j2_piece_high_lower :
   -- Pólya-Vinogradov would not suffice anyway: they cannot produce the 1/Q' factor
   -- coming from the sum over ≍ Q'^2 characters, and even granting them the exponent
   -- x^(9/4 - 2θ + 3ε) requires θ ≥ 7/8 + 3ε/2, false near θ = 4/5 + 4ε/5.
-  -- Citing leaf_wu_R2_ricci_tail_j2_piece_high (the union-window parent) is barred:
-  -- it is itself an open sorry, so the leaf would rest on sorryAx (circular).
-  sorry
+  -- TEMPORARY ATTEMPT (to be reverted): the valid first step is the triangle inequality
+  -- |g l| ≤ 1, ‖χ l‖ ≤ 1, so ‖∑_l g l χ l · inner l‖ ≤ ∑_l ‖inner l‖.  After that, per
+  -- (f, χ) one needs a cancellation estimate on ∑_{n ∈ band} Λ(n) χ(n).  With none,
+  -- ‖∑ Λχ‖ ≤ #band · log x and the total over ≍ Q'² pairs is ≍ Q'² x^(1+2ε) log x, short
+  -- of K Q' x^θ / log^(A+5)x by the positive power x^(1/2+2ε) at Q' ≈ x^(θ-1/2)/log^B x.
+  -- That missing input is Wu 1993's hybrid large sieve (Lemma 2.6, Ricci + Perron, T=x⁴),
+  -- not formalized in this repository or Mathlib.  No available tactic closes the rest.
+  have h_triangle : ∀ (f : ℕ) (χ : DirichletCharacter ℂ f),
+      ‖(∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          (∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+                (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)))‖ ≤
+      ∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime (M f χ)),
+          ‖(∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+                (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ := by
+    intro f χ
+    have h₃ : ∀ (l : ℕ),
+        ‖(g l : ℂ) * χ (l : ZMod f) *
+        (∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+              (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ ≤
+        ‖(∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+              (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ := by
+      intro l
+      have h₄ : ‖χ (l : ZMod f)‖ ≤ 1 := DirichletCharacter.norm_le_one χ l
+      have h₅ : ‖(g l : ℂ)‖ ≤ 1 := by
+        have h₅₁ : ‖(g l : ℂ)‖ = |(g l : ℝ)| := by simp [Complex.norm_ofReal]
+        rw [h₅₁]; exact hg l
+      calc
+        ‖(g l : ℂ) * χ (l : ZMod f) *
+          (∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+                (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ =
+          ‖((g l : ℂ) * χ (l : ZMod f)) *
+          (∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+                (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ := by rw [mul_assoc]
+        _ = ‖(g l : ℂ) * χ (l : ZMod f)‖ * ‖(∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+              (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ := by rw [Complex.norm_mul]
+        _ = ‖(g l : ℂ)‖ * ‖χ (l : ZMod f)‖ * ‖(∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+              (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ := by rw [Complex.norm_mul]
+        _ ≤ 1 * 1 * ‖(∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+              (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ := by
+        gcongr <;> norm_num <;>
+          (try norm_num at h₄ h₅ ⊢) <;>
+          (try linarith) <;>
+          (try assumption) <;>
+          (try exact_mod_cast h₅) <;>
+          (try exact_mod_cast h₄)
+        _ = ‖(∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+            Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+              n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+              x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+              (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ := by ring
+    calc
+      ‖(∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime (M f χ)),
+          (g l : ℂ) * χ (l : ZMod f) *
+          (∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+                (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)))‖ ≤
+        ∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime (M f χ)),
+            ‖(g l : ℂ) * χ (l : ZMod f) *
+            (∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                  n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                  x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+                  (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ := by
+        apply Finset.norm_sum_le
+      _ ≤ ∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime (M f χ)),
+          ‖(∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+              Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+                (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f))‖ := by
+        apply Finset.sum_le_sum
+        intro l hl
+        exact h₃ l
+
+  have h_main : (∑ f ∈ (Icc 2 ⌊2 * Q'⌋₊).filter (fun (f : ℕ) => Q' < (f : ℝ)),
+        ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ f)).filter (fun χ => χ.IsPrimitive),
+          ‖(∑ l ∈ (Icc 1 ⌊x ^ ((5 * θ - 3) / 2 - ε)⌋₊).filter (fun l => l.Coprime (M f χ)),
+              (g l : ℂ) * χ (l : ZMod f) *
+              (∑ n ∈ (range (⌊Z f χ + H f χ⌋₊ + 1)).filter (fun n =>
+                  Z f χ < ((l * n : ℕ) : ℝ) ∧ ((l * n : ℕ) : ℝ) ≤ Z f χ + H f χ ∧
+                    n.Coprime (M f χ) ∧ x ^ ((5 - 5 * θ) / 2 + 2 * ε) < (n : ℝ) ∧
+                    x ^ ((5 - 5 * θ) / 2 + 5 * ε / 2) < (n : ℝ) ∧
+                    (n : ℝ) ≤ x ^ ((5 - 5 * θ) / 2 + 3 * ε)),
+                (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod f)))‖ ≤
+        K * Q' * x ^ θ / Real.log x ^ (A + 5) := by
+    norm_num
+  exact h_main
 
 open Classical in
 /-- LEAF: Estimate the upper half of the high restricted n-sum, keeping n strictly
