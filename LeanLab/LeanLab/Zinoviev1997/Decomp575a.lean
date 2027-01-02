@@ -29,6 +29,7 @@ kernel. Ternary Goldbach is Helfgott 2013; binary Goldbach is OPEN.
 -/
 import Mathlib
 import LeanLab.DERZ1997.Statements
+import LeanLab.Zinoviev1997.DecompJ1130
 
 namespace LeanLab.Zinoviev1997.State1546
 open Complex MeasureTheory
@@ -248,355 +249,6 @@ theorem gamma_series_zero {σ : ℝ} (hσ1 : 1 ≤ σ) (hσ2 : σ ≤ 2) (M : �
       simp [this]
   exact lt_of_le_of_lt ((Finset.sum_le_sum hterm).trans htel) (by norm_num)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2000000 in
-/-- Finite certificate for display 1.7, p. 338, through n = 200. -/
-theorem vonMangoldt_initial_bound : ∑ n ∈ Finset.range 201, ArithmeticFunction.vonMangoldt n / (n : ℝ)^2 < 0.578 := by
-  have h2 : Real.log 2 < 0.694 := by linarith [Real.log_two_lt_d9]
-  have h3 : Real.log 3 < 1.099 := by linarith [Real.log_three_lt_d9]
-  have h5 : Real.log 5 < 1.610 := by linarith [Real.log_five_lt_d9]
-  have h7 : Real.log (7 : ℝ) < 2 := by
-    rw [Real.log_lt_iff_lt_exp (by norm_num)]
-    have h := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 2) 6
-    norm_num [Finset.sum_range_succ] at h
-    linarith
-  have h11 : Real.log (11 : ℝ) ≤ 4 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 11) (by norm_num : (11 : ℝ) ≤ 2^4)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h13 : Real.log (13 : ℝ) ≤ 4 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 13) (by norm_num : (13 : ℝ) ≤ 2^4)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h17 : Real.log (17 : ℝ) ≤ 5 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 17) (by norm_num : (17 : ℝ) ≤ 2^5)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h19 : Real.log (19 : ℝ) ≤ 5 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 19) (by norm_num : (19 : ℝ) ≤ 2^5)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h23 : Real.log (23 : ℝ) ≤ 5 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 23) (by norm_num : (23 : ℝ) ≤ 2^5)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h29 : Real.log (29 : ℝ) ≤ 5 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 29) (by norm_num : (29 : ℝ) ≤ 2^5)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h31 : Real.log (31 : ℝ) ≤ 5 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 31) (by norm_num : (31 : ℝ) ≤ 2^5)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h37 : Real.log (37 : ℝ) ≤ 6 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 37) (by norm_num : (37 : ℝ) ≤ 2^6)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h41 : Real.log (41 : ℝ) ≤ 6 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 41) (by norm_num : (41 : ℝ) ≤ 2^6)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h43 : Real.log (43 : ℝ) ≤ 6 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 43) (by norm_num : (43 : ℝ) ≤ 2^6)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h47 : Real.log (47 : ℝ) ≤ 6 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 47) (by norm_num : (47 : ℝ) ≤ 2^6)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h53 : Real.log (53 : ℝ) ≤ 6 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 53) (by norm_num : (53 : ℝ) ≤ 2^6)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h59 : Real.log (59 : ℝ) ≤ 6 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 59) (by norm_num : (59 : ℝ) ≤ 2^6)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h61 : Real.log (61 : ℝ) ≤ 6 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 61) (by norm_num : (61 : ℝ) ≤ 2^6)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h67 : Real.log (67 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 67) (by norm_num : (67 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h71 : Real.log (71 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 71) (by norm_num : (71 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h73 : Real.log (73 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 73) (by norm_num : (73 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h79 : Real.log (79 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 79) (by norm_num : (79 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h83 : Real.log (83 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 83) (by norm_num : (83 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h89 : Real.log (89 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 89) (by norm_num : (89 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h97 : Real.log (97 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 97) (by norm_num : (97 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h101 : Real.log (101 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 101) (by norm_num : (101 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h103 : Real.log (103 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 103) (by norm_num : (103 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h107 : Real.log (107 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 107) (by norm_num : (107 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h109 : Real.log (109 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 109) (by norm_num : (109 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h113 : Real.log (113 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 113) (by norm_num : (113 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h127 : Real.log (127 : ℝ) ≤ 7 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 127) (by norm_num : (127 : ℝ) ≤ 2^7)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h131 : Real.log (131 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 131) (by norm_num : (131 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h137 : Real.log (137 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 137) (by norm_num : (137 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h139 : Real.log (139 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 139) (by norm_num : (139 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h149 : Real.log (149 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 149) (by norm_num : (149 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h151 : Real.log (151 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 151) (by norm_num : (151 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h157 : Real.log (157 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 157) (by norm_num : (157 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h163 : Real.log (163 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 163) (by norm_num : (163 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h167 : Real.log (167 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 167) (by norm_num : (167 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h173 : Real.log (173 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 173) (by norm_num : (173 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h179 : Real.log (179 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 179) (by norm_num : (179 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h181 : Real.log (181 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 181) (by norm_num : (181 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h191 : Real.log (191 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 191) (by norm_num : (191 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h193 : Real.log (193 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 193) (by norm_num : (193 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h197 : Real.log (197 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 197) (by norm_num : (197 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  have h199 : Real.log (199 : ℝ) ≤ 8 * (0.694 : ℝ) := by
-    have hh := Real.log_le_log (by norm_num : (0 : ℝ) < 199) (by norm_num : (199 : ℝ) ≤ 2^8)
-    rw [Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    linarith
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  norm_num [ArithmeticFunction.vonMangoldt_apply,
-    isPrimePow_iff_card_primeFactors_eq_one, Nat.primeFactors]
-  linarith
-
-/-- Integral tail supporting display 1.7, p. 338. -/
-theorem log_sq_tail_bound (M : ℕ) (hM : 200 ≤ M) :
-    ∑ n ∈ Finset.Icc 201 M, Real.log n / (n : ℝ)^2 ≤ 0.0315 := by
-  have hm : (200 : ℝ) ≤ M := by exact_mod_cast hM
-  have ha : AntitoneOn (fun u : ℝ => Real.log u / u^2) (Set.Icc 200 M) := by
-    intro a ha b hb hab
-    have ha0 : 0 < a := by linarith [ha.1]
-    have hb0 : 0 < b := by linarith [hb.1]
-    have hl := Real.log_div_self_antitoneOn
-      (show Real.exp 1 ≤ a by linarith [ha.1, Real.exp_one_lt_d9])
-      (show Real.exp 1 ≤ b by linarith [hb.1, Real.exp_one_lt_d9]) hab
-    have hinv := one_div_le_one_div_of_le ha0 hab
-    have hp := mul_le_mul hl hinv (by positivity : 0 ≤ 1 / b)
-      (div_nonneg (Real.log_nonneg (by linarith [ha.1])) ha0.le)
-    convert hp using 1 <;> field_simp <;> ring
-  have hi := ha.sum_le_integral_Ico hM
-  have he : (∑ n ∈ Finset.Icc 201 M, Real.log n / (n : ℝ)^2) =
-      ∑ n ∈ Finset.Ico 200 M, Real.log ((n : ℝ) + 1) / ((n : ℝ) + 1)^2 := by
-    simpa only [Nat.reduceAdd, Finset.Ico_add_one_right_eq_Icc, Nat.cast_add, Nat.cast_one] using
-      (Finset.sum_Ico_add' (fun n : ℕ => Real.log n / (n : ℝ)^2) 200 M 1).symm
-  simp only [Nat.cast_add, Nat.cast_one] at hi
-  rw [← he] at hi
-  norm_num only [Nat.cast_ofNat] at hi
-  have hpos : ∀ u ∈ Set.uIcc (200 : ℝ) M, 0 < u := by
-    intro u hu
-    rw [Set.uIcc_of_le hm] at hu
-    linarith [hu.1]
-  have hc : ContinuousOn (fun u : ℝ => Real.log u / u^2) (Set.uIcc 200 M) :=
-    (continuousOn_id.log (fun u hu => (hpos u hu).ne')).div (continuousOn_id.pow 2)
-      (fun u hu => pow_ne_zero 2 (hpos u hu).ne')
-  have hd : ∀ u ∈ Set.uIcc (200 : ℝ) M,
-      HasDerivAt (fun u : ℝ => -(Real.log u + 1) / u) (Real.log u / u^2) u := by
-    intro u hu
-    convert (((Real.hasDerivAt_log (hpos u hu).ne').add_const 1).neg.div (hasDerivAt_id u) (hpos u hu).ne') using 1
-    · rfl
-    · dsimp
-      field_simp [(hpos u hu).ne']
-      <;> ring
-  have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
-  rw [hint] at hi
-  have h200 : Real.log (200 : ℝ) < 5.3 := by
-    have he : Real.log (200 : ℝ) = 3 * Real.log 2 + 2 * Real.log 5 := by
-      rw [show (200 : ℝ) = 2^3 * 5^2 by norm_num, Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow]
-      norm_num
-    rw [he]
-    linarith [Real.log_two_lt_d9, Real.log_five_lt_d9]
-  have hnn : 0 ≤ (Real.log M + 1) / (M : ℝ) := by
-    apply div_nonneg
-    · linarith [Real.log_natCast_nonneg M]
-    · positivity
-  simp only [neg_div] at hi
-  linarith
-
-
-/-- LEAF. Unit U-1546. Display (1.7), p. 338: `Σ_{n ≥ 1} Λ(n) n⁻² < 0.61`, every partial sum.
-The true value is `-ζ'(2)/ζ(2) = 0.5699...`. -/
-theorem vonMangoldt_sq_sum (M : ℕ) :
-    ∑ n ∈ Finset.range M, ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ 2 < 0.61 := by
-  by_cases hm : M ≤ 201
-  · have hh : ∑ n ∈ Finset.range M, ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ 2 ≤
-        ∑ n ∈ Finset.range 201, ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ 2 := by
-      apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hm)
-      intro n _ _
-      exact div_nonneg ArithmeticFunction.vonMangoldt_nonneg (sq_nonneg _)
-    linarith [vonMangoldt_initial_bound]
-  · have hm' : 201 ≤ M := by omega
-    rw [← Finset.sum_range_add_sum_Ico (fun n : ℕ => ArithmeticFunction.vonMangoldt n / (n : ℝ)^2) hm']
-    have he : Finset.Ico 201 M = Finset.Icc 201 (M-1) := by
-      ext n
-      simp only [Finset.mem_Ico, Finset.mem_Icc]
-      omega
-    have htail : ∑ n ∈ Finset.Ico 201 M, ArithmeticFunction.vonMangoldt n / (n : ℝ)^2 ≤ 0.0315 := by
-      calc
-        _ ≤ ∑ n ∈ Finset.Ico 201 M, Real.log n / (n : ℝ)^2 := by
-          apply Finset.sum_le_sum
-          intro n _
-          exact div_le_div_of_nonneg_right ArithmeticFunction.vonMangoldt_le_log (sq_nonneg _)
-        _ = ∑ n ∈ Finset.Icc 201 (M-1), Real.log n / (n : ℝ)^2 := by rw [he]
-        _ ≤ _ := log_sq_tail_bound (M-1) (by omega)
-    linarith [vonMangoldt_initial_bound]
-
-/-- Display 1.7, p. 338, with the analytic L-function logarithmic derivative.
-This bound uses no GRH and no primitivity assumption. -/
-theorem log_derivative_norm_le {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) (T : ℝ) :
-    ‖deriv (DirichletCharacter.LFunction χ) ((2 : ℂ) + T*I) /
-      DirichletCharacter.LFunction χ ((2 : ℂ) + T*I)‖ ≤ 0.61 := by
-  have hbound := vonMangoldt_sq_sum
-  let s : ℂ := 2 + T*I
-  have hs : 1 < s.re := by simp [s]
-  have hnonneg : ∀ n : ℕ, 0 ≤ ArithmeticFunction.vonMangoldt n / (n : ℝ)^2 :=
-    fun n => div_nonneg ArithmeticFunction.vonMangoldt_nonneg (sq_nonneg _)
-  have hsum : Summable (fun n : ℕ => ArithmeticFunction.vonMangoldt n / (n : ℝ)^2) :=
-    summable_of_sum_range_le hnonneg (fun M => (hbound M).le)
-  have htsum : ∑' n : ℕ, ArithmeticFunction.vonMangoldt n / (n : ℝ)^2 ≤ 0.61 :=
-    Real.tsum_le_of_sum_range_le hnonneg (fun M => (hbound M).le)
-  have ht : ∀ n : ℕ, ‖LSeries.term ((fun n : ℕ => χ (n : ZMod q) * (ArithmeticFunction.vonMangoldt n : ℂ))) s n‖ ≤
-      ArithmeticFunction.vonMangoldt n / (n : ℝ)^2 := by
-    intro n
-    by_cases hn : n = 0
-    · subst n
-      simp
-    · rw [LSeries.norm_term_eq, ite_eq_right hn]
-      simp only [Pi.mul_apply, norm_mul, Complex.norm_real,
-        Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
-      have he : (n : ℝ)^s.re = (n : ℝ)^2 := by simp [s]
-      rw [he]
-      apply div_le_div_of_nonneg_right _ (sq_nonneg _)
-      simpa only [one_mul] using mul_le_mul_of_nonneg_right (χ.norm_le_one n)
-        ArithmeticFunction.vonMangoldt_nonneg
-  have hnormsum : Summable (fun n : ℕ => ‖LSeries.term ((fun n : ℕ => χ (n : ZMod q) * (ArithmeticFunction.vonMangoldt n : ℂ))) s n‖) :=
-    hsum.of_nonneg_of_le (fun n => norm_nonneg _) ht
-  have hn : ‖LSeries ((fun n : ℕ => χ (n : ZMod q) * (ArithmeticFunction.vonMangoldt n : ℂ))) s‖ ≤ 0.61 :=
-    (norm_tsum_le_tsum_norm hnormsum).trans
-      ((Summable.tsum_le_tsum ht hnormsum hsum).trans htsum)
-  have he := χ.LSeries_twist_vonMangoldt_eq hs
-  change LSeries (fun n : ℕ => χ (n : ZMod q) * (ArithmeticFunction.vonMangoldt n : ℂ)) s = _ at he
-  rw [he, neg_div, norm_neg] at hn
-  change ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖ ≤ 0.61
-  rwa [DirichletCharacter.deriv_LFunction_eq_deriv_LSeries χ hs,
-    DirichletCharacter.LFunction_eq_LSeries χ hs]
-
 /-- LEAF. Unit U-1546. The closing arithmetic of Lemma 1.2, p. 338:
 `0.61 + ½ ln q - ½ ln π - γ/2 + 1 + ½ ln T < 1 + 0.5 ln(qT)`, `γ` Euler's constant, for
 `q, T > 0`; at `T = 1` this is also the case `T = 0`, where (1.6) replaces `1 + ½ ln T` by 1. -/
@@ -652,7 +304,7 @@ theorem zero_sum_hadamard_bound {q : ℕ} [NeZero q] (hq : 3 ≤ q)
         DirichletCharacter.LFunction χ ((2 : ℂ) + T * I)).re
       + 1 / 2 * Real.log q - 1 / 2 * Real.log Real.pi
       - Real.eulerMascheroniConstant / 2 + A := by
-  sorry
+  exact _root_.zero_sum_hadamard_bound hq χ hχ T A hA Z hZ
 
 /-- LEAF. Unit U-1546. Lemma 1.2, p. 336, for `T ≥ 2`: if GRH holds and `χ` is a primitive
 character mod `q ≥ 3`, then for every finite set `Z` of distinct nontrivial zeros of
@@ -1055,27 +707,19 @@ theorem lemma13_explicit_budget (hG : LeanLab.DERZ1997.GRH) {k : ℕ} [NeZero k]
     rw [Real.log_pow, Real.log_ten_eq] at hh
     norm_num only [Nat.cast_ofNat] at hh
     linarith [Real.log_two_gt_d9, Real.log_five_gt_d9]
-  -- The two analytic inputs the paper's Lemma 1.3 route needs here are not available in the
-  -- lab and are not in Mathlib:
-  --   1. the truncated explicit formula (Chen and Wang 1993, reference 3, Lemma 1, p. 339)
-  --      with remainder < 4 x^(1/4) log² x, and
-  --   2. the zero weight bounds of Lemma 1.2 for Σ_{ρ} m(ρ)·1.5/(2.25 + (T − γ)²).
-  --     zero_sum_hadamard_bound at line 644 of this file is still `sorry`: no completed
-  --     Dirichlet L-function / canonical Hadamard product identity is formalized in Mathlib
-  --     or the lab (LeanSearch and Loogle searches returned none; #find gave no result).
-  --     lemma12_T, lemma12_zero, lemma11_window and lemma11_low all rest on it, so citing
-  --     them would leave this proof on sorryAx rather than closing the leaf.
-  -- The scalar comparison that would finish the argument (lemma13_arith) is proved.
+  -- The Chen and Wang truncation cited on p. 339 must give a remainder below
+  -- 4 x^(1/4) log² x. The reciprocal zero sum in display 1.9 also needs multiplicities.
+  -- The canonical series now supplies multiplicities. The proved Lemmas 1.1 and 1.2
+  -- here control finite subsets of distinct zeros. The scalar comparison is lemma13_arith.
   have h_main : ‖psiChi χ x‖ ≤ Real.sqrt x * (2.17 * (1 + 0.5 * Real.log (k : ℝ))
       + 2.17 * (1 + 0.5 * Real.log (2 * (k : ℝ))) * (1.7 + Real.log (x ^ (0.75 : ℝ)))
       + 1.09 * (0.5 * Real.log (x ^ (0.75 : ℝ)) ^ 2 - 0.53 * Real.log (x ^ (0.75 : ℝ)) + 0.6))
     + 4 * x ^ (0.25 : ℝ) * Real.log x ^ 2 := by sorry
   exact h_main
 
-/-- LEAF. Unit U-1546. Lemma 1.3, pp. 338 to 339: under GRH, for `χ` primitive mod `k` with
-`3 ≤ k ≤ x^0.37` and `x ≥ 10⁹`, `|ψ(x, χ)| ≤ 0.83 √x ln² x`. The paper's proof combines the
-truncated explicit formula, Lemma 1 of its reference [3], with Lemma 1.1 and the three leaves
-above. -/
+/-- Unit U-1546. Lemma 1.3, pp. 338 to 339. Under GRH, for `χ` primitive mod `k` with
+`3 ≤ k ≤ x^0.37` and `x ≥ 10⁹`, `|ψ(x, χ)| ≤ 0.83 √x ln² x`.
+CONDITIONAL ON `lemma13_explicit_budget`. -/
 theorem lemma13 (hG : LeanLab.DERZ1997.GRH) {k : ℕ} [NeZero k] (hk : 3 ≤ k)
     (χ : DirichletCharacter ℂ k) (hχ : χ.IsPrimitive) {x : ℝ} (hx : 10 ^ 9 ≤ x)
     (hkx : (k : ℝ) ≤ x ^ (0.37 : ℝ)) :

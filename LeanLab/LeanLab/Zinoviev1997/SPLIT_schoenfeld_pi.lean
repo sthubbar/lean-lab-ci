@@ -11,6 +11,7 @@ a single fixed number at 2657.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.Zinoviev1997.Feed1122State1546
+import LeanLab.BS2022GRH.SchoenfeldLiS76
 
 namespace LeanLab.Zinoviev1997.State1546
 
@@ -43,7 +44,52 @@ inequality, and has no quantifier and no GRH hypothesis. -/
 theorem schoenfeld_pi_base_const :
     |(piMod (2657 : ℝ) 1 0 : ℝ) - zinLi 2657 -
         (Chebyshev.theta (2657 : ℝ) - 2657) / Real.log 2657| ≤ 5 := by
-  sorry
+  have hcount : (piMod (2657 : ℝ) 1 0 : ℝ) = 384 := by
+    rw [Decomp575b.piMod_one_eq_primeCounting]
+    have h := BS2022GRH.SchoenfeldFiniteS70.primeCount_eq_384 2657 (by norm_num) (by norm_num)
+    unfold BS2022GRH.PaperInputs148.primeCount at h
+    rwa [Nat.primeCounting, Nat.primeCounting', Nat.count_eq_card_filter_range]
+  have hli : 398.5 ≤ zinLi 2657 ∧ zinLi 2657 ≤ 398.6 := by
+    obtain ⟨hlo, hhi⟩ := BS2022GRH.SchoenfeldLiS76.liPV_2657_encl_S76
+    rw [BS2022GRH.liPV_eq_add (by norm_num : (2 : ℝ) ≤ 2657)] at hlo hhi
+    change _ ≤ BS2022GRH.liPV 2 + zinLi 2657 at hlo
+    change BS2022GRH.liPV 2 + zinLi 2657 ≤ _ at hhi
+    constructor <;> linarith [BS2022GRH.SchoenfeldLiS76.liPV_two_ge,
+      BS2022GRH.LiTwo.liPV_two_le_1046]
+  have htheta : 2566 ≤ Chebyshev.theta (2657 : ℝ) ∧ Chebyshev.theta (2657 : ℝ) ≤ 2568 := by
+    rw [Chebyshev.theta_eq_log_primorial, show ⌊(2657 : ℝ)⌋₊ = 2657 by norm_num]
+    have hbits : (primorial 2657).log2 = 3703 := by
+      unfold primorial
+      rw [Finset.filter_congr (fun n hn =>
+        (BS2022GRH.SchoenfeldFiniteS70.trial_iff (n := n) (by simp at hn; omega)).symm)]
+      decide +kernel
+    obtain ⟨hlo, hhi⟩ := (Nat.log2_eq_iff (primorial_pos 2657).ne').mp hbits
+    have ha := Real.log_le_log (by positivity : (0 : ℝ) < 2 ^ 3703)
+      (show (2 : ℝ) ^ 3703 ≤ (primorial 2657 : ℝ) by exact_mod_cast hlo)
+    have hb := Real.log_le_log (by exact_mod_cast primorial_pos 2657 : (0 : ℝ) < primorial 2657)
+      (show (primorial 2657 : ℝ) ≤ 2 ^ 3704 by exact_mod_cast hhi.le)
+    rw [Real.log_pow] at ha hb
+    norm_num only [Nat.cast_ofNat] at ha hb
+    constructor <;> linarith [Real.log_two_gt_d9, Real.log_two_lt_d9]
+  have hLlo : 7 ≤ Real.log (2657 : ℝ) := by
+    have h := Real.log_le_log (by positivity : (0 : ℝ) < 2 ^ 11)
+      (by norm_num : (2 : ℝ) ^ 11 ≤ 2657)
+    rw [Real.log_pow] at h
+    norm_num only [Nat.cast_ofNat] at h
+    linarith [Real.log_two_gt_d9]
+  have hLhi : Real.log (2657 : ℝ) ≤ 8.4 := by
+    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 2657)
+      (by norm_num : (2657 : ℝ) ≤ 2 ^ 12)
+    rw [Real.log_pow] at h
+    norm_num only [Nat.cast_ofNat] at h
+    linarith [Real.log_two_lt_d9]
+  have hLpos : 0 < Real.log (2657 : ℝ) := by linarith
+  have hlo : (-13 : ℝ) ≤ (Chebyshev.theta (2657 : ℝ) - 2657) / Real.log 2657 :=
+    (le_div_iff₀ hLpos).mpr (by linarith [htheta.1])
+  have hhi : (Chebyshev.theta (2657 : ℝ) - 2657) / Real.log 2657 ≤ -10 :=
+    (div_le_iff₀ hLpos).mpr (by linarith [htheta.2])
+  rw [hcount, abs_le]
+  constructor <;> linarith [hli.1, hli.2]
 
 /-- The Abel identity split at 2657: the telescoping step. Proved from
 `ordinary_centered_abel` applied at `x` and at `2657`, so no analytic input is involved. -/
