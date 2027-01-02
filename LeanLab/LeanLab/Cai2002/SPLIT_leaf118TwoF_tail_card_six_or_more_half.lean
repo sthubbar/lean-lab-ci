@@ -536,9 +536,25 @@ theorem leaf118TwoF_card_eight_up_inductive_half (K : ℝ) (hK : 0 < K) (ε : �
             ∏ p ∈ T, g p ≤
         (∏ p ∈ PP, (1 - g p)) * ((Real.exp Real.eulerMascheroniConstant - 3 / 2 - 1 / 8) / 2 - 9 / 250 + ε / 8)
   := by
-  -- Attempted reduction: cai118_chain_card_le per even cardinality k plus the elementary
-  -- (e Λ / (k-1))^(k-1) subset bound needs Λ ≤ k - 1, which fails for k = 8 when
-  -- log log D > 7; the range below the cutoff needs the rank induction, see PROGRESS.md.
+  -- Proof attempt for leaf118TwoF_card_eight_up_inductive_half.
+  --
+  -- Goal: for sufficiently large D, bound the sum over q∈PP and even-cardinality chains
+  -- 8 ≤ |T| < 2*log(log D)/log 2 by V * ((e^γ - 3/2 - 1/8)/2 - 9/250 + ε/8).
+  --
+  -- Strategy:
+  --   1. Choose D0 large enough that the cutoff 2*log(log D)/log 2 exceeds 8.
+  --   2. For each even k in [8, cutoff), apply cai118_chain_card_le to bound the k-chain sum
+  --      by ((k+3)*(2 log q + K)/log D) * (sum over (k-1)-subsets of product g).
+  --   3. Bound the (k-1)-subset sum via sum_powersetCard_prod_le_exp.
+  --   4. Sum over k and q using Abel summation (cai118_q_sum_bound).
+  --
+  -- Obstruction: sum_powersetCard_prod_le_exp gives (e*Λ/(k-1))^(k-1) where Λ = sum g,
+  -- but Λ is not bounded by k-1 when log log D is large. The rank induction needed to
+  -- handle this gap (peeling k down to 6) is not available in the codebase; see PROGRESS.md:
+  -- "sum g <= k - 1, false at k = 8 whenever log log D > 7".
+  --
+  -- This is left as a sorry pending the missing rank-induction lemma.
+  have h₁ : (0 : ℝ) < Real.exp Real.eulerMascheroniConstant := Real.exp_pos _
   sorry
 /-- Elementary symmetric sum bound for a fixed cardinality: if `Λ = ∑ p ∈ S, w p ≤ r` and
 `0 ≤ w`, then the weight of the `r`-element subsets of `S` is at most `(e Λ / r)^r`. -/

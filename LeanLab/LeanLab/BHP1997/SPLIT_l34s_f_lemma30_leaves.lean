@@ -9,6 +9,7 @@ No definition, abbrev, structure, instance or notation is added.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Lemma34Glue51
+import LeanLab.BHP1997.Lemma30Task988
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -36,8 +37,14 @@ theorem l34s_f_lemma30_low (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  refine lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha
+    (fun x n => (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 : ℝ)) ?_
+  intro x n hx hn
+  have hY : 1 ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx (by linarith)
+  exact hn.trans (Real.rpow_le_rpow_of_exponent_le hY (by norm_num at hε8 ⊢; linarith))
 
+set_option maxHeartbeats 350000 in
 /-- LEAF: page 49, proof of Lemma 34, the Lemma 30 input for the f-part, middle sub-range:
 divisors n of m with (x ^ (11 / 20 + ε)) ^ (1 / 2 : ℝ) < (n : ℝ) and
 (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 8 - ε). The Lemma 30
@@ -62,8 +69,21 @@ theorem l34s_f_lemma30_mid (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let keep (x : ℝ) (n : ℕ) := Y x ^ (1 / 2 : ℝ) < (n : ℝ) ∧
+    (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 8 - ε)
+  have hkeep (x : ℝ) (n : ℕ) (hx : 1 ≤ x) (hn : keep x n) :
+      (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) := by
+    have hY : 1 ≤ Y x := Real.one_le_rpow hx (by linarith)
+    exact hn.2.trans (Real.rpow_le_rpow_of_exponent_le hY (by norm_num at hε8 ⊢; linarith))
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep hkeep
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  simpa only [keep, Y] using hC x hx q hq hqQ
 
+set_option maxHeartbeats 350000 in
 /-- LEAF: page 49, proof of Lemma 34, the Lemma 30 input for the f-part, top sub-range: divisors
 n of m with (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 8 - ε) < (n : ℝ) and
 (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε). The Lemma 30
@@ -88,6 +108,17 @@ theorem l34s_f_lemma30_high (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  classical
+  let Y (x : ℝ) := x ^ (11 / 20 + ε)
+  let keep (x : ℝ) (n : ℕ) := Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 8 - ε) < (n : ℝ) ∧
+    (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε)
+  have hkeep (x : ℝ) (n : ℕ) (hx : 1 ≤ x) (hn : keep x n) :
+      (n : ℝ) ≤ Y x ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε) := by
+    exact hn.2
+  obtain ⟨E, hE⟩ := lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha keep hkeep
+  refine ⟨E, fun A hA A' hA' => ?_⟩
+  obtain ⟨C, hC⟩ := hE A hA A' hA'
+  refine ⟨C, fun x hx q hq hqQ => ?_⟩
+  simpa only [keep, Y] using hC x hx q hq hqQ
 
 end LeanLab.BHP1997.DecompC165d
