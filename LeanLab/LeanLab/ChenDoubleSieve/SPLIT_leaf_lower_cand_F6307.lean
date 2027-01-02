@@ -64,6 +64,26 @@ private theorem theta_nonneg_small_m9x2c {δ : ℝ} (hδ0 : 0 < δ) (hδ : δ < 
       exact Real.log_pos (hW.trans_le hge)
   exact div_nonneg (CN_pos _).le (mul_pos hphi hlog).le
 
+private theorem lowerCandidate_of_normalized_le_m9x2c {F f : ℝ → ℝ}
+    (δ : ℝ) (hδ0 : 0 < δ) (hδ : δ < 1 / 2) (k : ℕ)
+    (s : ℝ) (ε : ℝ) (hcoef : Wu04.normalized f s ≤ ε) :
+    Wu04.LowerCandidate f δ k 0 s (-ε) := by
+  intro N _ hN _hEven i V Δ hU
+  have hPhi : 0 ≤ Wu04.Phi δ N i V Δ s := phi_nonneg_m9x2c δ N i V Δ s
+  have hTheta : 0 ≤ Wu04.Theta δ N i V Δ :=
+    theta_nonneg_small_m9x2c hδ0 hδ hU hN
+  have hle : Wu04.normalized f s + -ε ≤ 0 := by linarith
+  have hmul : (Wu04.normalized f s + -ε) * Wu04.Theta δ N i V Δ ≤ 0 :=
+    mul_nonpos_of_nonpos_of_nonneg hle hTheta
+  linarith
+
+private theorem normalized_two_eq_zero_m9x2c {F f : ℝ → ℝ} (hF : IsLinearSieve F f) :
+    Wu04.normalized f 2 = 0 := by
+  have hf2 : f 2 = 0 := (hF.2.2.1 2 (by norm_num) le_rfl).2
+  unfold Wu04.normalized
+  rw [hf2]
+  simp
+
 private theorem index_zero_large_m9x2c {δ : ℝ} (hδ : (1 / 2 : ℝ) ≤ δ)
     {k N i : ℕ} {V : Fin i → ℝ} {Δ : ℝ}
     (hN : 2 ≤ N) (hU : Wu04.UkData δ k N i V Δ) : i = 0 := by
