@@ -1,0 +1,203 @@
+{
+ "run_id": "53237751744",
+ "shard": 1,
+ "shards": 2,
+ "mirror_sha": "96d2ee781069c0764c4b4ed5ec2af0782095ea25",
+ "lane": "nim-sweep",
+ "items": [
+  {
+   "folder": "Cai2002",
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuHuxleyZeros.lean",
+   "declaration": "leaf_wuHux_density",
+   "tactic": "nim opencode deepseek-v4.1-flash-free",
+   "provider": "opencode",
+   "line": 1452,
+   "old": "  sorry",
+   "new": "  obtain \u27e8C, d, hCpos, hdpos, hD\u27e9 :=\n    LeanLab.Perelli1996.Decomp582a.leaf_zero_density_all_moduli\n  refine \u27e8C, d, hCpos, ?_\u27e9\n  intro T \u03c3 hT h\u03c3 h\u03c31\n  let Z : DirichletCharacter \u2102 1 \u2192 Finset \u2102 :=\n    fun _ => (wuHux_zeros_finite T).toFinset.filter (fun \u03c1 => \u03c3 \u2264 \u03c1.re)\n  have hZ : \u2200 \u03c7 \u03c1, \u03c1 \u2208 Z \u03c7 \u2192 DirichletCharacter.LFunction \u03c7 \u03c1 = 0 \u2227\n      \u03c3 \u2264 \u03c1.re \u2227 \u03c1.re < 1 \u2227 |\u03c1.im| \u2264 T := by\n    intro \u03c7 \u03c1 h\u03c1\n    obtain \u27e8h\u03c1mem, h\u03c1\u03c3\u27e9 := Finset.mem_filter.mp h\u03c1\n    obtain \u27e8hz, _, h1, him\u27e9 :=\n      (Set.Finite.mem_toFinset (wuHux_zeros_finite T)).mp h\u03c1mem\n    refine \u27e8?_, h\u03c1\u03c3, h1, him\u27e9\n    simpa only [DirichletCharacter.LFunction_modOne_eq] using hz\n  have hb := hD 1 T \u03c3 hT h\u03c3 h\u03c31 Z hZ\n  have huniv : (Finset.univ : Finset (DirichletCharacter \u2102 1)) = {1} := by\n    ext \u03c7\n    simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]\n    exact Subsingleton.elim \u03c7 1\n  have hsum : (\u2211 \u03c7 : DirichletCharacter \u2102 1,\n      \u2211 \u03c1 \u2208 Z \u03c7, (analyticOrderNatAt (DirichletCharacter.LFunction \u03c7) \u03c1 : \u211d)) =\n      \u2211 \u03c1 \u2208 (wuHux_zeros_finite T).toFinset.filter (fun \u03c1 => \u03c3 \u2264 \u03c1.re),\n        (analyticOrderNatAt riemannZeta \u03c1 : \u211d) := by\n    rw [show (Finset.univ : Finset (DirichletCharacter \u2102 1)) = {1} from huniv,\n      Finset.sum_singleton]\n    simp [Z, DirichletCharacter.LFunction_modOne_eq]\n  rw [hsum] at hb\n  have hexp : 12 * (1 - \u03c3) / 5 = 12 / 5 * (1 - \u03c3) := by ring\n  simpa [hexp] using hb",
+   "lane": "nim-sweep",
+   "declaration_closed": true,
+   "rung": 1
+  }
+ ],
+ "files": [
+  {
+   "file": "LeanLab/LeanLab/Teravainen2016/P06LinearMinor.lean",
+   "result": "0 sites closed",
+   "seconds": 562
+  },
+  {
+   "file": "LeanLab/LeanLab/Cai2002/Split118WuHuxleyZeros.lean",
+   "result": "1 sites closed",
+   "seconds": 301
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_l34Lsplit_small_high.lean",
+   "result": "0 sites closed",
+   "seconds": 295
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_mean_square_high_z_nonprincipal.lean",
+   "result": "0 sites closed",
+   "seconds": 2162
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/SPLIT_abstract_outer_kernels442.lean",
+   "result": "0 sites closed",
+   "seconds": 708
+  },
+  {
+   "file": "LeanLab/LeanLab/ExceptionalSet/Feed1122p3_S133_vaaler_hj1.lean",
+   "result": "0 sites closed",
+   "seconds": 134
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_zeta_zero_mult_sum_height_twenty_le_one.lean",
+   "result": "0 sites closed",
+   "seconds": 1465
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_section4Block_mean_value_positive_small_low.lean",
+   "result": "0 sites closed",
+   "seconds": 1605
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_p04_g_lemma34_51_g5r8p.lean",
+   "result": "0 sites closed",
+   "seconds": 289
+  },
+  {
+   "file": "LeanLab/LeanLab/BHP1997/SPLIT_leaf_full_two_lemma35_Q1.lean",
+   "result": "0 sites closed",
+   "seconds": 897
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/DecompF9976.lean",
+   "result": "0 sites closed",
+   "seconds": 179
+  },
+  {
+   "file": "LeanLab/LeanLab/HelfgottMajor/SPLIT_bennett_two_sided_zero_count.lean",
+   "result": "0 sites closed",
+   "seconds": 1119
+  },
+  {
+   "file": "LeanLab/LeanLab/BS2022GRH/MassInputs236.lean",
+   "result": "SKIP imports failed: import build killed, timeout"
+  },
+  {
+   "file": "LeanLab/LeanLab/Linnik1951/Lemma4Explicit1129.lean",
+   "result": "0 sites closed",
+   "seconds": 335
+  },
+  {
+   "file": "LeanLab/LeanLab/KumchevLiu2007/P10ZeroFree916.lean",
+   "result": "0 sites closed",
+   "seconds": 141
+  }
+ ],
+ "summary": {
+  "requests": 37,
+  "http429": 12,
+  "http_other": 0,
+  "empty": 5,
+  "tried": 19,
+  "compiled": 1,
+  "closed_sites": 1,
+  "closed_decls": 1,
+  "files": 15,
+  "declarations_closed": 1,
+  "sites": 1,
+  "skipped": 1,
+  "seconds": 13806
+ },
+ "providers": {
+  "nvidia": {
+   "sites": 6,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 18,
+   "errors": 10,
+   "http429": 12,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cloudflare": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "opencode": {
+   "sites": 6,
+   "compiled": 1,
+   "closed": 1,
+   "requests": 11,
+   "errors": 9,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "cohere": {
+   "sites": 2,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 3,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "poe": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "requesty": {
+   "sites": 5,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 5,
+   "errors": 1,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 48325
+  },
+  "dashscope": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  },
+  "volcengine": {
+   "sites": 0,
+   "compiled": 0,
+   "closed": 0,
+   "requests": 0,
+   "errors": 0,
+   "http429": 0,
+   "neurons": 0,
+   "points": 0,
+   "tokens": 0
+  }
+ }
+}
