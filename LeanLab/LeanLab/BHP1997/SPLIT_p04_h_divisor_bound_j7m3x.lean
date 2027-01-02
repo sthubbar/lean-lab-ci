@@ -39,7 +39,7 @@ constant one returns the divisor count as a real number. -/
 theorem p04_h_rpow_one_mul_j7m3x (m : ℕ) :
     (1 : ℝ) * ((m.divisors.card : ℕ) : ℝ) ^ (1 : ℝ) =
       ((m.divisors.card : ℕ) : ℝ) := by
-  sorry
+  norm_num
 
 /-- The divisor bound for the h coefficient assembled from the four leaves:
 the term bound inside the finite sum, the finite sum bound by the filtered
