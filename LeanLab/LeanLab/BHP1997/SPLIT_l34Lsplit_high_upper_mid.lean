@@ -208,7 +208,67 @@ theorem l34Lsplit_high_upper_mid_lower (h4 : Thm4.Theorem4Paper) (h9 : MeanValue
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  refine ⟨fun _ _ _ _ => ∅, fun A hA A' hA' => ?_⟩
+  refine ⟨2, fun x hx ji q hq1 hq2 => ?_⟩
+  have hx1 : 1 ≤ x := by linarith
+  have hx0 : 0 < x := by linarith
+  have hlog0 : 0 < Real.log x := Real.log_pos (by linarith)
+  have hY1 : 1 ≤ x ^ (11 / 20 + ε) := Real.one_le_rpow hx1 (by linarith)
+  have hfilter : ∀ (m n : ℕ),
+      ((((((m / n).primeFactors.filter (fun p : ℕ =>
+          (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ) ∧ (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC1 ε)).filter
+          (fun p : ℕ => Nat.log 2 p = ji.2)).filter
+          (fun p : ℕ => ¬ (p : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 16 : ℝ))).filter
+          (fun p : ℕ => ¬ (p : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (3 / 32 : ℝ))).filter
+          (fun p : ℕ => (p : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 9 : ℝ))).filter
+          (fun p : ℕ => (p : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 12 : ℝ)) = ∅ := by
+    intro m n
+    rw [Finset.filter_eq_empty_iff]
+    intro p hp hle
+    have hnot32 : ¬ (p : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (3 / 32 : ℝ) :=
+      (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).2
+    have hpow : (x ^ (11 / 20 + ε)) ^ (1 / 12 : ℝ) ≤
+        (x ^ (11 / 20 + ε)) ^ (3 / 32 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le hY1 (by norm_num)
+    exact hnot32 (hle.trans hpow)
+  have hcoef : ∀ m : ℕ,
+      (∑ n ∈ (m.divisors.filter (fun n : ℕ =>
+          (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε))).filter
+          (fun n : ℕ => Nat.log 2 n = ji.1),
+        a x n * ∑ p ∈ ((((((m / n).primeFactors.filter (fun p : ℕ =>
+          (x ^ (11 / 20 + ε)) ^ ε ≤ (p : ℝ) ∧ (p : ℝ) < (x ^ (11 / 20 + ε)) ^ upperC1 ε)).filter
+          (fun p : ℕ => Nat.log 2 p = ji.2)).filter
+          (fun p : ℕ => ¬ (p : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 16 : ℝ))).filter
+          (fun p : ℕ => ¬ (p : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (3 / 32 : ℝ))).filter
+          (fun p : ℕ => (p : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 9 : ℝ))).filter
+          (fun p : ℕ => (p : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 12 : ℝ)),
+          upperRough (m / n / p : ℕ) (p : ℝ) : ℝ) = 0 := by
+    intro m
+    apply Finset.sum_eq_zero
+    intro n hn
+    rw [hfilter m n]
+    simp
+  constructor
+  · simp only [Finset.card_empty, Nat.cast_zero]
+    have hq0 : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
+    have h1 : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg hq0 _
+    have h2 : 0 ≤ Real.log x ^ (-2 * A) := Real.rpow_nonneg hlog0.le _
+    have h3 : 0 ≤ 2 * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) := by positivity
+    exact h3
+  · refine (Finset.sum_eq_zero ?_).le.trans ?_
+    · intro χ hχ
+      simp_rw [hcoef]
+      simp
+    · have hq0 : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
+      have hY0 : 0 ≤ x ^ (11 / 20 + ε) := (Real.rpow_pos_of_pos hx0 _).le
+      have hnum : 0 ≤ x ^ (11 / 20 + ε) /
+          (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 :=
+        div_nonneg hY0 (sq_nonneg _)
+      have hL0 : 0 ≤ Real.log x ^ (-A') := Real.rpow_nonneg hlog0.le _
+      have : 0 ≤ 2 * (x ^ (11 / 20 + ε) /
+          (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) * Real.log x ^ (-A') := by
+        positivity
+      exact this
 
 /-- LEAF 2 of 2: the block estimate for the part of the prime factor sum in the range
 Y^(1/12) < p <= Y^(1/9), for one dyadic block Nat.log 2 n = ji.1, Nat.log 2 p = ji.2,
