@@ -16,7 +16,43 @@ comparison for the right side. -/
 theorem brun_short_gap (x y : ℝ) (hx : 0 < x) (hy : 1 < y) (hy3 : y ≤ 3) :
     ((((Finset.Ioc ⌊x⌋₊ ⌊x + y⌋₊).filter Nat.Prime).card : ℕ) : ℝ) <
       2 * y / Real.log y := by
-  sorry
+  have hy0 : 0 < y := by linarith
+  have hlogpos : 0 < Real.log y := Real.log_pos hy
+  have hsmall : (3 : ℝ) * Real.log y < 2 * y := by
+    by_cases hy' : y = 3
+    · subst y
+      have hlog3 : Real.log 3 < 2 := by
+        rw [Real.log_lt_iff_lt_exp (by norm_num)]
+        have h1 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+        have h2 : Real.exp 2 = Real.exp 1 * Real.exp 1 := by
+          rw [← Real.exp_add]; norm_num
+        rw [h2]
+        nlinarith [Real.exp_pos 1]
+      nlinarith
+    · have hylt : y < 3 := lt_of_le_of_ne hy3 hy'
+      have hle : Real.log y ≤ y - 1 := Real.log_le_sub_one_of_pos hy0
+      nlinarith
+  have h3lt : (3 : ℝ) < 2 * y / Real.log y := by
+    rw [lt_div_iff₀ hlogpos]
+    nlinarith
+  set a := ⌊x⌋₊
+  set b := ⌊x + y⌋₊
+  have hxnonneg : (0 : ℝ) ≤ x := le_of_lt hx
+  have hxlt : x < (a : ℝ) + 1 := Nat.lt_floor_add_one x
+  have hxynonneg : (0 : ℝ) ≤ x + y := by linarith
+  have hb_lt : b < a + 4 := by
+    rw [Nat.floor_lt hxynonneg]
+    push_cast
+    nlinarith
+  have hba : b - a ≤ 3 := by omega
+  have hcard : (((Finset.Ioc a b).filter Nat.Prime).card : ℕ) ≤ 3 := by
+    calc (((Finset.Ioc a b).filter Nat.Prime).card : ℕ)
+        ≤ (Finset.Ioc a b).card := Finset.card_filter_le _ _
+      _ = b - a := Nat.card_Ioc a b
+      _ ≤ 3 := hba
+  have hcardr : ((((Finset.Ioc a b).filter Nat.Prime).card : ℕ) : ℝ) ≤ 3 := by
+    exact_mod_cast hcard
+  exact lt_of_le_of_lt hcardr h3lt
 
 /-- LEAF: integer-endpoint estimate. For natural endpoints m and n whose
 distance is at least 2, the number of primes in the interval (m, n] is less
