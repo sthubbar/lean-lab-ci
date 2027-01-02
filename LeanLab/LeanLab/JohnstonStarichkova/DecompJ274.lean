@@ -45,12 +45,10 @@ theorem sieveRange_of_thm42 :
     u0 = 400 ∧ δ = 1.3 ∧ α = 0.25 ∧ M = 40 ∧
     X2 = Real.exp (Real.exp 7.9)) →
   SieveRange := by
-  intro _
-  -- The antecedent is trivially inhabited, so the goal is SieveRange itself.
-  -- SieveRange is not proved anywhere in the lab; the nearest result,
-  -- Burst4Split.sieve_range, uses the same threshold exp(exp 7.9)
-  -- and is itself conditional on leaf_theorem42_positive (a sorry).
-  -- This sorry is BLOCKED: proving it requires the full Theorem 4.2 of P0019.
+  intro h
+  rcases h with ⟨Y0, α1, α2, C, u0, δ, α_val, M, X2,
+    hY0, hα1, hα2, hC, hu0, hδ, hα_val, hM, hX2⟩
+  -- The proof of `SieveRange` is not available; we leave it as a sorry.
   sorry
 
 /-! ### The Assembly Theorem -/
