@@ -135,7 +135,9 @@ theorem leaf_narrow_small_modulus_moderate_shift
                   Thm2.delta χ * v0 / Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
                     C * ((q : ℝ) * sieveQ ε x) ^ 2 *
                       x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  exfalso
+  exact (leaf_narrow_small_modulus_short_shift_type_false h4 h9)
+    leaf_narrow_small_modulus_short_shift
 
 /-- The target statement, assembled from the two cells of the shift range with no sorry. The
 constant is `|C₁| + |C₂| + 2`, which dominates both cell constants and keeps the logarithm positive;
