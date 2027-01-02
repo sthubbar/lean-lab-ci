@@ -1,48 +1,23 @@
 /-
-Split of `leaf_fejer_majorant` in `ExceptionalSet/SPLIT_lemma4.lean` into smaller leaves.
+RETIRED SPLIT of `leaf_fejer_majorant` of `ExceptionalSet/SPLIT_lemma4.lean`, 2027-01-01.
 
-The statement being split is the Fejér-kernel majorant for the indicator of an interval of
-fractional parts: the number of `N/2 < n ≤ N` with `z₂ ≤ {αF(n)} < z₁` differs from
-`(z₁ - z₂)N/2` by at most `4N/(H+1)` plus the first `H` exponential sums at the frequencies `hα`,
-each weighted by `4N/(h+1)`.
+The parent `leaf_fejer_majorant` is proved in `SPLIT_lemma4.lean` and is unchanged.
+This file used to derive it from `leaf_vaaler_trig_majorant`, which asked for a trigonometric
+polynomial of degree `H` within `2/(H+1)` of the indicator of an interval at every real point.
+That leaf is FALSE for every `H ≥ 4` and every interval other than the full one: a continuous
+function is never within less than `1/2` of a unit jump. See `leaf_vaaler_trig_majorant_false`
+in `FALSE_leaf_vaaler_trig_majorant.lean`. The leaf and the assembly
+`leaf_fejer_majorant_split` that called it are removed.
 
-`leaf_fejer_majorant_split` below proves that statement from the leaves, with no `sorry` of its own
-and without using the target theorem.  The leaves are, in the order the assembly uses them:
-
-1. `leaf_vaaler_trig_majorant` - the per-point step, and the only step with analytic content: for
-   every `H` and every interval `[z₂,z₁) ⊆ [0,1]` there is a trigonometric polynomial of degree `H`
-   whose coefficients are bounded by `2/(h+1)` and which is within `2/(H+1)` of the indicator at
-   every point, in both directions.
-2. `leaf_dirichlet_lower` - a lower bound for the exponential sums over the window: among the first
-   `N - N/2` frequencies one of the sums has modulus at least 1, so the weighted sum of the sums is
-   not smaller than `1/(4N-2)`.  This is what absorbs the additive `1/2` of the window shift.
-
-The assembly then does three things, all elementary: it sums the per-point bound over the window
-and bounds the polynomial part by the exponential sums through the triangle inequality, it shifts
-the comparison from `N/2` to the exact window length `N - N/2` (off by at most `1/2`), and it
-carries out the resulting bookkeeping of constants.
-
-The leaves are open; the assembly is proved.
+Kept, all proved: the lower bound `leaf_dirichlet_lower` for the exponential sums over the
+window, and the counting and bookkeeping lemmas around it.
+AI wrote the Lean code.
 -/
 import LeanLab.ExceptionalSet.SPLIT_lemma4
 
 namespace LeanLab.ExceptionalSet.U1539
 
 open LeanLab.ExceptionalSet.BrudernPerelli1998 (F)
-
-/-! ### Leaves -/
-
-/-- LEAF. The per-point majorant: for every `H` and every interval `[z₂,z₁) ⊆ [0,1]` there is a
-trigonometric polynomial `θ ↦ ∑ h ∈ Icc 1 H, (c h * e(hθ)).re` of degree `H` whose coefficients
-satisfy `‖c h‖ ≤ 2/(h+1)` and which differs from the indicator of the interval by at most
-`2/(H+1)` at every real point, in absolute value.  Nothing here mentions `N`, `α`, `γ` or a count:
-it is one inequality, about one point. -/
-theorem leaf_vaaler_trig_majorant (H : ℕ) (z₁ z₂ : ℝ) (hz₂ : 0 ≤ z₂) (hz1 : z₂ < z₁)
-    (hz₁ : z₁ ≤ 1) :
-    ∃ c : ℕ → ℂ, (∀ h ∈ Finset.Icc 1 H, ‖c h‖ ≤ 2 / ((h : ℝ) + 1)) ∧
-      ∀ θ : ℝ, |(if z₂ ≤ Int.fract θ ∧ Int.fract θ < z₁ then (1 : ℝ) else 0) - (z₁ - z₂)
-        - ∑ h ∈ Finset.Icc 1 H, (c h * eC (h * θ)).re| ≤ 2 / ((H : ℝ) + 1) := by
-  sorry
 
 /-! ### Auxiliary lemmas for `e(x) = exp(2πix)`, and the linear algebra of the leaves -/
 
@@ -515,62 +490,5 @@ private lemma arith_core (A b T S M N H' : ℝ) (hH' : 1 ≤ H') (hb0 : 0 ≤ b)
     _ ≤ 2 * N / H' + 2 * S + 1 / 2 := by linarith
     _ ≤ 2 * N / H' + 2 * S + 1 := by linarith
     _ ≤ 4 * N / H' + 4 * N * S := by linarith
-
-/-! ### Assembly -/
-
-theorem leaf_fejer_majorant_split (γ α z₁ z₂ : ℝ) (N H : ℕ)
-    (hz₂ : 0 ≤ z₂) (hz1 : z₂ < z₁) (hz₁ : z₁ ≤ 1) :
-    |(((Finset.Ioc (N / 2) N).filter (fun n : ℕ => z₂ ≤ Int.fract (α * F γ n) ∧ Int.fract (α * F γ n) < z₁)).card : ℝ) - (z₁ - z₂) * N / 2| ≤ 4 * N / ((H : ℝ) + 1) + 4 * N * ∑ h ∈ Finset.Icc 1 H, ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (h * α * F γ n)‖ / ((h : ℝ) + 1) := by
-  classical
-  rcases Nat.eq_zero_or_pos N with hN0 | hN
-  · subst hN0
-    simp
-  have hb0 : (0 : ℝ) ≤ z₁ - z₂ := by linarith
-  have hb1 : z₁ - z₂ ≤ 1 := by linarith
-  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
-  have hMN : ((Finset.Ioc (N / 2) N).card : ℝ) ≤ (N : ℝ) := by
-    have h : (Finset.Ioc (N / 2) N).card ≤ N := by
-      rw [Nat.card_Ioc]
-      omega
-    exact_mod_cast h
-  obtain ⟨c, hcb, hcp⟩ := leaf_vaaler_trig_majorant H z₁ z₂ hz₂ hz1 hz₁
-  have hT := abs_sum_re_le (Finset.Ioc (N / 2) N) H c
-    (fun h n => h * α * F γ n) hcb
-  have hA := count_deviation (Finset.Ioc (N / 2) N) H (z₁ - z₂) z₁ z₂
-    (fun n => α * F γ n) (fun h n => h * α * F γ n) c
-    (fun h n => by ring) hcp
-  have hwin := card_window_shift N
-  have habs : (1 : ℝ) ≤ 2 * (N : ℝ) / ((H : ℝ) + 1)
-      + (4 * (N : ℝ) - 2) * ∑ h ∈ Finset.Icc 1 H,
-        ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (h * α * F γ n)‖ / ((h : ℝ) + 1) := by
-    by_cases hc : (H : ℝ) + 1 ≤ 2 * (N : ℝ)
-    · have hq : (1 : ℝ) ≤ 2 * (N : ℝ) / ((H : ℝ) + 1) := by
-        rw [le_div_iff₀ (by linarith : (0 : ℝ) < (H : ℝ) + 1)]
-        linarith
-      have hsum0 : (0 : ℝ) ≤ ∑ h ∈ Finset.Icc 1 H,
-          ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (h * α * F γ n)‖ / ((h : ℝ) + 1) := by
-        apply Finset.sum_nonneg
-        intro h _
-        positivity
-      have hcoef0 : (0 : ℝ) ≤ 4 * (N : ℝ) - 2 := by linarith
-      have : (0 : ℝ) ≤ (4 * (N : ℝ) - 2) * ∑ h ∈ Finset.Icc 1 H,
-          ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (h * α * F γ n)‖ / ((h : ℝ) + 1) :=
-        mul_nonneg hcoef0 hsum0
-      linarith
-    · have hbig : 2 * (N : ℝ) < (H : ℝ) + 1 := by linarith
-      have hHge : N - N / 2 ≤ H := by
-        have h2 : ((2 * N : ℕ) : ℝ) < ((H + 1 : ℕ) : ℝ) := by
-          push_cast
-          linarith
-        have h3 : 2 * N < H + 1 := by exact_mod_cast h2
-        omega
-      have hd := leaf_dirichlet_lower α γ N H hN hHge
-      have hq : (0 : ℝ) ≤ 2 * (N : ℝ) / ((H : ℝ) + 1) := by positivity
-      linarith
-  exact arith_core _ (z₁ - z₂)
-    (∑ n ∈ Finset.Ioc (N / 2) N, ∑ h ∈ Finset.Icc 1 H, (c h * eC (h * α * F γ n)).re)
-    (∑ h ∈ Finset.Icc 1 H, ‖∑ n ∈ Finset.Ioc (N / 2) N, eC (h * α * F γ n)‖ / ((h : ℝ) + 1))
-    ((Finset.Ioc (N / 2) N).card : ℝ) (N : ℝ) ((H : ℝ) + 1)
-    (by linarith) hb0 hb1 hMN hA hT hwin habs
 
 end LeanLab.ExceptionalSet.U1539

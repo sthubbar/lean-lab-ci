@@ -7,6 +7,7 @@ import LeanLab.BHP1997.T131DiscardedSplit1208
 import LeanLab.BHP1997.SPLIT_leaf_section4Block_mean_value_positive_small_low
 import LeanLab.BHP1997.T131SixPrimeSifted1208
 import LeanLab.BHP1997.T131UpperMellin866
+import LeanLab.BHP1997.P02SortedPrimeCell
 
 namespace LeanLab.BHP1997.Recut884_T131DiscardedSplit1208
 
@@ -68,17 +69,6 @@ The required conclusion is 4.1 for this one term. The 4.2 bounds of the printed 
 lemmas are insufficient for this conclusion. -/
 theorem leaf_upper_initial_mean_value (h4 : Thm4.Theorem4Paper) (ε : ℝ) (hε : 0 < ε)
     (hε10 : ε ≤ 1 / 10) : MeanValue41 ε (taperSift lowerC1) := by
-  sorry
-
-/-- LEAF: P0069 pages 24, 33 and 42. HARD.
-A cell of sorted prime tuples with all exponents bounded away from zero has
-the reference density given by the reciprocal product integral.
-Use the slice approached from below because the reference window ends at x.
-This is a finite prime refinement of the Buchstab density calculation. -/
-theorem leaf_prime_cell_reference_density (d : ℕ) (R : (Fin (d + 1) → ℝ) → Prop)
-    (hcell : affineCell (d + 1) R) {δ : ℝ} (hδ : 0 < δ)
-    (hmin : ∀ α, R α → ∀ i, δ ≤ α i) :
-    ReferenceDensity (primeCellMass d R) (primeCell d R) := by
   sorry
 
 /-- LEAF: P0069 page 32 displays 4.24 and 4.25, Lemma 17 on pages 33 and 34,

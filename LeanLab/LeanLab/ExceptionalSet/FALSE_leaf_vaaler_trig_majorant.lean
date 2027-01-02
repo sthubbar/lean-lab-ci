@@ -1,5 +1,6 @@
 /-
-The leaf `leaf_vaaler_trig_majorant` of `ExceptionalSet/SPLIT_leaf_fejer_majorant.lean` is FALSE.
+The former leaf `leaf_vaaler_trig_majorant` of `ExceptionalSet/SPLIT_leaf_fejer_majorant.lean` is FALSE.
+It was removed there on 2027-01-01, with the assembly that called it.
 
 That leaf asks, for every `H` and every `0 ≤ z₂ < z₁ ≤ 1`, for a trigonometric polynomial
 `θ ↦ (z₁ - z₂) + ∑ h ∈ Icc 1 H, (c h * e(hθ)).re` that stays within `2/(H+1)` of the indicator of
@@ -10,7 +11,7 @@ the jump the triangle inequality would give `1 ≤ 2r + ε` for every `ε > 0`. 
 `2/(H+1) < 1/2` when `H ≥ 4`, the leaf fails for every `H ≥ 4` and every interval other
 than the full one `z₂ = 0`, `z₁ = 1`.  The cases `H ≤ 3` are not decided here.
 
-Consequence: `leaf_fejer_majorant_split` in the split file calls this leaf, so that assembly rests
+Consequence: `leaf_fejer_majorant_split` in the split file called this leaf, so that assembly rested
 on a false statement.  The parent `leaf_fejer_majorant` is not shown false by this file.
 
 Remark, not a Lean result: what Vaaler's lemma gives is a pointwise bound by a nonnegative Fejer-type kernel
@@ -23,7 +24,7 @@ Results, all fully proved, nothing admitted:
 * `not_vaaler_of_pos`               no such `c` when `4 ≤ H` and `0 < z₂`;
 * `leaf_vaaler_trig_majorant_false` the negation of the statement of the leaf, verbatim.
 
-The statement of the leaf itself is not changed and this file does not use it.
+The negated statement below is the removed leaf, verbatim.
 AI wrote this Lean code.
 -/
 import LeanLab.ExceptionalSet.SPLIT_leaf_fejer_majorant
@@ -137,11 +138,5 @@ theorem leaf_vaaler_trig_majorant_false :
   intro h
   exact not_vaaler_of_lt_one 4 le_rfl (1 / 2) 0 le_rfl (by norm_num) (by norm_num)
     (h 4 (1 / 2) 0 le_rfl (by norm_num) (by norm_num))
-
-/-- The same fact stated against the type of the leaf itself, so that no transcription of the
-statement is involved: any proof of a proposition equal to the leaf's yields `False`. -/
-theorem leaf_vaaler_trig_majorant_type_false
-    (h : type_of% @leaf_vaaler_trig_majorant) : False :=
-  leaf_vaaler_trig_majorant_false h
 
 end LeanLab.ExceptionalSet.U1539

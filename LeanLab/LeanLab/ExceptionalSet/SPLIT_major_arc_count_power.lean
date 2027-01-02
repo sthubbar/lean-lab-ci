@@ -1,24 +1,21 @@
 /-
-Split of `major_arc_count_power` of `LeanLab.ExceptionalSet.SPLIT_theorem51` into three
-leaves, all at the same concrete data as the parent: `M = 2x + 1`, `Φ(j) = log p` on the primes
-`p ≤ x`, the minor arcs the complement of the major arcs at level `Q = x^{1/10}`, the threshold
-`T = M x / 4`, and the window `(x/2, x]`.
+RETIRED SPLIT of `major_arc_count_power` of `LeanLab.ExceptionalSet.SPLIT_theorem51`,
+2027-01-01; marked off route by the architect on 2026-11-10.
 
-* LEAF 1 counts the even `n` in the window whose major arc part is at most `M x / 4`.
-  For every `A > 0` the bound is `C x / (log x)^A` with one constant for all large `x`.
-  The proof uses Heath-Brown's weighted count and the minor arc fourth moment.
-* LEAF 2 is the first half of turning the log saving into a power saving: `(log x)^4 ≤ x^{1/2}`
-  for all large `x`. It is a statement about the real logarithm alone.
-* LEAF 3 is the second half: a division inequality, `C x / L^4 ≤ C x^{1/2}` whenever `0 ≤ C`,
-  `0 < x` and `L^4 ≤ x^{1/2}`.
+The parent `major_arc_count_power` is unchanged and stays one open statement in
+`SPLIT_theorem51`. This file used to derive it from three leaves. The third,
+`div_log_saving_le_sqrt`, claimed `C x / L^4 ≤ C x^{1/2}` when `L^4 ≤ x^{1/2}`. It is FALSE,
+refuted below by `div_log_saving_le_sqrt_false` at `C = 1`, `x = 4`, `L = 1`; for positive `C`
+and `x` and nonzero `L` the bound holds exactly when `x^{1/2} ≤ L^4`. A log saving does not
+give a power saving, so no repair of that step serves this split. The false leaf and the
+assembly `major_arc_count_power_split` are removed.
 
-The assembly `major_arc_count_power_split` takes the exponent `θ = 1/2`.
-Its proof depends on the admitted division step.
-
-OFF ROUTE, architect 2026-11-10: this split cannot work. LEAF 3 is false, refuted below by
-`div_log_saving_le_sqrt_false` at `C = 1`, `x = 4`, `L = 1`.
-For positive `C` and `x` and nonzero `L`, the upper bound on the quotient requires
-`x^{1/2} ≤ L^4`. The parent `major_arc_count_power` needs a separate estimate.
+Kept, all proved:
+* `count_log_saving_enlarged`, the count of the even `n` in the window `(x/2, x]` whose major
+  arc part is at most `M x / 4`, with a saving of any power of `log x`. The proof uses
+  Heath-Brown's weighted count and the minor arc fourth moment.
+* `log_four_le_sqrt`, `(log x)^4 ≤ x^{1/2}` for all large `x`.
+* the exact scalar comparison and the comparison of the two scales.
 AI wrote the Lean code. Binary Goldbach is open.
 -/
 import LeanLab.ExceptionalSet.SPLIT_theorem51
@@ -32,7 +29,7 @@ open LeanLab.ExceptionalSet.MV
 
 noncomputable section
 
-/-- OFF ROUTE, architect 2026-11-10, was LEAF 1 of 3: the split's LEAF 3 is false, see the header.
+/-- PROVED. Was LEAF 1 of 3 of the retired split, see the header.
 The count itself at the enlarged level `Q = x^{1/10}`, with a log saving
 instead of a power saving: for every real `A > 0` there are a nonnegative constant `C` and
 `X0 ≥ 1` such that for all `x ≥ X0` at most `C x / (log x)^A` of the even `n` in the window
@@ -98,7 +95,7 @@ theorem count_log_saving_enlarged :
       add_le_add (hweighted x hx16) hmin
     _ = _ := by ring
 
-/-- LEAF 2 of 3, the log saving against the power `x^{1/2}`: for all large `x` the fourth
+/-- PROVED. Was LEAF 2 of 3, the log saving against the power `x^{1/2}`: for all large `x` the fourth
 power of `log x` is at most `x^{1/2}`. The estimate gives an upper bound on the denominator. -/
 theorem log_four_le_sqrt :
     ∃ X0 : ℕ, ∀ x : ℕ, X0 ≤ x → Real.log x ^ 4 ≤ (x : ℝ) ^ ((1 : ℝ) / 2) := by
@@ -120,40 +117,7 @@ theorem log_four_le_sqrt :
   have h2 : ((Nat.ceil a : ℕ) : ℝ) ≤ (x : ℝ) := by exact_mod_cast hx
   linarith
 
-/-- OFF ROUTE, FALSE, architect 2026-11-10, was LEAF 3 of 3, refuted by `div_log_saving_le_sqrt_false`.
-This step asserts `C x / L^4 ≤ C x^{1/2}` under `C ≥ 0`, `x > 0` and `L^4 ≤ x^{1/2}`.
-At `L = 0` the hypothesis holds and Lean evaluates the quotient to zero.
-The counterexample uses a positive denominator. -/
-theorem div_log_saving_le_sqrt :
-    ∀ C x L : ℝ, 0 ≤ C → 0 < x → L ^ 4 ≤ x ^ ((1 : ℝ) / 2) →
-      C * x / L ^ 4 ≤ C * x ^ ((1 : ℝ) / 2) := by
-  sorry
-
-/-- The off-route assembly at `θ = 1/2` depends on the false division step. -/
-theorem major_arc_count_power_split :
-    ∃ (θ C : ℝ) (X0 : ℕ), 0 < θ ∧ θ < 1 ∧ 0 ≤ C ∧ 1 ≤ X0 ∧
-      ∀ x : ℕ, X0 ≤ x →
-        ((((Finset.Icc (x / 2 + 1) x).filter (fun n : ℕ => Even n ∧
-              ‖majorPart (logPrimes x) (minorArcs x ((x : ℝ) ^ ((1 : ℝ) / 10)))
-                (n : ZMod (Mx x))‖ ≤ (Mx x : ℝ) * x / 4)).card : ℕ) : ℝ)
-          ≤ C * (x : ℝ) ^ θ := by
-  obtain ⟨C₁, X₁, hC₁, hX₁, h₁⟩ := count_log_saving_enlarged ((4 : ℕ) : ℝ) (by norm_num)
-  obtain ⟨X₂, h₂⟩ := log_four_le_sqrt
-  refine ⟨(1 : ℝ) / 2, C₁, max (max X₁ X₂) 3, by norm_num, by norm_num, hC₁,
-    le_trans (by norm_num) (le_max_right _ _), ?_⟩
-  intro x hx
-  have hx1 : X₁ ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
-  have hx2 : X₂ ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
-  have hx3 : 3 ≤ x := le_trans (le_max_right _ _) hx
-  have hxpos : (0 : ℝ) < (x : ℝ) := by
-    have h3 : (3 : ℝ) ≤ (x : ℝ) := by exact_mod_cast hx3
-    linarith
-  have hb := h₁ x hx1
-  rw [Real.rpow_natCast] at hb
-  have hlog := div_log_saving_le_sqrt C₁ (x : ℝ) (Real.log x) hC₁ hxpos (h₂ x hx2)
-  exact le_trans hb hlog
-
-/-- LEAF 3 is false: at `C = 1`, `x = 4`, `L = 1` its hypotheses hold, `1 ≤ 4^{1/2} = 2`, and
+/-- The removed LEAF 3, `div_log_saving_le_sqrt`, is false: at `C = 1`, `x = 4`, `L = 1` its hypotheses hold, `1 ≤ 4^{1/2} = 2`, and
 its conclusion reads `4 ≤ 2`. The true direction is `C x^{1/2} ≤ C x / L^4` when `0 < L`. -/
 theorem div_log_saving_le_sqrt_false :
     ¬ (∀ C x L : ℝ, 0 ≤ C → 0 < x → L ^ 4 ≤ x ^ ((1 : ℝ) / 2) →
@@ -204,8 +168,7 @@ theorem logarithmic_bound_eventually_gt_power (A θ C D : ℝ)
 
 #print axioms div_log_saving_le_sqrt_false
 
--- Axiom audit driver for the assembly.
-#print axioms major_arc_count_power_split
+#print axioms count_log_saving_enlarged
 
 end
 

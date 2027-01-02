@@ -601,12 +601,14 @@ theorem leaf_display71_half_singular_upper :
     _ = cU * (((WW J w : ℝ) / (Nat.totient (WW J w).toNat : ℝ)) ^ ((3 : ℝ) / 2)) *
           ((Q : ℝ) / #(QRes Q (WW J w) b)) := by ring
 
-/-- LEAF: the normalized form of display (7.1) on the half range `N/3 < n < N/2` for small
-`ε ≤ 1`. The singular product is replaced by its main factor
-`(W / φ(W))^(3/2) * Q / #QRes`, and the range is required to satisfy `3 Q ≤ N`. This is the
-weighted prime lower bound on the half interval in its normalized form, obtained from Theorem 6.5
-and Hypothesis 6.4 once the adapted frequencies of Lemma 7.1 are supplied. -/
-theorem leaf_display71_half_normalized_display :
+/-- NOT A LEAF, retired 2027-01-01. The normalized form of display (7.1) on the half range
+`N/3 < n < N/2` in the order of exponents that `Display71On` carries. It was the sorried leaf
+`leaf_display71_half_normalized_display`. It is not the statement of the paper: Lemma 7.1, page 29,
+has the threshold `(log N)^A` and the denominator bound `N / (log N)^(100 B)` with
+`B = A (3C)^C`, and here the two exponents are exchanged. Its truth is not known. The printed order
+is `leaf_display71_paper_half_normalized_display` of SPLIT_display71_paper_half.lean. It is kept
+as a proposition so that the proved reduction below is not lost. -/
+def NormalizedDisplay71HalfSwapped : Prop :=
     ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∀ Cc : ℕ, ∃ A : ℕ,
       ∀ J w : ℕ, 5 ≤ J → wBig ≤ w → (Cc : ℝ) ^ 20 ≤ w →
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ N₀ : ℕ,
@@ -624,9 +626,7 @@ theorem leaf_display71_half_normalized_display :
               (∑ n ∈ (half N).filter (fun n => n % Q = c₀), χ (t - n) - ε * N / Q) ≤
             Real.log ((N : ℝ) / (3 * Q)) ^ ((3 : ℝ) / 2) *
               ∑ n ∈ ((half N).filter (fun n : ℕ => Good (WW J w * (n : ℤ) + b))).filter
-                (fun n => n % Q = c₀), χ (t - n) := by
-  -- HONEST REOPEN lrefresh 20261231: the earlier proof is removed, it rested on the unproved parent display71_half.
-  sorry
+                (fun n => n % Q = c₀), χ (t - n)
 
 /-- LEAF: for each natural exponent `B`, once `N` is large enough, every `Q ≥ 1` satisfying
 `Q ≤ (log N)^B` also satisfies the range condition `3 Q ≤ N`. This is the elementary
@@ -696,14 +696,16 @@ private theorem display71_half_split_B_nonnegative (J w Q : ℕ) (b : ℤ) :
   have hq : 0 ≤ (Q : ℝ) / (#(QRes Q (WW J w) b) : ℝ) := div_nonneg hQr hcard
   exact mul_nonneg hpow hq
 
-/-- The assembly: `display71_half` follows from the five leaves. The normalized display gives
+/-- The assembly, CONDITIONAL on `NormalizedDisplay71HalfSwapped`: the statement of
+`display71_half` follows from it and the four proved leaves. The normalized display gives
 the bound with the singular main factor, the upper comparison replaces that factor by the singular
 product up to an absolute constant, and the sign leaves dispose of the nonpositive bracket case.
 For `ε > 1` the normalized display at `ε = 1` is used, and the range condition `3 Q ≤ N` is
 supplied by the logarithmic-power leaf. -/
-theorem display71_half_split : Display71On half := by
+theorem display71_half_of_normalized (hNorm : NormalizedDisplay71HalfSwapped) :
+    Display71On half := by
   obtain ⟨cU, hcUpos, hSU⟩ := leaf_display71_half_singular_upper
-  obtain ⟨δ₁, hδ₁pos, hCore⟩ := leaf_display71_half_normalized_display
+  obtain ⟨δ₁, hδ₁pos, hCore⟩ := hNorm
   have hSnn : ∀ K c : ℤ, 0 ≤ singularS K c := leaf_display71_half_singularS_nonnegative
   have hLarge := leaf_display71_half_large_N_quarter
   have hRnn := leaf_display71_half_right_nonnegative

@@ -340,24 +340,10 @@ theorem lcm_fiber_false :
   obtain ⟨-, hle, -, -⟩ := hmem
   norm_num at hle
 
-/-- LEAF: y variable form of G_d, reference 18 formula 4.1.14, class MEDIUM. For d dividing
-P of z, grouping the delta in G_d of z by m equal to lcm d delta, the delta with lcm d delta
-equal to m are e times m over d with e dividing d, so the inner sum is h of m over d times
-the product over p dividing d of 1 plus h of p. Since h of p times 1 minus g of p is g of p,
-this gives G_d of z equal to the sum of h of m over d dividing m dividing P, m at most z,
-divided by g of d. -/
-theorem vdq_G_yform {w : ℕ} {z : ℝ} {d : ℕ} (hd : d ∣ envelopingPrimeProduct w z) :
-    envelopingG w d z = vdqY w z d / envelopingDensity w d := by
-  have h_d_sqfree : Squarefree d := (squarefree_primeProduct w z).squarefree_of_dvd hd
-  have h_d_prime_factors_gt_w : ∀ p ∈ d.primeFactors, w < p := fun p hp =>
-    efs_prime_gt (Nat.prime_of_mem_primeFactors hp) ((Nat.dvd_of_mem_primeFactors hp).trans hd)
-  have h_sum_eq : envelopingG w d z = vdqY w z d / envelopingDensity w d := by sorry
-  exact h_sum_eq
-
-/-- REFUTATION of `vdq_G_yform` as cut. The leaf has no `5 ≤ w` and no `1 ≤ z`, but at `w = 0`,
+/-- REFUTATION of `vdq_G_yform` as first cut. The old leaf had no `5 ≤ w` and no `1 ≤ z`, but at `w = 0`,
 `z = 2`, `d = 2` the left side is `envelopingG 0 2 2 = h 1 + h 2 = 1 + 0 = 1` while the right side
 is `vdqY 0 2 2 / g 2 = h 2 / 1 = 0`. The correctly restricted form is
-`vdq_G_yform_of_pos` below, which carries `5 ≤ w` and `1 ≤ z`. -/
+`vdq_G_yform` below, restated on 2027-01-01 with `5 ≤ w` and `1 ≤ z`. -/
 theorem vdq_G_yform_false :
     ¬ (∀ (w : ℕ) (z : ℝ) (d : ℕ), d ∣ envelopingPrimeProduct w z →
       envelopingG w d z = vdqY w z d / envelopingDensity w d) := by
@@ -384,8 +370,7 @@ theorem vdq_G_yform_false :
   norm_num at hb
 
 /-- The lcm reparametrization of the density times `G_d`: `sel_gG` in the `y` variables.
-This is the form of the leaf `vdq_G_yform` that the leaf's own hypotheses allow: the leaf as
-cut has no `5 ≤ w` and no `1 ≤ z`, and at `w = 0` we have `envelopingOmega 0 2 = 2 = p`, so
+The hypotheses `5 ≤ w` and `1 ≤ z` are those of `vdq_selberg_diagonal`. Without them, at `w = 0` we have `envelopingOmega 0 2 = 2 = p`, so
 `envelopingH 0 2 = 2 / 0 = 0` while `envelopingDensity 0 2 = 1`. -/
 private lemma vdqY_eq_density_mul_G {w : ℕ} (hw : 5 ≤ w) {z : ℝ} (hz : 1 ≤ z) {d : ℕ}
     (hd : d ∣ envelopingPrimeProduct w z) :
@@ -394,9 +379,12 @@ private lemma vdqY_eq_density_mul_G {w : ℕ} (hw : 5 ≤ w) {z : ℝ} (hz : 1 �
   have hdm : d ∈ (envelopingPrimeProduct w z).divisors := Nat.mem_divisors.mpr ⟨hd, hP0⟩
   rw [sel_gG w hw z hz hdm, vdqY, Finset.sum_filter]
 
-/-- The `y` variable form of `G_d` for `5 ≤ w` and `1 ≤ z`, the corrected form of the
-leaf `vdq_G_yform`. -/
-private lemma vdq_G_yform_of_pos {w : ℕ} (hw : 5 ≤ w) {z : ℝ} (hz : 1 ≤ z) {d : ℕ}
+/-- y variable form of G_d, page 16, reference 18 formula 4.1.14, PROVED. Grouping the delta in
+G_d of z by m equal to lcm d delta gives G_d of z equal to the sum of h of m over d dividing m
+dividing P, m at most z, divided by g of d. Restated on 2027-01-01: the first cut had no lower
+bound on w and z and is refuted by `vdq_G_yform_false`. The hypotheses are those of the parent
+`vdq_selberg_diagonal`. -/
+theorem vdq_G_yform {w : ℕ} (hw : 5 ≤ w) {z : ℝ} (hz : 1 ≤ z) {d : ℕ}
     (hd : d ∣ envelopingPrimeProduct w z) :
     envelopingG w d z = vdqY w z d / envelopingDensity w d := by
   have h := vdqY_eq_density_mul_G hw hz hd
@@ -410,7 +398,7 @@ private lemma vdq_rho_eq_y {w : ℕ} (hw : 5 ≤ w) {z : ℝ} (hz : 1 ≤ z) {d 
       (ArithmeticFunction.moebius d : ℝ) * (vdqY w z d / envelopingDensity w d) /
         envelopingG w 1 z := by
   unfold envelopingRho
-  rw [vdq_G_yform_of_pos hw hz hd]
+  rw [vdq_G_yform hw hz hd]
 
 /-- LEAF: Mobius collapse of the twisted form in y variables, reference 18 formula 4.1.15,
 class HARD. With rho_d written as mu of d over g of d times the y sum, expand g of lcm over q
@@ -513,11 +501,12 @@ theorem vdq_selberg_diagonal_of_leaves :
   intro d1 hd1
   apply sum_congr rfl
   intro d2 hd2
-  have h1 := vdq_G_yform_of_pos hw hz (Nat.dvd_of_mem_divisors hd1)
-  have h2 := vdq_G_yform_of_pos hw hz (Nat.dvd_of_mem_divisors hd2)
+  have h1 := vdq_G_yform hw hz (Nat.dvd_of_mem_divisors hd1)
+  have h2 := vdq_G_yform hw hz (Nat.dvd_of_mem_divisors hd2)
   unfold envelopingRho
   rw [h1, h2]
 
+#print axioms vdq_G_yform
 #print axioms vdq_density_lcm_gcd
 #print axioms vdq_inv_density_prime
 #print axioms vdq_selberg_diagonal_of_leaves

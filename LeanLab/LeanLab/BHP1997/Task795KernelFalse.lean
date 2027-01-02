@@ -12,9 +12,19 @@ open scoped BigOperators
 
 /-- P0069 page 8 display 2.10, counterexample to the lab's crossed kernel equality.
 With epsilon equal to 9/20 and x equal to 2 the kernel is constant on the full
-period. Two adjacent Fourier modes give fourth moment six and second moment two. -/
+period. Two adjacent Fourier modes give fourth moment six and second moment two.
+The refuted equality is the retired leaf `leaf_kernel_double_integral_transpose561`, written
+out here since that leaf is replaced by the proved `leaf_kernel_double_integral_swap561`. -/
 theorem crossed_kernel_transpose_false :
-    ¬ (type_of% @Decomp561e.leaf_kernel_double_integral_transpose561) := by
+    ¬ ∀ (ε D x : ℝ) (a b : ℕ → ℂ),
+    (∫ t in minor512 ε D x, ∫ s in minor512 ε D x,
+        ‖polynomial512 (Finset.Ioc ⌊x - 2 * length512 ε x⌋₊ ⌊x⌋₊) a t‖ ^ 2 *
+          ‖polynomial512 (Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊) b t‖ ^ 2 *
+            kernelWeight561 (x ^ ((11 / 20 + ε) * (2 * (1 / 16 - 1 / 10 ^ 5)))) (t - s)) =
+      (∫ t in minor512 ε D x, ∫ s in minor512 ε D x,
+        ‖polynomial512 (Finset.Ioc ⌊x - 2 * length512 ε x⌋₊ ⌊x⌋₊) a t‖ ^ 2 *
+          ‖polynomial512 (Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊) b s‖ ^ 2 *
+            kernelWeight561 (x ^ ((11 / 20 + ε) * (2 * (1 / 16 - 1 / 10 ^ 5)))) (t - s)) := by
   intro h
   let ε : ℝ := 9 / 20
   let s : Set ℝ := Ioc 0 1

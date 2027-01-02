@@ -46,16 +46,18 @@ theorem prime_minor_multi_451 {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ)
           (X : ℝ) ^ 3 * Real.log X ^ 5 :=
   prime_minor_multi_451_from_leaves hϕ ϑ hϑ hϑ'
 
-/-- LEAF. Defect where the prime part is removed from the squared smoothing.
-For an admissible phi bounded by the nonnegative constant M, every X at least
-two and every real theta, the sum over the cutoff N of the squared modulus of the
-minor arc coefficient of squared sum minus squared prime restricted sum is at most
-one hundred ninety two times the fourth power of M times X to thirteen fifths
-times the fifth power of log X. This is the piece removed when the prime and
-higher prime power parts are separated; it is smaller than the family budget by a
-square root of X. -/
+/-- PROVED. Defect where the prime part is removed from the squared smoothing.
+For a phi bounded by the nonnegative constant M that vanishes to the right of one, every X at
+least two and every real theta, the sum over the cutoff N of the squared modulus of the minor
+arc coefficient of squared sum minus squared prime restricted sum is at most one hundred
+ninety two times the fourth power of M times X to thirteen fifths times the fifth power of
+log X. REPAIRED 2027-01-01: the support hypothesis was missing. Every phi of P0029 page 25,
+before display 7.1, has support between one fifth and four fifths. Without it the statement is
+false, see not_nonprime_defect_log5_451_943 in DefectPrimeCounterexample902, because the
+primes between N and X stay in the defect. -/
 theorem nonprime_defect_log5_451 {ϕ : ℝ → ℝ} {M : ℝ} (hM : 0 ≤ M)
-    (hbound : ∀ x, |ϕ x| ≤ M) {X : ℕ} (hX : 2 ≤ X) (ϑ : ℝ) :
+    (hbound : ∀ x, |ϕ x| ≤ M) (hsupp : ∀ x : ℝ, 1 < x → ϕ x = 0)
+    {X : ℕ} (hX : 2 ≤ X) (ϑ : ℝ) :
     (∑ N ∈ Finset.Icc 1 X,
       ‖∫ α in (0 : ℝ)..1,
         if MajorArc X ((X : ℝ) ^ ϑ) α then 0 else
@@ -63,8 +65,8 @@ theorem nonprime_defect_log5_451 {ϕ : ℝ → ℝ} {M : ℝ} (hM : 0 ≤ M)
             (∑ n ∈ (Finset.range (X + 1)).filter (fun n => n.Prime),
               ((vonMangoldt n * ϕ (n / N) : ℝ) : ℂ) * ee (α * n)) ^ 2) *
             ee (-(N * α))‖ ^ 2)
-      ≤ 192 * M ^ 4 * (X : ℝ) ^ (13 / 5 : ℝ) * Real.log X ^ 5 := by
-  sorry
+      ≤ 192 * M ^ 4 * (X : ℝ) ^ (13 / 5 : ℝ) * Real.log X ^ 5 :=
+  nonprime_defect_log5_525_of_supp hM hbound hsupp hX ϑ
 
 /-! ## Proved helpers -/
 
@@ -188,7 +190,7 @@ theorem minor_bare_multi_denominator451_split {ϕ : ℝ → ℝ} (hϕ : IsPhi ϕ
     (fun N _ => hsplit N)
   have hP := h₁ X hX hR2
   have hsupp (x : ℝ) (hx : 1 < x) : ϕ x = 0 := phi_zero_ge_one261 hϕ hx.le
-  have hD := nonprime_defect_log5_525_of_supp hM hbound hsupp hX ϑ
+  have hD := nonprime_defect_log5_451 hM hbound hsupp hX ϑ
   have hpow : (X : ℝ) ^ (13 / 5 : ℝ) =
       (X : ℝ) ^ 3 * (X : ℝ) ^ (-(2 / 5) : ℝ) := by
     rw [← Real.rpow_natCast (X : ℝ) 3, ← Real.rpow_add hXpos]

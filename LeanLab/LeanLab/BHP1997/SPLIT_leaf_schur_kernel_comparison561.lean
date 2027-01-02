@@ -89,21 +89,62 @@ theorem leaf_four_moduli_amgm561 (p q r s : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q)
   nlinarith
 
 
-/-- LEAF. The change of variable in the crossed term. The kernel weight is
+/-- The change of variable in the crossed term, PROVED. The kernel weight is
 unchanged when the sign of its argument flips, so exchanging the two names of
-integration turns the term with the short power of the outer variable into the
-term with the short power of the inner variable. This is an identity for the
-double integral over the symmetric product of the minor arc with itself. -/
-theorem leaf_kernel_double_integral_transpose561 (ε D x : ℝ) (a b : ℕ → ℂ) :
+integration turns the term with the long power of the inner variable and the
+short power of the outer variable into the term with the long power of the
+outer variable and the short power of the inner variable. This is an identity
+for the double integral over the symmetric product of the minor arc with itself.
+
+It replaces the earlier leaf `leaf_kernel_double_integral_transpose561`, retired
+because its left side carried both powers in the outer variable, which is false:
+see `Task795.crossed_kernel_transpose_false`. -/
+theorem leaf_kernel_double_integral_swap561 (ε D x : ℝ) (a b : ℕ → ℂ) :
     (∫ t in minor512 ε D x, ∫ s in minor512 ε D x,
-        ‖polynomial512 (Finset.Ioc ⌊x - 2 * length512 ε x⌋₊ ⌊x⌋₊) a t‖ ^ 2 *
+        ‖polynomial512 (Finset.Ioc ⌊x - 2 * length512 ε x⌋₊ ⌊x⌋₊) a s‖ ^ 2 *
           ‖polynomial512 (Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊) b t‖ ^ 2 *
             kernelWeight561 (x ^ ((11 / 20 + ε) * (2 * (1 / 16 - 1 / 10 ^ 5)))) (t - s)) =
       (∫ t in minor512 ε D x, ∫ s in minor512 ε D x,
         ‖polynomial512 (Finset.Ioc ⌊x - 2 * length512 ε x⌋₊ ⌊x⌋₊) a t‖ ^ 2 *
           ‖polynomial512 (Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊) b s‖ ^ 2 *
             kernelWeight561 (x ^ ((11 / 20 + ε) * (2 * (1 / 16 - 1 / 10 ^ 5)))) (t - s)) := by
-  sorry
+  let H : ℝ := x ^ ((11 / 20 + ε) * (2 * (1 / 16 - 1 / 10 ^ 5)))
+  let m : Set ℝ := minor512 ε D x
+  let μ : Measure ℝ := volume.restrict m
+  let sa := Finset.Ioc ⌊x - 2 * length512 ε x⌋₊ ⌊x⌋₊
+  let sb := Finset.Ioc ⌊length512 ε x⌋₊ ⌊2 * length512 ε x⌋₊
+  let A : ℝ → ℝ := fun t => ‖polynomial512 sa a t‖
+  let B : ℝ → ℝ := fun t => ‖polynomial512 sb b t‖
+  let F : ℝ → ℝ → ℝ := fun t s => A t ^ 2 * B s ^ 2 * kernelWeight561 H (t - s)
+  have hAc : Continuous A := (kw561e_continuous_polynomial512 sa a).norm
+  have hBc : Continuous B := (kw561e_continuous_polynomial512 sb b).norm
+  have hmp : m ⊆ period512 ε x := fun t ht => ht.1
+  have hpfin : volume (period512 ε x) < ⊤ :=
+    (measure_mono (kw561e_period_subset ε x)).trans_lt isCompact_Icc.measure_lt_top
+  haveI : IsFiniteMeasure μ :=
+    isFiniteMeasure_restrict.2 ((measure_mono hmp).trans_lt hpfin).ne
+  have hFm : Measurable (Function.uncurry F) := by
+    exact (((hAc.measurable.comp measurable_fst).pow_const 2).mul
+      ((hBc.measurable.comp measurable_snd).pow_const 2)).mul
+      ((kw561e_measurable H).comp (measurable_fst.sub measurable_snd))
+  have hFi : Integrable (Function.uncurry F) (μ.prod μ) := by
+    refine Integrable.of_bound hFm.aestronglyMeasurable
+      ((∑ n ∈ sa, ‖a n‖) ^ 2 * (∑ n ∈ sb, ‖b n‖) ^ 2 * |H|) ?_
+    filter_upwards [] with p
+    change ‖F p.1 p.2‖ ≤ _
+    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (sq_nonneg (A p.1)),
+      abs_of_nonneg (sq_nonneg (B p.2))]
+    refine mul_le_mul (mul_le_mul ?_ ?_ (sq_nonneg _) (sq_nonneg _))
+      (kw561e_abs_le H (p.1 - p.2)) (abs_nonneg _) (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+    · exact pow_le_pow_left₀ (norm_nonneg _) (kw561e_polynomial_bound sa a p.1) 2
+    · exact pow_le_pow_left₀ (norm_nonneg _) (kw561e_polynomial_bound sb b p.2) 2
+  have hflip (t s : ℝ) : A s ^ 2 * B t ^ 2 * kernelWeight561 H (t - s) = F s t := by
+    dsimp only [F]
+    rw [kw561e_sub_comm H t s]
+  change (∫ t, ∫ s, A s ^ 2 * B t ^ 2 * kernelWeight561 H (t - s) ∂μ ∂μ) =
+    ∫ t, ∫ s, F t s ∂μ ∂μ
+  simp_rw [hflip]
+  exact (integral_integral_swap hFi).symm
 
 /-- LEAF. The integral comparison. Integrating the pointwise geometric mean
 step and using the change of variable of the crossed term leaves a single
