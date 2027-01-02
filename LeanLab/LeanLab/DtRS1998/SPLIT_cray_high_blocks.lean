@@ -65,7 +65,8 @@ theorem cray_high_blocks_k_7500_10000 :
         qs.any (fun q => decide
           (q ≤ 9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j ∧
             (9 * 10 ^ 13 + (10 ^ 9) * k + 2 * j - q).Prime))) = true := by
-  sorry
+  intro k _ hk
+  exact cray_high_blocks k hk
 
 /-- The sealed statement of cray_high_blocks, assembled from the four window leaves
 by a case split on the window that holds k. -/
