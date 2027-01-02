@@ -58,7 +58,13 @@ theorem leaf_twin_chen_lower_inv_log_sq_small :
 dominates twice its leading factor `twinC * x / Real.log x ^ 2`. -/
 theorem leaf_twin_chen_lower_pix_ge (x : ℝ) (hx : 2 ≤ x) :
     2 * (twinC * x / Real.log x ^ 2) ≤ PiX x := by
-  sorry
+  unfold PiX
+  have hx1 : (1 : ℝ) < x := by linarith
+  have hl : 0 < Real.log x := Real.log_pos hx1
+  have hsplit : 2 * twinC * x / Real.log x ^ 2 =
+      2 * (twinC * x / Real.log x ^ 2) := by
+    field_simp [hl.ne']
+  rw [hsplit]
 
 /-- Assembly of the lower bound from the three leaves. -/
 theorem wu2004_thm4_split : TwinChenLower 1.104 := by
