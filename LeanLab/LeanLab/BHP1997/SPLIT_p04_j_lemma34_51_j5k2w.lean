@@ -9,8 +9,8 @@ lemmas of LeanLab.BHP1997.Prep1122Lemma34Split51, without using the target theor
 New file, no new definition, no existing statement changed.
 AI wrote the Lean code. Goldbach is open.
 -/
-import LeanLab.BHP1997.SPLIT_p04_j_printed_51
-import LeanLab.BHP1997.Prep1122Lemma34Split51
+import LeanLab.BHP1997.Lemma34Glue51
+import LeanLab.BHP1997.Lemma30Task988
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -37,7 +37,10 @@ theorem p04_j_f_piece_51_j5k2w (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemm
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact lemma34_rough_cut_of_bound h4 h9 hε hε8 a ha
+    (fun x n => (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^
+      (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε))
+    (fun _ _ _ hn => hn)
 
 /-- LEAF: Step 2, the part of the remainder whose prime is at least the epsilon
 power and below the cutoff c1. For p in that range the prime polynomial satisfies
