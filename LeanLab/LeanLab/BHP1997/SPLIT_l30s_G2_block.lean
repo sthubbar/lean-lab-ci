@@ -527,6 +527,24 @@ private theorem abs_log_sub_log_ge_v7m2q {m n Y : ℝ} (hY : 0 < Y)
     have h2 : |Real.log n - Real.log m| = |Real.log m - Real.log n| :=
       abs_sub_comm (Real.log n) (Real.log m)
     simpa [h1, h2] using hcore
+
+/-- The pairs in a normalized short frequency window on the Section 5
+right interval have ordinary distance less than twice the modulus times Q. -/
+theorem lemma34_short_window_pair_distance {m n Y q Q : ℝ}
+    (hY : 0 < Y) (hq : 0 < q) (hQ : 0 < Q)
+    (hm : m ∈ Set.Ioc Y (2 * Y)) (hn : n ∈ Set.Ioc Y (2 * Y))
+    (hfreq : |Y / (q * Q) * Real.log m - Y / (q * Q) * Real.log n| < 1) :
+    |m - n| < 2 * q * Q := by
+  have hT : 0 < Y / (q * Q) := by positivity
+  rw [← mul_sub, abs_mul, abs_of_pos hT] at hfreq
+  have hgap := mul_le_mul_of_nonneg_left
+    (abs_log_sub_log_ge_v7m2q hY hm.1 hm.2 hn.1 hn.2) hT.le
+  have hscale : Y / (q * Q) * (|m - n| / (2 * Y)) = |m - n| / (2 * q * Q) := by
+    field_simp
+  rw [hscale] at hgap
+  simpa only [one_mul] using
+    (div_lt_iff₀ (show 0 < 2 * q * Q by positivity)).mp (hgap.trans_lt hfreq)
+
 private theorem kernel_integral_phase_bound_v7m2q (T2 Y a : ℝ) (hT2 : 0 < T2)
     (hY : 0 ≤ Y) (ha : a ≠ 0) :
     ‖∫ t in (-Y)..Y, Complex.exp (((a * t : ℝ) : ℂ) * I) / ((T2 ^ 2 + t ^ 2 : ℝ) : ℂ)‖
@@ -2111,8 +2129,9 @@ private theorem support_card_le_v7m2q {Y : ℝ} (hY1 : 1 ≤ Y) {J D : Finset �
         mul_le_mul_of_nonneg_left hsum (by linarith)
     _ = 2 * Y * ((∑ d ∈ D, (1 : ℝ) / (d : ℝ)) * (1 + Real.log (2 * Y))) := by ring
 set_option maxHeartbeats 1600000 in
-private theorem g2_piece_general_v7m2q
-    (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+/-- P0069 pages 43 to 45. The Möbius remainder of a dyadic divisor block
+satisfies display 5.1 after any fixed decidable filter on the divisors. -/
+theorem l30s_G2_filtered_block
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
     (P : ℕ → Prop) [DecidablePred P] :
@@ -2843,6 +2862,33 @@ private theorem g2_piece_general_v7m2q
             _ ≤ max Cfin (Real.exp L0) * (Y / U ^ 2) * L ^ (-A') := by
                 apply mul_le_mul_of_nonneg_right _ hLneg
                 exact mul_le_mul_of_nonneg_right hCfin_le (by positivity)
+
+set_option maxHeartbeats 1600000 in
+private theorem g2_piece_general_v7m2q
+    (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
+    {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
+    (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B)
+    (P : ℕ → Prop) [DecidablePred P] :
+    ∃ E : ℕ → ℝ → ℝ → (q : ℕ) → Finset (DirichletCharacter ℂ q),
+      ∀ A : ℝ, 0 < A → ∀ A' : ℝ, 0 < A' → ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ j : ℕ, ∀ q : ℕ,
+        1 ≤ q → q ≤ sieveQ ε x →
+        ((E j A x q).card : ℝ) ≤ C * (q : ℝ) ^ (1 / 2 : ℝ) * Real.log x ^ (-2 * A) ∧
+        ∑ χ ∈ ((Finset.univ : Finset (DirichletCharacter ℂ q)) \ E j A x q).filter (· ≠ 1),
+          ∫ t in (-x ^ (11 / 20 + ε))..(x ^ (11 / 20 + ε)),
+            ‖∑ m ∈ rightInterval ε x,
+                ((∑ n ∈ (((m.divisors.filter (fun n : ℕ =>
+                    (n : ℝ) ≤ (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 4 - 2 * ε))).filter
+                    (fun n : ℕ => Nat.log 2 n = j))).filter P,
+                  a x n * (upperRough (m / n) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) -
+                  ∑ d ∈ (Thm2.primorialBelow (Real.exp (Real.log x ^ (9 / 10 : ℝ)))).divisors.filter
+                      (fun d : ℕ => d ∣ m / n ∧ (d : ℝ) ≤ x ^ (ε / 2)),
+                    (ArithmeticFunction.moebius d : ℝ)) : ℝ) : ℂ) *
+                χ (m : ZMod q) / (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
+              ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
+          C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
+            Real.log x ^ (-A') := by
+  exact l30s_G2_filtered_block hε hε8 a ha P
+
 /-- LEAF: the display 5.1 weighted integral estimate with the exceptional set cardinality bound for the even half of the one dyadic block G2 coefficient sum, meaning only the divisor terms with n even are kept. -/
 theorem l30s_G2_even_piece (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}

@@ -8,6 +8,7 @@ sealed theorem. No existing statement changed, no new definition.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Prep1122Lemma34Leaves51
+import LeanLab.BHP1997.SPLIT_l30s_G2_block
 
 namespace LeanLab.BHP1997.DecompC165d
 open Classical Complex Decomp132 DecompC165b
@@ -213,8 +214,8 @@ remainder upperRough(m / n, w) minus the truncated Mobius sum over d dividing
 m / n and primorialBelow w with d <= x^(eps/2), for one dyadic block Nat.log 2 n = j,
 uniform in j, with the exceptional set, its cardinality bound, and the character
 integral estimate. G2 is the second summand of b_m = G1_m + G2_m, so this estimate
-is strictly weaker than the block estimate for the full coefficient. Conditional on
-the two hypotheses h4 and h9. -/
+is strictly weaker than the block estimate for the full coefficient.
+CONDITIONAL on Theorem 4 and Lemma 9. P0069 pages 43, 44 and 49. -/
 theorem l34Lsplit_G2_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
     {ε : ℝ} (hε : 0 < ε) (hε8 : ε ≤ 1 / 10 ^ 8) (a : ℝ → ℕ → ℝ) {B : ℝ}
     (ha : ∃ C : ℝ, ∀ x n, |a x n| ≤ C * ((n.divisors.card : ℕ) : ℝ) ^ B) :
@@ -236,7 +237,7 @@ theorem l34Lsplit_G2_block (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact l30s_G2_block_split h4 h9 hε hε8 a ha
 
 /-- The sealed statement of `l34L_f_block` of Prep1122Lemma34Leaves51, assembled from
 `l34Lsplit_G1_block` and `l34Lsplit_G2_block` by the decomposition b_m = G1_m + G2_m
