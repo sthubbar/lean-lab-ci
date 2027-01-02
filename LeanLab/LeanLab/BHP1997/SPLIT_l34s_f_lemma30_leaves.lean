@@ -36,7 +36,8 @@ theorem l34s_f_lemma30_low (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact by
+    sorry
 
 /-- LEAF: page 49, proof of Lemma 34, the Lemma 30 input for the f-part, middle sub-range:
 divisors n of m with (x ^ (11 / 20 + ε)) ^ (1 / 2 : ℝ) < (n : ℝ) and
@@ -62,7 +63,8 @@ theorem l34s_f_lemma30_mid (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact by
+    sorry
 
 /-- LEAF: page 49, proof of Lemma 34, the Lemma 30 input for the f-part, top sub-range: divisors
 n of m with (x ^ (11 / 20 + ε)) ^ (1 / 2 + (2 * (1 / 16 - 1 / 10 ^ 5)) / 8 - ε) < (n : ℝ) and
@@ -88,6 +90,7 @@ theorem l34s_f_lemma30_high (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132.Lemma9)
               ((x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2 + t ^ 2) ≤
           C * (x ^ (11 / 20 + ε) / (x ^ (11 / 20 + ε) / (q * sieveQ ε x)) ^ 2) *
             Real.log x ^ (-A') := by
-  sorry
+  exact by
+    sorry
 
 end LeanLab.BHP1997.DecompC165d
