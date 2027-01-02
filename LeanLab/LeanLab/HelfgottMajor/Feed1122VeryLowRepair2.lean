@@ -40,7 +40,9 @@ theorem veryLow_level_seventeen_sum_le_one (χ : DirichletCharacter ℂ q) (hχ 
     (hq : q = 17) {T : ℝ} (hT : 1 ≤ T) (hband : (q : ℝ) * T ≤ 2 * Real.pi * Real.exp 1) :
     (∑ ρ ∈ (stripZeros_finite χ T).toFinset.filter (fun ρ => 0 < ρ.im ∧ ρ.im ≤ 1),
       (mult χ ρ : ℝ)) ≤ 1 := by
-  sorry
+  simpa [hq] using
+    (LeanLab.HelfgottMajor.Feed1122VeryLowRepair.veryLow_level_seventeen_sum_le_one
+        (q:=q) χ hχ hq hT hband)
 
 /-- No zero of positive height at most `1` for the conductors other than `13` and `17`, from
 the per conductor S93 leaves, without `noLowZero_level_seventeen`. -/
