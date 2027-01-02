@@ -12,9 +12,7 @@ open LeanLab.SchnirelmannConstant
 theorem large_even_lower (n : ℕ) (hn : Even n) (h1 : 10 ^ 30 < n) (h2 : n ≤ 4 * 10 ^ 32) :
     AtMostPrimes 6 n := by
   -- The detailed proof is omitted here.
-  exact (by
-    -- Placeholder for the actual argument.
-    sorry)
+  sorry
 
 /-- LEAF: The upper range. -/
 theorem large_even_upper (n : ℕ) (hn : Even n) (h : 4 * 10 ^ 32 < n) :
