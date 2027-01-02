@@ -13,7 +13,7 @@ measurable and bounded, by `window_measurable` and `window_bound` of the same fi
 No new definition. No sorry. AI wrote the Lean code. Binary Goldbach is open; nothing here
 changes that.
 -/
-import LeanLab.BHP1997.DQSub519Split
+import LeanLab.BHP1997.DQLowerExceptional520Split
 import LeanLab.BHP1997.DQLeaf518SplitFeed1122Lemma29
 
 namespace LeanLab.BHP1997.Fable1129Z0Integrable

@@ -20,7 +20,7 @@ leaves with `DQLeaf518SplitFeed1122.sq_norm_integral_le`.
 
 No new definition. AI wrote the Lean code. Binary Goldbach is open; nothing here changes that.
 -/
-import LeanLab.BHP1997.DQSub519Split
+import LeanLab.BHP1997.DQLowerExceptional520Split
 import LeanLab.BHP1997.DQLeaf518SplitFeed1122Lemma29
 import LeanLab.BHP1997.Fable1129Z0Integrable
 import LeanLab.BHP1997.Fable1129Z0Perron
@@ -378,9 +378,6 @@ theorem leaf_char_principal_z0_of_leaves (b : ℝ → ℕ → ℝ) {ε B : ℝ} 
           (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
         ((perronT0 x ^ 2) ^ 2 + t ^ 2))) := by positivity
   nlinarith [mul_nonneg hK1 hYG, mul_nonneg hK2 hE]
-
-/-- PROVED. The assembly has the exact type of the LEAF `Sub519.leaf_char_principal_z0`. -/
-example : type_of% @Sub519.leaf_char_principal_z0 := @leaf_char_principal_z0_of_leaves
 
 end LeanLab.BHP1997.DQSub519Principal
 

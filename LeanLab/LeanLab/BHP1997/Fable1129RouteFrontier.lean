@@ -34,7 +34,7 @@ constants replaced. No admitted step, no new definition, no LEAF.
 AI wrote the Lean code. Goldbach is open.
 -/
 import LeanLab.BHP1997.Fable1129RouteFrontierWindow
-import LeanLab.BHP1997.DQSub519PrincipalSplit
+import LeanLab.BHP1997.DQSub519Split
 import LeanLab.BHP1997.Fable1129RouteFrontierLemma29
 
 namespace LeanLab.BHP1997.Fable1129RouteFrontier

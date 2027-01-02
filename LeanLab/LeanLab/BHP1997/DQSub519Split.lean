@@ -33,6 +33,7 @@ The leaves here use t in [-Y, Y] and no factor L: a stronger, still true form, b
 after y = e^v. MISMATCH with the printed statements, no statement change; see PROGRESS.md.
 -/
 import LeanLab.BHP1997.DQLowerExceptional520Split
+import LeanLab.BHP1997.DQSub519PrincipalSplit
 
 namespace LeanLab.BHP1997.DQLowerExceptionalMeanSquare.Sub519
 open Classical Complex Decomp132 DecompC165b DecompC165d LowerShortC165 LowerShortMeanSquare
@@ -42,7 +43,7 @@ open MeasureTheory
 
 /-! ### The LEAF -/
 
-/-- LEAF: pages 43 and 44, proof of Lemma 29 for the principal character, rerun at `z' = z0 = 1/T0^2`
+/-- Pages 43 and 44, proof of Lemma 29 for the principal character, rerun at `z' = z0 = 1/T0^2`
 with `T2` replaced by `T0^2`, page 52 "the same argument yields (5.19)". Class HARD, CITED
 [30] Lemma 3.19 and [8] Lemma 2. P0069 Baker Harman Pintz 1997: by [30] Lemma 3.19 the window
 sum of `b χ0` minus the Perron integral over `[1/2-iT0, 1/2+iT0]` is the Perron integral over
@@ -50,7 +51,7 @@ sum of `b χ0` minus the Perron integral over `[1/2-iT0, 1/2+iT0]` is the Perron
 `|((1+z0)^(1/2+it) - 1)/(1/2+it)|^2 ≪ 1/(T0^4 + t^2)`, which holds since `z0 = 1/T0^2`, the
 mean square over `y` in `[Y/2, 3Y]` is `≪ Y^2 ∫_{T0 ≤ |t| ≤ Y} |G(1/2+it, χ0)|^2 /
 (T0^4 + t^2) dt`. The Perron error is taken with `ε = 1/100` as in `leaf_char_principal`.
-Here `δχ0 = 1`. The constants depend only on `b` and `ε`. -/
+Here `δχ0 = 1`. The proof uses the finite Perron formula and Plancherel. -/
 theorem leaf_char_principal_z0 (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 < ε)
     (hb : ∃ C : ℝ, ∀ x k, |b x k| ≤ C * ((k.divisors.card : ℕ) : ℝ) ^ B) :
     ∃ K : ℝ, 0 ≤ K ∧ ∃ C : ℝ, ∀ x : ℝ, C ≤ x → ∀ q : ℕ, 1 ≤ q → q ≤ sieveQ ε x →
@@ -77,7 +78,7 @@ theorem leaf_char_principal_z0 (b : ℝ → ℕ → ℝ) {ε B : ℝ} (hε : 0 <
                   (m : ℂ) ^ ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 /
                 ((perronT0 x ^ 2) ^ 2 + t ^ 2))) +
         K * x ^ (11 / 20 + ε) * (x ^ (11 / 20 + ε)) ^ (1 / 50 : ℝ) := by
-  sorry
+  exact LeanLab.BHP1997.DQSub519Principal.leaf_char_principal_z0_of_leaves b hε hb
 
 /-! ### Proved pieces -/
 
@@ -97,33 +98,6 @@ theorem kernel_fortiori (g : ℝ → ℝ) (hg : Continuous g) (hg0 : ∀ t, 0 �
   have hST2 : T ^ 2 ≤ S ^ 2 := pow_le_pow_left₀ hT.le hTS 2
   rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith [mul_nonneg (mul_nonneg (hg0 t) (sq_nonneg t)) (sub_nonneg.2 hST2)]
-
-/-- `T0^4 ≤ x^(1/20)` once `log x ≥ 729`: with `u = L^(1/3) ≥ 9`, `4u ≤ u^3/20`. -/
-theorem perronT0_pow4_le {x : ℝ} (hx : 0 < x) (hL : 729 ≤ Real.log x) :
-    perronT0 x ^ 4 ≤ x ^ (1 / 20 : ℝ) := by
-  set L := Real.log x with hLdef
-  set u := L ^ (1 / 3 : ℝ) with hu
-  have hL0 : 0 ≤ L := by linarith
-  have hu0 : 0 ≤ u := Real.rpow_nonneg hL0 _
-  have hu3 : u ^ 3 = L := by
-    rw [hu, ← Real.rpow_natCast, ← Real.rpow_mul hL0]; norm_num
-  have hu9 : 9 ≤ u := by
-    by_contra h
-    push Not at h
-    have : u ^ 3 < 9 ^ 3 := pow_lt_pow_left₀ h hu0 (by norm_num)
-    linarith
-  unfold perronT0
-  rw [← hLdef, ← hu, ← Real.exp_nat_mul, Real.rpow_def_of_pos hx, ← hLdef]
-  apply Real.exp_le_exp.mpr
-  push_cast
-  have h80 : 0 ≤ u * (u ^ 2 - 80) := mul_nonneg hu0 (by nlinarith)
-  rw [← hu3]
-  nlinarith [h80]
-
-/-- `1 ≤ T0` for `x ≥ 1`. -/
-theorem one_le_perronT0 {x : ℝ} (hx : 1 ≤ x) : 1 ≤ perronT0 x := by
-  unfold perronT0
-  exact Real.one_le_exp (Real.rpow_nonneg (Real.log_nonneg hx) _)
 
 /-- Page 3, `Q ≤ x^(1/20)`: `Q ≤ Y^(1/16 - 1/10^5) / 2` with `Y = x^(11/20+ε)`. -/
 theorem sieveQ_le_rpow {ε x : ℝ} (hε8 : ε ≤ 1/10^8) (hε : 0 < ε) (hx : 1 ≤ x) :
@@ -394,5 +368,8 @@ theorem sub_519_principal_of_leaves (h4 : Thm4.Theorem4Paper) (h9 : MeanValue132
 
 /-- Twin check: `sub_519_principal_of_leaves` has exactly the type of `sub_519_principal`. -/
 theorem sub_519_split_twin : type_of% @sub_519_principal := @sub_519_principal_of_leaves
+
+example : type_of% @leaf_char_principal_z0 :=
+  @LeanLab.BHP1997.DQSub519Principal.leaf_char_principal_z0_of_leaves
 
 end LeanLab.BHP1997.DQLowerExceptionalMeanSquare.Sub519
