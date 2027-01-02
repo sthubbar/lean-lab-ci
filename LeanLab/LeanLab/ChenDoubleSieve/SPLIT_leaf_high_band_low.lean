@@ -1,4 +1,5 @@
 import LeanLab.ChenDoubleSieve.SPLIT_pair_high_upper
+import LeanLab.ChenDoubleSieve.SPLIT_leaf_high_band_low_Aux2_q7v4t9
 
 /-!
 Split of the lowest high first-prime band into four sub-bands.
@@ -29,7 +30,25 @@ theorem leaf_high_band_low_band_one :
                 (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 9 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨N0, hN0⟩ := pair_high_upper_P_q7v4t9 η hη
+  refine ⟨max N0 2, fun N hE hN => ?_⟩
+  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  have hN0' : N0 ≤ N := le_trans (le_max_left _ _) hN
+  have h1N : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hpow : (N : ℝ) ^ (1 / 10 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le h1N (by norm_num)
+  set P : Finset (ℕ × ℕ) := (refinedPairs N).filter
+      (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) ∧
+        (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 9 : ℝ)) with hPdef
+  have hPsub : ∀ q ∈ P, q ∈ refinedPairs N := fun q hq => (Finset.mem_filter.mp hq).1
+  have hPnot : ∀ q ∈ P, ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) := by
+    intro q hq
+    have hqcut : ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) :=
+      (Finset.mem_filter.mp hq).2.1
+    intro hle
+    exact hqcut (le_trans hle hpow)
+  simpa [P] using hN0 N hE hN0' P hPsub hPnot
 
 /-- LEAF. Step two: the second sub-band of the band, with first prime
 `N^(1/9) < p1 ≤ N^(1/8)`, satisfies the switched finite prime-sum upper
@@ -46,7 +65,25 @@ theorem leaf_high_band_low_band_two :
                 (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 8 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨N0, hN0⟩ := pair_high_upper_P_q7v4t9 η hη
+  refine ⟨max N0 2, fun N hE hN => ?_⟩
+  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  have hN0' : N0 ≤ N := le_trans (le_max_left _ _) hN
+  have h1N : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hpow : (N : ℝ) ^ (1 / 10 : ℝ) ≤ (N : ℝ) ^ (1 / 9 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le h1N (by norm_num)
+  set P : Finset (ℕ × ℕ) := (refinedPairs N).filter
+      (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 9 : ℝ) ∧
+        (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 8 : ℝ)) with hPdef
+  have hPsub : ∀ q ∈ P, q ∈ refinedPairs N := fun q hq => (Finset.mem_filter.mp hq).1
+  have hPnot : ∀ q ∈ P, ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) := by
+    intro q hq
+    have hqcut : ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 9 : ℝ) :=
+      (Finset.mem_filter.mp hq).2.1
+    intro hle
+    exact hqcut (le_trans hle hpow)
+  simpa [P] using hN0 N hE hN0' P hPsub hPnot
 
 /-- LEAF. Step three: the third sub-band of the band, with first prime
 `N^(1/8) < p1 ≤ N^(1/7)`, satisfies the switched finite prime-sum upper
@@ -63,7 +100,25 @@ theorem leaf_high_band_low_band_three :
                 (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨N0, hN0⟩ := pair_high_upper_P_q7v4t9 η hη
+  refine ⟨max N0 2, fun N hE hN => ?_⟩
+  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  have hN0' : N0 ≤ N := le_trans (le_max_left _ _) hN
+  have h1N : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hpow : (N : ℝ) ^ (1 / 10 : ℝ) ≤ (N : ℝ) ^ (1 / 8 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le h1N (by norm_num)
+  set P : Finset (ℕ × ℕ) := (refinedPairs N).filter
+      (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 8 : ℝ) ∧
+        (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ)) with hPdef
+  have hPsub : ∀ q ∈ P, q ∈ refinedPairs N := fun q hq => (Finset.mem_filter.mp hq).1
+  have hPnot : ∀ q ∈ P, ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) := by
+    intro q hq
+    have hqcut : ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 8 : ℝ) :=
+      (Finset.mem_filter.mp hq).2.1
+    intro hle
+    exact hqcut (le_trans hle hpow)
+  simpa [P] using hN0 N hE hN0' P hPsub hPnot
 
 /-- LEAF. Step four: the top sub-band of the band, with first prime
 `N^(1/7) < p1 ≤ N^(1/6)`, satisfies the switched finite prime-sum upper
@@ -80,7 +135,25 @@ theorem leaf_high_band_low_band_four :
                 (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 6 : ℝ)),
             refinedWeight N q.1 / (((q.1 : ℝ) * q.2) * log ((N : ℝ) / ((q.1 : ℝ) * q.2)))
           + η * Θ N := by
-  sorry
+  intro η hη
+  obtain ⟨N0, hN0⟩ := pair_high_upper_P_q7v4t9 η hη
+  refine ⟨max N0 2, fun N hE hN => ?_⟩
+  have hN2 : 2 ≤ N := le_trans (le_max_right _ _) hN
+  have hN0' : N0 ≤ N := le_trans (le_max_left _ _) hN
+  have h1N : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hpow : (N : ℝ) ^ (1 / 10 : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le h1N (by norm_num)
+  set P : Finset (ℕ × ℕ) := (refinedPairs N).filter
+      (fun q => ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ) ∧
+        (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 6 : ℝ)) with hPdef
+  have hPsub : ∀ q ∈ P, q ∈ refinedPairs N := fun q hq => (Finset.mem_filter.mp hq).1
+  have hPnot : ∀ q ∈ P, ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 10 : ℝ) := by
+    intro q hq
+    have hqcut : ¬ (q.1 : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ) :=
+      (Finset.mem_filter.mp hq).2.1
+    intro hle
+    exact hqcut (le_trans hle hpow)
+  simpa [P] using hN0 N hE hN0' P hPsub hPnot
 
 /-- Glue: splitting a finite sum on a bounded interval along four ordered
 real thresholds. -/
