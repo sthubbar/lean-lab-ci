@@ -145,7 +145,14 @@ class Mountain(Repo):
     def test_open_and_cited(self):
         write(self.repo, "LeanLab/LeanLab/T/C.lean", "/-- Cited from the paper. -/\ntheorem c : True := by sorry\n"); self.commit("cited")
         p = self.run_in("python3", "scripts/mountain.py", "HEAD")
-        self.assertEqual(p.stdout.strip(), "OPEN 1 CITED 1 FILES 1", p.stderr)
+        self.assertIn("WARNING mountain.py: ROUTE rows unreadable", p.stdout)  # split_mode.py lives on the PC only
+        self.assertEqual(p.stdout.strip().splitlines()[-1], "OPEN 1 CITED 1 FILES 1 ROUTE rows kept OPEN 0", p.stderr)
+
+    def test_route_row_stays_open(self):
+        write(self.repo, "LeanLab/LeanLab/T/C.lean", "/-- Cited from the paper. -/\ntheorem c : True := by sorry\n"); self.commit("cited")
+        write(self.repo, "scripts/split_mode.py", "def route_units(): return {('T/C', 'c')}\n")
+        p = self.run_in("python3", "scripts/mountain.py", "HEAD")
+        self.assertEqual(p.stdout.strip(), "OPEN 2 CITED 0 FILES 2 ROUTE rows kept OPEN 1", p.stderr)
 
     def test_help_and_bad_ref_write_nothing(self):
         for arg in ("--help", "nosuchref"):

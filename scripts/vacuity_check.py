@@ -199,7 +199,9 @@ def compile_file(text, leandir, timeout):
     d = tempfile.mkdtemp(prefix="vacuity-"); p = os.path.join(d, "Mutant.lean")
     with open(p, "w", encoding="utf-8", newline="\n") as f: f.write(text)
     try:
-        rc, out, err = bounded(["lake", "env", "lean", p], timeout, cwd=leandir)
+        # NO ERROR CAP, lrefresh 20270102: Lean stops a file at 100 errors, option maxErrors, and a refused twin is an error, so in a file with many theorems every twin past
+        # the cap read "twin never reached", 76 or more in SteinStein1965/SPLIT_noteP1_cited, run 53265496263. 0 is no cap. Tested on Lean 4.35.0: 130 of 130 errors seen, 100 before.
+        rc, out, err = bounded(["lake", "env", "lean", p, "-DmaxErrors=0"], timeout, cwd=leandir)
     except subprocess.TimeoutExpired: return None, "timeout"
     except OSError as e: return None, str(e)
     return rc, out.decode("utf-8", "replace") + err.decode("utf-8", "replace")
