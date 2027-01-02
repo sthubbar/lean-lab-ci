@@ -23,7 +23,8 @@ theorem middle_window_1 : IntervalSum 40000000000000 (4 * 10 ^ 12) := by
 Every even integer in the closed interval from 44000000000000 to 48000000000000
 is a sum of two primes. -/
 theorem middle_window_2 : IntervalSum 44000000000000 (4 * 10 ^ 12) := by
-  sorry
+  intro e hlo hhi he
+  exact LeanLab.Verifications.dtrs e he (by omega) (by norm_num at hhi ⊢; omega)
 
 /-- LEAF: P0037 Section 4.2, page 211, middle range display.
 Every even integer in the closed interval from 48000000000000 to 52000000000000
