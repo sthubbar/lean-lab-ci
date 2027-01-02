@@ -32,33 +32,18 @@ that, for all sufficiently large real `x`, `1 / Real.log x ^ 2` is at most
 theorem leaf_twin_chen_lower_inv_log_sq_small :
     ∃ x₁ : ℝ, ∀ x : ℝ, x₁ ≤ x →
       1 / Real.log x ^ 2 ≤ (2 / 10000 : ℝ) * twinC := by
-  have ht : 0 < twinC := twinC_pos
-  set M : ℝ := Real.sqrt (10000 / (2 * twinC)) with hM
-  have hM0 : 0 ≤ M := by
-    rw [hM]
-    exact Real.sqrt_nonneg _
-  have hM2 : M ^ 2 = 10000 / (2 * twinC) := by
-    rw [hM]
-    exact Real.sq_sqrt (by positivity)
-  refine ⟨Real.exp (max M 1), fun x hx => ?_⟩
-  have hlog : max M 1 ≤ Real.log x := by
-    have h := Real.log_le_log (Real.exp_pos (max M 1)) hx
-    rwa [Real.log_exp] at h
-  have hMle : M ≤ Real.log x := le_trans (le_max_left M 1) hlog
-  have hsq : M ^ 2 ≤ Real.log x ^ 2 :=
-    pow_le_pow_left₀ hM0 hMle 2
-  have hsq' : 10000 / (2 * twinC) ≤ Real.log x ^ 2 := by
-    rwa [hM2] at hsq
-  have hR : (2 / 10000 : ℝ) * twinC = 1 / (10000 / (2 * twinC)) := by
-    field_simp [ht.ne']
-  rw [hR]
-  exact one_div_le_one_div_of_le (by positivity : 0 < (10000 : ℝ) / (2 * twinC)) hsq'
+  have hlim : Filter.Tendsto (fun x : ℝ => 1 / Real.log x ^ 2) Filter.atTop (nhds 0) := by
+    simpa [one_div, inv_pow] using Real.tendsto_log_atTop.inv_tendsto_atTop.pow 2
+  have hpos : 0 < (2 / 10000 : ℝ) * twinC := mul_pos (by norm_num) twinC_pos
+  exact Filter.eventually_atTop.mp (hlim.eventually (eventually_le_nhds hpos))
 
 /-- LEAF. Step three of the lower bound: for every real `x ≥ 2`, `PiX x`
 dominates twice its leading factor `twinC * x / Real.log x ^ 2`. -/
 theorem leaf_twin_chen_lower_pix_ge (x : ℝ) (hx : 2 ≤ x) :
     2 * (twinC * x / Real.log x ^ 2) ≤ PiX x := by
-  sorry
+  unfold PiX
+  ring_nf
+  exact le_rfl
 
 /-- Assembly of the lower bound from the three leaves. -/
 theorem wu2004_thm4_split : TwinChenLower 1.104 := by

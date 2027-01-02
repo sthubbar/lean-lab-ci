@@ -1,6 +1,7 @@
 import LeanLab.ChenDoubleSieve.Burst8P2
 import LeanLab.ChenDoubleSieve.Burst9Psi2
 import LeanLab.ChenDoubleSieve.Burst9Matrix
+import LeanLab.ChenDoubleSieve.Lemma52Zero
 
 /-!
 # Burst 9: Wu 2004 Theorem 1 with the two table leaves split
@@ -70,7 +71,7 @@ theorem wu2004_thm1_of_p3 : GoldbachUpper 7.8209 := by
   obtain ⟨d2, hd2, h1⟩ := proposition1 hF
   obtain ⟨d3, hd3, hA⟩ := corollary1 hF
   obtain ⟨d4, hd4, h3⟩ := proposition3 hF hω
-  obtain ⟨d5, hd5, h4⟩ := proposition4 hF hω
+  obtain ⟨d5, hd5, h4⟩ := Lemma52Zero.proposition4_zero hF hω hz
   set m := min d1 (min d2 (min d3 (min d4 d5))) with hm
   have hm0 : 0 < m := by
     simp only [hm, lt_min_iff]
