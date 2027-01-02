@@ -54,7 +54,11 @@ theorem leaf_slack_transfer_modulus_one_F6087_short_windows_middle_left_left
                   Real.log (x ^ (11 / 20 + ε)))‖ ^ 2 ≤
           C * ((q : ℝ) * sieveQ ε x) ^ 2 *
             x ^ (11 / 20 + ε) * Real.log x ^ (-A) := by
-  sorry
+  obtain ⟨C, hC⟩ :=
+    leaf_slack_transfer_modulus_one_F6087_short_windows_middle_left hδ lam hdist hA
+  refine ⟨C, ?_⟩
+  intro x hx q hq hq1 z hzl hzu hzmid hzthird hztwothird hzhalf _hzcut
+  exact hC x hx q hq hq1 z hzl hzu hzmid hzthird hztwothird hzhalf
 
 /-- LEAF: the upper part of the left middle-band estimate, with the added shift bound
 `(5 * q * sieveQ ε x) / (12 * x^(11/20+ε)) <= z`. This is one mean-square estimate on the
