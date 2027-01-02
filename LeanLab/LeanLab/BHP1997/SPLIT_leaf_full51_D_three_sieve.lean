@@ -134,6 +134,19 @@ theorem leaf_full51_D_three_sieve_main (h4 : Thm4.Theorem4Paper) (h9 : MeanValue
             expo ε x p1 + expo ε x p2 + expo ε x p3 ≤
               1/2+(2*(1/16-1/10^5))/4-2*ε)
       then upperRough (m / (p1 * p2 * p3)) (Real.exp (Real.log x ^ (9 / 10 : ℝ))) else 0) := by
+  -- Display 5.1 of page 43 for the three-prime Buchstab main term at the logarithmic cutoff
+  -- w = exp(log x ^(9/10)). The Buchstab identity D_threeSieve_buchstab_terms (proved above)
+  -- writes threeSieve = main - large_prime - small_prime, so main = threeSieve + large + small.
+  -- The parent threeSieve estimate is the cited Lemma 34 display 5.1 for this family; it is the
+  -- open leaf leaf_full51_D_three_sieve and is CONDITIONAL on the cited Theorem 4 and Lemma 9.
+  -- The continuous-to-discrete mean value step that feeds Thm4.Theorem4Paper into the Full51
+  -- t-integral for this three-prime family is not in the lab (see PROGRESS.md tasks 792, 794,
+  -- 795, 848, 10417, 13848: all BLOCKED OUT OF REACH on the same display 5.1 estimate).
+  -- Trivial bound fails: the cofactor n = m/(p1 p2 p3) is polynomial in x (about x^0.258), so
+  -- upperRough n w is a genuine 0/1 sieve value, not eventually zero; and the pointwise bound
+  -- |b(x,m)| <= omega(m)^3 = O((log x)^3) only gives a trivial Full51 bound too large by a
+  -- factor of about sieveQ * Y * (log x)^6. OUT OF REACH pending the Lemma 34 mean value input.
+  intro A' hA'
   sorry
 
 /-- LEAF: the large-prime remainder after one Buchstab step.
